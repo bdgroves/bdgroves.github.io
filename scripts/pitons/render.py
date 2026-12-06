@@ -1,0 +1,340 @@
+"""Step 3: fly over Saint Lucia and write the MP4.
+
+    python render.py --stills 2,20,36,46,64,72,82,96          # a few frames -> out/stills/
+    python render.py --frames-dir out/frames --chunk 0 --chunks 40 --lite   # one slice of the film
+    python render.py --encode out/frames                     # frames -> out/pitons_flyover.mp4
+
+Terrain: Copernicus 30 m DEM at 12 m. Imagery: a dry-season Sentinel-2 median at 10 m.
+The sun is placed for a December golden hour on the west coast; each frame gets a painted
+Caribbean evening sky, a warm grade, haze toward the horizon, place names that fade in
+along the way and an opening title.
+"""
+from __future__ import annotations
+
+import argparse
+import math
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+import rasterio
+from PIL import Image, ImageDraw, ImageFont
+from scipy import ndimage
+
+import config
+import flight
+
+import forge3d as f3d
+
+ZENITH = np.array([0.16, 0.34, 0.62])        # deep Caribbean blue overhead...
+HORIZON = np.array([1.00, 0.80, 0.60])       # ...to a warm, peachy horizon
+WARM = np.array([0.07, 0.025, -0.05])
+COOL = np.array([-0.05, 0.0, 0.06])
+CONTRAST = 1.08
+HAZE_MAX = 0.20
+SATURATE = 1.22
+PBR = {"enabled": True, "exposure": 0.92, "msaa": 8, "shadow_technique": "none",
+       "height_ao": {"enabled": True, "strength": 0.7, "max_distance": 600.0},
+       "sun_visibility": {"enabled": True, "mode": "soft", "max_distance": 8000.0}}
+LITE = {"msaa": 4}
+SUN_INTENSITY = 0.45
+TERRAIN = {"zscale": 1.0, "ambient": 0.5}
+FPS = flight.FPS
+WHITE = (255, 255, 255)
+GOLD = (253, 196, 72)
+
+
+class _Tee:
+    def __init__(self, stream, log):
+        self._s, self._log = stream, log
+
+    def _keep(self, line):
+        if line:
+            self._log.write(line)
+            self._log.flush()
+        return line
+
+    def readline(self, *a):
+        return self._keep(self._s.readline(*a))
+
+    def read(self, *a):
+        return self._keep(self._s.read(*a))
+
+    def __iter__(self):
+        for line in self._s:
+            yield self._keep(line)
+
+    def __getattr__(self, name):
+        return getattr(self._s, name)
+
+
+def open_viewer(log_path, **kw):
+    """open_viewer_async, with the viewer's own messages saved to a log file."""
+    import forge3d.viewer as fv
+    log = open(log_path, "w", encoding="utf-8", errors="replace")
+    real_popen = fv.subprocess.Popen
+
+    def popen(*a, **k):
+        proc = real_popen(*a, **k)
+        if proc.stdout is not None:
+            proc.stdout = _Tee(proc.stdout, log)
+        return proc
+
+    fv.subprocess.Popen = popen
+    try:
+        return f3d.open_viewer_async(timeout=180.0, **kw)
+    finally:
+        fv.subprocess.Popen = real_popen
+
+
+def camera(eye, aim, min_h, fov):
+    """The viewer's orbit camera for an eye looking at an aim point (target kept 600 m ahead,
+    as in the Icefields melt film, which keeps the viewer's depth range comfortable)."""
+    def world(p):
+        return np.array([p[0], p[2] - min_h, -p[1]])
+    e, a = world(eye), world(aim)
+    off = e - a
+    r = float(np.linalg.norm(off))
+    if r > 600:
+        a = e - off * (600 / r)
+        off = e - a
+        r = 600.0
+    return {"cmd": "set_terrain_camera", "phi_deg": math.degrees(math.atan2(off[2], off[0])),
+            "theta_deg": math.degrees(math.acos(np.clip(off[1] / r, -1, 1))), "radius": r,
+            "fov_deg": float(fov), "target": [float(v) for v in a]}
+
+
+def project(pts, eye, aim, fov, w, h):
+    pts = np.atleast_2d(pts).astype(float)
+    fwd = (aim - eye) / np.linalg.norm(aim - eye)
+    right = np.cross(fwd, [0, 0, 1.0]); right /= np.linalg.norm(right)
+    up = np.cross(right, fwd)
+    d = pts - eye
+    z = d @ fwd
+    t = math.tan(math.radians(fov) / 2)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        x = (d @ right) / z / (t * w / h)
+        y = (d @ up) / z / t
+    px, py = (x + 1) * w / 2, (1 - y) * h / 2
+    px[z <= 0] = py[z <= 0] = np.nan
+    return px, py, np.linalg.norm(d, axis=1)
+
+
+def sky_mask(img):
+    lo, hi = img.min(axis=2), img.max(axis=2)
+    lum = img.mean(axis=2).astype(np.float32)
+    smooth = np.abs(lum - ndimage.uniform_filter(lum, 3)) < 1.5
+    cand = (lo >= 228) & (hi - lo <= 10) & smooth
+    lab, _ = ndimage.label(cand)
+    sky = np.isin(lab, np.unique(lab[0][lab[0] > 0]))
+    return ndimage.binary_dilation(ndimage.binary_closing(sky, iterations=2) | sky, iterations=1)
+
+
+def finish(png: Path) -> np.ndarray:
+    """Caribbean evening: painted sky, warm highlights and cool shadows, haze under the skyline."""
+    img = np.asarray(Image.open(png).convert("RGB")).astype(np.int16)
+    sky = sky_mask(img)
+    h = img.shape[0]
+    first = np.argmin(sky, axis=0)
+    first[sky.all(axis=0)] = h
+    horizon = int(np.clip(np.median(first), 0.22 * h, h))
+    x = img.astype(np.float64) / 255.0
+    lum = x @ np.array([0.2126, 0.7152, 0.0722])
+    hi = np.clip((lum - 0.2) / 0.6, 0, 1)[..., None]
+    hi = hi * hi * (3 - 2 * hi)
+    x = x * (1 + hi * WARM) * (1 + (1 - hi) * COOL)
+    x = np.clip((x - 0.5) * CONTRAST + 0.5, 0, 1)
+    g = (x @ np.array([0.2126, 0.7152, 0.0722]))[..., None]
+    x = np.clip(g + (x - g) * SATURATE, 0, 1)
+    below = np.arange(h)[:, None] - first[None, :]
+    f = HAZE_MAX * (1 - np.clip(below / (0.25 * h), 0, 1)[..., None]) ** 2
+    x = x * (1 - f) + HORIZON * f
+    t = np.clip(np.arange(h) / max(horizon, 1), 0, 1)[:, None] ** 1.4
+    paint = ZENITH * (1 - t) + HORIZON * t
+    a = ndimage.gaussian_filter(sky.astype(float), 0.8)[..., None]
+    x = x * (1 - a) + np.broadcast_to(paint[:, None, :], x.shape) * a
+    return np.clip(x * 255 + 0.5, 0, 255).astype(np.uint8)
+
+
+def font(name, size):
+    cand = sorted(config.FONTS.glob(name + "*.ttf"))
+    return ImageFont.truetype(str(cand[0]), int(size)) if cand else ImageFont.load_default()
+
+
+def ease(x):
+    x = min(max(x, 0.0), 1.0)
+    return x * x * (3 - 2 * x)
+
+
+class Overlay:
+    """Opening title and place names, drawn on each finished frame."""
+
+    def __init__(self, path, dem):
+        self.path = path
+        self.dem = dem
+        kt = path.key_t
+        self.labels = []
+        for name, lat, lon, alt, k0, k1 in flight.LABELS:
+            x, y = flight.to_utm(lat, lon)
+            t0 = kt[min(k0, len(kt) - 1)] - 1.0
+            t1 = kt[min(k1, len(kt) - 1)] + (2.5 if k1 >= len(kt) - 1 else 0.5)
+            self.labels.append((name, np.array([x[0], y[0], alt]), t0, t1))
+
+    def draw(self, rgb, i, w, h):
+        S = h / 1080
+        t = self.path.t[i]
+        im = Image.fromarray(rgb).convert("RGBA")
+        lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        d = ImageDraw.Draw(lay)
+        fm = font("DMMono-Medium", 24 * S)
+        eye, aim, fov = self.path.eye[i], self.path.aim[i], float(self.path.fov[i])
+        for name, p, t0, t1 in self.labels:
+            a = ease((t - t0) / 1.0) * (1 - ease((t - t1) / 1.0))
+            if a <= 0:
+                continue
+            px, py, dist = project(p, eye, aim, fov, w, h)
+            if not np.isfinite(px[0]) or not (40 < px[0] < w - 40 and 60 < py[0] < h - 40):
+                continue
+            al = int(255 * a)
+            X, Y = px[0], py[0]
+            stem = 46 * S
+            d.line([(X, Y), (X, Y - stem)], fill=(255, 255, 255, int(al * 0.85)), width=max(1, int(2 * S)))
+            d.ellipse([X - 4 * S, Y - 4 * S, X + 4 * S, Y + 4 * S], fill=(255, 255, 255, al))
+            d.text((X, Y - stem - 6 * S), name.upper(), font=fm, fill=(255, 255, 255, al), anchor="ms",
+                   stroke_width=max(1, int(3 * S)), stroke_fill=(10, 24, 40, int(al * 0.8)))
+        # opening title
+        ta = ease((t - 0.6) / 1.2) * (1 - ease((t - 6.5) / 1.4))
+        if ta > 0:
+            al = int(255 * ta)
+            ft = font("PlayfairDisplay-Black", 96 * S)
+            fs = font("DMMono-Regular", 26 * S)
+            x0, y0 = 90 * S, 110 * S
+            d.text((x0, y0), "Saint Lucia", font=ft, fill=(255, 255, 255, al),
+                   stroke_width=max(1, int(2 * S)), stroke_fill=(10, 24, 40, int(al * 0.5)))
+            d.line([(x0 + 4 * S, y0 + 132 * S), (x0 + 230 * S, y0 + 132 * S)], fill=GOLD + (al,), width=max(2, int(4 * S)))
+            d.text((x0 + 4 * S, y0 + 150 * S), "THE PITONS  ·  WINDWARD ISLANDS  ·  13.8°N 61.1°W", font=fs,
+                   fill=(255, 255, 255, al), stroke_width=max(1, int(2 * S)), stroke_fill=(10, 24, 40, int(al * 0.6)))
+        # credit at the very end
+        ca = ease((t - (self.path.t[-1] - 3.0)) / 1.0)
+        if ca > 0:
+            al = int(255 * ca)
+            d.text((w - 40 * S, h - 36 * S), "Copernicus DEM · Sentinel-2 · forge3d · brooksgroves.com",
+                   font=font("DMMono-Regular", 20 * S), fill=(255, 255, 255, al), anchor="rs",
+                   stroke_width=max(1, int(2 * S)), stroke_fill=(10, 24, 40, int(al * 0.6)))
+        return np.asarray(Image.alpha_composite(im, lay).convert("RGB"))
+
+
+def uv(left, top, right, bottom):
+    W, H = config.RIGHT - config.LEFT, config.TOP - config.BOTTOM
+    return ((left - config.LEFT) / W, (config.TOP - top) / H, (right - config.LEFT) / W, (config.TOP - bottom) / H)
+
+
+def render(frames, path, dem, w, h, lite, out_for):
+    min_h = float(dem.min())
+    sun = f3d.sun_position_utc(*config.SUN_LATLON, *config.SUN_UTC)
+    print(f"Sun: azimuth {sun.azimuth:.0f} deg, {sun.elevation:.0f} deg up")
+    pbr = dict(PBR, **LITE) if lite else dict(PBR)
+    ov = Overlay(path, dem)
+    config.OUT.mkdir(parents=True, exist_ok=True)
+    snap = config.OUT / "_frame.png"
+    start = time.perf_counter()
+    viewer = open_viewer(config.OUT / "viewer.log", width=w, height=h, terrain_path=str(config.DEM),
+                         fov_deg=flight.FOV, title="Saint Lucia")
+    try:
+        for k, (p, l, t, r, b) in enumerate(config.image_tiles()):
+            viewer.load_overlay(f"sentinel2_{k}", config.graded(p), extent=uv(l, t, r, b), z_order=k,
+                                preserve_colors=False)
+        viewer.send_ipc({"cmd": "set_terrain_sun", "azimuth_deg": float(sun.azimuth),
+                         "elevation_deg": float(sun.elevation), "intensity": SUN_INTENSITY})
+        viewer.send_ipc({"cmd": "set_terrain_pbr", **pbr})
+        viewer.send_ipc({"cmd": "set_terrain", **TERRAIN})
+        viewer.send_ipc(camera(path.eye[frames[0]], path.aim[frames[0]], min_h, path.fov[frames[0]]))
+        time.sleep(2.0)
+        for n, i in enumerate(frames):
+            viewer.send_ipc(camera(path.eye[i], path.aim[i], min_h, path.fov[i]))
+            viewer.snapshot(snap, w, h)
+            rgb = ov.draw(finish(snap), i, w, h)
+            out_for(n, i, rgb)
+            el = time.perf_counter() - start
+            print(f"  {n + 1}/{len(frames)}  ({path.t[i]:.1f} s)  ~{el / (n + 1) * (len(frames) - n - 1) / 60:.0f} min left",
+                  flush=True)
+    finally:
+        viewer.close()
+        snap.unlink(missing_ok=True)
+
+
+def encode(frames: Path, out: Path, n_frames: int) -> int:
+    ff = shutil.which("ffmpeg") or "ffmpeg"
+    nums = sorted(int(p.stem.split("_")[1]) for p in frames.glob("frame_*.jpg"))
+    if nums != list(range(n_frames)):
+        missing = sorted(set(range(n_frames)) - set(nums))
+        print(f"{len(nums)} of {n_frames} frames; missing {missing[:20]}")
+        return 1
+    cmd = [ff, "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", str(frames / "frame_%05d.jpg"),
+           "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out)]
+    if subprocess.run(cmd).returncode:
+        return 1
+    print(f"wrote {out} ({out.stat().st_size / 1e6:.1f} MB)")
+    return 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--stills", type=str, help="comma-separated seconds")
+    ap.add_argument("--size", default="1920x1080")
+    ap.add_argument("--lite", action="store_true")
+    ap.add_argument("--frames-dir", type=str)
+    ap.add_argument("--chunk", type=int, default=0)
+    ap.add_argument("--chunks", type=int, default=1)
+    ap.add_argument("--encode", type=str)
+    ap.add_argument("--out", type=str)
+    a = ap.parse_args()
+    w, h = map(int, a.size.lower().split("x"))
+
+    with rasterio.open(config.DEM) as src:
+        dem = src.read(1)
+    path = flight.plan(dem)
+    n_frames = len(path.t)
+    if a.encode:
+        config.OUT.mkdir(parents=True, exist_ok=True)
+        return encode(Path(a.encode), Path(a.out) if a.out else config.VIDEO, n_frames)
+    for p in (config.DEM, *(config.graded(t[0]) for t in config.image_tiles())):
+        if not p.exists():
+            print(f"Missing {p.name}. Run fetch_data.py, then prep.py")
+            return 1
+    flight.report(path)
+    if a.stills:
+        frames = [min(int(round(float(s) * FPS)), n_frames - 1) for s in a.stills.split(",")]
+        d = config.OUT / "stills"
+        d.mkdir(parents=True, exist_ok=True)
+        render(frames, path, dem, w, h, a.lite,
+               lambda n, i, rgb: Image.fromarray(rgb).save(d / f"still_{path.t[i]:05.1f}s.png"))
+        return 0
+    fd = Path(a.frames_dir or (config.OUT / "frames"))
+    fd.mkdir(parents=True, exist_ok=True)
+    lo, hi = n_frames * a.chunk // a.chunks, n_frames * (a.chunk + 1) // a.chunks
+    todo = [i for i in range(lo, hi) if not (fd / f"frame_{i:05d}.jpg").exists()]
+    print(f"chunk {a.chunk + 1}/{a.chunks}: frames {lo}-{hi - 1}, {len(todo)} to render")
+    if not todo:
+        return 0
+
+    def save(n, i, rgb):
+        tmp = fd / f"frame_{i:05d}.part.jpg"
+        Image.fromarray(rgb).save(tmp, quality=95)
+        tmp.replace(fd / f"frame_{i:05d}.jpg")
+    render(todo, path, dem, w, h, a.lite, save)
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (TimeoutError, f3d.viewer.ViewerError) as err:
+        log = config.OUT / "viewer.log"
+        print(f"\nThe viewer stopped answering ({err}).")
+        if log.exists():
+            print("\n".join("  " + s for s in log.read_text(encoding="utf-8", errors="replace").splitlines()[-25:]))
+        sys.exit(1)
