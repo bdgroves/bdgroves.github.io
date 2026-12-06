@@ -21,18 +21,20 @@ from scipy.interpolate import PchipInterpolator
 
 import config
 
-LANDMARK = (13.8094, -61.0647, 798)        # Gros Piton, for the map
+LANDMARK = (13.8106, -61.0656, 798)        # Gros Piton, for the map
 
 # (eye (lat, lon, alt m), aim (lat, lon, alt m), speed through this point m/s, lens fov deg, note)
 # Times come from the speeds: each stretch takes its length / the average of its two speeds.
 KEYS = [
-    # 1. Low over the Caribbean south-west of the Pitons, both spires framed against Soufriere.
-    ((13.7800, -61.1250, 380), (13.8200, -61.0660, 420), 190, 38, "Off the Pitons"),
-    ((13.8040, -61.0960, 360), (13.8270, -61.0600, 330), 210, 40, "Gros and Petit Piton"),
-    # 2. Between the Pitons, over Sugar Beach.
-    ((13.8240, -61.0760, 300), (13.8420, -61.0500, 260), 220, 44, "between the Pitons"),
-    # 3. Rising over Soufriere and the Sulphur Springs, toward Mount Gimie.
-    ((13.8460, -61.0620, 650), (13.8650, -61.0150, 600), 420, 46, "Soufriere"),
+    # 1. Low over the Caribbean south-west of the Pitons, flying straight at the gap between them.
+    ((13.7900, -61.1300, 420), (13.8225, -61.0660, 380), 190, 38, "Off the Pitons"),
+    ((13.8120, -61.0960, 360), (13.8230, -61.0620, 330), 200, 42, "Gros and Petit Piton"),
+    # 2. Between the Pitons, over Sugar Beach, the spires on either side and above the camera.
+    ((13.8225, -61.0700, 290), (13.8300, -61.0500, 260), 170, 48, "between the Pitons"),
+    # 3. East behind Petit Piton through the low saddle toward the Sulphur Springs, then up over
+    #    the Soufriere valley toward Mount Gimie.
+    ((13.8270, -61.0570, 340), (13.8400, -61.0420, 330), 210, 48, "behind Petit Piton"),
+    ((13.8500, -61.0500, 650), (13.8650, -61.0150, 600), 420, 46, "Soufriere"),
     # 4. North up the west coast, offshore, past Anse La Raye to Marigot Bay.
     ((13.9050, -61.0950, 950), (13.9660, -61.0250, 60), 1100, 48, "west coast"),
     ((13.9560, -61.0560, 620), (13.9665, -61.0255, 10), 650, 42, "Marigot Bay"),
@@ -44,18 +46,19 @@ KEYS = [
     ((14.1700, -60.9850, 3800), (13.8800, -61.0200, 300), 1300, 40, "the whole island"),
     ((14.1850, -60.9880, 4300), (13.8500, -61.0300, 350), 0, 38, "hold"),
 ]
-# Place names that fade in while the camera is near (seconds are filled in from the keyframes).
+# Place names that fade in while the camera is near (name, lat, lon, from key, to key);
+# each sits just above the ground under it, so summits are taken from the DEM.
 LABELS = [
-    ("Gros Piton", 13.8094, -61.0647, 798, 1, 3),
-    ("Petit Piton", 13.8337, -61.0689, 743, 1, 3),
-    ("Soufriere", 13.8566, -61.0567, 40, 3, 4),
-    ("Sulphur Springs", 13.8340, -61.0480, 300, 3, 4),
-    ("Mount Gimie  950 m", 13.8600, -61.0080, 950, 3, 4),
-    ("Marigot Bay", 13.9665, -61.0255, 10, 4, 6),
-    ("Castries", 14.0101, -60.9875, 20, 5, 7),
-    ("Rodney Bay", 14.0780, -60.9520, 10, 6, 8),
-    ("Pigeon Island", 14.0905, -60.9620, 60, 6, 8),
-    ("The Pitons", 13.8200, -61.0670, 800, 8, 9),
+    ("Gros Piton", 13.8106, -61.0656, 1, 4),
+    ("Petit Piton", 13.8337, -61.0645, 1, 4),
+    ("Soufriere", 13.8566, -61.0567, 4, 5),
+    ("Sulphur Springs", 13.8357, -61.0487, 3, 5),
+    ("Mount Gimie", 13.8635, -61.0110, 4, 5),
+    ("Marigot Bay", 13.9665, -61.0255, 5, 7),
+    ("Castries", 14.0101, -60.9875, 6, 8),
+    ("Rodney Bay", 14.0780, -60.9520, 7, 9),
+    ("Pigeon Island", 14.0935, -60.9647, 7, 9),
+    ("The Pitons", 13.8220, -61.0650, 9, 10),
 ]
 HOLD_S = 4.0
 FPS = 30
@@ -218,8 +221,9 @@ def draw_map(f: Flight, dem: np.ndarray, path) -> None:
 def main() -> int:
     import rasterio
     dem = None
-    if config.DEM.exists():
-        with rasterio.open(config.DEM) as src:
+    src_path = config.DEM_PEAKS if config.DEM_PEAKS.exists() else config.DEM
+    if src_path.exists():
+        with rasterio.open(src_path) as src:
             dem = src.read(1)
     f = plan(dem)
     report(f)
