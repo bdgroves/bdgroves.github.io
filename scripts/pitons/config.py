@@ -19,6 +19,15 @@ IMAGE_TILES = 4                # four north-to-south strips, to keep each textur
 
 DEM = DATA / "stlucia_dem_12m.tif"
 SEA = DATA / "sea_mask.png"    # 255 = open sea (DEM grid)
+DEM_PEAKS = DATA / "stlucia_dem_peaks.tif"   # the DEM with surveyed summit heights restored (prep.py)
+
+# A 30 m model blunts narrow spires: Petit Piton comes out at ~444 m against 743 m surveyed.
+# prep.py stretches each peak's relief above `base` so its top meets the surveyed height,
+# fading to no change at `radius` metres from the summit.
+# (name, summit lat, lon as found in the DEM, surveyed height m, base m, radius m)
+PEAKS = [("Gros Piton", 13.8106, -61.0656, 798.0, 250.0, 1000.0),
+         ("Petit Piton", 13.8337, -61.0645, 743.0, 150.0, 700.0),
+         ("Mount Gimie", 13.8635, -61.0110, 950.0, 600.0, 1500.0)]
 
 # Saint Lucia's peaks are usually cloud-capped, so instead of one pass the imagery is a
 # median of every clear look over three dry seasons (January to May).

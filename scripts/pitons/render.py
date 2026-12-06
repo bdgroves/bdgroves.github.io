@@ -4,7 +4,7 @@
     python render.py --frames-dir out/frames --chunk 0 --chunks 40 --lite   # one slice of the film
     python render.py --encode out/frames                     # frames -> out/pitons_flyover.mp4
 
-Terrain: Copernicus 30 m DEM at 12 m. Imagery: a dry-season Sentinel-2 median at 10 m.
+Terrain: Copernicus 30 m DEM at 12 m, surveyed summit heights restored on the three main peaks. Imagery: a dry-season Sentinel-2 median at 10 m.
 The sun is placed for a December golden hour on the west coast; each frame gets a painted
 Caribbean evening sky, a warm grade, haze toward the horizon, place names that fade in
 along the way and an opening title.
@@ -177,8 +177,11 @@ class Overlay:
         self.dem = dem
         kt = path.key_t
         self.labels = []
-        for name, lat, lon, alt, k0, k1 in flight.LABELS:
+        gl, gt, _, _ = config.grid()
+        for name, lat, lon, k0, k1 in flight.LABELS:
             x, y = flight.to_utm(lat, lon)
+            r, c = int((gt - y[0]) / config.DEM_RES), int((x[0] - gl) / config.DEM_RES)
+            alt = float(dem[max(r - 4, 0):r + 5, max(c - 4, 0):c + 5].max()) + 15.0
             t0 = kt[min(k0, len(kt) - 1)] - 1.0
             t1 = kt[min(k1, len(kt) - 1)] + (2.5 if k1 >= len(kt) - 1 else 0.5)
             self.labels.append((name, np.array([x[0], y[0], alt]), t0, t1))
@@ -241,7 +244,7 @@ def render(frames, path, dem, w, h, lite, out_for):
     config.OUT.mkdir(parents=True, exist_ok=True)
     snap = config.OUT / "_frame.png"
     start = time.perf_counter()
-    viewer = open_viewer(config.OUT / "viewer.log", width=w, height=h, terrain_path=str(config.DEM),
+    viewer = open_viewer(config.OUT / "viewer.log", width=w, height=h, terrain_path=str(config.DEM_PEAKS),
                          fov_deg=flight.FOV, title="Saint Lucia")
     try:
         for k, (p, l, t, r, b) in enumerate(config.image_tiles()):
@@ -294,14 +297,14 @@ def main() -> int:
     a = ap.parse_args()
     w, h = map(int, a.size.lower().split("x"))
 
-    with rasterio.open(config.DEM) as src:
+    with rasterio.open(config.DEM_PEAKS) as src:
         dem = src.read(1)
     path = flight.plan(dem)
     n_frames = len(path.t)
     if a.encode:
         config.OUT.mkdir(parents=True, exist_ok=True)
         return encode(Path(a.encode), Path(a.out) if a.out else config.VIDEO, n_frames)
-    for p in (config.DEM, *(config.graded(t[0]) for t in config.image_tiles())):
+    for p in (config.DEM_PEAKS, *(config.graded(t[0]) for t in config.image_tiles())):
         if not p.exists():
             print(f"Missing {p.name}. Run fetch_data.py, then prep.py")
             return 1

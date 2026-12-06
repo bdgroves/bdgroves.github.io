@@ -80,6 +80,29 @@ def grade(path, left, top, slope, coast_m) -> None:
     print(f"wrote {config.graded(path).name}")
 
 
+def restore_peaks(z: np.ndarray) -> np.ndarray:
+    """Stretch each listed peak's relief above its base so the summit meets its surveyed height."""
+    from rasterio.warp import transform
+    gl, gt, w, h = config.grid()
+    z = z.copy()
+    for name, lat, lon, true_h, base, radius in config.PEAKS:
+        xs, ys = transform("EPSG:4326", config.CRS, [lon], [lat])
+        r0, c0 = int((gt - ys[0]) / config.DEM_RES), int((xs[0] - gl) / config.DEM_RES)
+        n = int(radius / config.DEM_RES) + 2
+        rs, cs = slice(max(r0 - n, 0), r0 + n + 1), slice(max(c0 - n, 0), c0 + n + 1)
+        sub = z[rs, cs]
+        rr, cc = np.mgrid[rs, cs]
+        d = np.hypot(rr - r0, cc - c0) * config.DEM_RES
+        top = float(sub[d < 150].max())
+        k = (true_h - base) / max(top - base, 1.0)
+        t = np.clip(1 - d / radius, 0, 1)
+        k_eff = 1 + (k - 1) * t * t * (3 - 2 * t)
+        above = sub > base
+        sub[above] = base + (sub[above] - base) * k_eff[above]
+        print(f"  {name}: DEM top {top:.0f} m -> {float(sub[d < 150].max()):.0f} m (surveyed {true_h:.0f} m)")
+    return z
+
+
 def main() -> int:
     tiles = config.image_tiles()
     missing = [p.name for p in [config.DEM, config.SEA] + [t[0] for t in tiles] if not p.exists()]
@@ -88,6 +111,11 @@ def main() -> int:
         return 1
     with rasterio.open(config.DEM) as src:
         z = src.read(1).astype(np.float32)
+        prof = src.profile
+    z = restore_peaks(z)
+    with rasterio.open(config.DEM_PEAKS, "w", **prof) as dst:
+        dst.write(z, 1)
+    print(f"wrote {config.DEM_PEAKS.name}")
     sea = np.asarray(Image.open(config.SEA)) > 127
     coast_m = ndimage.distance_transform_edt(sea) * config.DEM_RES      # metres from land, 0 on land
     slope = slope_deg(z)
