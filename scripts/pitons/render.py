@@ -160,6 +160,10 @@ def sea_to_horizon(x, sky, y_h):
     below = sky & (rows >= max(y_h, 0))
     if not below.any():
         return x, sky
+    # take in the thin rim of background-tinted pixels where the map ends
+    rim = ndimage.binary_dilation(below, structure=np.ones((5, 1), bool), iterations=1) & (rows >= max(y_h, 0))
+    rim &= np.asarray(x.min(axis=2) > 0.55)             # only pale rim pixels, never the sea itself
+    below |= rim
     first = np.argmin(sky, axis=0)                      # first non-sky row per column
     has = ~sky.all(axis=0)
     idx = np.clip(first[None, :] + np.arange(2, 7)[:, None], 0, h - 1)
