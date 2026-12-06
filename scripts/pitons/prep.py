@@ -48,10 +48,32 @@ def to_image(grid: np.ndarray, left: float, top: float, h: int, w: int, order: i
     return out
 
 
-def grade(path, left, top, slope, coast_m) -> None:
+def clouds(rgb: np.ndarray, z: np.ndarray) -> np.ndarray:
+    """Mount Gimie and the central peaks are nearly always capped, so even the median keeps a
+    few pale wisps on the high forest. Find pale, bluish or grey pixels much brighter than the
+    forest around them (above 250 m) and fill them from the clear forest nearby, keeping texture."""
+    lum = rgb.mean(-1)
+    local = ndimage.uniform_filter(lum, size=41)
+    pale = (rgb[..., 2] > 0.78 * rgb[..., 1]) | (rgb.min(-1) > 0.30)
+    m = (z > 250) & pale & (lum > 1.35 * local + 0.02)
+    m = ndimage.binary_dilation(ndimage.binary_opening(m, iterations=1), iterations=4)
+    if not m.any():
+        return rgb
+    wgt = (~m).astype(np.float32)
+    den = ndimage.gaussian_filter(wgt, 10.0)[..., None] + 1e-6
+    smooth = np.stack([ndimage.gaussian_filter(rgb[..., c] * wgt, 10.0) for c in range(3)], -1) / den
+    detail = rgb - np.stack([ndimage.gaussian_filter(rgb[..., c], 3.0) for c in range(3)], -1)
+    fill = np.clip(smooth + 0.8 * np.roll(detail, (37, 53), axis=(0, 1)), 0, 1)
+    k = ndimage.gaussian_filter(m.astype(np.float32), 2.0)[..., None]
+    print(f"  cloud wisps filled: {m.mean():.2%} of the tile")
+    return rgb * (1 - k) + fill * k
+
+
+def grade(path, left, top, slope, coast_m, z) -> None:
     Image.MAX_IMAGE_PIXELS = None
     rgb = np.asarray(Image.open(path).convert("RGB"), dtype=np.float32) / 255.0
     h, w = rgb.shape[:2]
+    rgb = clouds(rgb, to_image(z, left, top, h, w))
     # land: steep faces toward a dark forest-and-rock tone
     lo, hi = CLIFF_DEG
     s = to_image(slope, left, top, h, w)
@@ -120,7 +142,7 @@ def main() -> int:
     coast_m = ndimage.distance_transform_edt(sea) * config.DEM_RES      # metres from land, 0 on land
     slope = slope_deg(z)
     for path, left, top, _, _ in tiles:
-        grade(path, left, top, slope, coast_m)
+        grade(path, left, top, slope, coast_m, z)
     return 0
 
 
