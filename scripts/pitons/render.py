@@ -137,15 +137,61 @@ def sky_mask(img):
     return ndimage.binary_dilation(ndimage.binary_closing(sky, iterations=2) | sky, iterations=1)
 
 
-def finish(png: Path) -> np.ndarray:
+EARTH_R = 6371000.0
+
+
+def horizon_row(eye, aim, fov, h):
+    """Image row of the true sea horizon (with the earth's dip) for this camera."""
+    d = aim - eye
+    pitch = math.atan2(d[2], math.hypot(d[0], d[1]))
+    dip = math.acos(EARTH_R / (EARTH_R + max(float(eye[2]), 1.0)))
+    a = -dip - pitch
+    return h / 2 - math.tan(a) / math.tan(math.radians(fov) / 2) * h / 2
+
+
+def sea_to_horizon(x, sky, y_h):
+    """The map stops ~15-40 km out; past its edge the viewer shows background. Paint the open
+    sea from the edge out to the true horizon, continuing each column's own sea colour and
+    fading into horizon haze."""
+    h, w = sky.shape
+    if y_h >= h:
+        return x, sky
+    rows = np.arange(h)[:, None]
+    below = sky & (rows >= max(y_h, 0))
+    if not below.any():
+        return x, sky
+    first = np.argmin(sky, axis=0)                      # first non-sky row per column
+    has = ~sky.all(axis=0)
+    idx = np.clip(first[None, :] + np.arange(2, 7)[:, None], 0, h - 1)
+    edge = x[idx, np.arange(w)[None, :]].mean(axis=0)   # (w, 3) what lies just under the edge
+    seaish = has & (edge[:, 2] > edge[:, 0] + 0.08) & (edge[:, 2] > edge[:, 1])
+    if seaish.sum() > 20:
+        cols = np.arange(w)
+        for c in range(3):
+            edge[:, c] = np.interp(cols, cols[seaish], edge[seaish, c])
+            edge[:, c] = ndimage.gaussian_filter1d(edge[:, c], 40, mode="nearest")
+    else:
+        edge[:] = np.array([0.20, 0.30, 0.55])
+    haze = HORIZON * 0.55 + np.array([0.20, 0.30, 0.55]) * 0.45
+    yh = max(y_h, 0.0)
+    span = np.maximum(np.where(has, first, h) - yh, 1.0)
+    t = np.clip((np.where(has, first, h)[None, :] - rows) / span[None, :], 0, 1)[..., None] ** 0.7
+    paint = edge[None, :, :] * (1 - t) + haze * t
+    x = np.where(below[..., None], paint, x)
+    return x, sky & ~below
+
+
+def finish(png: Path, eye=None, aim=None, fov=None) -> np.ndarray:
     """Caribbean evening: painted sky, warm highlights and cool shadows, haze under the skyline."""
     img = np.asarray(Image.open(png).convert("RGB")).astype(np.int16)
     sky = sky_mask(img)
     h = img.shape[0]
+    x = img.astype(np.float64) / 255.0
+    if eye is not None:
+        x, sky = sea_to_horizon(x, sky, horizon_row(eye, aim, fov, h))
     first = np.argmin(sky, axis=0)
     first[sky.all(axis=0)] = h
     horizon = int(np.clip(np.median(first), 0.22 * h, h))
-    x = img.astype(np.float64) / 255.0
     lum = x @ np.array([0.2126, 0.7152, 0.0722])
     hi = np.clip((lum - 0.2) / 0.6, 0, 1)[..., None]
     hi = hi * hi * (3 - 2 * hi)
@@ -289,7 +335,7 @@ def render(frames, path, dem, w, h, lite, out_for):
         for n, i in enumerate(frames):
             viewer.send_ipc(camera(path.eye[i], path.aim[i], min_h, path.fov[i]))
             viewer.snapshot(snap, w, h)
-            rgb = ov.draw(finish(snap), i, w, h)
+            rgb = ov.draw(finish(snap, path.eye[i], path.aim[i], float(path.fov[i])), i, w, h)
             out_for(n, i, rgb)
             el = time.perf_counter() - start
             print(f"  {n + 1}/{len(frames)}  ({path.t[i]:.1f} s)  ~{el / (n + 1) * (len(frames) - n - 1) / 60:.0f} min left",
