@@ -90,18 +90,22 @@ def open_viewer(log_path, **kw):
         fv.subprocess.Popen = real_popen
 
 
+MIN_RADIUS = 3000.0     # the viewer's far plane scales with the orbit radius (about 10x)
+
+
 def camera(eye, aim, min_h, fov):
-    """The viewer's orbit camera for an eye looking at an aim point (target kept 600 m ahead,
-    as in the Icefields melt film, which keeps the viewer's depth range comfortable)."""
+    """The viewer's orbit camera for an eye looking at an aim point. The orbit target sits on
+    the line of sight at least MIN_RADIUS ahead, since the viewer's far plane grows with the
+    orbit radius (a 600 m radius cut the view off ~6 km out)."""
     def world(p):
         return np.array([p[0], p[2] - min_h, -p[1]])
     e, a = world(eye), world(aim)
     off = e - a
     r = float(np.linalg.norm(off))
-    if r > 600:
-        a = e - off * (600 / r)
+    if r < MIN_RADIUS:
+        a = e - off * (MIN_RADIUS / r)
         off = e - a
-        r = 600.0
+        r = MIN_RADIUS
     return {"cmd": "set_terrain_camera", "phi_deg": math.degrees(math.atan2(off[2], off[0])),
             "theta_deg": math.degrees(math.acos(np.clip(off[1] / r, -1, 1))), "radius": r,
             "fov_deg": float(fov), "target": [float(v) for v in a]}
@@ -185,6 +189,29 @@ class Overlay:
             t0 = kt[min(k0, len(kt) - 1)] - 1.0
             t1 = kt[min(k1, len(kt) - 1)] + (2.5 if k1 >= len(kt) - 1 else 0.5)
             self.labels.append((name, np.array([x[0], y[0], alt]), t0, t1))
+        self.gl, self.gt = gl, gt
+        self._seen = {}
+
+    def _clear(self, p, i):
+        """True when nothing in the DEM rises above the line from the eye to the label point."""
+        key = (tuple(p), i)
+        if key not in self._seen:
+            e = self.path.eye[i]
+            f = np.linspace(0.04, 0.93, 160)[:, None]
+            q = e + (p - e) * f
+            r = ((self.gt - q[:, 1]) / config.DEM_RES).astype(int)
+            c = ((q[:, 0] - self.gl) / config.DEM_RES).astype(int)
+            ok = (r >= 0) & (r < self.dem.shape[0]) & (c >= 0) & (c < self.dem.shape[1])
+            g = np.zeros(len(q))
+            g[ok] = self.dem[r[ok], c[ok]]
+            self._seen[key] = bool((g < q[:, 2] - 12.0).all())
+        return self._seen[key]
+
+    def visible(self, p, i):
+        """Share of nearby frames (about half a second either side) with a clear line of sight."""
+        n = len(self.path.t)
+        js = [min(max(i + d, 0), n - 1) for d in range(-15, 16, 3)]
+        return float(np.mean([self._clear(p, j) for j in js]))
 
     def draw(self, rgb, i, w, h):
         S = h / 1080
@@ -197,6 +224,9 @@ class Overlay:
         for name, p, t0, t1 in self.labels:
             a = ease((t - t0) / 1.0) * (1 - ease((t - t1) / 1.0))
             if a <= 0:
+                continue
+            a *= ease(self.visible(p, i))
+            if a <= 0.02:
                 continue
             px, py, dist = project(p, eye, aim, fov, w, h)
             if not np.isfinite(px[0]) or not (40 < px[0] < w - 40 and 60 < py[0] < h - 40):
