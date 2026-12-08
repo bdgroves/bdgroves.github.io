@@ -55,13 +55,13 @@ LABELS = [
     ("Bacuranao", "Mr. Sing's twelve men", 23.1530, -82.2280, 2, 3),
     # Part Two: the liquor run
     ("Sand Key light", "Parts Two and Three", 24.4539, -81.8775, 4, 6),
-    ("Garrison Bight", "Harry runs for harbour", 24.5680, -81.7920, 5, 8),
+    ("Garrison Bight", "Harry runs for harbour", 24.5680, -81.7920, 5, 8, 1.8),
     ("Woman Key", "Harry hides in the mangroves", 24.5243, -81.9737, 7, 9),
     # Part Three: Key West
     ("Freddy's", "Sloppy Joe's, 428 Greene St", 24.5592, -81.8054, 5, 7),
-    ("The bank", "Front & Duval", 24.5602, -81.8063, 6, 8),
-    ("Navy Yard", "the Queen Conch towed in", 24.5525, -81.8090, 5, 8),
-    ("Hemingway House", "907 Whitehead St", 24.5512, -81.8006, 5, 8),
+    ("The bank", "Front & Duval", 24.5602, -81.8063, 6, 8, 2.6),
+    ("Navy Yard", "the Queen Conch towed in", 24.5525, -81.8090, 5, 8, 0.8),
+    ("Hemingway House", "907 Whitehead St", 24.5512, -81.8006, 5, 8, 1.6),
     # the whole sea
     ("Havana", "", 23.1380, -82.3600, 9, 10),
     ("Key West", "", 24.5550, -81.7900, 9, 10),

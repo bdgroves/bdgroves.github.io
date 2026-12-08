@@ -232,13 +232,13 @@ class Overlay:
         kt = path.key_t
         self.labels = []
         gl, gt, _, _ = config.grid()
-        for name, sub, lat, lon, k0, k1 in flight.LABELS:
+        for name, sub, lat, lon, k0, k1, *rest in flight.LABELS:
             x, y = flight.to_utm(lat, lon)
             r, c = int((gt - y[0]) / config.DEM_RES), int((x[0] - gl) / config.DEM_RES)
             alt = max(float(dem[max(r - 2, 0):r + 3, max(c - 2, 0):c + 3].max()), 0.0) + 60.0
             t0 = kt[min(k0, len(kt) - 1)] - 1.0
             t1 = kt[min(k1, len(kt) - 1)] + (2.5 if k1 >= len(kt) - 1 else 0.5)
-            self.labels.append((name, sub, np.array([x[0], y[0], alt]), t0, t1))
+            self.labels.append((name, sub, np.array([x[0], y[0], alt]), t0, t1, rest[0] if rest else 1.0))
         self.captions = [(text, kt[min(k0, len(kt) - 1)] - 0.5, kt[min(k1, len(kt) - 1)] + 0.5)
                          for text, k0, k1 in flight.CAPTIONS]
         self.gl, self.gt = gl, gt
@@ -274,7 +274,7 @@ class Overlay:
         fm = font("DMMono-Medium", 24 * S)
         fi = font("LibreBaskerville-Italic", 19 * S)
         eye, aim, fov = self.path.eye[i], self.path.aim[i], float(self.path.fov[i])
-        for name, sub, p, t0, t1 in self.labels:
+        for name, sub, p, t0, t1, lift in self.labels:
             a = ease((t - t0) / 1.0) * (1 - ease((t - t1) / 1.0))
             if a <= 0:
                 continue
@@ -286,7 +286,7 @@ class Overlay:
                 continue
             al = int(255 * a)
             X, Y = px[0], py[0]
-            stem = 46 * S
+            stem = 46 * S * lift
             d.line([(X, Y), (X, Y - stem)], fill=(255, 255, 255, int(al * 0.85)), width=max(1, int(2 * S)))
             d.ellipse([X - 4 * S, Y - 4 * S, X + 4 * S, Y + 4 * S], fill=(255, 255, 255, al))
             top = Y - stem - 6 * S
@@ -296,11 +296,10 @@ class Overlay:
                 top -= 30 * S
             d.text((X, top), name.upper(), font=fm, fill=(255, 255, 255, al), anchor="ms",
                    stroke_width=max(1, int(3 * S)), stroke_fill=(10, 24, 40, int(al * 0.8)))
-        # captions, lower left
-        for text, t0, t1 in self.captions:
-            ca = ease((t - t0) / 1.0) * (1 - ease((t - t1) / 1.0))
-            if ca <= 0:
-                continue
+        # captions, lower left: only the strongest one at a time, so two never overlap
+        cap = [(ease((t - t0) / 1.0) * (1 - ease((t - t1) / 1.0)), text) for text, t0, t1 in self.captions]
+        cap = [max(cap)] if cap and max(cap)[0] > 0 else []
+        for ca, text in cap:
             al = int(255 * ca)
             x0, y0 = 80 * S, h - 120 * S
             d.line([(x0, y0 - 18 * S), (x0 + 120 * S, y0 - 18 * S)], fill=GOLD + (al,), width=max(2, int(3 * S)))
@@ -345,7 +344,7 @@ def render(frames, path, dem, w, h, lite, out_for):
     config.OUT.mkdir(parents=True, exist_ok=True)
     snap = config.OUT / "_frame.png"
     start = time.perf_counter()
-    viewer = open_viewer(config.OUT / "viewer.log", width=w, height=h, terrain_path=str(config.DEM),
+    viewer = open_viewer(config.OUT / "viewer.log", width=w, height=h, terrain_path=str(config.DEM_VIEW),
                          fov_deg=flight.FOV, title="Florida Straits")
     try:
         viewer.load_overlay("base", config.BASE_GRADED, extent=uv(config.LEFT, config.TOP, config.RIGHT, config.BOTTOM),
@@ -409,7 +408,7 @@ def main() -> int:
     if a.encode:
         config.OUT.mkdir(parents=True, exist_ok=True)
         return encode(Path(a.encode), Path(a.out) if a.out else config.VIDEO, n_frames)
-    for p in (config.DEM, config.BASE_GRADED):
+    for p in (config.DEM, config.DEM_VIEW, config.BASE_GRADED):
         if not p.exists():
             print(f"Missing {p.name}. Run fetch_data.py, then prep.py")
             return 1

@@ -134,6 +134,10 @@ def main() -> int:
         prof = src.profile
     with rasterio.open(config.DEM, "w", **prof) as dst:
         dst.write(z * config.EXAG, 1)
+    # The viewer measures heights from the terrain's lowest point; the camera maths assumes the same,
+    # so hand it a copy whose lowest point is 0 (the floor of the straits).
+    with rasterio.open(config.DEM_VIEW, "w", **prof) as dst:
+        dst.write(z * config.EXAG - float((z * config.EXAG).min()), 1)
     print(f"wrote {config.DEM.name} (x{config.EXAG:g}): deepest {z.min():,.0f} m, highest {z.max():,.0f} m")
     depth_grid = -z
     base = np.asarray(Image.open(config.BASE).convert("RGBA"))

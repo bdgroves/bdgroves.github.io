@@ -18,7 +18,8 @@ EXAG = 5.0                     # vertical exaggeration, baked into the DEM (the 
 BASE_RES = 100.0               # metres, the whole-map colour layer
 
 DEM_RAW = DATA / "etopo_raw.tif"        # metres, sea floor negative
-DEM = DATA / "straits_dem.tif"          # exaggerated, what the viewer and the flight use
+DEM = DATA / "straits_dem.tif"          # exaggerated, sea level at 0: the flight and the labels use it
+DEM_VIEW = DATA / "straits_dem_view.tif"  # the same, lifted so its lowest point is 0: what the viewer loads
 SST = DATA / "sst.npz"                  # satellite sea-surface temperature, a week's mean
 BASE = DATA / "base.png"                # Sentinel-2 at 100 m (gaps are transparent)
 BASE_GRADED = DATA / "base_graded.png"  # land, reefs, drained sea floor and the Gulf Stream
