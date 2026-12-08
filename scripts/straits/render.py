@@ -139,7 +139,11 @@ def sky_mask(img):
     cand = (lo >= 228) & (hi - lo <= 10) & smooth
     lab, _ = ndimage.label(cand)
     sky = np.isin(lab, np.unique(lab[0][lab[0] > 0]))
-    return ndimage.binary_dilation(ndimage.binary_closing(sky, iterations=2) | sky, iterations=1)
+    sky = ndimage.binary_dilation(ndimage.binary_closing(sky, iterations=2) | sky, iterations=1)
+    # specks of background where the far edge of the map is ragged: pale pixels just under the sky
+    near = ndimage.binary_dilation(sky, structure=np.ones((41, 3), bool))
+    pale = (lo >= 215) & (hi - lo <= 16)
+    return sky | ndimage.binary_dilation(pale & near, iterations=1)
 
 
 EARTH_R = 6371000.0
