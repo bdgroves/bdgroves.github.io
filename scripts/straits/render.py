@@ -90,7 +90,8 @@ def open_viewer(log_path, **kw):
         fv.subprocess.Popen = real_popen
 
 
-MIN_RADIUS = 6000.0     # the viewer's far plane scales with the orbit radius (about 10x)
+MIN_RADIUS = 6000.0
+MAX_RADIUS = 25000.0    # keep the orbit target this close on the line of sight (far plane ~250 km)     # the viewer's far plane scales with the orbit radius (about 10x)
 
 
 def camera(eye, aim, min_h, fov):
@@ -106,6 +107,10 @@ def camera(eye, aim, min_h, fov):
         a = e - off * (MIN_RADIUS / r)
         off = e - a
         r = MIN_RADIUS
+    elif r > MAX_RADIUS:                 # the viewer pulls a far-off camera in toward its target
+        a = e - off * (MAX_RADIUS / r)
+        off = e - a
+        r = MAX_RADIUS
     return {"cmd": "set_terrain_camera", "phi_deg": math.degrees(math.atan2(off[2], off[0])),
             "theta_deg": math.degrees(math.acos(np.clip(off[1] / r, -1, 1))), "radius": r,
             "fov_deg": float(fov), "target": [float(v) for v in a]}
