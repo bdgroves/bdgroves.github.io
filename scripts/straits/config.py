@@ -10,7 +10,7 @@ FONTS = ROOT / "fonts"
 
 CRS = "EPSG:32617"             # WGS 84 / UTM zone 17N, metres
 
-# Havana to Key West and the Matecumbes, the Marquesas and the Dry Tortugas: Harry Morgan's sea.
+# Havana to Key West and up the Keys to the Matecumbes: Harry Morgan's sea, with room around it.
 WEST, EAST = -83.15, -80.45
 SOUTH, NORTH = 22.90, 25.15
 DEM_RES = 200.0                # metres; ETOPO 2022 is 15 arc-seconds (~460 m)
@@ -28,7 +28,7 @@ BASE_GRADED = DATA / "base_graded.png"  # land, reefs, drained sea floor and the
 DETAILS = [
     ("keywest", -81.835, 24.535, -81.735, 24.590),
     ("havana", -82.420, 23.085, -82.170, 23.190),
-    ("marquesas", -82.260, 24.505, -82.045, 24.620),
+    ("womankey", -82.030, 24.495, -81.925, 24.555),
 ]
 
 # Winter and spring, the dry season, when Hemingway's Key West chapters are set.

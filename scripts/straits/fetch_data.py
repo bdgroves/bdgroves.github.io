@@ -100,6 +100,7 @@ def build_sst() -> None:
                 times = nc.variables["time"][:]
             if fill is not None:
                 sst[sst == fill] = np.nan
+            sst[(sst < -2) | (sst > 400)] = np.nan             # packed fill values (land, ice)
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
                 mean = np.nanmean(sst, axis=0)
@@ -116,9 +117,9 @@ def build_sst() -> None:
 
 def stac_search(dates) -> list[dict]:
     feats, token = [], None
-    for _ in range(10):
+    for _ in range(40):
         body = {"collections": ["sentinel-2-l2a"], "bbox": [config.WEST, config.SOUTH, config.EAST, config.NORTH],
-                "datetime": f"{dates[0]}T00:00:00Z/{dates[1]}T23:59:59Z", "limit": 500,
+                "datetime": f"{dates[0]}T00:00:00Z/{dates[1]}T23:59:59Z", "limit": 100,
                 "query": {"eo:cloud_cover": {"lt": config.MAX_CLOUD}}}
         if token:
             body["next"] = token
@@ -130,7 +131,7 @@ def stac_search(dates) -> list[dict]:
                 break
             except Exception as e:                             # noqa: BLE001
                 print(f"  search attempt {k + 1}: {e}")
-                time.sleep(4 * (k + 1))
+                time.sleep(10 * (k + 1))
         else:
             raise RuntimeError("Sentinel-2 search failed")
         feats += page["features"]
