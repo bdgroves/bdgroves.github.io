@@ -84,7 +84,7 @@ IMAGE_OVERRIDES = {
     "/blog/investment-club-blog.html": "/blog/img/investment-club-blog/og.jpg",
     "/blog/halloween-in-august.html": "/blog/img/halloween-in-august/og.jpg",
     "/blog/abacus-on-the-17th-floor.html": "/blog/img/abacus-on-the-17th-floor/og-2.jpg",
-    "/blog/cruise-economics-post.html": "/blog/img/cruise-economics-post/og.jpg",
+    "/blog/cruise-economics-post.html": "/blog/img/cruise-economics-post/og-2.jpg",
     "/blog/pixi-post.html": "/blog/img/pixi-post/og.jpg",
     "/blog/wherobots-post.html": "/blog/img/wherobots-post/og.jpg",
     # batch 3 heroes (Oct 21)
