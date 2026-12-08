@@ -13,11 +13,12 @@ CRS = "EPSG:32617"             # WGS 84 / UTM zone 17N, metres
 # Havana to Key West and up the Keys to the Matecumbes: Harry Morgan's sea, with room around it.
 WEST, EAST = -83.15, -80.45
 SOUTH, NORTH = 22.90, 25.15
-DEM_RES = 200.0                # metres; ETOPO 2022 is 15 arc-seconds (~460 m)
+DEM_RES = 50.0                 # metres. ETOPO 2022 is ~460 m, but the viewer drapes the colour at the
+                               # terrain grid's size, so a fine grid is what keeps the imagery sharp
 EXAG = 2.0                     # vertical exaggeration, baked into the DEM (the straits are ~1,800 m deep)
 BASE_RES = 100.0               # metres, the whole-map colour layer
 
-DEM_RAW = DATA / "etopo_raw.tif"        # metres, sea floor negative
+DEM_RAW = DATA / "etopo_raw_50m.tif"    # metres, sea floor negative
 DEM = DATA / "straits_dem.tif"          # exaggerated, sea level at 0: the flight and the labels use it
 DEM_VIEW = DATA / "straits_dem_view.tif"  # the same, lifted so its lowest point is 0: what the viewer loads
 SST = DATA / "sst.npz"                  # satellite sea-surface temperature, a week's mean
@@ -45,13 +46,13 @@ VIDEO = OUT / "straits_film.mp4"
 
 
 def grid(res: float = DEM_RES):
-    """(left, top, width px, height px) of a grid in CRS metres."""
+    """(left, top, width px, height px) of a grid in CRS metres. The map is a whole number of
+    200 m blocks, so the 50 m terrain and the 100 m colour layer share the same edges."""
     from rasterio.warp import transform_bounds
     l, b, r, t = transform_bounds("EPSG:4326", CRS, WEST, SOUTH, EAST, NORTH)
     left, top = round(l / 1000) * 1000, round(t / 1000) * 1000
-    w, h = int((r - left) // DEM_RES), int((top - b) // DEM_RES)
-    k = int(round(DEM_RES / res))
-    return left, top, w * k, h * k
+    w200, h200 = int((r - left) // 200), int((top - b) // 200)
+    return left, top, int(w200 * 200 / res), int(h200 * 200 / res)
 
 
 def bounds():
