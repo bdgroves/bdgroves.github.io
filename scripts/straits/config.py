@@ -14,7 +14,7 @@ CRS = "EPSG:32617"             # WGS 84 / UTM zone 17N, metres
 WEST, EAST = -83.15, -80.45
 SOUTH, NORTH = 22.90, 25.15
 DEM_RES = 200.0                # metres; ETOPO 2022 is 15 arc-seconds (~460 m)
-EXAG = 5.0                     # vertical exaggeration, baked into the DEM (the straits are ~1,800 m deep)
+EXAG = 2.0                     # vertical exaggeration, baked into the DEM (the straits are ~1,800 m deep)
 BASE_RES = 100.0               # metres, the whole-map colour layer
 
 DEM_RAW = DATA / "etopo_raw.tif"        # metres, sea floor negative
