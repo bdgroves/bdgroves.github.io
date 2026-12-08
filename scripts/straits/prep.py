@@ -32,7 +32,8 @@ DEPTH_COLS = np.array([[0.42, 0.80, 0.76], [0.24, 0.66, 0.70], [0.13, 0.48, 0.62
                        [0.07, 0.22, 0.42], [0.05, 0.14, 0.33], [0.04, 0.09, 0.25], [0.03, 0.06, 0.19]],
                       dtype=np.float32)
 AMBER = np.array([1.00, 0.56, 0.22], dtype=np.float32)
-IMAGE_DEPTH = (12.0, 35.0)       # real imagery to 12 m deep, faded out by 35 m
+IMAGE_DEPTH = (6.0, 16.0)        # real imagery to 6 m deep (the flats), faded out by 16 m
+WATER_UNIFY = 0.35               # shallow-water imagery leans this far toward the painted floor (hides scene seams)
 CONTOUR_M = 200.0
 
 
@@ -78,7 +79,7 @@ def sst_warmth(left, top, res, h, w):
     full = ndimage.zoom(coarse, (h / coarse.shape[0], w / coarse.shape[1]), order=1)[:h, :w]
     sea = sst[np.isfinite(sst)]
     if not _RANGE:                                          # one scale for the base and the patches
-        _RANGE['r'] = (np.percentile(sea, 25), np.percentile(sea, 98))
+        _RANGE['r'] = (np.percentile(sea, 30), np.percentile(sea, 97))
     lo_t, hi_t = _RANGE['r']
     print(f"  SST {np.nanmin(sea):.1f}-{np.nanmax(sea):.1f} C; Gulf Stream tint from {lo_t:.1f} to {hi_t:.1f} C")
     warm = np.clip((full - lo_t) / max(hi_t - lo_t, 0.1), 0, 1)
@@ -98,9 +99,9 @@ def colour(rgba: np.ndarray, depth: np.ndarray, warm, res: float) -> np.ndarray:
     gy, gx = np.gradient(ndimage.gaussian_filter(-depth, 3000.0 / res / 3), res)
     shade = np.clip(1.0 + 6.0 * (gx * -0.7 + gy * 0.7), 0.75, 1.2)[..., None]
     floor = floor * shade
-    if warm is not None:
-        wgt = (np.clip((depth - 40.0) / 160.0, 0, 1) * warm ** 1.7 * 0.62)[..., None]
-        floor = floor * (1 - wgt) + AMBER * (0.55 + 0.45 * floor.mean(-1, keepdims=True)) * wgt
+    if warm is not None:                                    # a glow, not a stain: screen-blend amber
+        wgt = (np.clip((depth - 40.0) / 160.0, 0, 1) * warm ** 1.5 * 0.42)[..., None]
+        floor = 1 - (1 - floor) * (1 - AMBER * wgt)
     # contours every CONTOUR_M of depth on the open floor
     band = np.floor(depth / CONTOUR_M)
     edge = (band != ndimage.grey_erosion(band, size=3)) & (depth > CONTOUR_M * 0.5)
@@ -109,7 +110,11 @@ def colour(rgba: np.ndarray, depth: np.ndarray, warm, res: float) -> np.ndarray:
     a, b = IMAGE_DEPTH
     k = (1 - np.clip((depth - a) / (b - a), 0, 1))
     k = (k * k * (3 - 2 * k) * have)[..., None]
-    out = np.where(land[..., None], np.where(have[..., None], rgb, LAND_FALLBACK), floor * (1 - k) + rgb * k)
+    # away from land the shallow-water imagery leans further to the painted floor (scene seams, glint)
+    dist_km = ndimage.distance_transform_edt(~land) * res / 1000.0
+    unify = np.clip(WATER_UNIFY + (dist_km - 1.0) / 3.0 * 0.5, WATER_UNIFY, 0.85)[..., None]
+    water_img = rgb * (1 - unify) + floor * unify
+    out = np.where(land[..., None], np.where(have[..., None], rgb, LAND_FALLBACK), floor * (1 - k) + water_img * k)
     return np.clip(out, 0, 1)
 
 
