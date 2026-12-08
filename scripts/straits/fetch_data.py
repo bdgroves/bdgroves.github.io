@@ -1,8 +1,8 @@
 """Step 1: download the data for the Florida Straits film into data/.
 
-  etopo_raw.tif   NOAA ETOPO 2022 (15 arc-seconds), land and sea floor in one surface. Out in the
-                  straits the depths come from ship soundings filled in with depths worked out from
-                  satellite altimetry (sea-surface height follows the pull of the sea floor).
+  etopo_raw.tif   NOAA ETOPO 2022 (15 arc-seconds), land and sea floor in one surface, stitched from
+                  GEBCO, multibeam surveys and regional models; shallow water partly mapped from
+                  Landsat imagery (Shallow Bathymetry Everywhere).
   sst.npz         NASA JPL MUR sea-surface temperature, the mean of the last seven days: the warm
                   ribbon of the Gulf Stream (the Florida Current) running through the straits.
   base.png        Sentinel-2 true colour at 100 m over the whole map: a median of the clearest dry-
