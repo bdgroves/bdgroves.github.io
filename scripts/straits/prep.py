@@ -150,8 +150,15 @@ def main() -> int:
         if not p.exists():
             continue
         l, t, r, bt = config.detail_box(*b)
-        img = np.asarray(Image.open(p).convert("RGBA"))
+        img = np.asarray(Image.open(p).convert("RGBA")).copy()
         hh, ww = img.shape[:2]
+        # the cloud mask's erosion leaves a few unclear pixels at the patch's own edge; fill every
+        # gap from the nearest clear pixel so the patch has no light rim where it meets the base
+        gap = img[..., 3] < 128
+        if gap.any() and not gap.all():
+            idx = ndimage.distance_transform_edt(gap, return_distances=False, return_indices=True)
+            img = img[idx[0], idx[1]]
+            img[..., 3] = 255
         d = sample_grid(depth_grid, l, t, 10.0, hh, ww)
         wm = sst_warmth(l, t, 10.0, hh, ww) if warm is not None else None
         save(colour(img, d, wm, 10.0), config.graded(p))
