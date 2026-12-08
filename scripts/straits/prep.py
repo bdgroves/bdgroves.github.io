@@ -1,0 +1,153 @@
+"""Step 2: build what the viewer draws.
+
+  straits_dem.tif        ETOPO 2022 with the sea drained away and the relief exaggerated x5, so the
+                         channel between the Florida Keys and Cuba shows as the trench it is.
+  base_graded.png        the colour laid over it at 100 m:
+                           land, reefs and shallows   Sentinel-2 true colour, a little richer
+                           the drained sea floor      blue, deeper with depth, with faint 200 m contours
+                           the Gulf Stream            where the satellite sea surface is warmest, the
+                                                      floor under it glows amber: the warm river that
+                                                      runs east through the straits
+  detail_*_graded.png    the 10 m patches, graded the same way so their edges disappear
+
+    python prep.py
+"""
+from __future__ import annotations
+
+import sys
+
+import numpy as np
+import rasterio
+from PIL import Image
+from rasterio.warp import transform
+from scipy import ndimage
+
+import config
+
+SATURATION = 1.12
+LAND_FALLBACK = np.array([0.30, 0.37, 0.22], dtype=np.float32)
+# depth (m, positive down) -> colour of the drained floor
+DEPTH_STOPS = np.array([0, 8, 25, 80, 250, 700, 1400, 2200], dtype=np.float32)
+DEPTH_COLS = np.array([[0.42, 0.80, 0.76], [0.24, 0.66, 0.70], [0.13, 0.48, 0.62], [0.09, 0.33, 0.52],
+                       [0.07, 0.22, 0.42], [0.05, 0.14, 0.33], [0.04, 0.09, 0.25], [0.03, 0.06, 0.19]],
+                      dtype=np.float32)
+AMBER = np.array([1.00, 0.56, 0.22], dtype=np.float32)
+IMAGE_DEPTH = (12.0, 35.0)       # real imagery to 12 m deep, faded out by 35 m
+CONTOUR_M = 200.0
+
+
+def floor_colour(depth: np.ndarray) -> np.ndarray:
+    d = np.clip(depth, 0, DEPTH_STOPS[-1])
+    return np.stack([np.interp(d, DEPTH_STOPS, DEPTH_COLS[:, c]) for c in range(3)], -1).astype(np.float32)
+
+
+def sample_grid(grid: np.ndarray, left: float, top: float, res: float, h: int, w: int, order: int = 1) -> np.ndarray:
+    """Sample a DEM-grid array at every pixel of another grid (same CRS)."""
+    rows = (config.TOP - (top - (np.arange(h) + 0.5) * res)) / config.DEM_RES - 0.5
+    cols = (left + (np.arange(w) + 0.5) * res - config.LEFT) / config.DEM_RES - 0.5
+    out = np.empty((h, w), dtype=np.float32)
+    for r0 in range(0, h, 512):
+        RR, CC = np.meshgrid(rows[r0:r0 + 512], cols, indexing="ij")
+        out[r0:r0 + 512] = ndimage.map_coordinates(grid, [RR, CC], order=order, mode="nearest")
+    return out
+
+
+_RANGE = {}
+
+
+def sst_warmth(left, top, res, h, w):
+    """0..1 warmth of the satellite sea surface at each pixel (None without SST)."""
+    if not config.SST.exists():
+        return None
+    z = np.load(config.SST)
+    sst, lat, lon = z["sst"], z["lat"], z["lon"]
+    step = 16
+    ys = top - (np.arange(0, h, step) + 0.5) * res
+    xs = left + (np.arange(0, w, step) + 0.5) * res
+    XX, YY = np.meshgrid(xs, ys)
+    lo, la = transform(config.CRS, "EPSG:4326", XX.ravel().tolist(), YY.ravel().tolist())
+    lo, la = np.array(lo).reshape(XX.shape), np.array(la).reshape(XX.shape)
+    fi = (la - lat[0]) / (lat[1] - lat[0])
+    fj = (lo - lon[0]) / (lon[1] - lon[0])
+    filled = sst.copy()
+    bad = ~np.isfinite(filled)
+    if bad.any():                                           # land in the SST grid: nearest sea value
+        idx = ndimage.distance_transform_edt(bad, return_distances=False, return_indices=True)
+        filled = filled[idx[0], idx[1]]
+    coarse = ndimage.map_coordinates(filled, [fi, fj], order=1, mode="nearest")
+    full = ndimage.zoom(coarse, (h / coarse.shape[0], w / coarse.shape[1]), order=1)[:h, :w]
+    sea = sst[np.isfinite(sst)]
+    if not _RANGE:                                          # one scale for the base and the patches
+        _RANGE['r'] = (np.percentile(sea, 25), np.percentile(sea, 98))
+    lo_t, hi_t = _RANGE['r']
+    print(f"  SST {np.nanmin(sea):.1f}-{np.nanmax(sea):.1f} C; Gulf Stream tint from {lo_t:.1f} to {hi_t:.1f} C")
+    warm = np.clip((full - lo_t) / max(hi_t - lo_t, 0.1), 0, 1)
+    return ndimage.gaussian_filter(warm, 2.0)
+
+
+def colour(rgba: np.ndarray, depth: np.ndarray, warm, res: float) -> np.ndarray:
+    """Land and shallows from the imagery, deeper water as drained floor, the Gulf Stream as amber."""
+    rgb = rgba[..., :3].astype(np.float32) / 255.0
+    have = (rgba[..., 3] > 127) if rgba.shape[-1] == 4 else np.ones(depth.shape, bool)
+    lum = (rgb @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32))[..., None]
+    rgb = np.clip(lum + (rgb - lum) * SATURATION, 0, 1)
+    rgb += 0.08 * (rgb - 0.5) * (1.0 - np.abs(2.0 * rgb - 1.0))
+    land = depth <= 0
+    floor = floor_colour(depth)
+    # gentle relief shading on the floor so the channel walls read even from straight above
+    gy, gx = np.gradient(ndimage.gaussian_filter(-depth, 3000.0 / res / 3), res)
+    shade = np.clip(1.0 + 6.0 * (gx * -0.7 + gy * 0.7), 0.75, 1.2)[..., None]
+    floor = floor * shade
+    if warm is not None:
+        wgt = (np.clip((depth - 40.0) / 160.0, 0, 1) * warm ** 1.7 * 0.62)[..., None]
+        floor = floor * (1 - wgt) + AMBER * (0.55 + 0.45 * floor.mean(-1, keepdims=True)) * wgt
+    # contours every CONTOUR_M of depth on the open floor
+    band = np.floor(depth / CONTOUR_M)
+    edge = (band != ndimage.grey_erosion(band, size=3)) & (depth > CONTOUR_M * 0.5)
+    edge = ndimage.gaussian_filter(edge.astype(np.float32), max(0.6, 50.0 / res))[..., None]
+    floor = floor * (1 - 0.35 * np.clip(edge * 2, 0, 1)) + np.array([0.75, 0.86, 0.95]) * 0.35 * np.clip(edge * 2, 0, 1)
+    a, b = IMAGE_DEPTH
+    k = (1 - np.clip((depth - a) / (b - a), 0, 1))
+    k = (k * k * (3 - 2 * k) * have)[..., None]
+    out = np.where(land[..., None], np.where(have[..., None], rgb, LAND_FALLBACK), floor * (1 - k) + rgb * k)
+    return np.clip(out, 0, 1)
+
+
+def save(arr, path):
+    Image.fromarray((arr * 255 + 0.5).astype(np.uint8)).save(path)
+    print(f"wrote {path.name}")
+
+
+def main() -> int:
+    missing = [p.name for p in [config.DEM_RAW, config.BASE] if not p.exists()]
+    if missing:
+        print("Missing", ", ".join(missing), "- run: python fetch_data.py")
+        return 1
+    Image.MAX_IMAGE_PIXELS = None
+    with rasterio.open(config.DEM_RAW) as src:
+        z = src.read(1).astype(np.float32)
+        prof = src.profile
+    with rasterio.open(config.DEM, "w", **prof) as dst:
+        dst.write(z * config.EXAG, 1)
+    print(f"wrote {config.DEM.name} (x{config.EXAG:g}): deepest {z.min():,.0f} m, highest {z.max():,.0f} m")
+    depth_grid = -z
+    base = np.asarray(Image.open(config.BASE).convert("RGBA"))
+    h, w = base.shape[:2]
+    depth = sample_grid(depth_grid, config.LEFT, config.TOP, config.BASE_RES, h, w)
+    warm = sst_warmth(config.LEFT, config.TOP, config.BASE_RES, h, w)
+    save(colour(base, depth, warm, config.BASE_RES), config.BASE_GRADED)
+    for name, *b in config.DETAILS:
+        p = config.detail_path(name)
+        if not p.exists():
+            continue
+        l, t, r, bt = config.detail_box(*b)
+        img = np.asarray(Image.open(p).convert("RGBA"))
+        hh, ww = img.shape[:2]
+        d = sample_grid(depth_grid, l, t, 10.0, hh, ww)
+        wm = sst_warmth(l, t, 10.0, hh, ww) if warm is not None else None
+        save(colour(img, d, wm, 10.0), config.graded(p))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,45 @@
+name: Straits data
+
+# Florida Straits film (To Have and Have Not), steps 1 and 2: ETOPO 2022, MUR SST, Sentinel-2,
+# graded, plus the flight map. Everything goes to the straits-data branch (the site is untouched).
+# Files already on the branch are kept, so a rerun only redoes prep and the flight.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    defaults: {run: {working-directory: scripts/straits}}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q rasterio numpy scipy pillow shapely
+      - name: Reuse downloads already on the straits-data branch
+        run: |
+          mkdir -p data
+          if git fetch -q --depth 1 origin straits-data; then
+            git archive FETCH_HEAD | tar -x -C data
+            rm -f data/*_graded.png data/straits_dem.tif data/preview_*.jpg
+          fi
+      - run: python fetch_data.py 2>&1 | tee fetch.log
+      - run: python prep.py
+      - run: python flight.py | tee flight.log
+      - name: Push to the straits-data branch
+        env: {GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}
+        run: |
+          cp fetch.log flight.log out/flight_map.png data/
+          python3 -c "
+          from PIL import Image; from pathlib import Path
+          Image.MAX_IMAGE_PIXELS = None
+          for p in sorted(Path('data').glob('*_graded.png')) + [Path('data/base.png')]:
+              im = Image.open(p); im.thumbnail((1600, 1600)); im.convert('RGB').save(Path('data') / ('preview_' + p.stem + '.jpg'), quality=85)
+          "
+          cd data && git init -q -b straits-data
+          git config user.name "straits bot"; git config user.email "actions@github.com"
+          git add -A && git commit -q -m "straits data (run ${GITHUB_RUN_ID})"
+          git push -f -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" straits-data
