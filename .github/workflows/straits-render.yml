@@ -1,0 +1,130 @@
+name: Straits render
+
+# Florida Straits film (To Have and Have Not) with forge3d on GitHub's CPUs (Mesa's software Vulkan
+# under a virtual display), from the straits-data branch.
+#   mode stills : frames at the listed seconds -> the straits-stills branch
+#   mode film   : the whole film in parallel pieces; a 1080p and a 720p MP4 and a poster go to
+#                 the straits-video branch
+# If pieces fail, run again with that run's ID as reuse_run.
+on:
+  workflow_dispatch:
+    inputs:
+      mode: {description: "stills or film", default: "stills"}
+      seconds: {description: "Seconds for stills", default: "3,9,16,26,34,46,58,66,74,84,95,108,119"}
+      chunks: {description: "Parallel jobs (film)", default: "40"}
+      size: {description: "Frame size", default: "1920x1080"}
+      reuse_run: {description: "Run ID whose frames to keep (film)", default: ""}
+
+permissions:
+  contents: write
+  actions: read
+
+env:
+  PIP: "forge3d==1.42.0 rasterio numpy scipy pillow"
+  APT: mesa-vulkan-drivers libvulkan1 xvfb libx11-xcb1 libxkbcommon-x11-0 libxkbcommon0 libxcursor1 libxi6 libxrandr2 libxcb-xkb1 libxcb-randr0 libxcb-shape0 libxcb-xfixes0 libwayland-client0 libegl1 fonts-dejavu-core
+
+jobs:
+  stills:
+    if: ${{ inputs.mode == 'stills' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v5
+      - run: git fetch -q --depth 1 origin straits-data && mkdir -p scripts/straits/data && git archive FETCH_HEAD | tar -x -C scripts/straits/data
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq $APT >/dev/null
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q $PIP
+      - name: Stills
+        env: {XDG_RUNTIME_DIR: /tmp}
+        run: |
+          set -o pipefail
+          xvfb-run -a -s "-screen 0 1920x1080x24" python scripts/straits/render.py --stills "${{ inputs.seconds }}" \
+            --size ${{ inputs.size }} --lite 2>&1 | tee render.log
+      - name: Push to the straits-stills branch
+        if: always()
+        env: {GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}
+        run: |
+          mkdir -p /tmp/s && cd /tmp/s && git init -q -b straits-stills
+          python3 -c "
+          from PIL import Image; from pathlib import Path
+          for p in sorted(Path('$GITHUB_WORKSPACE/scripts/straits/out/stills').glob('*.png')):
+              Image.open(p).convert('RGB').save(p.with_suffix('.jpg').name, quality=90)
+          " || true
+          cp "$GITHUB_WORKSPACE/render.log" "$GITHUB_WORKSPACE/scripts/straits/out/viewer.log" . 2>/dev/null || true
+          git config user.name "straits bot"; git config user.email "actions@github.com"
+          git add -A && git commit -q -m "straits stills (run ${GITHUB_RUN_ID})"
+          git push -f -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" straits-stills
+
+  plan:
+    if: ${{ inputs.mode == 'film' }}
+    runs-on: ubuntu-latest
+    outputs: {chunks: "${{ steps.c.outputs.list }}"}
+    steps:
+      - id: c
+        run: echo "list=$(python3 -c "print(list(range(int('${{ inputs.chunks }}'))))")" >> "$GITHUB_OUTPUT"
+
+  frames:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix: {chunk: "${{ fromJSON(needs.plan.outputs.chunks) }}"}
+    steps:
+      - uses: actions/checkout@v5
+      - run: git fetch -q --depth 1 origin straits-data && mkdir -p scripts/straits/data && git archive FETCH_HEAD | tar -x -C scripts/straits/data
+      - name: Frames from an earlier run
+        if: ${{ inputs.reuse_run != '' }}
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with: {name: "straits-frames-${{ matrix.chunk }}", path: scripts/straits/out/frames, run-id: "${{ inputs.reuse_run }}", github-token: "${{ secrets.GITHUB_TOKEN }}"}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq $APT >/dev/null
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q $PIP
+      - name: Render this piece
+        env: {XDG_RUNTIME_DIR: /tmp}
+        run: |
+          set -o pipefail
+          for attempt in 1 2 3; do
+            xvfb-run -a -s "-screen 0 1920x1080x24" python scripts/straits/render.py --size ${{ inputs.size }} --lite \
+              --frames-dir scripts/straits/out/frames --chunk ${{ matrix.chunk }} --chunks ${{ inputs.chunks }} 2>&1 | tee -a render.log && exit 0
+            sleep $((attempt * 30))
+          done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "straits-frames-${{ matrix.chunk }}", path: scripts/straits/out/frames/frame_*.jpg, retention-days: 7, compression-level: 0}
+
+  video:
+    needs: frames
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - run: git fetch -q --depth 1 origin straits-data && mkdir -p scripts/straits/data && git archive FETCH_HEAD | tar -x -C scripts/straits/data
+      - uses: actions/download-artifact@v4
+        with: {pattern: "straits-frames-*", path: scripts/straits/out/frames, merge-multiple: true}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q numpy pillow scipy rasterio && pip install -q --no-deps forge3d==1.42.0
+      - run: python scripts/straits/render.py --encode scripts/straits/out/frames --out scripts/straits/out/straits_film.mp4
+      - name: Web copies and poster
+        run: |
+          cd scripts/straits/out
+          f=straits_film.mp4
+          ffmpeg -y -loglevel error -i $f -c:v libx264 -preset slow -crf 24 -pix_fmt yuv420p -movflags +faststart -an straits-film-1080.mp4
+          ffmpeg -y -loglevel error -i $f -vf scale=1280:720 -c:v libx264 -preset slow -crf 25 -pix_fmt yuv420p -movflags +faststart -an straits-film.mp4
+          ffmpeg -y -loglevel error -ss 46 -i $f -frames:v 1 -q:v 3 straits-film-poster.jpg
+          for s in 3 9 16 26 34 46 58 66 74 84 95 108 119; do ffmpeg -y -loglevel error -ss $s -i $f -frames:v 1 -q:v 3 frame-$s.jpg; done
+          ls -la
+      - name: Push to the straits-video branch
+        env: {GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}
+        run: |
+          mkdir -p /tmp/v && cd /tmp/v && git init -q -b straits-video
+          cp "$GITHUB_WORKSPACE"/scripts/straits/out/straits-film*.mp4 "$GITHUB_WORKSPACE"/scripts/straits/out/*.jpg .
+          git config user.name "straits bot"; git config user.email "actions@github.com"
+          git add -A && git commit -q -m "straits video (run ${GITHUB_RUN_ID})"
+          git push -f -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" straits-video
