@@ -23,8 +23,8 @@ import config
 
 LANDMARK = (24.5550, -81.8000, 0)            # Key West, for the map
 
-# Altitudes are in the film's exaggerated metres (x5): sea level stays 0, the drained floor of the
-# straits sits near -9,000.
+# Altitudes are in the film's exaggerated metres (x2): sea level stays 0, the drained floor of the
+# straits sits near -3,600.
 # (eye (lat, lon, alt), aim (lat, lon, alt), speed through this point m/s, lens fov deg, note)
 KEYS = [
     # 1. Havana: over the old city at the harbour mouth, the Morro across the channel.
@@ -33,17 +33,16 @@ KEYS = [
     # 2. Out of the harbour and east along the coast toward Cojimar and Bacuranao.
     ((23.1750, -82.3300, 1800), (23.1600, -82.2200, 0), 1500, 46, "east along the coast"),
     # 3. Down into the drained straits: the channel the Gulf Stream runs through.
-    ((23.4500, -82.1500, 2500), (24.0000, -81.8500, -9000), 4000, 50, "into the straits"),
-    ((23.9000, -81.9000, -3500), (24.4500, -81.8200, 0), 4000, 50, "across the Gulf Stream"),
+    ((23.4500, -82.1500, 2500), (24.0000, -81.8500, -3600), 4000, 50, "into the straits"),
+    ((23.9000, -81.9000, -1500), (24.4500, -81.8200, 0), 4000, 50, "across the Gulf Stream"),
     # 4. Up the reef wall at Sand Key and in over Key West.
     ((24.3800, -81.8800, 900), (24.5400, -81.8000, 0), 1700, 46, "Sand Key, the reef"),
-    ((24.5150, -81.8200, 800), (24.5570, -81.8020, 0), 850, 44, "Key West"),
-    ((24.5700, -81.8300, 900), (24.5400, -81.9500, 0), 1200, 44, "the waterfront"),
+    ((24.5300, -81.8170, 1900), (24.5570, -81.8030, 0), 850, 44, "Key West"),
     # 5. West over the flats to Woman Key, where Harry hides in the mangroves in Part Two.
     ((24.5450, -81.9000, 1300), (24.5243, -81.9737, 0), 1700, 44, "Woman Key"),
     # 6. Up and back: the whole sea, Havana to the Matecumbes.
-    ((25.1000, -82.4000, 42000), (23.8500, -81.7000, -6000), 5200, 42, "the whole sea"),
-    ((25.1500, -82.4500, 46000), (23.8000, -81.6800, -6000), 0, 40, "hold"),
+    ((25.1000, -82.4000, 42000), (23.8500, -81.7000, -2500), 5200, 42, "the whole sea"),
+    ((25.1500, -82.4500, 46000), (23.8000, -81.6800, -2500), 0, 40, "hold"),
 ]
 # Place names that fade in while the camera is near:
 # (name, second line, lat, lon, from key, to key)
@@ -55,25 +54,25 @@ LABELS = [
     ("Bacuranao", "Mr. Sing's twelve men", 23.1530, -82.2280, 2, 3),
     # Part Two: the liquor run
     ("Sand Key light", "Parts Two and Three", 24.4539, -81.8775, 4, 6),
-    ("Garrison Bight", "Harry runs for harbour", 24.5680, -81.7920, 5, 8, 1.8),
-    ("Woman Key", "Harry hides in the mangroves", 24.5243, -81.9737, 7, 9),
+    ("Garrison Bight", "Harry runs for harbour", 24.5680, -81.7920, 6, 7, 1.8),
+    ("Woman Key", "Harry hides in the mangroves", 24.5243, -81.9737, 6, 8),
     # Part Three: Key West
-    ("Freddy's", "Sloppy Joe's, 428 Greene St", 24.5592, -81.8054, 5, 7),
-    ("The bank", "Front & Duval", 24.5602, -81.8063, 6, 8, 2.6),
-    ("Navy Yard", "the Queen Conch towed in", 24.5525, -81.8090, 5, 8, 0.8),
-    ("Hemingway House", "907 Whitehead St", 24.5512, -81.8006, 5, 8, 1.6),
+    ("Freddy's", "Sloppy Joe's, 428 Greene St", 24.5592, -81.8054, 6, 7),
+    ("The bank", "Front & Duval", 24.5602, -81.8063, 6, 7, 2.6),
+    ("Navy Yard", "the Queen Conch towed in", 24.5525, -81.8090, 6, 7, 0.8),
+    ("Hemingway House", "907 Whitehead St", 24.5512, -81.8006, 6, 7, 1.6),
     # the whole sea
-    ("Havana", "", 23.1380, -82.3600, 9, 10),
-    ("Key West", "", 24.5550, -81.7900, 9, 10),
-    ("Lower Matecumbe", "the veterans' camps, 1935", 24.8540, -80.7340, 9, 10),
+    ("Havana", "", 23.1380, -82.3600, 8, 9),
+    ("Key West", "", 24.5550, -81.7900, 8, 9),
+    ("Lower Matecumbe", "the veterans' camps, 1935", 24.8540, -80.7340, 8, 9),
 ]
 # Captions in the lower left: (text, from key, to key); the first line is the headline.
 CAPTIONS = [
     ("PART ONE  \u00b7  SPRING\nHavana, the caf\u00e9, and the night run from Bacuranao", 1, 3),
     ("THE GULF STREAM\nthe warmest water, from NASA\u2019s satellite sea temperatures", 3, 5),
     ("PART TWO  \u00b7  FALL\nthe liquor run: Sand Key light, Woman Key, Garrison Bight", 5, 6),
-    ("PART THREE  \u00b7  WINTER\nFreddy\u2019s bar, the bank, the yachts and the vets", 6, 8),
-    ("THE STRAITS\nHavana to Key West is about 100 miles of open water", 9, 10),
+    ("PART THREE  \u00b7  WINTER\nFreddy\u2019s bar, the bank, the yachts and the vets", 6, 7),
+    ("THE STRAITS\nHavana to Key West is about 100 miles of open water", 8, 9),
 ]
 HOLD_S = 4.0
 FPS = 30
