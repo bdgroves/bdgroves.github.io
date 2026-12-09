@@ -315,12 +315,8 @@ def naip(name) -> None:
     for attempt in range(6):
         try:
             token = json.loads(get(f"{PC}/sas/v1/token/naip", 120))["token"]
-            body = {"collections": ["naip"], "bbox": [west, south, east, north], "limit": 200,
-                    "datetime": "2018-01-01T00:00:00Z/2026-12-31T23:59:59Z"}
-            req = urllib.request.Request(f"{PC}/stac/v1/search", data=json.dumps(body).encode(),
-                                         headers={"Content-Type": "application/json"})
-            with urllib.request.urlopen(req, timeout=120) as r:
-                items = json.load(r)["features"]
+            q = f"collections=naip&bbox={west},{south},{east},{north}&limit=100"
+            items = json.loads(get(f"{PC}/stac/v1/search?{q}", 180))["features"]
             break
         except Exception as e:                                 # noqa: BLE001
             print(f"NAIP search attempt {attempt + 1} failed: {e}", flush=True)

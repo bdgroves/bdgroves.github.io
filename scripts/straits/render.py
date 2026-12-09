@@ -199,8 +199,22 @@ def blend_scene(big: np.ndarray, close: np.ndarray, wgt: float) -> np.ndarray:
     """A close-up render over the big one: wherever the close-up shows its background (past the
     edge of its small terrain) the big render shows through."""
     c = close.astype(np.int16)
-    bg = ((c[..., 0] - c[..., 1] > 90) & (c[..., 2] - c[..., 1] > 90)) | sky_mask(c)
-    bg = ndimage.binary_dilation(bg, iterations=2)
+    lo, hi = c.min(axis=2), c.max(axis=2)
+    lum = c.mean(axis=2).astype(np.float32)
+    smooth = np.abs(lum - ndimage.uniform_filter(lum, 5)) < 2.0
+    # the viewer's plain background, wherever it shows: big smooth patches of pale grey, whether at
+    # the top of the frame or under the camera where the small terrain hasn't begun yet
+    cand = (lo >= 185) & (hi - lo <= 16) & smooth
+    lab, n = ndimage.label(cand)
+    keep = np.zeros(n + 1, bool)
+    if n:
+        size = np.bincount(lab.ravel(), minlength=n + 1)
+        keep = size > 0.004 * lab.size
+        keep[np.unique(lab[0][lab[0] > 0])] = True
+        keep[0] = False
+    bg = keep[lab] | ((c[..., 0] - c[..., 1] > 90) & (c[..., 2] - c[..., 1] > 90)) | sky_mask(c)
+    bg = ndimage.binary_closing(bg, iterations=2) | bg
+    bg = ndimage.binary_dilation(bg, iterations=3)
     soft = ndimage.gaussian_filter(bg.astype(np.float32), 1.0)[..., None]
     comp = close.astype(np.float32) * (1 - soft) + big.astype(np.float32) * soft
     out = big.astype(np.float32) * (1 - wgt) + comp * wgt
