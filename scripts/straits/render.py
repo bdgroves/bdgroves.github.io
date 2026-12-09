@@ -268,7 +268,16 @@ class Overlay:
     def __init__(self, path, dem):
         self.path = path
         self.dem = dem
-        kt = path.key_t
+        kts = np.asarray(path.key_t)
+        n_k = len(kts)
+
+        class _KT:                       # key times by (possibly fractional) keyframe number
+            def __getitem__(self, k):
+                return float(np.interp(k, np.arange(n_k), kts))
+
+            def __len__(self):
+                return n_k
+        kt = _KT()
         self.labels = []
         gl, gt, _, _ = config.grid()
         for name, sub, lat, lon, k0, k1, *rest in flight.LABELS:
