@@ -33,15 +33,16 @@ ZENITH = np.array([0.16, 0.34, 0.62])        # deep Caribbean blue overhead...
 HORIZON = np.array([1.00, 0.80, 0.60])       # ...to a warm, peachy horizon
 WARM = np.array([0.07, 0.025, -0.05])
 COOL = np.array([-0.05, 0.0, 0.06])
-CONTRAST = 1.08
-HAZE_MAX = 0.20
-SATURATE = 1.22
+CONTRAST = 1.16
+HAZE_MAX = 0.11
+SATURATE = 1.26
 PBR = {"enabled": True, "exposure": 0.92, "msaa": 8, "shadow_technique": "none",
        "height_ao": {"enabled": True, "strength": 0.7, "max_distance": 6000.0},
        "sun_visibility": {"enabled": True, "mode": "soft", "max_distance": 60000.0}}
 LITE = {"msaa": 4}
 SUN_INTENSITY = 0.45
-TERRAIN = {"zscale": 1.0, "ambient": 0.5}
+TERRAIN = {"zscale": 1.0, "ambient": 0.44}
+MAGENTA = [1.0, 0.0, 1.0]     # the close-up viewers' background, so their edges are easy to find
 FPS = flight.FPS
 WHITE = (255, 255, 255)
 GOLD = (253, 196, 72)
@@ -194,9 +195,24 @@ def sea_to_horizon(x, sky, y_h):
     return x, sky & ~below
 
 
-def finish(png: Path, eye=None, aim=None, fov=None) -> np.ndarray:
+def blend_scene(big: np.ndarray, close: np.ndarray, wgt: float) -> np.ndarray:
+    """A close-up render over the big one: wherever the close-up shows its background (past the
+    edge of its small terrain) the big render shows through."""
+    c = close.astype(np.int16)
+    bg = ((c[..., 0] - c[..., 1] > 90) & (c[..., 2] - c[..., 1] > 90)) | sky_mask(c)
+    bg = ndimage.binary_dilation(bg, iterations=2)
+    soft = ndimage.gaussian_filter(bg.astype(np.float32), 1.0)[..., None]
+    comp = close.astype(np.float32) * (1 - soft) + big.astype(np.float32) * soft
+    out = big.astype(np.float32) * (1 - wgt) + comp * wgt
+    return np.clip(out + 0.5, 0, 255).astype(np.uint8)
+
+
+def finish(src, eye=None, aim=None, fov=None) -> np.ndarray:
     """Caribbean evening: painted sky, warm highlights and cool shadows, haze under the skyline."""
-    img = np.asarray(Image.open(png).convert("RGB")).astype(np.int16)
+    if isinstance(src, np.ndarray):
+        img = src.astype(np.int16)
+    else:
+        img = np.asarray(Image.open(src).convert("RGB")).astype(np.int16)
     sky = sky_mask(img)
     h = img.shape[0]
     x = img.astype(np.float64) / 255.0
@@ -333,7 +349,7 @@ class Overlay:
         ca = ease((t - (self.path.t[-1] - 3.0)) / 1.0)
         if ca > 0:
             al = int(255 * ca)
-            d.text((w - 40 * S, h - 36 * S), "NOAA ETOPO 2022 · NASA JPL MUR SST · Sentinel-2 · forge3d · brooksgroves.com",
+            d.text((w - 40 * S, h - 36 * S), "NOAA ETOPO 2022 & CUDEM lidar · Copernicus DEM · NASA JPL MUR SST · Sentinel-2 · USDA NAIP · forge3d · brooksgroves.com",
                    font=font("DMMono-Regular", 20 * S), fill=(255, 255, 255, al), anchor="rs",
                    stroke_width=max(1, int(2 * S)), stroke_fill=(10, 24, 40, int(al * 0.6)))
         return np.asarray(Image.alpha_composite(im, lay).convert("RGB"))
@@ -344,6 +360,39 @@ def uv(left, top, right, bottom):
     return ((left - config.LEFT) / W, (config.TOP - top) / H, (right - config.LEFT) / W, (config.TOP - bottom) / H)
 
 
+def setup(viewer, overlays, sun, pbr, first_cam, background=None):
+    for k, (name, png, ext) in enumerate(overlays):
+        viewer.load_overlay(name, png, extent=ext, z_order=k, preserve_colors=False)
+    viewer.send_ipc({"cmd": "set_terrain_sun", "azimuth_deg": float(sun.azimuth),
+                     "elevation_deg": float(sun.elevation), "intensity": SUN_INTENSITY})
+    viewer.send_ipc({"cmd": "set_terrain_pbr", **pbr})
+    terr = dict(TERRAIN)
+    if background is not None:
+        terr["background"] = background
+    viewer.send_ipc({"cmd": "set_terrain", **terr})
+    viewer.send_ipc(first_cam)
+    time.sleep(2.0)
+
+
+def scene_weights(path) -> dict:
+    """Per scene, per frame: how much of the close-up to use (0..1, eased in and out)."""
+    kt = np.asarray(path.key_t)
+    at = lambda k: float(np.interp(k, np.arange(len(kt)), kt))   # noqa: E731
+    t = path.t
+    out = {}
+    for name, (a0, a1, b0, b1) in flight.SCENE_KEYS.items():
+        if not config.scene_path(name, "graded").exists():
+            print(f"(no close-up for {name})")
+            continue
+        win = np.ones_like(t)
+        if a0 is not None:
+            win *= np.array([ease((x - at(a0)) / max(at(a1) - at(a0), 1e-3)) for x in t])
+        if b0 is not None:
+            win *= 1 - np.array([ease((x - at(b0)) / max(at(b1) - at(b0), 1e-3)) for x in t])
+        out[name] = win
+    return out
+
+
 def render(frames, path, dem, w, h, lite, out_for):
     min_h = float(dem.min())
     sun = f3d.sun_position_utc(*config.SUN_LATLON, *config.SUN_UTC)
@@ -352,34 +401,69 @@ def render(frames, path, dem, w, h, lite, out_for):
     ov = Overlay(path, dem)
     config.OUT.mkdir(parents=True, exist_ok=True)
     snap = config.OUT / "_frame.png"
+    held = config.OUT / "_big"
+    held.mkdir(exist_ok=True)
+    weights = scene_weights(path)
+    close = {i: [(n, float(wt[i])) for n, wt in weights.items() if wt[i] > 0.002] for i in frames}
+    n_close = sum(len(v) for v in close.values())
+    total, done = len(frames) + n_close, [0]
     start = time.perf_counter()
+
+    def tick(i, what):
+        done[0] += 1
+        el = time.perf_counter() - start
+        print(f"  {done[0]}/{total}  ({path.t[i]:.1f} s {what})  ~{el / done[0] * (total - done[0]) / 60:.0f} min left",
+              flush=True)
+
+    def deliver(n, i, raw):
+        out_for(n, i, ov.draw(finish(raw, path.eye[i], path.aim[i], float(path.fov[i])), i, w, h))
+
+    big = [("base", config.BASE_GRADED, uv(config.LEFT, config.TOP, config.RIGHT, config.BOTTOM))]
+    for name, *b in config.DETAILS:
+        g = config.graded(config.detail_path(name))
+        if g.exists():
+            big.append((f"detail_{name}", g, uv(*config.detail_box(*b))))
     viewer = open_viewer(config.OUT / "viewer.log", width=w, height=h, terrain_path=str(config.DEM_VIEW),
                          fov_deg=flight.FOV, title="Florida Straits")
     try:
-        viewer.load_overlay("base", config.BASE_GRADED, extent=uv(config.LEFT, config.TOP, config.RIGHT, config.BOTTOM),
-                            z_order=0, preserve_colors=False)
-        for k, (name, *b) in enumerate(config.DETAILS, start=1):
-            g = config.graded(config.detail_path(name))
-            if g.exists():
-                viewer.load_overlay(f"detail_{name}", g, extent=uv(*config.detail_box(*b)), z_order=k,
-                                    preserve_colors=False)
-        viewer.send_ipc({"cmd": "set_terrain_sun", "azimuth_deg": float(sun.azimuth),
-                         "elevation_deg": float(sun.elevation), "intensity": SUN_INTENSITY})
-        viewer.send_ipc({"cmd": "set_terrain_pbr", **pbr})
-        viewer.send_ipc({"cmd": "set_terrain", **TERRAIN})
-        viewer.send_ipc(camera(path.eye[frames[0]], path.aim[frames[0]], min_h, path.fov[frames[0]]))
-        time.sleep(2.0)
+        i = frames[0]
+        setup(viewer, big, sun, pbr, camera(path.eye[i], path.aim[i], min_h, path.fov[i]))
         for n, i in enumerate(frames):
             viewer.send_ipc(camera(path.eye[i], path.aim[i], min_h, path.fov[i]))
             viewer.snapshot(snap, w, h)
-            rgb = ov.draw(finish(snap, path.eye[i], path.aim[i], float(path.fov[i])), i, w, h)
-            out_for(n, i, rgb)
-            el = time.perf_counter() - start
-            print(f"  {n + 1}/{len(frames)}  ({path.t[i]:.1f} s)  ~{el / (n + 1) * (len(frames) - n - 1) / 60:.0f} min left",
-                  flush=True)
+            raw = np.asarray(Image.open(snap).convert("RGB"))
+            if close[i]:
+                Image.fromarray(raw).save(held / f"{i:05d}.png")
+            else:
+                deliver(n, i, raw)
+            tick(i, "straits")
     finally:
         viewer.close()
-        snap.unlink(missing_ok=True)
+    order = {i: n for n, i in enumerate(frames)}
+    for name in weights:
+        todo = [i for i in frames if any(nm == name for nm, _ in close[i])]
+        if not todo:
+            continue
+        with rasterio.open(config.scene_path(name, "dem")) as src:
+            smin = float(src.read(1).min())
+        viewer = open_viewer(config.OUT / f"viewer_{name}.log", width=w, height=h,
+                             terrain_path=str(config.scene_path(name, "view")), fov_deg=flight.FOV, title=name)
+        try:
+            i = todo[0]
+            setup(viewer, [(name, config.scene_path(name, "graded"), (0.0, 0.0, 1.0, 1.0))], sun, pbr,
+                  camera(path.eye[i], path.aim[i], smin, path.fov[i]), background=MAGENTA)
+            for i in todo:
+                viewer.send_ipc(camera(path.eye[i], path.aim[i], smin, path.fov[i]))
+                viewer.snapshot(snap, w, h)
+                near = np.asarray(Image.open(snap).convert("RGB"))
+                bigraw = np.asarray(Image.open(held / f"{i:05d}.png").convert("RGB"))
+                wt = dict(close[i])[name]
+                deliver(order[i], i, blend_scene(bigraw, near, wt))
+                (held / f"{i:05d}.png").unlink(missing_ok=True)
+                tick(i, name)
+        finally:
+            viewer.close()
+    snap.unlink(missing_ok=True)
 
 
 def encode(frames: Path, out: Path, n_frames: int) -> int:
