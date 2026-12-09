@@ -36,6 +36,8 @@ IMAGE_DEPTH = (6.0, 16.0)        # real imagery to 6 m deep (the flats), faded o
 WATER_UNIFY = (0.25, 0.70)       # shallow-water imagery leans this far toward the painted floor, near land and
                                  # 4 km out (hides scene seams and glint on the 100 m map)
 SCENE_UNIFY = (0.06, 0.30)       # the 6 m close-ups keep far more of the real water
+SCENE_IMAGE_DEPTH = (14.0, 34.0)  # ...and show the real sea floor deeper (the Keys' water is clear)
+SCENE_TOP = {"keywest": 6.0}      # Key West's highest ground is ~5.5 m; clip lidar spikes (towers, piers)
 CONTOUR_M = 200.0
 
 
@@ -88,7 +90,8 @@ def sst_warmth(left, top, res, h, w):
     return ndimage.gaussian_filter(warm, 2.0)
 
 
-def colour(rgba: np.ndarray, depth: np.ndarray, warm, res: float, unify_range=WATER_UNIFY) -> np.ndarray:
+def colour(rgba: np.ndarray, depth: np.ndarray, warm, res: float, unify_range=WATER_UNIFY,
+           image_depth=IMAGE_DEPTH) -> np.ndarray:
     """Land and shallows from the imagery, deeper water as drained floor, the Gulf Stream as amber."""
     rgb = rgba[..., :3].astype(np.float32) / 255.0
     have = (rgba[..., 3] > 127) if rgba.shape[-1] == 4 else np.ones(depth.shape, bool)
@@ -109,7 +112,7 @@ def colour(rgba: np.ndarray, depth: np.ndarray, warm, res: float, unify_range=WA
     edge = (band != ndimage.grey_erosion(band, size=3)) & (depth > CONTOUR_M * 0.5)
     edge = ndimage.gaussian_filter(edge.astype(np.float32), max(0.6, 50.0 / res))[..., None]
     floor = floor * (1 - 0.35 * np.clip(edge * 2, 0, 1)) + np.array([0.75, 0.86, 0.95]) * 0.35 * np.clip(edge * 2, 0, 1)
-    a, b = IMAGE_DEPTH
+    a, b = image_depth
     k = (1 - np.clip((depth - a) / (b - a), 0, 1))
     k = (k * k * (3 - 2 * k) * have)[..., None]
     # away from land the shallow-water imagery leans further to the painted floor (scene seams, glint)
@@ -152,6 +155,8 @@ def prep_scene(name: str, base_graded: np.ndarray, have_sst: bool) -> None:
     with rasterio.open(raw) as src:
         z = src.read(1).astype(np.float32)
         prof = src.profile
+    if name in SCENE_TOP:
+        z = np.minimum(z, SCENE_TOP[name])
     with rasterio.open(config.scene_path(name, "dem"), "w", **prof) as dst:
         dst.write(z * config.EXAG, 1)
     with rasterio.open(config.scene_path(name, "view"), "w", **prof) as dst:
@@ -178,7 +183,7 @@ def prep_scene(name: str, base_graded: np.ndarray, have_sst: bool) -> None:
             img[..., :3] = np.clip(out * wn + s2f * (1 - wn), 0, 255).astype(np.uint8)
             print(f"  {name}: NAIP photos on {(wn[..., 0] > 0.5).mean():.1%} of the scene")
     warm = sst_warmth(left, top, res, h, w) if have_sst else None
-    col = colour(img, -z, warm, res, SCENE_UNIFY)
+    col = colour(img, -z, warm, res, SCENE_UNIFY, SCENE_IMAGE_DEPTH)
     # the big map's colour under the scene, to ease into at the edges
     gh, gw = base_graded.shape[:2]
     rows = (config.TOP - (top - (np.arange(h) + 0.5) * res)) / config.BASE_RES - 0.5

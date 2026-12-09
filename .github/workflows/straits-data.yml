@@ -22,9 +22,10 @@ jobs:
       - name: Reuse downloads already on the straits-data branch
         run: |
           mkdir -p data
-          if git fetch -q --depth 1 origin straits-data; then
+          if git fetch --depth 1 origin straits-data; then
             git archive FETCH_HEAD | tar -x -C data
-            rm -f data/*_graded.png data/straits_dem.tif data/straits_dem_view.tif data/preview_*.jpg data/etopo_raw.tif data/scene_*_dem.tif data/scene_*_view.tif
+            ls data
+            rm -f data/*_graded.png data/straits_dem.tif data/straits_dem_view.tif data/preview_*.jpg data/etopo_raw.tif data/scene_*_dem.tif data/scene_*_view.tif data/scene_*_s2.png
           fi
       - run: python fetch_data.py 2>&1 | tee fetch.log
       - run: python prep.py

@@ -188,7 +188,8 @@ def median(stack, masks):
     return out
 
 
-def composite(path, left, top, right, bottom, res, by_tile, per_tile, resampling=Resampling.average) -> None:
+def composite(path, left, top, right, bottom, res, by_tile, per_tile, resampling=Resampling.average,
+              pooled=False) -> None:
     """Median of the clearest passes, tile by tile; pixels with no clear look stay transparent."""
     if path.exists():
         print(f"Imagery already present: {path.name}")
@@ -198,6 +199,9 @@ def composite(path, left, top, right, bottom, res, by_tile, per_tile, resampling
     area = box(left, bottom, right, top)
     rgb = np.full((3, h, w), np.nan, dtype=np.float32)
     print(f"{path.name}: {w} x {h} px at {res:g} m")
+    if pooled:      # a small area: one median over the clearest passes of every tile, so no tile seams
+        allf = sorted((f for v in by_tile.values() for f in v), key=lambda f: f["properties"].get("eo:cloud_cover", 100))
+        by_tile = {"all": allf}
     with rasterio.Env(**GDAL_ENV):
         for tile, items in sorted(by_tile.items()):
             stack, masks = [], []
@@ -308,16 +312,20 @@ def naip(name) -> None:
     left, top, w, h, res = config.scene_grid(name)
     tf = from_origin(left, top, res, res)
     _, west, south, east, north, _ = config.scene(name)
-    try:
-        token = json.loads(get(f"{PC}/sas/v1/token/naip", 120))["token"]
-        body = {"collections": ["naip"], "bbox": [west, south, east, north], "limit": 200,
-                "datetime": "2018-01-01T00:00:00Z/2026-12-31T23:59:59Z"}
-        req = urllib.request.Request(f"{PC}/stac/v1/search", data=json.dumps(body).encode(),
-                                     headers={"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=120) as r:
-            items = json.load(r)["features"]
-    except Exception as e:                                     # noqa: BLE001
-        print(f"NAIP search failed: {e}")
+    for attempt in range(6):
+        try:
+            token = json.loads(get(f"{PC}/sas/v1/token/naip", 120))["token"]
+            body = {"collections": ["naip"], "bbox": [west, south, east, north], "limit": 200,
+                    "datetime": "2018-01-01T00:00:00Z/2026-12-31T23:59:59Z"}
+            req = urllib.request.Request(f"{PC}/stac/v1/search", data=json.dumps(body).encode(),
+                                         headers={"Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=120) as r:
+                items = json.load(r)["features"]
+            break
+        except Exception as e:                                 # noqa: BLE001
+            print(f"NAIP search attempt {attempt + 1} failed: {e}", flush=True)
+            time.sleep(20 * (attempt + 1))
+    else:
         return
     items.sort(key=lambda f: f["properties"].get("datetime", ""), reverse=True)
     print(f"NAIP: {len(items)} photos over {name}; years {sorted({f['properties']['datetime'][:4] for f in items})}")
@@ -377,8 +385,8 @@ def main() -> int:
             composite(config.detail_path(name), l, t, r, bt, 10.0, by_tile, 20)
         for name, *_ in config.SCENES:
             l, t, w, h, res = config.scene_grid(name)
-            composite(config.scene_path(name, "s2"), l, t, l + w * res, t - h * res, res, by_tile, 20,
-                      Resampling.bilinear)
+            composite(config.scene_path(name, "s2"), l, t, l + w * res, t - h * res, res, by_tile, 28,
+                      Resampling.bilinear, pooled=True)
     print("Data ready. Next: python prep.py")
     return 0
 
