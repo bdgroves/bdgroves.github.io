@@ -76,6 +76,7 @@ def scene_grid(name):
 def scene_path(name, kind):
     """kind: raw (metres, sea floor negative), dem (exaggerated), view (lifted to 0), s2, naip, graded."""
     ext = {"raw": "tif", "dem": "tif", "view": "tif", "s2": "png", "naip": "png", "graded": "png"}[kind]
+    kind = {"s2": "s2pool"}.get(kind, kind)      # one median over every tile's passes (no tile seams)
     return DATA / f"scene_{name}_{kind}.{ext}"
 
 
