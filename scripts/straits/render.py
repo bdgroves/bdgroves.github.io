@@ -244,7 +244,7 @@ def finish(src, eye=None, aim=None, fov=None) -> np.ndarray:
     x = np.clip(g + (x - g) * SATURATE, 0, 1)
     below = np.arange(h)[:, None] - first[None, :]
     f = HAZE_MAX * (1 - np.clip(below / (0.25 * h), 0, 1)[..., None]) ** 2
-    x = x * (1 - f) + HORIZON * f
+    x = x * (1 - f) + (HORIZON * 0.45 + np.array([0.36, 0.56, 0.78]) * 0.55) * f   # sea haze, not peach (peach on blue reads grey)
     t = np.clip(np.arange(h) / max(horizon, 1), 0, 1)[:, None] ** 1.4
     paint = ZENITH * (1 - t) + HORIZON * t
     a = ndimage.gaussian_filter(sky.astype(float), 0.8)[..., None]
