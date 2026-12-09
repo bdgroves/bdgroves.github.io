@@ -29,7 +29,10 @@ jobs:
       - run: python fetch_data.py 2>&1 | tee fetch.log
       - run: python prep.py
       - run: python flight.py | tee flight.log
-      - run: ls -la data && (find data -size +95M | sed 's/^/TOO BIG FOR GIT: /') || true
+      - name: Sizes (git refuses files over 100 MB)
+        run: |
+          ls -la data
+          find data -size +95M -exec echo 'TOO BIG FOR GIT -' {} \;
       - name: Push to the straits-data branch
         env: {GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}
         run: |
