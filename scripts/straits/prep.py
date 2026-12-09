@@ -31,7 +31,8 @@ DEPTH_STOPS = np.array([0, 8, 25, 80, 250, 700, 1400, 2200], dtype=np.float32)
 DEPTH_COLS = np.array([[0.34, 0.78, 0.74], [0.17, 0.62, 0.68], [0.13, 0.48, 0.62], [0.09, 0.33, 0.52],
                        [0.07, 0.22, 0.42], [0.05, 0.14, 0.33], [0.04, 0.09, 0.25], [0.03, 0.06, 0.19]],
                       dtype=np.float32)
-AMBER = np.array([1.00, 0.56, 0.22], dtype=np.float32)
+AMBER = np.array([1.00, 0.70, 0.30], dtype=np.float32)   # golden, so it reads warm over the blue, not mauve
+AMBER_MAX = 0.32
 IMAGE_DEPTH = (6.0, 16.0)        # real imagery to 6 m deep (the flats), faded out by 16 m
 WATER_UNIFY = (0.25, 0.70)       # shallow-water imagery leans this far toward the painted floor, near land and
                                  # 4 km out (hides scene seams and glint on the 100 m map)
@@ -98,14 +99,18 @@ def colour(rgba: np.ndarray, depth: np.ndarray, warm, res: float, unify_range=WA
     lum = (rgb @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32))[..., None]
     rgb = np.clip(lum + (rgb - lum) * SATURATION, 0, 1)
     rgb += 0.08 * (rgb - 0.5) * (1.0 - np.abs(2.0 * rgb - 1.0))
-    land = depth <= 0
     floor = floor_colour(depth)
     # gentle relief shading on the floor so the channel walls read even from straight above
     gy, gx = np.gradient(ndimage.gaussian_filter(-depth, 3000.0 / res / 3), res)
     shade = np.clip(1.0 + 6.0 * (gx * -0.7 + gy * 0.7), 0.75, 1.2)[..., None]
     floor = floor * shade
+    land = depth <= 0
+    dist_km = ndimage.distance_transform_edt(~land) * res / 1000.0
     if warm is not None:                                    # a glow, not a stain: screen-blend amber
-        wgt = (np.clip((depth - 40.0) / 160.0, 0, 1) * warm ** 1.5 * 0.42)[..., None]
+        # strongest in the stream's core, out in the open straits (it fades toward the coasts)
+        off = np.clip((dist_km - 3.0) / 9.0, 0, 1)
+        off = off * off * (3 - 2 * off)
+        wgt = (np.clip((depth - 40.0) / 160.0, 0, 1) * warm ** 2.0 * AMBER_MAX * off)[..., None]
         floor = 1 - (1 - floor) * (1 - AMBER * wgt)
     # contours every CONTOUR_M of depth on the open floor
     band = np.floor(depth / CONTOUR_M)
@@ -116,7 +121,6 @@ def colour(rgba: np.ndarray, depth: np.ndarray, warm, res: float, unify_range=WA
     k = (1 - np.clip((depth - a) / (b - a), 0, 1))
     k = (k * k * (3 - 2 * k) * have)[..., None]
     # away from land the shallow-water imagery leans further to the painted floor (scene seams, glint)
-    dist_km = ndimage.distance_transform_edt(~land) * res / 1000.0
     u0, u1 = unify_range
     unify = np.clip(u0 + (dist_km - 1.0) / 3.0 * (u1 - u0), u0, u1)[..., None]
     water_img = rgb * (1 - unify) + floor * unify
