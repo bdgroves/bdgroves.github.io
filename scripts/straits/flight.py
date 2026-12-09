@@ -74,6 +74,12 @@ CAPTIONS = [
     ("PART THREE  \u00b7  WINTER\nFreddy\u2019s bar, the bank, the yachts and the vets", 6, 7),
     ("THE STRAITS\nHavana to Key West is about 100 miles of open water", 8, 9),
 ]
+# Close-up scenes (config.SCENES) and when to use them, as fractional keyframe numbers:
+# (ease in from, fully in at, ease out from, gone at); None = from the start / to the end.
+SCENE_KEYS = {
+    "havana": (None, None, 2.45, 2.70),
+    "keywest": (4.65, 5.00, 7.25, 7.45),
+}
 HOLD_S = 4.0
 FPS = 30
 MIN_CLEARANCE = 350.0          # film metres above the highest ground within LOOK_RADIUS of the eye

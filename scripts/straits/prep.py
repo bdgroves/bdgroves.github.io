@@ -28,12 +28,14 @@ SATURATION = 1.12
 LAND_FALLBACK = np.array([0.30, 0.37, 0.22], dtype=np.float32)
 # depth (m, positive down) -> colour of the drained floor
 DEPTH_STOPS = np.array([0, 8, 25, 80, 250, 700, 1400, 2200], dtype=np.float32)
-DEPTH_COLS = np.array([[0.42, 0.80, 0.76], [0.24, 0.66, 0.70], [0.13, 0.48, 0.62], [0.09, 0.33, 0.52],
+DEPTH_COLS = np.array([[0.34, 0.78, 0.74], [0.17, 0.62, 0.68], [0.13, 0.48, 0.62], [0.09, 0.33, 0.52],
                        [0.07, 0.22, 0.42], [0.05, 0.14, 0.33], [0.04, 0.09, 0.25], [0.03, 0.06, 0.19]],
                       dtype=np.float32)
 AMBER = np.array([1.00, 0.56, 0.22], dtype=np.float32)
 IMAGE_DEPTH = (6.0, 16.0)        # real imagery to 6 m deep (the flats), faded out by 16 m
-WATER_UNIFY = 0.35               # shallow-water imagery leans this far toward the painted floor (hides scene seams)
+WATER_UNIFY = (0.25, 0.70)       # shallow-water imagery leans this far toward the painted floor, near land and
+                                 # 4 km out (hides scene seams and glint on the 100 m map)
+SCENE_UNIFY = (0.06, 0.30)       # the 6 m close-ups keep far more of the real water
 CONTOUR_M = 200.0
 
 
@@ -86,7 +88,7 @@ def sst_warmth(left, top, res, h, w):
     return ndimage.gaussian_filter(warm, 2.0)
 
 
-def colour(rgba: np.ndarray, depth: np.ndarray, warm, res: float) -> np.ndarray:
+def colour(rgba: np.ndarray, depth: np.ndarray, warm, res: float, unify_range=WATER_UNIFY) -> np.ndarray:
     """Land and shallows from the imagery, deeper water as drained floor, the Gulf Stream as amber."""
     rgb = rgba[..., :3].astype(np.float32) / 255.0
     have = (rgba[..., 3] > 127) if rgba.shape[-1] == 4 else np.ones(depth.shape, bool)
@@ -112,10 +114,82 @@ def colour(rgba: np.ndarray, depth: np.ndarray, warm, res: float) -> np.ndarray:
     k = (k * k * (3 - 2 * k) * have)[..., None]
     # away from land the shallow-water imagery leans further to the painted floor (scene seams, glint)
     dist_km = ndimage.distance_transform_edt(~land) * res / 1000.0
-    unify = np.clip(WATER_UNIFY + (dist_km - 1.0) / 3.0 * 0.5, WATER_UNIFY, 0.85)[..., None]
+    u0, u1 = unify_range
+    unify = np.clip(u0 + (dist_km - 1.0) / 3.0 * (u1 - u0), u0, u1)[..., None]
     water_img = rgb * (1 - unify) + floor * unify
     out = np.where(land[..., None], np.where(have[..., None], rgb, LAND_FALLBACK), floor * (1 - k) + water_img * k)
     return np.clip(out, 0, 1)
+
+
+def smooth01(x):
+    x = np.clip(x, 0.0, 1.0)
+    return x * x * (3 - 2 * x)
+
+
+def fill_gaps(img: np.ndarray) -> np.ndarray:
+    """Fill transparent pixels from the nearest clear one (no light rims where imagery runs out)."""
+    gap = img[..., 3] < 128
+    if gap.any() and not gap.all():
+        idx = ndimage.distance_transform_edt(gap, return_distances=False, return_indices=True)
+        img = img[idx[0], idx[1]]
+        img[..., 3] = 255
+    return img
+
+
+def edge_weight(h, w, res):
+    rr = np.minimum(np.arange(h), np.arange(h)[::-1])[:, None]
+    cc = np.minimum(np.arange(w), np.arange(w)[::-1])[None, :]
+    return smooth01((np.minimum(rr, cc) * res - 200.0) / config.SCENE_FEATHER).astype(np.float32)
+
+
+def prep_scene(name: str, base_graded: np.ndarray, have_sst: bool) -> None:
+    """A close-up: its terrain for the viewer, and its colour at 6 m (NAIP photos on the land where
+    they exist), easing into the big map's colour at the edges."""
+    raw, s2p = config.scene_path(name, "raw"), config.scene_path(name, "s2")
+    if not (raw.exists() and s2p.exists()):
+        print(f"{name}: missing {raw.name if not raw.exists() else s2p.name}, skipped")
+        return
+    with rasterio.open(raw) as src:
+        z = src.read(1).astype(np.float32)
+        prof = src.profile
+    with rasterio.open(config.scene_path(name, "dem"), "w", **prof) as dst:
+        dst.write(z * config.EXAG, 1)
+    with rasterio.open(config.scene_path(name, "view"), "w", **prof) as dst:
+        dst.write(z * config.EXAG - float((z * config.EXAG).min()), 1)
+    left, top, w, h, res = config.scene_grid(name)
+    assert z.shape == (h, w), (z.shape, h, w)
+    img = fill_gaps(np.asarray(Image.open(s2p).convert("RGBA")).copy())
+    land = z > 0.3
+    np_ = config.scene_path(name, "naip")
+    if np_.exists():
+        nai = np.asarray(Image.open(np_).convert("RGBA"))
+        nh = nai[..., 3] > 127
+        both = nh & land
+        if both.sum() > 5000:
+            s2f, nf = img[..., :3].astype(np.float32), nai[..., :3].astype(np.float32)
+            out = s2f.copy()
+            for c in range(3):                              # match the photos' colour to Sentinel-2
+                a = s2f[..., c][both].std() / max(nf[..., c][both].std(), 1.0)
+                b = s2f[..., c][both].mean() - a * nf[..., c][both].mean()
+                out[..., c] = nf[..., c] * a + b
+            d_land = ndimage.distance_transform_edt(~land) * res
+            wn = (1 - smooth01((d_land - 60.0) / 120.0)) * smooth01(ndimage.distance_transform_edt(nh) * res / 60.0)
+            wn = wn[..., None].astype(np.float32)
+            img[..., :3] = np.clip(out * wn + s2f * (1 - wn), 0, 255).astype(np.uint8)
+            print(f"  {name}: NAIP photos on {(wn[..., 0] > 0.5).mean():.1%} of the scene")
+    warm = sst_warmth(left, top, res, h, w) if have_sst else None
+    col = colour(img, -z, warm, res, SCENE_UNIFY)
+    # the big map's colour under the scene, to ease into at the edges
+    gh, gw = base_graded.shape[:2]
+    rows = (config.TOP - (top - (np.arange(h) + 0.5) * res)) / config.BASE_RES - 0.5
+    cols = (left + (np.arange(w) + 0.5) * res - config.LEFT) / config.BASE_RES - 0.5
+    we = edge_weight(h, w, res)[..., None]
+    for r0 in range(0, h, 512):
+        RR, CC = np.meshgrid(rows[r0:r0 + 512], cols, indexing="ij")
+        under = np.stack([ndimage.map_coordinates(base_graded[..., c], [RR, CC], order=1, mode="nearest")
+                          for c in range(3)], -1)
+        col[r0:r0 + 512] = col[r0:r0 + 512] * we[r0:r0 + 512] + under * (1 - we[r0:r0 + 512])
+    save(col, config.scene_path(name, "graded"))
 
 
 def save(arr, path):
@@ -144,24 +218,22 @@ def main() -> int:
     h, w = base.shape[:2]
     depth = sample_grid(depth_grid, config.LEFT, config.TOP, config.BASE_RES, h, w)
     warm = sst_warmth(config.LEFT, config.TOP, config.BASE_RES, h, w)
-    save(colour(base, depth, warm, config.BASE_RES), config.BASE_GRADED)
+    base_col = colour(base, depth, warm, config.BASE_RES)
+    save(base_col, config.BASE_GRADED)
     for name, *b in config.DETAILS:
         p = config.detail_path(name)
         if not p.exists():
             continue
         l, t, r, bt = config.detail_box(*b)
-        img = np.asarray(Image.open(p).convert("RGBA")).copy()
-        hh, ww = img.shape[:2]
         # the cloud mask's erosion leaves a few unclear pixels at the patch's own edge; fill every
         # gap from the nearest clear pixel so the patch has no light rim where it meets the base
-        gap = img[..., 3] < 128
-        if gap.any() and not gap.all():
-            idx = ndimage.distance_transform_edt(gap, return_distances=False, return_indices=True)
-            img = img[idx[0], idx[1]]
-            img[..., 3] = 255
+        img = fill_gaps(np.asarray(Image.open(p).convert("RGBA")).copy())
+        hh, ww = img.shape[:2]
         d = sample_grid(depth_grid, l, t, 10.0, hh, ww)
         wm = sst_warmth(l, t, 10.0, hh, ww) if warm is not None else None
         save(colour(img, d, wm, 10.0), config.graded(p))
+    for name, *_ in config.SCENES:
+        prep_scene(name, base_col.astype(np.float32), warm is not None)
     return 0
 
 

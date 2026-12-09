@@ -33,6 +33,52 @@ DETAILS = [
     ("womankey", -82.030, 24.495, -81.925, 24.555),
 ]
 
+# Close-up scenes: the viewer drapes its colour at the terrain grid's own size, so the whole-straits
+# map can never be sharper than 50 m. Where the camera comes low, each frame is also rendered from a
+# small terrain of its own at 6 m and laid over the big one (whose render fills in past its edges).
+# (name, west, south, east, north, metres per pixel)
+SCENES = [
+    ("keywest", -82.060, 24.420, -81.700, 24.640, 6.0),   # Key West, the flats, Woman Key
+    ("havana", -82.480, 23.040, -82.150, 23.250, 6.0),    # Havana to Bacuranao
+]
+SCENE_FEATHER = 1500.0         # metres: each scene eases into the big map's terrain and colour at its edges
+
+# Elevation for the close-ups.
+#   Key West: NOAA NCEI CUDEM, the continuously updated topobathy DEM at 1/9 arc-second (~3 m), built
+#   from NOAA's topobathy lidar surveys; gaps filled from NOAA NGS's 2016 Key West topobathy lidar DEM.
+#   Havana: Copernicus GLO-30 (30 m) on land, ETOPO below the sea.
+CUDEM = "https://chs.coast.noaa.gov/htdata/raster2/elevation/NCEI_ninth_Topobathy_2014_8483/FL/"
+CUDEM_TILES = ["ncei19_n24x75_w082x25_2022v1.tif", "ncei19_n24x75_w082x00_2022v1.tif",
+               "ncei19_n24x75_w081x75_2022v1.tif"]
+NGS_KEYWEST = ("https://chs.coast.noaa.gov/htdata/raster2/elevation/NGS_FL_key_west_DEM_2016_6366/"
+               "2016_key_west_mosaic_m6366.tif")
+COP30 = ("https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N23_00_W083_00_DEM/"
+         "Copernicus_DSM_COG_10_N23_00_W083_00_DEM.tif")
+NAIP_SCENES = {"keywest"}      # USDA NAIP aerial photos (0.6 m) on the land, where they exist
+
+
+def scene(name):
+    for s in SCENES:
+        if s[0] == name:
+            return s
+    raise KeyError(name)
+
+
+def scene_grid(name):
+    """(left, top, width px, height px, res) of a close-up scene's grid in CRS metres."""
+    from rasterio.warp import transform_bounds
+    _, w_, s_, e_, n_, res = scene(name)
+    l, b, r, t = transform_bounds("EPSG:4326", CRS, w_, s_, e_, n_)
+    left, top = round(l / 60) * 60, round(t / 60) * 60
+    return left, top, int((r - left) // res), int((top - b) // res), res
+
+
+def scene_path(name, kind):
+    """kind: raw (metres, sea floor negative), dem (exaggerated), view (lifted to 0), s2, naip, graded."""
+    ext = {"raw": "tif", "dem": "tif", "view": "tif", "s2": "png", "naip": "png", "graded": "png"}[kind]
+    return DATA / f"scene_{name}_{kind}.{ext}"
+
+
 # Winter and spring, the dry season, when Hemingway's Key West chapters are set.
 IMAGE_WINDOWS = [("2024-12-01", "2025-04-30"), ("2025-11-15", "2026-04-30")]
 MAX_CLOUD = 40
