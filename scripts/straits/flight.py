@@ -61,14 +61,14 @@ LABELS = [
     # Part Two: the liquor run
     ("Sand Key light", "Parts Two and Three", 24.4539, -81.8775, 4, 6),
     # Key West, on the tour
-    ("Fort Zachary Taylor", "", 24.5457, -81.8107, 6, 7),
-    ("Navy Yard", "the Queen Conch towed in", 24.5525, -81.8090, 6, 8, 0.8),
-    ("Mallory Square", "cruise ships and sunsets", 24.5597, -81.8076, 6, 7, 1.2),
+    ("Fort Zachary Taylor", "", 24.5457, -81.8107, 6.45, 7),
+    ("Navy Yard", "the Queen Conch towed in", 24.5525, -81.8090, 6.45, 8, 0.8),
+    ("Mallory Square", "cruise ships and sunsets", 24.5597, -81.8076, 6.45, 6.8, 1.2),
     ("The bank", "Front & Duval", 24.5602, -81.8063, 7, 8, 2.8),
     ("Freddy's", "Sloppy Joe's, 428 Greene St", 24.5592, -81.8054, 7, 9, 1.7),
     ("Hemingway House", "907 Whitehead St", 24.5512, -81.8006, 7, 9, 1.3),
     ("Southernmost Point", "90 miles to Cuba", 24.5466, -81.7975, 8, 9),
-    ("Key West Bight", "the fishing docks", 24.5612, -81.8003, 8, 10, 1.2),
+    ("Key West Bight", "the fishing docks", 24.5612, -81.8003, 8, 9.4, 1.2),
     ("Garrison Bight", "Harry runs for harbour", 24.5680, -81.7920, 8, 10, 1.8),
     ("Woman Key", "Harry hides in the mangroves", 24.5243, -81.9737, 10, 12),
     # the whole sea
