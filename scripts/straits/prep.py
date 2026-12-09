@@ -29,10 +29,12 @@ LAND_FALLBACK = np.array([0.30, 0.37, 0.22], dtype=np.float32)
 # depth (m, positive down) -> colour of the drained floor
 DEPTH_STOPS = np.array([0, 8, 25, 80, 250, 700, 1400, 2200], dtype=np.float32)
 DEPTH_COLS = np.array([[0.34, 0.78, 0.74], [0.17, 0.62, 0.68], [0.13, 0.48, 0.62], [0.09, 0.33, 0.52],
-                       [0.07, 0.22, 0.42], [0.05, 0.14, 0.33], [0.04, 0.09, 0.25], [0.03, 0.06, 0.19]],
+                       [0.05, 0.20, 0.46], [0.04, 0.13, 0.39], [0.03, 0.09, 0.32], [0.02, 0.06, 0.25]],
                       dtype=np.float32)
-AMBER = np.array([1.00, 0.70, 0.30], dtype=np.float32)   # golden, so it reads warm over the blue, not mauve
-AMBER_MAX = 0.32
+# The Gulf Stream: a luminous turquoise ribbon over the navy floor. (Amber or rose screened over
+# blue comes out grey-mauve, which made the whole straits look washed out.)
+AMBER = np.array([0.22, 0.78, 0.88], dtype=np.float32)
+AMBER_MAX = 0.40
 IMAGE_DEPTH = (6.0, 16.0)        # real imagery to 6 m deep (the flats), faded out by 16 m
 WATER_UNIFY = (0.25, 0.70)       # shallow-water imagery leans this far toward the painted floor, near land and
                                  # 4 km out (hides scene seams and glint on the 100 m map)
