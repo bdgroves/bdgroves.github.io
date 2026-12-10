@@ -176,6 +176,158 @@ MINIATURES = [  # tabletop dioramas
     ("/blog/yosemite-diorama-post.html", "/blog/img/yosemite-diorama/og.jpg", "🧗 Yosemite in Miniature",
      "The valley, its waterfalls and Camp 4, as a tabletop diorama."),
 ]
+# /films/: a short silent preview (films/previews/<slug>.mp4, about 6 s at 480 px,
+# cut from the post's film with ffmpeg) and the running time, by post url.
+PREVIEWS = {
+    "/blog/to-have-and-have-not-post.html": ("harry", "2:28"),
+    "/blog/pitons-flyover-post.html": ("pitons", "1:51"),
+    "/blog/torres-del-paine-post.html": ("torres", "1:51 + 1:07"),
+    "/blog/athabasca-melt-post.html": ("athabasca", "1:15"),
+    "/blog/icefields-flyover-post.html": ("icefields", "1:35"),
+    "/blog/ruby-flyover-post.html": ("ruby", "2:29"),
+    "/blog/mono-flyover-post.html": ("mono", "2:14"),
+    "/blog/yosemite-flyover-post.html": ("yosemite", "1:12"),
+    "/blog/humphreys-orbit-post.html": ("humphreys", "0:20"),
+    "/blog/tuolumne-migration-post.html": ("tuolumne", "0:14"),
+    "/blog/seattle-diorama-post.html": ("seattle", "0:53"),
+    "/blog/zermatt-diorama-post.html": ("zermatt", "1:00"),
+    "/blog/dakar-diorama-post.html": ("dakar", "1:01"),
+    "/blog/amalfi-diorama-post.html": ("amalfi", "1:00"),
+    "/blog/yosemite-diorama-post.html": ("yosemite-mini", "0:50"),
+}
+FILMS_CSS = """
+<style>
+  .fm-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:18px; }
+  .fm-card { display:flex; flex-direction:column; gap:6px; padding:0 0 16px; border:1px solid var(--mist); background:var(--white);
+             color:var(--ink); text-decoration:none; overflow:hidden; transition:border-color .18s, box-shadow .18s, transform .18s; }
+  .fm-card:hover { border-color:var(--stone); transform:translateY(-2px); box-shadow:0 10px 24px -16px rgba(28,26,22,.45); }
+  .fm-card:focus-visible { outline:2px solid var(--rust); outline-offset:2px; }
+  .fm-media { position:relative; display:block; aspect-ratio:16/9; background:var(--cream); border-bottom:1px solid var(--mist); margin-bottom:6px; overflow:hidden; }
+  .fm-media img, .fm-media video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+  .fm-media video { opacity:0; transition:opacity .3s; }
+  .fm-card.playing .fm-media video { opacity:1; }
+  .fm-len { position:absolute; right:8px; bottom:8px; z-index:2; font-family:'DM Mono',monospace; font-size:11px; letter-spacing:.06em;
+            background:rgba(20,18,15,.78); color:#fff; padding:2px 7px; border-radius:2px; }
+  .fm-play { position:absolute; left:8px; bottom:8px; z-index:2; width:28px; height:28px; border-radius:50%; background:rgba(20,18,15,.78);
+             color:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; padding-left:2px; }
+  .fm-card.playing .fm-play { opacity:0; }
+  .fm-card b { padding:0 16px; font-family:'Playfair Display',serif; font-size:19px; line-height:1.3; }
+  .fm-card span.d { padding:0 16px; font-size:14px; color:var(--stone); line-height:1.55; }
+  .fm-note { font-size:14px; color:var(--stone); margin:-4px 0 18px; }
+  .tp-label.tr-h { font-family:'Playfair Display',serif; font-size:clamp(24px,3.4vw,32px); font-weight:900; letter-spacing:0; text-transform:none; color:var(--ink); margin-bottom:10px; }
+  .tr-meta { font-family:'DM Mono',monospace; font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--stone); margin:-6px 0 10px; }
+  .tr-intro { font-size:16px; line-height:1.7; max-width:64ch; margin:0 0 18px; }
+  @media (prefers-reduced-motion: reduce) { .fm-card { transition:none; } .fm-card:hover { transform:none; } }
+</style>
+"""
+FILMS_JS = """
+<script>
+/* Film previews: play on hover with a mouse; on phones, play the card that is
+   most in view. Nothing loads until then (preload="none"). No autoplay when
+   reduced motion or Save-Data is on. */
+(function(){
+  var cards=[].slice.call(document.querySelectorAll('.fm-card[data-preview]'));
+  if(!cards.length) return;
+  var calm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var save=navigator.connection&&navigator.connection.saveData;
+  function vid(c){var v=c.querySelector('video');if(!v){v=document.createElement('video');v.muted=true;v.loop=true;
+    v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true');v.preload='none';
+    v.src=c.getAttribute('data-preview');c.querySelector('.fm-media').appendChild(v);}return v;}
+  function play(c){var v=vid(c);var p=v.play();c.classList.add('playing');if(p&&p.catch)p.catch(function(){c.classList.remove('playing');});}
+  function stop(c){var v=c.querySelector('video');if(v){v.pause();}c.classList.remove('playing');}
+  var hover=window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if(hover){cards.forEach(function(c){c.addEventListener('mouseenter',function(){play(c);});
+    c.addEventListener('mouseleave',function(){stop(c);});
+    c.addEventListener('focus',function(){if(!calm)play(c);});c.addEventListener('blur',function(){stop(c);});});return;}
+  if(calm||save||!('IntersectionObserver' in window)) return;
+  var cur=null,ratios=new Map();
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){ratios.set(e.target,e.intersectionRatio);});
+    var best=null,br=0.6;ratios.forEach(function(r,c){if(r>br){br=r;best=c;}});
+    if(best!==cur){if(cur)stop(cur);cur=best;if(cur)play(cur);}},{threshold:[0,.25,.5,.6,.75,.9,1]});
+  cards.forEach(function(c){io.observe(c);});
+})();
+</script>
+"""
+TRIPS = [
+    dict(id="caribbean-2026", icon="🚢", name="The Caribbean by sea",
+         meta="Nov–Dec 2026 · Holland America’s Nieuw Amsterdam from Fort Lauderdale",
+         intro="Aimee and I sailed out of Fort Lauderdale on November 29 on the Nieuw Amsterdam. I wrote and built these at sea and in port: "
+               "a flight between Saint Lucia’s Pitons the day we docked in Castries, the cruise business by the numbers, the flying fish off the bow, "
+               "and Hemingway on the way to Key West, our last port of call.",
+         posts=["/blog/pitons-flyover-post.html", "/blog/cruise-economics-post.html", "/blog/flying-fish-post.html",
+                "/blog/to-have-and-have-not-post.html", "/blog/have-and-have-not-companion-post.html"]),
+    dict(id="canadian-rockies-2026", icon="🏔️", name="The Canadian Rockies",
+         meta="October 2026 · Banff, the Icefields Parkway and Jasper",
+         intro="On October 13 we drove the Icefields Parkway from Banff to Jasper, a road we’ve driven several times over the years. "
+               "Out of it came a film of the Athabasca Glacier from 1844 to 2100, alongside the flight up the parkway I built "
+               "from an evening on the same road the September before.",
+         posts=["/blog/athabasca-melt-post.html", "/blog/icefields-flyover-post.html"]),
+]
+
+
+def films_page():
+    def fcard(u, img, n, d):
+        slug, length = PREVIEWS.get(u, ("", ""))
+        prev = f' data-preview="/films/previews/{slug}.mp4"' if slug else ""
+        badge = (f'<span class="fm-play" aria-hidden="true">▶</span><span class="fm-len">{esc(length)}</span>' if slug else "")
+        return (f'      <a class="fm-card" href="{esc(u)}"{prev}><span class="fm-media">'
+                f'<img src="{esc(img)}" alt="" loading="lazy" decoding="async">{badge}</span>'
+                f'<b>{esc(n)}</b><span class="d">{esc(d)}</span></a>')
+    sec = ['  <section class="tp-sec" aria-labelledby="fl-h">', '    <h2 class="tp-label" id="fl-h">Flyover films</h2>',
+           '    <p class="fm-note">Camera flights over real terrain, built in forge3d on open elevation and satellite data. Newest first.</p>',
+           '    <div class="fm-grid">']
+    sec += [fcard(*f) for f in FILMS]
+    sec += ['    </div>', '  </section>',
+            '  <section class="tp-sec" aria-labelledby="mi-h">', '    <h2 class="tp-label" id="mi-h">In miniature</h2>',
+            '    <p class="fm-note">Real places as tabletop dioramas, from OpenStreetMap and elevation data.</p>',
+            '    <div class="fm-grid">']
+    sec += [fcard(*f) for f in MINIATURES]
+    sec += ['    </div>', '  </section>',
+            '  <section class="tp-sec">',
+            '    <p class="tp-blurb">The maps behind them, and the dashboards, are on <a href="/maps.html">the Maps page</a>. '
+            'Every film is open source: <a href="https://github.com/bdgroves" target="_blank" rel="noopener">the code is on GitHub</a>.</p>',
+            '  </section>']
+    n = len(FILMS) + len(MINIATURES)
+    html = page("/films/", "Films · Brooks Groves",
+                f"{n} short films by Brooks Groves: flyovers of the Rockies, the Sierra, Patagonia and the Caribbean, and real places as tabletop dioramas.",
+                FILMS[0][1], "🎬 Films",
+                f"{len(FILMS)} flyovers and {len(MINIATURES)} miniatures. Hover over one (or scroll, on a phone) for a few seconds of it; click through for the film and the story behind it.",
+                sec, FILMS_JS).replace("</head>", FILMS_CSS + "</head>", 1)
+    return write(ROOT / "films" / "index.html", html), n
+
+
+def trips_page():
+    from keep_reading import IMAGE_OVERRIDES, card_image, page_file
+    posts = {}
+    s = (ROOT / "tags.html").read_text(encoding="utf-8")
+    for m in re.finditer(r'\{[^{}]*"url"[^{}]*\}', s):
+        try:
+            d = json.loads(m.group(0))
+        except ValueError:
+            continue
+        posts[d["url"].replace("https://brooksgroves.com", "")] = d
+    sec = []
+    for t in TRIPS:
+        sec += [f'  <section class="tp-sec" id="{t["id"]}" aria-labelledby="{t["id"]}-h">',
+                f'    <h2 class="tp-label tr-h" id="{t["id"]}-h">{t["icon"]} {esc(t["name"])}</h2>',
+                f'    <p class="tr-meta">{esc(t["meta"])}</p>', f'    <p class="tr-intro">{esc(t["intro"])}</p>',
+                '    <div class="tp-dash">']
+        for u in t["posts"]:
+            d = posts.get(u)
+            if not d:
+                print(f"trips: {u} is not in tags.html, skipped")
+                continue
+            img = IMAGE_OVERRIDES.get(u) or card_image(page_file("https://brooksgroves.com" + u), u)
+            sec.append(card(u, img, d["title"], d["dek"]))
+        sec += ['    </div>', '  </section>']
+    html = page("/trips/", "Trips · Brooks Groves",
+                "Posts, films and notes from Brooks Groves’s trips, gathered by trip: the Caribbean by cruise ship and the Canadian Rockies.",
+                "/blog/img/pitons-flyover/og.jpg", "🧳 Trips",
+                "Some of the posts here start on the road. These are gathered by trip, newest trip first.",
+                sec).replace("</head>", FILMS_CSS + "</head>", 1)
+    return write(ROOT / "trips" / "index.html", html), len(TRIPS)
+
+
 MAPS_CSS = """  <style>
     .mp { margin-top:3rem; padding-top:2rem; border-top:2px solid var(--ink); }
     .mp-head { font-family:'Playfair Display',serif; font-size:clamp(1.4rem,3vw,1.9rem); font-weight:900; margin:0 0 .35rem; }
@@ -210,7 +362,7 @@ def maps_cards(cfg) -> bool:
     out += [card(x["url"], x.get("img", ""), x["name"], x["blurb"]) for x in projects]
     out += ['    </div>', '    <h3 class="mp-group">Live dashboards</h3>', '    <div class="tp-dash">']
     out += [card(x["url"], x.get("img", ""), x["name"], x["blurb"]) for x in live]
-    out += ['    </div>', '    <h3 class="mp-group">Flyover films</h3>', '    <div class="tp-dash">']
+    out += ['    </div>', '    <h3 class="mp-group">Flyover films · <a href="/films/">all of them, with previews &rarr;</a></h3>', '    <div class="tp-dash">']
     out += [card(u, img, n, d) for u, img, n, d in FILMS]
     out += ['    </div>', '    <h3 class="mp-group">In miniature</h3>', '    <div class="tp-dash">']
     out += [card(u, img, n, d) for u, img, n, d in MINIATURES]
@@ -275,6 +427,9 @@ def build():
         f"{n} dashboards and tools, from Kīlauea to Lake Tahoe. First, three live readings, as of each dashboard’s last update:",
         sec, LIVE_JS))
     changed += maps_cards(cfg)
+    c, nf = films_page(); changed += c
+    c, nt = trips_page(); changed += c
+    print(f"hub pages: /films/ ({nf} films), /trips/ ({nt} trips)")
     print(f"hub pages: /work/ ({len(feats)} projects), /live/ ({n} dashboards); {changed} changed")
 
 
