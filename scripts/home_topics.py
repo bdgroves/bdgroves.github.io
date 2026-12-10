@@ -132,6 +132,10 @@ FILTER_CSS_JS = """<style>
   .bf-n { opacity:.6; margin-left:.3rem; }
   .bf-status { font-family:'DM Mono',monospace; font-size:.62rem; letter-spacing:.1em; text-transform:uppercase; color:var(--stone); margin:-.75rem 0 1rem; }
   .post-item[hidden] { display:none; }
+  .py-year { font-family:'Playfair Display',serif; font-size:clamp(1.6rem,3vw,2.2rem); font-weight:900; margin:2.5rem 0 .25rem; padding-bottom:.4rem; border-bottom:2px solid var(--ink); }
+  .py-year:first-child { margin-top:0; }
+  .py-year span { font-family:'DM Mono',monospace; font-size:.62rem; font-weight:400; letter-spacing:.12em; text-transform:uppercase; color:var(--stone); margin-left:.5rem; }
+  .py-year[hidden] { display:none; }
   @media (max-width:600px) { .bf-bar { flex-wrap:nowrap; overflow-x:auto; padding-bottom:.4rem; margin-right:-1.5rem; scrollbar-width:none; }
     .bf-bar::-webkit-scrollbar { display:none; } .bf-btn { flex:0 0 auto; } }
 </style>
@@ -145,6 +149,7 @@ FILTER_CSS_JS = """<style>
     if(!btns.some(function(b){return b.dataset.topic===id;})) id='all';
     var items=[].slice.call(document.querySelectorAll('.post-list .post-item'));
     var n=0; items.forEach(function(a){var on=id==='all'||a.dataset.topic===id; a.hidden=!on; if(on)n++;});
+    document.querySelectorAll('.py-year').forEach(function(h){ h.hidden = !items.some(function(a){ return !a.hidden && a.dataset.year===h.dataset.year; }); });
     btns.forEach(function(b){b.setAttribute('aria-pressed', b.dataset.topic===id?'true':'false');});
     if(st) st.textContent = id==='all' ? '' : n+(n===1?' post':' posts');
     if(push){ try{ history.replaceState(null,'', id==='all' ? location.pathname : '#topic='+id); }catch(e){} }
@@ -167,9 +172,17 @@ def blog_filters(topics, fallback):
         art = m.group(0)
         h = re.search(r'<a href="([^"]+)" class="post-title-link"', art)
         tid = by_url.get(h.group(1)) if h else None
-        head = re.sub(r'^<article class="post-item"[^>]*>', '<article class="post-item"' + (f' data-topic="{tid}"' if tid else '') + '>', art)
-        return head
-    s2 = re.sub(r'<article class="post-item"[^>]*>.*?</article>', tag, s, flags=re.S)
+        y = re.search(r'class="post-date">[^<]*?(\d{4})<', art)
+        attrs = (f' data-topic="{tid}"' if tid else '') + (f' data-year="{y.group(1)}"' if y else '')
+        return re.sub(r'^<article class="post-item"[^>]*>', '<article class="post-item"' + attrs + '>', art)
+    s2 = re.sub(r'\n\s*<h2 class="py-year"[^>]*>.*?</h2>', '', s)            # year headings are rebuilt below
+    s2 = re.sub(r'<article class="post-item"[^>]*>.*?</article>', tag, s2, flags=re.S)
+    years = list(dict.fromkeys(re.findall(r'<article class="post-item"[^>]*data-year="(\d{4})"', s2)))
+    if len(years) > 1:                                # a heading per year, once there is more than one
+        for y in years:
+            n = len(re.findall(f'data-year="{y}"', s2))
+            m = re.search(f'\n(\\s*)<article class="post-item"[^>]*data-year="{y}"', s2)
+            s2 = (s2[:m.start()] + f'\n{m.group(1)}<h2 class="py-year" data-year="{y}">{y} <span>{n} posts</span></h2>' + s2[m.start():])
     counts = {t["id"]: len(re.findall(f'<article class="post-item" data-topic="{t["id"]}"', s2)) for t in topics}
     total = len(re.findall(r'<article class="post-item"', s2))
     btns = [f'<button type="button" class="bf-btn" data-topic="all" aria-pressed="true">All<span class="bf-n">{total}</span></button>']
