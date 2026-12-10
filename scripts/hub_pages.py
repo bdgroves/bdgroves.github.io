@@ -142,17 +142,13 @@ MAP_PROJECTS = ["https://brooksgroves.com/mother-lode/", "https://brooksgroves.c
                 "https://brooksgroves.com/dipodomys", "https://brooksgroves.com/little-free-pantry",
                 "https://brooksgroves.com/30DayMapChallenge/2026/"]
 MAP_DASH_TOPICS = ["earth", "weather", "nature"]       # everything else in these topics counts as a dashboard
-FILMS = [
-    ("/blog/zermatt-diorama-post.html", "/blog/img/zermatt-diorama/og.jpg", "🐄 Zermatt in Miniature",
-     "The Matterhorn, gondolas, the Gornergrat train, chalets and cows."),
-    ("/blog/dakar-diorama-post.html", "/blog/img/dakar-diorama/og.jpg", "🏁 The Dakar in Miniature",
-     "The 2027 rally from the Algarve to Marrakech, with a convoy in the dust."),
-    ("/blog/amalfi-diorama-post.html", "/blog/img/amalfi-diorama/og.jpg", "🍋 The Amalfi Coast in Miniature",
-     "Capri, Positano, Ravello and the coast road, with boats on the sea."),
-    ("/blog/yosemite-diorama-post.html", "/blog/img/yosemite-diorama/og.jpg", "🧗 Yosemite in Miniature",
-     "The valley, its waterfalls and Camp 4, as a tabletop diorama."),
-    ("/blog/seattle-diorama-post.html", "/blog/img/seattle-diorama/og.jpg", "🏙️ Seattle in Miniature",
-     "The Needle, the Monorail and the Westin, from OpenStreetMap."),
+FILMS = [  # flyovers, newest first
+    ("/blog/to-have-and-have-not-post.html", "/blog/img/to-have-and-have-not/og-chart.jpg", "🌊 Harry Morgan’s Sea",
+     "Havana to Key West across a drained Florida Straits, the Gulf Stream lit from space."),
+    ("/blog/pitons-flyover-post.html", "/blog/img/pitons-flyover/og.jpg", "🏝️ Between the Pitons",
+     "A golden-hour flight over Saint Lucia, built from a cruise ship cabin."),
+    ("/blog/torres-del-paine-post.html", "/blog/img/torres-del-paine/og.jpg", "🏔️ Torres del Paine, Twice",
+     "A sunrise flight from Lago Grey to the Torres, and Patagonia in miniature."),
     ("/blog/athabasca-melt-post.html", "/blog/img/athabasca-melt/og.jpg", "🧊 The Athabasca Glacier, 1844 to 2100",
      "One view from the Icefield Centre lookout, 256 years of ice."),
     ("/blog/icefields-flyover-post.html", "/blog/img/icefields-flyover/og.jpg", "🏔️ The Icefields Parkway",
@@ -163,6 +159,22 @@ FILMS = [
      "Tioga Pass, Mono Lake and the Mono Craters on 1 m lidar."),
     ("/blog/yosemite-flyover-post.html", "/blog/img/yosemite-flyover/og.jpg", "🧗 Yosemite",
      "Half Dome to Tunnel View and back on a June evening."),
+    ("/blog/humphreys-orbit-post.html", "/blog/img/humphreys-orbit/og.jpg", "⛰️ Once Around Humphreys Peak",
+     "A camera orbit around Arizona’s highest summit."),
+    ("/blog/tuolumne-migration-post.html", "/blog/img/tuolumne-migration/og-2.jpg", "🧭 Where Tuolumne County Comes and Goes",
+     "Migration arcs rising out of Sonora over a 3D California."),
+]
+MINIATURES = [  # tabletop dioramas
+    ("/blog/seattle-diorama-post.html", "/blog/img/seattle-diorama/og.jpg", "🏙️ Seattle in Miniature",
+     "The Needle, the Monorail and the Westin, from OpenStreetMap."),
+    ("/blog/zermatt-diorama-post.html", "/blog/img/zermatt-diorama/og.jpg", "🐄 Zermatt in Miniature",
+     "The Matterhorn, gondolas, the Gornergrat train, chalets and cows."),
+    ("/blog/dakar-diorama-post.html", "/blog/img/dakar-diorama/og.jpg", "🏁 The Dakar in Miniature",
+     "The 2027 rally from the Algarve to Marrakech, with a convoy in the dust."),
+    ("/blog/amalfi-diorama-post.html", "/blog/img/amalfi-diorama/og.jpg", "🍋 The Amalfi Coast in Miniature",
+     "Capri, Positano, Ravello and the coast road, with boats on the sea."),
+    ("/blog/yosemite-diorama-post.html", "/blog/img/yosemite-diorama/og.jpg", "🧗 Yosemite in Miniature",
+     "The valley, its waterfalls and Camp 4, as a tabletop diorama."),
 ]
 MAPS_CSS = """  <style>
     .mp { margin-top:3rem; padding-top:2rem; border-top:2px solid var(--ink); }
@@ -193,13 +205,15 @@ def maps_cards(cfg) -> bool:
             if x["url"] not in MAP_PROJECTS]
     out = [a, MAPS_CSS, '  <section class="mp" aria-labelledby="mp-h">',
            '    <h2 class="mp-head" id="mp-h">Projects, dashboards and films</h2>',
-           '    <p class="mp-desc">The maps that grew into projects: lidar atlases and analyses, dashboards that update on their own, and flyover films.</p>',
+           '    <p class="mp-desc">The maps that grew into projects: lidar atlases and analyses, dashboards that update on their own, and flyover films and tabletop dioramas.</p>',
            '    <h3 class="mp-group">GIS projects</h3>', '    <div class="tp-dash">']
     out += [card(x["url"], x.get("img", ""), x["name"], x["blurb"]) for x in projects]
     out += ['    </div>', '    <h3 class="mp-group">Live dashboards</h3>', '    <div class="tp-dash">']
     out += [card(x["url"], x.get("img", ""), x["name"], x["blurb"]) for x in live]
     out += ['    </div>', '    <h3 class="mp-group">Flyover films</h3>', '    <div class="tp-dash">']
     out += [card(u, img, n, d) for u, img, n, d in FILMS]
+    out += ['    </div>', '    <h3 class="mp-group">In miniature</h3>', '    <div class="tp-dash">']
+    out += [card(u, img, n, d) for u, img, n, d in MINIATURES]
     out += ['    </div>', '  </section>', '  ' + b]
     i, j = s.index(a), s.index(b) + len(b)
     new = s[:i] + "\n".join(out) + s[j:]
