@@ -328,6 +328,65 @@ def trips_page():
     return write(ROOT / "trips" / "index.html", html), len(TRIPS)
 
 
+# /archive/ ("The Attic"): finished events, parked projects and the original
+# write-ups that now have a newer "Revisited" version. Nothing is deleted: every
+# page keeps its address, and the originals carry a banner pointing to the new one.
+ARCHIVE_EVENTS = [  # (url, img, name, blurb)
+    ("/giro-2026.html", "/images/features/giro-2026.jpg", "🇮🇹 Giro d’Italia 2026", "The stage tracker for the 109th Giro, Bulgaria to Rome, May 8–31."),
+    ("/tdf-2026.html", "/images/features/tdf-2026.jpg", "🇫🇷 Tour de France 2026", "The stage tracker for the 113th Tour, Barcelona to Paris, July 4–26."),
+    ("/vuelta-2026.html", "/images/features/vuelta-2026.jpg", "🇪🇸 Vuelta a España 2026", "The stage tracker for the 81st Vuelta, Monaco to Granada, August 22 to September 13."),
+    ("/blog/30daymapchallenge-2026.html", "/blog/img/30daymapchallenge-2026/og.jpg", "🗺️ #30DayMapChallenge 2026", "All thirty November maps in one place."),
+    ("https://brooksgroves.com/30DayChartChallenge/2026/", "", "📊 #30DayChartChallenge 2026", "A full set of thirty charts for the 2026 prompts."),
+    ("/blog/edgar-2026-season-post.html", "/images/features/edgar.jpg", "⚾ The 2026 Mariners season", "76–86, and what my dashboard missed."),
+]
+ARCHIVE_PARKED = [
+    ("/blog/bdgrovesbot.html", "/blog/img/bdgrovesbot/og.jpg", "🔥 BdgrovesBot (parked)", "The wildfire bot that edited Wikipedia at 7am, resting for now."),
+    ("/blog/alert-bots-revisited-post.html", "", "🌙 The weather bots (on standby)", "The Sierra and Puget Sound alert bots, posting only what matters."),
+]
+ARCHIVE_EARLIER = {  # original write-up: its newer version
+    "/blog/pele-blog-post.html": "/blog/pele-revisited-post.html",
+    "/blog/aftershock-post.html": "/blog/aftershock-revisited-post.html",
+    "/blog/solstice-post.html": "/blog/solstice-revisited-post.html",
+    "/blog/sentinel-stockpile-post.html": "/blog/sentinel-stockpile-revisited-post.html",
+    "/blog/cascadia-wx-post.html": "/blog/cascadia-wx-revisited-post.html",
+    "/blog/weather-station-post.html": "/blog/weather-station-revisited-post.html",
+    "/blog/sierra-flow-cobol-post.html": "/blog/sierra-flow-revisited-post.html",
+    "/blog/sierra-alert-bot-post.html": "/blog/alert-bots-revisited-post.html",
+}
+
+
+def archive_page():
+    from keep_reading import IMAGE_OVERRIDES, card_image, page_file
+    from home_topics import posts
+    by = {p["url"].replace("https://brooksgroves.com", ""): p for p in posts()}
+    img = lambda u: IMAGE_OVERRIDES.get(u) or card_image(page_file("https://brooksgroves.com" + u), u)
+    sec = ['  <section class="tp-sec" id="events" aria-labelledby="ev-h">', '    <h2 class="tp-label" id="ev-h">Finished events</h2>',
+           '    <div class="tp-dash">']
+    sec += [card(u, i, n, d) for u, i, n, d in ARCHIVE_EVENTS]
+    sec += ['    </div>', '  </section>',
+            '  <section class="tp-sec" id="parked" aria-labelledby="pk-h">', '    <h2 class="tp-label" id="pk-h">Parked projects</h2>',
+            '    <div class="tp-dash">']
+    sec += [card(u, i, n, d) for u, i, n, d in ARCHIVE_PARKED]
+    sec += ['    </div>', '  </section>',
+            '  <section class="tp-sec" id="earlier" aria-labelledby="er-h">', '    <h2 class="tp-label" id="er-h">Earlier versions</h2>',
+            '    <p class="tp-blurb">The first write-ups of projects I later went back to. Each one has a newer version, linked at the top of the page.</p>',
+            '    <div class="tp-dash">']
+    for o, nw in ARCHIVE_EARLIER.items():
+        d = by.get(o)
+        if not d:
+            print(f"archive: {o} is not in tags.html, skipped")
+            continue
+        newer = by.get(nw, {}).get("title", "the newer version")
+        sec.append(card(o, img(o), d["title"], f"Newer version: {newer}"))
+    sec += ['    </div>', '  </section>']
+    n = len(ARCHIVE_EVENTS) + len(ARCHIVE_PARKED) + len(ARCHIVE_EARLIER)
+    html = page("/archive/", "The Attic · Brooks Groves",
+                "The Attic on brooksgroves.com: finished events like the 2026 Grand Tours, parked projects, and the first write-ups of projects that now have newer versions.",
+                "/images/features/tdf-2026.jpg", "🗄️ The Attic",
+                "Past events, parked projects and earlier versions of posts, kept so every old link still works. Nothing up here is broken, just finished.", sec)
+    return write(ROOT / "archive" / "index.html", html), n
+
+
 MAPS_CSS = """  <style>
     .mp { margin-top:3rem; padding-top:2rem; border-top:2px solid var(--ink); }
     .mp-head { font-family:'Playfair Display',serif; font-size:clamp(1.4rem,3vw,1.9rem); font-weight:900; margin:0 0 .35rem; }
@@ -429,6 +488,8 @@ def build():
     changed += maps_cards(cfg)
     c, nf = films_page(); changed += c
     c, nt = trips_page(); changed += c
+    c, na = archive_page(); changed += c
+    print(f"hub pages: /archive/ ({na} items)")
     print(f"hub pages: /films/ ({nf} films), /trips/ ({nt} trips)")
     print(f"hub pages: /work/ ({len(feats)} projects), /live/ ({n} dashboards); {changed} changed")
 
