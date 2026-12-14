@@ -48,7 +48,7 @@ The redesign (direction A, "Refined almanac") is **done and live**. Every card, 
 1. **Keep writing stories.** Published so far: *Hurricane Gilbert* and *The Math Gods of Brenham* (both Blinn). 33 ideas are left.
    - The list is the Google Doc "Story Ideas" in Brooks's Drive, with the same list in `brooks-memoir/STORY-IDEAS.md`.
    - Tick off both when a story is published.
-2. **Review analytics** in early November: what people click, then tune the homepage.
+2. **Analytics (reviewed Dec 14, 2026).** Search Console, last 3 months: 345 clicks, 64.3K impressions; HopLove is ~63% of clicks, Rainier Snowpack the top single page. Acted on: homepage "Most visited" row (HopLove, Rainier Snowpack, #30DMC, Flag Atlas); the carousel leads with Rainier Snowpack Nov–Apr and HopLove the rest of the year; HopLove hop-page snippets name a confident swap; retired HopLove beers keep their pages. The Cloudflare beacon is now also on HopLove, rainier-snowpack, dipodomys, solstice, PELE, puget-tides, aftershock, mother-lode, secchi, lahar-watch and the 30DMC 2026 gallery, so the Cloudflare numbers cover them from Dec 14. Look again in March.
 3. **QGIS:** stay on 4.2.2. Releases 4.2.3 and 3.44.15 are blocked by Smart App Control (QGIS issues #67751 and #67814, no fix yet). A weekly check was offered but not set up.
 4. **Optional:**
    - Alt text for the hero pictures
