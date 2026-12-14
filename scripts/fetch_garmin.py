@@ -864,6 +864,58 @@ except Exception as e:
     badges = cached.get('badges', [])
     print(f"  Badges: endpoint failed ({type(e).__name__}) — kept {len(badges)} cached")
 
+# ─── Road to Victoria: weekly swim / bike / run for the Outside page ─────
+# Weekly hours and distance per sport for the last 16 weeks (its own fetch,
+# since the YTD list resets every January 1), plus the longest swim, ride
+# and run of the last 8 weeks to set against the race distances. Training
+# only: nothing about weight or body composition goes in this file.
+RACE_DAY = date(2027, 5, 30)
+VIC_WEEKS = 16
+victoria = cached.get('victoria')
+try:
+    vic_from = date.today() - timedelta(weeks=VIC_WEEKS)
+    vic_from -= timedelta(days=vic_from.weekday())                  # back to a Monday
+    vic_raw = client.get_activities_by_date(vic_from.isoformat(), date.today().isoformat()) or []
+    weeks = {}
+    w = vic_from
+    while w <= date.today():
+        weeks[w.isoformat()] = {'week': w.isoformat(), 'swim_h': 0.0, 'ride_h': 0.0, 'run_h': 0.0,
+                                'swim_yd': 0, 'ride_mi': 0.0, 'run_mi': 0.0}
+        w += timedelta(days=7)
+    longest = {'swim_yd': 0, 'ride_mi': 0.0, 'run_mi': 0.0}
+    cut8 = date.today() - timedelta(weeks=8)
+    for a in vic_raw:
+        cat = categorize((a.get('activityType') or {}).get('typeKey'))
+        if cat not in ('swim', 'ride', 'run'):
+            continue
+        try:
+            d_ = datetime.strptime((a.get('startTimeLocal') or '')[:10], '%Y-%m-%d').date()
+        except ValueError:
+            continue
+        wk = weeks.get((d_ - timedelta(days=d_.weekday())).isoformat())
+        if not wk:
+            continue
+        hrs = (a.get('duration', 0) or 0) / 3600
+        dist = a.get('distance', 0) or 0
+        if cat == 'swim':
+            wk['swim_h'] += hrs; wk['swim_yd'] += m_to_yd(dist)
+            if d_ >= cut8: longest['swim_yd'] = max(longest['swim_yd'], m_to_yd(dist))
+        elif cat == 'ride':
+            wk['ride_h'] += hrs; wk['ride_mi'] += m_to_mi(dist)
+            if d_ >= cut8: longest['ride_mi'] = max(longest['ride_mi'], m_to_mi(dist))
+        else:
+            wk['run_h'] += hrs; wk['run_mi'] += m_to_mi(dist)
+            if d_ >= cut8: longest['run_mi'] = max(longest['run_mi'], m_to_mi(dist))
+    for wk in weeks.values():
+        for k in ('swim_h', 'ride_h', 'run_h', 'ride_mi', 'run_mi'):
+            wk[k] = round(wk[k], 1)
+    victoria = {'race': 'Ironman 70.3 Victoria', 'race_day': RACE_DAY.isoformat(),
+                'race_distances': {'swim_yd': 2112, 'ride_mi': 56, 'run_mi': 13.1},
+                'weeks': list(weeks.values()), 'longest_8wk': longest}
+    print(f"  Road to Victoria: {len(vic_raw)} activities over {len(weeks)} weeks; longest 8wk {longest}")
+except Exception as e:
+    print(f"  Road to Victoria: fetch failed ({type(e).__name__}) — kept cached")
+
 output = {
     'source':                       'garmin',
     'updated':                      datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
@@ -874,6 +926,7 @@ output = {
     'all_time_counted_through_date': cached.get('all_time_counted_through_date', ''),
     'activities':                   activities,
     'badges':                       badges,
+    'victoria':                     victoria,
 }
 
 os.makedirs('data', exist_ok=True)
