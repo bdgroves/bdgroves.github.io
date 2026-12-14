@@ -410,6 +410,15 @@
       and 7,824&nbsp;km in all, the figures ASO published.
     </p>
 
+    <!-- ============ STAGE WINNERS (fills in during the rally) ============ -->
+    <div id="winners-wrap" hidden>
+      <div class="section-head" id="winners-head">Stage Winners</div>
+      <div style="overflow-x:auto;">
+        <table class="stage-table" id="winners-table"></table>
+      </div>
+      <p class="table-note" id="winners-note"></p>
+    </div>
+
     <!-- ============ WATCH ============ -->
     <div class="section-head">Stages to Watch</div>
 
@@ -687,6 +696,36 @@
     var side = Math.round(Math.min(120, el.clientWidth * 0.22));
     map.fitBounds(L.latLngBounds(bounds), { paddingTopLeft:[side, 34], paddingBottomRight:[side, 16] });
   }).catch(function(){ el.style.display = 'none'; });
+})();
+</script>
+<script>
+// Stage winners: scripts/fetch_dakar.py copies Wikipedia's "Stage winners"
+// table into dakar.json every few hours while the rally runs. Nothing shows
+// until the first stage is in.
+(function(){
+  var wrap = document.getElementById('winners-wrap');
+  if (!wrap) return;
+  fetch('/dakar.json', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+    var rows = d.stage_winners || [];
+    if (!rows.length) return;
+    var cols = [['cars','Cars'],['bikes','Bikes'],['trucks','Trucks'],['challenger','Challenger'],['ssv','SSV'],['classic','Classic']];
+    function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+    var h = '<thead><tr><th>#</th>' + cols.map(function(c){ return '<th>' + c[1] + '</th>'; }).join('') + '</tr></thead><tbody>';
+    rows.forEach(function(r){
+      h += '<tr><td class="stg-num">' + esc(r.stage) + '</td>' + cols.map(function(c){
+        var w = r.winners[c[0]]; return '<td>' + (w ? esc(w.name) : '&mdash;') + '</td>';
+      }).join('') + '</tr>';
+    });
+    if (d.rally_winners) {
+      h += '<tr class="marathon"><td class="stg-num">&#127942;</td>' + cols.map(function(c){
+        var w = d.rally_winners[c[0]]; return '<td><strong>' + (w ? esc(w.name) : '&mdash;') + '</strong></td>';
+      }).join('') + '</tr>';
+    }
+    document.getElementById('winners-table').innerHTML = h + '</tbody>';
+    document.getElementById('winners-note').innerHTML = 'Fastest on each special, as listed on <a href="' + esc(d.stage_winners_source) +
+      '" target="_blank" rel="noopener">Wikipedia</a>' + (d.rally_winners ? '; the gold row is the overall winner in each class.' : ', refreshed every few hours. Stage wins aren&rsquo;t the overall lead; the official standings are on <a href="https://www.dakar.com/en/rankings" target="_blank" rel="noopener">dakar.com</a>.');
+    wrap.hidden = false;
+  }).catch(function(){});
 })();
 </script>
 <script>
