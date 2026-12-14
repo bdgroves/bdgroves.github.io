@@ -1,0 +1,693 @@
+# Link check
+
+1418 URLs found, 1395 checked, 243 not OK.
+
+- **400** https://facebook.com/CoconinoNF
+  - on: /blog/pocket-fire-post.html:619
+- **400** https://open.canada.ca/data/en/dataset?q=MRDEM
+  - on: /blog/athabasca-melt-post.html:412
+- **403** https://volcano.si.edu
+  - on: /volcanology.html:295, /learning/volcanology/index.html:879, /learning/volcanology/index.html:880
+- **403** https://substack.com/@volcanista
+  - on: /volcanology.html:299
+- **403** https://doi.org/10.15468/dl.bf6u63
+  - on: /ecology.html:298, /blog/survivors-of-an-inland-sea.html:400
+- **403** https://doi.org/10.15468/dl.p6g732
+  - on: /ecology.html:353, /blog/two-creeks-of-gold.html:403
+- **403** https://doi.org/10.15468/dl.p7sdx7
+  - on: /ecology.html:409, /blog/whats-up-with-the-pikas.html:453, /blog/pikas-part-2-washington.html:379
+- **403** https://scorestream.com/team/sonora-high-school-wildcats-2769
+  - on: /outside.html:918
+- **403** https://www.redbull.com/int-en/tags/dakar-rally
+  - on: /outside.html:948, /dakar-2027.html:535
+- **403** https://www.procyclingstats.com
+  - on: /outside.html:966
+- **403** https://www.wsprnet.org
+  - on: /radio/index.html:540
+- **403** https://doi.org/10.1111/gcb.12046
+  - on: /blog/watching-a-mountain-burn.html:858
+- **403** https://doi.org/10.1139/x03-053
+  - on: /blog/watching-a-mountain-burn.html:859
+- **403** https://doi.org/10.1785/0220240112
+  - on: /blog/lahar-watch-revisited-post.html:380
+- **403** https://doi.org/10.1130/0016-7606(1997)109%3C0143:TOMFMR%3E2.3.CO;2
+  - on: /blog/lahar-watch-revisited-post.html:381
+- **403** https://doi.org/10.1130/0091-7613(2001)029%3C0779:VCPBHA%3E2.0.CO;2
+  - on: /blog/lahar-watch-revisited-post.html:383
+- **403** https://doi.org/10.1002/joc.2007
+  - on: /blog/weather-station-revisited-post.html:418
+- **403** https://doi.org/10.1086/382763
+  - on: /blog/humphreys-orbit-post.html:355
+- **403** https://watchers.news/2025/12/12/skagit-snohomish-rivers-record-breaking-levels-washington-us-december-2025/
+  - on: /blog/wa-floods-post.html:369
+- **403** https://doi.org/10.1002/2017GL075399
+  - on: /blog/wa-floods-post.html:383
+- **403** https://doi.org/10.1126/science.236.4804.942
+  - on: /blog/aftershock-post.html:341
+- **403** https://doi.org/10.1029/JB082i020p02981
+  - on: /blog/aftershock-post.html:343
+- **403** https://doi.org/10.1093/comjnl/27.2.97
+  - on: /blog/forge3d-notebooks-post.html:323
+- **403** https://doi.org/10.1080/13658816.2013.848985
+  - on: /blog/forge3d-notebooks-post.html:327
+- **403** https://www.shadedrelief.com/
+  - on: /blog/forge3d-notebooks-post.html:334
+- **403** https://learn.wherobots.com/products/courses/wherobots-fundamentals
+  - on: /blog/wherobots-post.html:345
+- **403** https://learn.wherobots.com/
+  - on: /blog/wherobots-post.html:345
+- **403** https://data.census.gov/table/ACSDT5Y2024.B01001
+  - on: /blog/biggest-generation-post.html:350
+- **403** https://doi.org/10.1145/960118.808380
+  - on: /blog/cascadia-wx-post.html:345
+- **403** https://doi.org/10.1029/1999WR900090
+  - on: /blog/cascadia-wx-post.html:347
+- **403** https://www.nrcs.usda.gov/washington/snow-survey
+  - on: /blog/cascadia-wx-post.html:352, /blog/cascadia-wx-revisited-post.html:375
+- **403** https://www.nrcs.usda.gov/resources/data-and-reports/snow-and-water-interactive-map
+  - on: /blog/cascadia-wx-post.html:352, /blog/rainier-snowpack-post.html:363, /blog/wa-water-year-post.html:385
+- **403** https://doi.org/10.1073/pnas.1014985107
+  - on: /blog/solstice-revisited-post.html:418
+- **403** https://doi.org/10.1073/pnas.0812817106
+  - on: /blog/solstice-revisited-post.html:419
+- **403** https://bookshop.org/a/9492/9781442246454
+  - on: /blog/solstice-revisited-post.html:420
+- **403** https://bowerhousebooks.com/?p=2176
+  - on: /blog/solstice-revisited-post.html:421
+- **403** https://doi.org/10.1577/T05-120.1
+  - on: /blog/two-creeks-of-gold.html:391
+- **403** https://doi.org/10.1046/j.1365-294x.1998.00413.x
+  - on: /blog/two-creeks-of-gold.html:392
+- **403** https://doi.org/10.1093/oxfordjournals.molbev.a025711
+  - on: /blog/two-creeks-of-gold.html:398, /blog/survivors-of-an-inland-sea.html:395
+- **403** https://doi.org/10.1093/oxfordjournals.molbev.a040085
+  - on: /blog/two-creeks-of-gold.html:399
+- **403** https://doi.org/10.15468/dl.p7ndd4
+  - on: /blog/two-creeks-of-gold.html:403
+- **403** https://doi.org/10.1111/j.1752-1688.2004.tb01046.x
+  - on: /blog/the-creek-that-isnt-there.html:457
+- **403** https://doi.org/10.1093/biosci/bit027
+  - on: /blog/the-creek-that-isnt-there.html:458
+- **403** https://www.nsa.gov/helpful-links/nsa-foia/declassification-transparency-initiatives/historical-releases/view/article/3880193/capt-grace-hopper-on-future-possibilities-data-hardware-software-and-peopl
+  - on: /blog/sierra-flow-revisited-post.html:351
+- **403** https://doi.org/10.1145/960118.808378
+  - on: /blog/sierra-flow-revisited-post.html:356
+- **403** https://doi.org/10.1061/(ASCE)0733-9496(1994)120:4(485)
+  - on: /blog/sierra-flow-revisited-post.html:358
+- **403** https://doi.org/10.2307/1313099
+  - on: /blog/sierra-flow-revisited-post.html:359
+- **403** https://doi.org/10.1577/1548-8675(1998)018%3C0487:HAADOC%3E2.0.CO;2
+  - on: /blog/sierra-flow-revisited-post.html:360
+- **403** https://gnucobol.sourceforge.io/
+  - on: /blog/sierra-flow-revisited-post.html:364, /blog/sierra-flow-handoff-post.html:359
+- **403** https://doi.org/10.1126/sciadv.ado1459
+  - on: /blog/easter-island.html:387
+- **403** https://doi.org/10.1126/science.1213847
+  - on: /blog/pixi-post.html:390
+- **403** https://doi.org/10.1145/3186266
+  - on: /blog/pixi-post.html:395
+- **403** https://law.justia.com/cases/california/supreme-court/3d/33/419.html
+  - on: /blog/mono-flyover-post.html:400
+- **403** https://volcano.si.edu/volcano.cfm?vn=323110
+  - on: /blog/mono-flyover-post.html:400
+- **403** https://doi.org/10.1029/JB091iB12p12539
+  - on: /blog/mono-flyover-post.html:416
+- **403** https://doi.org/10.1029/JB094iB11p15587
+  - on: /blog/mono-flyover-post.html:417
+- **403** https://doi.org/10.4319/lo.1993.38.5.1020
+  - on: /blog/mono-flyover-post.html:418
+- **403** https://doi.org/10.17226/1007
+  - on: /blog/mono-flyover-post.html:421
+- **403** https://doi.org/10.1128/mbio.00463-26
+  - on: /blog/where-the-fog-lives.html:412
+- **403** https://www.sciencedirect.com/science/article/pii/S0048969718330134
+  - on: /blog/where-the-fog-lives.html:414
+- **403** https://doi.org/10.1002/ecs2.2996
+  - on: /blog/where-the-fog-lives.html:415
+- **403** https://doi.org/10.1029/91WR00690
+  - on: /blog/sierra-streamflow-2027-post.html:364
+- **403** https://phys.org/news/2010-09-fish-glide-birds.amp
+  - on: /blog/flying-fish-post.html:487
+- **403** https://doi.org/10.1111/j.1469-7998.1990.tb04009.x
+  - on: /blog/flying-fish-post.html:489
+- **403** https://doi.org/10.1093/icb/icac101
+  - on: /blog/flying-fish-post.html:491
+- **403** https://doi.org/10.1098/rspb.2012.2261
+  - on: /blog/flying-fish-post.html:495
+- **403** https://volcano.si.edu/volcano.cfm?vn=360140
+  - on: /blog/pitons-flyover-post.html:360
+- **403** https://doi.org/10.1644/1545-1542(2003)084%3C0037:POAEAI%3E2.0.CO;2
+  - on: /blog/whats-up-with-the-pikas.html:435
+- **403** https://doi.org/10.1111/j.1365-2486.2010.02389.x
+  - on: /blog/whats-up-with-the-pikas.html:436
+- **403** https://doi.org/10.1126/science.1163428
+  - on: /blog/whats-up-with-the-pikas.html:437
+- **403** https://doi.org/10.1111/jbi.12466
+  - on: /blog/whats-up-with-the-pikas.html:438
+- **403** https://doi.org/10.1093/jmammal/gyaa110
+  - on: /blog/whats-up-with-the-pikas.html:441
+- **403** https://doi.org/10.1657/1938-4246-42.1.76
+  - on: /blog/whats-up-with-the-pikas.html:442
+- **403** https://doi.org/10.1890/11-0175.1
+  - on: /blog/whats-up-with-the-pikas.html:443
+- **403** https://doi.org/10.1644/13-MAMM-A-099.1
+  - on: /blog/whats-up-with-the-pikas.html:444
+- **403** https://doi.org/10.2307/1935464
+  - on: /blog/whats-up-with-the-pikas.html:448
+- **403** https://doi.org/10.1139/z73-002
+  - on: /blog/whats-up-with-the-pikas.html:449
+- **403** https://www.gbif.org/species/2436982
+  - on: /blog/whats-up-with-the-pikas.html:456
+- **403** https://doi.org/10.4319/lo.1988.33.6.1321
+  - on: /blog/secchi-post.html:544
+- **403** https://doi.org/10.4319/lo.1984.29.3.0620
+  - on: /blog/secchi-post.html:546
+- **403** https://doi.org/10.1111/nph.13995
+  - on: /blog/secchi-post.html:547
+- **403** https://tahoe.ucdavis.edu/stateofthelake
+  - on: /blog/secchi-post.html:548, /blog/secchi-post.html:552
+- **403** https://www.nrcs.usda.gov/programs-initiatives/sswsf-snow-survey-and-water-supply-forecasting-program
+  - on: /blog/secchi-post.html:554
+- **403** https://doi.org/10.1145/2491055.2491061
+  - on: /blog/bdgrovesbot.html:402
+- **403** https://doi.org/10.1177/0002764212469367
+  - on: /blog/bdgrovesbot.html:403
+- **403** https://doi.org/10.1145/3359317
+  - on: /blog/bdgrovesbot.html:405
+- **403** https://www.fire.ca.gov/incidents
+  - on: /blog/bdgrovesbot.html:410, /blog/alert-bots-revisited-post.html:370, /blog/sierra-alert-bot-post.html:415
+- **403** https://doi.org/10.1130/G24546A.1
+  - on: /blog/torres-del-paine-post.html:436
+- **403** https://doi.org/10.1126/science.1087393
+  - on: /blog/torres-del-paine-post.html:442
+- **403** https://doi.org/10.4067/S0717-92002011000100008
+  - on: /blog/torres-del-paine-post.html:446
+- **403** https://www.npr.org/sections/alltechconsidered/2015/03/07/390247203/grace-hopper-the-queen-of-code-would-have-hated-that-title
+  - on: /blog/sierra-flow-cobol-post.html:364
+- **403** https://mitpressbookstore.mit.edu/book/9780262517263
+  - on: /blog/sierra-flow-cobol-post.html:369
+- **403** https://www.gao.gov/products/gao-16-468
+  - on: /blog/sierra-flow-cobol-post.html:371
+- **403** https://gnucobol.sourceforge.io
+  - on: /blog/sierra-flow-cobol-post.html:377
+- **403** https://doi.org/10.1029/JB092iB13p13715
+  - on: /blog/pele-blog-post.html:341
+- **403** https://doi.org/10.1126/science.aav7046
+  - on: /blog/pele-blog-post.html:342
+- **403** https://doi.org/10.1126/science.aay9070
+  - on: /blog/pele-blog-post.html:343
+- **403** https://www.gbif.org/
+  - on: /blog/six-islands-six-lizards.html:392
+- **403** https://doi.org/10.1111/j.1708-8305.2008.00269.x
+  - on: /blog/ridgeline-post.html:481
+- **403** https://doi.org/10.1177/1556264614544103
+  - on: /blog/ridgeline-post.html:483
+- **403** https://doi.org/10.1029/2022GL099396
+  - on: /blog/wa-heat-dome-post.html:378
+- **403** https://doi.org/10.1145/2422956.2422957
+  - on: /blog/games-engine.html:524
+- **403** https://doi.org/10.1145/1814256.1814260
+  - on: /blog/games-engine.html:525
+- **403** https://doi.org/10.14358/PERS.70.5.589
+  - on: /blog/finding-the-trees.html:1001
+- **403** https://doi.org/10.1080/01431160701736489
+  - on: /blog/finding-the-trees.html:1002
+- **403** https://doi.org/10.1029/2018GL081080
+  - on: /blog/wa-water-year-post.html:378
+- **403** https://www.npr.org/2020/08/26/906385624/the-science-of-wildfire-smoke
+  - on: /blog/wa-smoke-monitors-post.html:352
+- **403** https://coconino.az.gov/pocketfire
+  - on: /blog/pocket-fire-post.html:616
+- **403** https://az511.com
+  - on: /blog/pocket-fire-post.html:617
+- **403** https://doi.org/10.1093/jof/92.1.39
+  - on: /blog/pocket-fire-post.html:640
+- **403** https://doi.org/10.1073/pnas.1607171113
+  - on: /blog/pocket-fire-post.html:642
+- **403** https://ein.az.gov/
+  - on: /blog/pocket-fire-post.html:647
+- **403** https://repository.library.noaa.gov/view/noaa/9471
+  - on: /blog/puget-tides-post.html:374
+- **403** https://doi.org/10.1029/2008JC004835
+  - on: /blog/puget-tides-post.html:376
+- **403** https://repository.library.noaa.gov/view/noaa/50576
+  - on: /blog/puget-tides-post.html:377
+- **403** https://doi.org/10.1785/BSSA0640051363
+  - on: /blog/aftershock-revisited-post.html:377
+- **403** https://doi.org/10.1785/BSSA0340040185
+  - on: /blog/aftershock-revisited-post.html:378
+- **403** https://doi.org/10.1126/science.1225942
+  - on: /blog/aftershock-revisited-post.html:379
+- **403** https://doi.org/10.1126/sciadv.1601542
+  - on: /blog/aftershock-revisited-post.html:380
+- **403** https://doi.org/10.1029/2019JB018558
+  - on: /blog/aftershock-revisited-post.html:381
+- **403** https://www.beg.utexas.edu/texnet-cisr
+  - on: /blog/aftershock-revisited-post.html:387
+- **403** https://doi.org/10.1086/623053
+  - on: /blog/icewave-rechecked-post.html:343
+- **403** https://doi.org/10.1130/0016-7606(1985)96%3C1271:CFPCJF%3E2.0.CO;2
+  - on: /blog/icewave-rechecked-post.html:344
+- **403** https://doi.org/10.1126/science.1207663
+  - on: /blog/icewave-rechecked-post.html:346
+- **403** https://doi.org/10.1111/ecog.02881
+  - on: /blog/icewave-rechecked-post.html:347
+- **403** https://www.npr.org/sections/money/2017/12/01/566713403/space-2-wait-why-are-we-going-to-space
+  - on: /blog/sentinel-stockpile-revisited-post.html:411
+- **403** https://www.bloomberg.com/news/articles/2016-09-19/odd-lots-space-robots-are-helping-hedge-funds-invest
+  - on: /blog/sentinel-stockpile-revisited-post.html:412
+- **403** https://doi.org/10.1257/jep.30.4.171
+  - on: /blog/sentinel-stockpile-revisited-post.html:421
+- **403** https://joemorrison.substack.com/p/satellite-imagery-is-not-becoming
+  - on: /blog/sentinel-stockpile-revisited-post.html:424
+- **403** https://doi.org/10.1126/science.abo1324
+  - on: /blog/athabasca-melt-post.html:389, /blog/athabasca-melt-post.html:406
+- **403** https://phys.org/news/2022-04-wildfire-glacier-affects-mountain-runoff.html
+  - on: /blog/athabasca-melt-post.html:389, /blog/athabasca-melt-post.html:407
+- **403** https://doi.org/10.1073/pnas.1205198109
+  - on: /blog/project-kiva-post.html:414
+- **403** https://www.ohiohistory.org/visit/browse-historical-sites/serpent-mound/
+  - on: /blog/project-kiva-post.html:426
+- **403** https://www.su.ac.za/en/node/4444
+  - on: /blog/rock-eaters-post.html:419
+- **403** https://royalsocietypublishing.org/rsos/article/4/11/171253/93494/Return-of-a-giant-DNA-from-archival-museum-samples
+  - on: /blog/survivors-of-an-inland-sea.html:390
+- **403** https://doi.org/10.1111/mec.15100
+  - on: /blog/survivors-of-an-inland-sea.html:391
+- **403** https://doi.org/10.15468/dl.pf96qt
+  - on: /blog/survivors-of-an-inland-sea.html:400
+- **403** https://doi.org/10.15468/dl.xddnek
+  - on: /blog/survivors-of-an-inland-sea.html:400
+- **403** https://doi.org/10.15468/dl.fmjyg6
+  - on: /blog/survivors-of-an-inland-sea.html:400
+- **403** https://doi.org/10.15468/dl.dv2epv
+  - on: /blog/survivors-of-an-inland-sea.html:400
+- **403** https://www.axios.com/local/seattle/2026/08/28/washington-wildfires-851000-acres-spokane-fires
+  - on: /blog/wa-smoke-post.html:352
+- **403** https://doi.org/10.1289/ehp.1409277
+  - on: /blog/wa-smoke-post.html:367
+- **403** https://doi.org/10.1073/pnas.2011048118
+  - on: /blog/wa-smoke-post.html:368
+- **403** https://doi.org/10.1152/physrev.1952.32.2.135
+  - on: /blog/dipodomys-post.html:354
+- **403** https://doi.org/10.2307/3504260
+  - on: /blog/dipodomys-post.html:355
+- **403** https://doi.org/10.1093/biolinnean/blz027
+  - on: /blog/dipodomys-post.html:357
+- **403** https://doi.org/10.1093/biosci/biab093
+  - on: /blog/dipodomys-post.html:358
+- **403** https://www.gbif.org/species/2439535
+  - on: /blog/dipodomys-post.html:361
+- **403** https://doi.org/10.1029/2004EO200002
+  - on: /blog/streamflow-post.html:373
+- **403** https://water.ca.gov/Programs/Flood-Management/Flood-Data/Snow-Surveys
+  - on: /blog/streamflow-post.html:381
+- **403** https://www.cruisecritic.com/articles/what-is-a-cruise-ship-captains-salary
+  - on: /blog/cruise-economics-post.html:438
+- **403** https://www.cruisecritic.com/articles/cruise-ship-officers
+  - on: /blog/cruise-economics-post.html:438
+- **403** https://www.seatrade-cruise.com/finance-legal-regulatory/global-cruise-industry-set-for-record-39-1-million-passengers-in-2026
+  - on: /blog/cruise-economics-post.html:438
+- **403** https://www.seatrade-cruise.com/event-news/how-many-cruisers-in-2021-after-just-5-8m-in-2020-
+  - on: /blog/cruise-economics-post.html:438
+- **403** https://cruising.org/-/media/CLIA-Media/TravelTrade/Europe/Sustainability/Sustainability-PDFs/Focus-on-Sustainability-at-Holland-America-Line
+  - on: /blog/cruise-economics-post.html:438
+- **403** https://emmacruises.com/some-cruise-ship-pools-are-salt-water-some-fresh-heres-which/
+  - on: /blog/cruise-economics-post.html:438
+- **403** https://www.cruisecritic.com/articles/cruise-ship-art-auctions-what-to-know
+  - on: /blog/cruise-economics-post.html:438
+- **403** https://www.travelweekly.com/Cruise-Travel/Holland-America-Line-overhauling-art-program
+  - on: /blog/cruise-economics-post.html:438
+- **403** https://www.seatrade-cruise.com/hotel-operations-entertainment/holland-america-taps-starboard-for-new-fleetwide-retail-offerings
+  - on: /blog/cruise-economics-post.html:438
+- **403** https://doi.org/10.1145/1226736.1226767
+  - on: /blog/alert-bots-revisited-post.html:359
+- **403** https://doi.org/10.1080/1369118X.2013.862561
+  - on: /blog/alert-bots-revisited-post.html:361
+- **403** https://doi.org/10.1111/risa.12262
+  - on: /blog/alert-bots-revisited-post.html:362, /blog/sierra-alert-bot-post.html:408
+- **403** https://doi.org/10.1111/1468-5973.70076
+  - on: /blog/alert-bots-revisited-post.html:363
+- **403** https://doi.org/10.1126/science.abf5787
+  - on: /blog/paleowave-rechecked-post.html:336
+- **403** https://doi.org/10.1073/pnas.1216750110
+  - on: /blog/paleowave-rechecked-post.html:337
+- **403** https://doi.org/10.1080/02724634.1999.10011121
+  - on: /blog/paleowave-rechecked-post.html:338
+- **403** https://doi.org/10.1002/evan.20324
+  - on: /blog/paleowave-rechecked-post.html:339
+- **403** https://doi.org/10.1111/2041-210X.13107
+  - on: /blog/paleowave-rechecked-post.html:340
+- **403** https://explore.museumca.org/goldrush/dist-columbia.html
+  - on: /blog/mother-lode-post.html:421
+- **403** https://explore.museumca.org/goldrush/dist-jamestown.html
+  - on: /blog/mother-lode-post.html:421
+- **403** https://explore.museumca.org/goldrush/dist-bigoak.html
+  - on: /blog/mother-lode-post.html:421
+- **403** https://www.npr.org/2023/03/07/1161660254/how-to-save-a-slow-growing-tree-species
+  - on: /blog/half-million-trees.html:561
+- **403** https://doi.org/10.1126/science.1165000
+  - on: /blog/half-million-trees.html:566
+- **403** https://doi.org/10.1111/j.1439-0329.2010.00655.x
+  - on: /blog/half-million-trees.html:567
+- **403** https://doi.org/10.1002/eap.2104
+  - on: /blog/half-million-trees.html:568
+- **403** https://www.inaturalist.org/taxa/43188-Ochotona-princeps
+  - on: /blog/pikas-part-2-washington.html:381
+- **403** https://www.npr.org/2019/06/30/736822395/how-the-advance-weather-forecast-got-good
+  - on: /blog/weather-station-post.html:355
+- **403** https://doi.org/10.1126/science.aav7274
+  - on: /blog/weather-station-post.html:360
+- **403** https://search.worldcat.org/title/1054835332
+  - on: /blog/weather-station-post.html:362
+- **403** https://doi.org/10.1093/biosci/biu036
+  - on: /blog/onda-riparian-post.html:471
+- **403** https://doi.org/10.1111/rec.12869
+  - on: /blog/onda-riparian-post.html:473
+- **403** https://doi.org/10.1002/eco.1993
+  - on: /blog/onda-riparian-post.html:474
+- **403** https://doi.org/10.1029/TR038i006p00913
+  - on: /blog/tuolumne-watershed-post.html:467
+- **403** https://doi.org/10.1002/eap.1586
+  - on: /blog/tuolumne-watershed-post.html:472
+- **403** https://www.fire.ca.gov/what-we-do/fire-resource-assessment-program
+  - on: /blog/tuolumne-watershed-post.html:476
+- **403** https://www.aoml.noaa.gov/phod/floridacurrent/index.php
+  - on: /blog/to-have-and-have-not-post.html:402
+- **403** https://doi.org/10.1111/disa.12092
+  - on: /blog/sierra-alert-bot-post.html:409
+- **403** https://doi.org/10.17226/24935
+  - on: /blog/sierra-alert-bot-post.html:410
+- **403** https://doi.org/10.1126/science.ade5755
+  - on: /blog/pele-revisited-post.html:377
+- **403** https://doi.org/10.1002/9781118872079.ch11
+  - on: /blog/pele-revisited-post.html:378
+- **403** https://doi.org/10.1126/science.aaz1822
+  - on: /blog/pele-revisited-post.html:379
+- **403** https://watershed.ucdavis.edu
+  - on: /learning/ecogeomorphology/index.html:717
+- **403** https://www.fws.gov/refuge/nisqually
+  - on: /learning/ecogeomorphology/index.html:723
+- **403** https://www.feynmanlectures.caltech.edu/
+  - on: /learning/quantum-physics/index.html:798
+- **404** https://brooksgroves.com/pagefind/pagefind-ui.css
+  - on: /search/index.html:15
+- **404** https://brooksgroves.com/pagefind/pagefind-ui.js
+  - on: /search/index.html:74
+- **404** https://originals.azpm.org/s/41880-episode-41-soft-as-a-rock-tectonic-stretching-of-the-earths-crust
+  - on: /blog/ruby-flyover-post.html:395
+- **404** https://en.unesco.org/biosphere/lac/torres-del-paine
+  - on: /blog/torres-del-paine-post.html:454
+- **404** https://asla.org/awards/2007/07winners/222_pfs.html
+  - on: /blog/abacus-on-the-17th-floor.html:331, /blog/abacus-on-the-17th-floor.html:346
+- **404** https://www.esa.int/esatv/Videos/2015/07/Sentinel-2_an_introduction
+  - on: /blog/sentinel-stockpile-revisited-post.html:415
+- **404** https://earthsciencescanada.com/geovista/PDFs_en/vistas8_agci.pdf
+  - on: /blog/athabasca-melt-post.html:389, /blog/athabasca-melt-post.html:403
+- **404** https://www.fws.gov/office/marble-bluff-fish-passage-and-research-facility/species
+  - on: /blog/survivors-of-an-inland-sea.html:399
+- **404** https://www.daf.com/en/news-and-media/daf-stories/daf-in-action-magazine/daf-in-action-magazine-02-2019/hz-logistics-supplying-cruise-ships
+  - on: /blog/cruise-economics-post.html:438
+- **404** https://en.wikipedia.org/wiki/Dr%C3%A2a_River
+  - on: /blog/dakar-diorama-post.html:428
+- **404** https://oceancurrents.rsmas.miami.edu/atlantic/florida.html
+  - on: /blog/to-have-and-have-not-post.html:386
+- **405** https://doi.org/10.1175/1520-0434(1993)008%3C0281:WIAGFA%3E2.0.CO;2
+  - on: /blog/weather-station-revisited-post.html:416
+- **405** https://doi.org/10.1175/BAMS-D-11-00197.1
+  - on: /blog/weather-station-revisited-post.html:417
+- **405** https://doi.org/10.1175/BAMS-D-12-00093.1
+  - on: /blog/weather-station-revisited-post.html:419
+- **405** https://doi.org/10.1175/2011JHM1358.1
+  - on: /blog/wa-floods-post.html:381
+- **405** https://doi.org/10.1175/BAMS-D-18-0023.1
+  - on: /blog/wa-floods-post.html:382, /blog/cascadia-wx-revisited-post.html:367
+- **405** https://doi.org/10.1175/JHM-D-14-0080.1
+  - on: /blog/wa-floods-post.html:384
+- **405** https://doi.org/10.1175/BAMS-86-1-39
+  - on: /blog/cascadia-wx-post.html:348, /blog/streamflow-post.html:374
+- **405** https://doi.org/10.1175/1520-0442(1999)012%3C2881:EAHEIT%3E2.0.CO;2
+  - on: /blog/sierra-streamflow-2027-post.html:365
+- **405** https://doi.org/10.1175/JCLI3321.1
+  - on: /blog/sierra-streamflow-2027-post.html:366, /blog/sierra-flow-cobol-post.html:372
+- **405** https://doi.org/10.1175/JCLI-D-12-00001.1
+  - on: /blog/torres-del-paine-post.html:443
+- **405** https://doi.org/10.1175/1520-0493(1998)126%3C0725:APAFMF%3E2.0.CO;2
+  - on: /blog/cascadia-wx-revisited-post.html:365
+- **405** https://doi.org/10.1175/2007JHM855.1
+  - on: /blog/cascadia-wx-revisited-post.html:366
+- **405** https://doi.org/10.1175/JCLI3594.1
+  - on: /blog/cascadia-wx-revisited-post.html:368
+- **405** https://doi.org/10.1175/BAMS-D-21-0125.1
+  - on: /blog/cascadia-wx-revisited-post.html:369, /blog/sierra-alert-bot-post.html:407
+- **405** https://doi.org/10.1175/BAMS-D-20-0329.1
+  - on: /blog/wa-smoke-monitors-post.html:356
+- **405** https://doi.org/10.1175/1520-0442(1998)011%3C3128:MDAERT%3E2.0.CO;2
+  - on: /blog/pocket-fire-post.html:641
+- **405** https://doi.org/10.1175/WAF-D-21-0151.1
+  - on: /blog/wa-smoke-post.html:365
+- **405** https://doi.org/10.1175/JHM-D-15-0177.1
+  - on: /blog/streamflow-post.html:375
+- **405** https://doi.org/10.1175/AMSMONOGRAPHS-D-18-0020.1
+  - on: /blog/weather-station-post.html:361
+- **405** https://doi.org/10.1175/JAM2235.1
+  - on: /blog/sierra-alert-bot-post.html:405
+- **406** https://www.cbsnews.com/video/north-american-heat-wave-climate-change-analysis-jeff-berardelli-2021-07-07
+  - on: /blog/wa-heat-dome-post.html:372
+- **429** https://catalog.washoecountylibrary.us/Record/52400
+  - on: /blog/watching-a-mountain-burn.html:860
+- **429** https://www.instagram.com/the_iron_door_saloon/
+  - on: /blog/cattle-guard.html:401
+- **429** https://github.com/bdgroves/humphreys-orbit/blob/main/notebooks/humphreys.ipynb
+  - on: /blog/forge3d-notebooks-post.html:289
+- **429** https://beltpublishing.com/products/the-twin-cities-in-50-maps
+  - on: /blog/biggest-generation-post.html:282, /blog/biggest-generation-post.html:343
+- **429** https://www.instagram.com/lidar.america/
+  - on: /blog/project-kiva-post.html:377
+- **429** https://www.arcadiapublishing.com/products/groveland-and-big-oak-flat-9781467105286
+  - on: /blog/mother-lode-post.html:431
+- **500** https://collection.nfb.ca/film/great-northern-wilderness-across-the-great-divide
+  - on: /blog/athabasca-melt-post.html:400
+- **503** https://nationalparkstraveler.org/2023/10/trails-ive-hiked-toe-athabasca-glacier
+  - on: /blog/athabasca-melt-post.html:389
+- **ERR TimeoutError: The read operation timed out** https://4cs.gia.edu/en-us/blog/cruise-ship-tips-for-buying-gems-jewelry/
+  - on: /blog/cruise-economics-post.html:438
+- **ERR URLError: <urlopen error [Errno -2] Name or service not known>** https://www.wildlifeprofessional.org/western/transactions/transactions_1984_10.pdf
+  - on: /blog/ruby-flyover-post.html:402
+- **ERR URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certi** https://positano.discovercampania.it/en/to-visit/agerola-positano-il-sentiero-degli-dei
+  - on: /blog/amalfi-diorama-post.html:495
+- **ERR URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certi** https://frap.fire.ca.gov
+  - on: /blog/tuolumne-watershed-post.html:383, /blog/tuolumne-watershed-post.html:451
+- **ERR URLError: <urlopen error [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake fail** https://www.mcbones.org/
+  - on: /paleontology.html:390, /blog/icewave-rechecked-post.html:282, /blog/icewave-rechecked-post.html:353
+- **ERR URLError: <urlopen error _ssl.c:994: The handshake operation timed out>** https://mesonet.agron.iastate.edu/lsr/
+  - on: /blog/alert-bots-revisited-post.html:370, /blog/sierra-alert-bot-post.html:414
+- **ERR URLError: <urlopen error timed out>** https://doi.org/10.3402/tellusa.v2i4.8607
+  - on: /blog/cascadia-wx-post.html:344
+- **ERR URLError: <urlopen error timed out>** https://tidesandcurrents.noaa.gov/sltrends/anomalymap.html
+  - on: /blog/puget-tides-post.html:381
+- **ERR URLError: <urlopen error timed out>** https://doi.org/10.5334/jors.119
+  - on: /blog/sierra-alert-bot-post.html:406
+
+## Redirected (200)
+
+- http://creativecommons.org/licenses/by-nc-nd/4.0/ -> https://creativecommons.org/licenses/by-nc-nd/4.0/
+- https://99percentinvisible.org/episode/flag-days-good-luck-true-south/ -> https://99percentinvisible.org/episode/446-flag-days-good-luck-true-south/
+- https://afropop.org -> https://www.afropop.org/
+- https://amp.cbc.ca/radio/quirks/nov-21-microbial-mining-in-space-baby-birds-get-the-boot-palm-oil-substitutes-and-more-1.5808499/microbes-may-be-our-miners-on-asteroids-moons-and-other-planets-1.5808513 -> https://www.cbc.ca/radio/quirks/nov-21-microbial-mining-in-space-baby-birds-get-the-boot-palm-oil-substitutes-and-more-1.5808499/microbes-may-be-our-miners-on-asteroids-moons-and-other-planets-1.5808513
+- https://asla.org/sustainablelandscapes/greenroof.html -> https://www.asla.org/focus-areas/climate-biodiversity-action/case-studies/sustainable-landscapes-case-studies
+- https://book.the-turing-way.org/reproducible-research -> https://book.the-turing-way.org/reproducible-research/reproducible-research/
+- https://buzzsprout.com/1029865/12458706 -> https://www.buzzsprout.com/1029865/episodes/12458706
+- https://caltrout.org/sos/species-accounts/trout/california-golden-trout/ -> https://caltrout.org/explore-fish/species/california-golden-trout/
+- https://cartographicperspectives.org/ -> https://cartographicperspectives.org/index.php/journal
+- https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land -> https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land?tab=overview
+- https://chirpmyradio.com -> https://chirpmyradio.com/projects/chirp/wiki/Home
+- https://climate.uw.edu/?p=10039 -> https://climate.uw.edu/2026/01/12/december-notable-weather-events/
+- https://codeforthought.buzzsprout.com/1326658/13456135 -> https://codeforthought.buzzsprout.com/1326658/episodes/13456135
+- https://commons.wikimedia.org -> https://commons.wikimedia.org/wiki/Main_Page
+- https://commons.wikimedia.org/ -> https://commons.wikimedia.org/wiki/Main_Page
+- https://cw3e.ucsd.edu/iwv-and-ivt-forecasts/ -> https://cw3e.ucsd.edu/tools/forecasts/
+- https://docs.bsky.app/ -> https://bsky.network/
+- https://doi.org/10.1007/978-3-030-28906-5 -> https://link.springer.com/book/10.1007/978-3-030-28906-5?error=cookies_not_supported&code=c0e9b297-5c46-4e25-8472-33954d03ffdb
+- https://doi.org/10.1007/978-3-319-59909-0_11 -> https://link.springer.com/chapter/10.1007/978-3-319-59909-0_11?error=cookies_not_supported&code=ed5fff5e-b6a7-4ec7-9414-3efcc4c8ff5f
+- https://doi.org/10.1007/978-94-009-8665-7_22 -> https://link.springer.com/chapter/10.1007/978-94-009-8665-7_22?error=cookies_not_supported&code=160b8d7d-da45-424e-aefa-e6e772995ceb
+- https://doi.org/10.1007/978-94-017-8663-8 -> https://link.springer.com/book/10.1007/978-94-017-8663-8?error=cookies_not_supported&code=6a905608-a0c9-416a-85f2-224922db3adc
+- https://doi.org/10.1007/BF00007531 -> https://link.springer.com/article/10.1007/BF00007531?error=cookies_not_supported&code=16551e6c-2f16-4c1f-99ba-91055791ffbc
+- https://doi.org/10.1007/BF00044128 -> https://link.springer.com/article/10.1007/BF00044128?error=cookies_not_supported&code=d0d9a172-adeb-4f9a-add4-59f8a531ffc7
+- https://doi.org/10.1007/BF00691143 -> https://link.springer.com/article/10.1007/BF00691143?error=cookies_not_supported&code=3fa8e11c-fc47-4364-9ca2-56c3de8893ef
+- https://doi.org/10.1007/s00027-005-0798-x -> https://link.springer.com/article/10.1007/s00027-005-0798-x?error=cookies_not_supported&code=961138c2-c89e-40f1-a251-083c69d9684d
+- https://doi.org/10.1007/s00445-008-0245-7 -> https://link.springer.com/article/10.1007/s00445-008-0245-7?error=cookies_not_supported&code=ff1f3295-0353-4dc3-a00d-df8676f11401
+- https://doi.org/10.1016/0033-5894(84)90069-3 -> https://www.cambridge.org/core/journals/quaternary-research/article/abs/glacial-chronology-of-the-ruby-mountainseast-humboldt-range-nevada/33BF2F0F909040B6F02D1FC5C428C65F
+- https://doi.org/10.1016/S0022-1694(00)00194-3 -> https://linkinghub.elsevier.com/retrieve/pii/S0022169400001943
+- https://doi.org/10.1016/S0034-4257(01)00290-5 -> https://linkinghub.elsevier.com/retrieve/pii/S0034425701002905
+- https://doi.org/10.1016/S0098-3004(02)00013-4 -> https://linkinghub.elsevier.com/retrieve/pii/S0098300402000134
+- https://doi.org/10.1016/j.anbehav.2017.06.004 -> https://linkinghub.elsevier.com/retrieve/pii/S0003347217301793
+- https://doi.org/10.1016/j.compenvurbsys.2007.11.006 -> https://linkinghub.elsevier.com/retrieve/pii/S0198971507000890
+- https://doi.org/10.1016/j.cub.2022.11.005 -> https://linkinghub.elsevier.com/retrieve/pii/S0960982222017614
+- https://doi.org/10.1016/j.earscirev.2013.03.004 -> https://linkinghub.elsevier.com/retrieve/pii/S0012825213000536
+- https://doi.org/10.1016/j.earscirev.2020.103181 -> https://linkinghub.elsevier.com/retrieve/pii/S0012825220302270
+- https://doi.org/10.1016/j.epsl.2012.01.032 -> https://linkinghub.elsevier.com/retrieve/pii/S0012821X12000593
+- https://doi.org/10.1016/j.geomorph.2016.04.027 -> https://linkinghub.elsevier.com/retrieve/pii/S0169555X16302781
+- https://doi.org/10.1016/j.geomorph.2016.10.019 -> https://linkinghub.elsevier.com/retrieve/pii/S0169555X16302756
+- https://doi.org/10.1016/j.jas.2014.07.004 -> https://linkinghub.elsevier.com/retrieve/pii/S0305440314002465
+- https://doi.org/10.1016/j.jcp.2007.02.034 -> https://linkinghub.elsevier.com/retrieve/pii/S0021999107000952
+- https://doi.org/10.1016/j.jtherbio.2008.05.004 -> https://linkinghub.elsevier.com/retrieve/pii/S0306456508000636
+- https://doi.org/10.1016/j.jvolgeores.2004.05.019 -> https://linkinghub.elsevier.com/retrieve/pii/S0377027304001635
+- https://doi.org/10.1016/j.rse.2006.12.006 -> https://linkinghub.elsevier.com/retrieve/pii/S0034425706005128
+- https://doi.org/10.1016/j.rse.2010.07.008 -> https://linkinghub.elsevier.com/retrieve/pii/S0034425710002245
+- https://doi.org/10.1016/j.rse.2011.11.026 -> https://linkinghub.elsevier.com/retrieve/pii/S0034425712000636
+- https://doi.org/10.1016/j.rse.2013.12.008 -> https://linkinghub.elsevier.com/retrieve/pii/S0034425713004483
+- https://doi.org/10.1016/j.rse.2022.112990 -> https://linkinghub.elsevier.com/retrieve/pii/S0034425722001043
+- https://doi.org/10.1017/S0016756800027904 -> https://www.cambridge.org/core/journals/geological-magazine/article/abs/late-quaternary-explosive-silicic-volcanism-on-st-lucia-west-indies/7CF4983959AE6C6E8176FC4125EE405B
+- https://doi.org/10.1017/S0022109023001448 -> https://www.cambridge.org/core/journals/journal-of-financial-and-quantitative-analysis/article/on-the-capital-market-consequences-of-big-data-evidence-from-outer-space/2F5F99D68D1F8940F61578F198D6C005
+- https://doi.org/10.1017/S1743921311012683 -> https://www.cambridge.org/core/journals/proceedings-of-the-international-astronomical-union/article/ancestors-and-the-sun-astronomy-architecture-and-culture-at-chaco-canyon/150F977118B39B0277381207C61D0707
+- https://doi.org/10.1017/aap.2022.31 -> https://www.cambridge.org/core/journals/advances-in-archaeological-practice/article/lidarderived-road-profiles/2B1E79B3AD53454E623AFD3001068D54
+- https://doi.org/10.1029/2017EO068775 -> https://eos.org/opinions/defining-snow-drought-and-why-it-matters
+- https://doi.org/10.1038/262284a0 -> https://www.nature.com/articles/262284a0?error=cookies_not_supported&code=c89edd08-7a0c-4892-b986-000238fe1432
+- https://doi.org/10.1038/35054533 -> https://www.nature.com/articles/35054533?error=cookies_not_supported&code=81f9bee7-a461-4c3f-b9d5-2ce075b042c6
+- https://doi.org/10.1038/369546a0 -> https://www.nature.com/articles/369546a0?error=cookies_not_supported&code=06ae7576-3318-4831-a642-3f94da2a71ce
+- https://doi.org/10.1038/379246a0 -> https://www.nature.com/articles/379246a0?error=cookies_not_supported&code=dbb725ac-875e-4559-80a7-b8703fae6fc4
+- https://doi.org/10.1038/nature07893 -> https://www.nature.com/articles/nature07893?error=cookies_not_supported&code=56abd0dc-e973-4400-87ca-d2a392941ca0
+- https://doi.org/10.1038/nature14956 -> https://www.nature.com/articles/nature14956?error=cookies_not_supported&code=419c240d-223b-42df-beba-30ce06fc4a86
+- https://doi.org/10.1038/ngeo2407 -> https://www.nature.com/articles/ngeo2407?error=cookies_not_supported&code=c6a52f66-743c-4520-ad55-b8de04dd5d8c
+- https://doi.org/10.1038/ngeo2686 -> https://www.nature.com/articles/ngeo2686?error=cookies_not_supported&code=301f5925-90ab-4491-b60a-73c3d0b83ba8
+- https://doi.org/10.1038/s41467-020-19276-w -> https://www.nature.com/articles/s41467-020-19276-w?error=cookies_not_supported&code=915006cc-a3f8-46f4-97e0-424aae3420d6
+- https://doi.org/10.1038/s41467-021-27047-4 -> https://www.nature.com/articles/s41467-021-27047-4?error=cookies_not_supported&code=00e359bb-a701-4e89-a129-df1f81856a7a
+- https://doi.org/10.1038/s41467-023-36289-3 -> https://www.nature.com/articles/s41467-023-36289-3?error=cookies_not_supported&code=21bc2831-b1a3-49a7-9220-60878c6368bf
+- https://doi.org/10.1038/s41558-018-0140-y -> https://www.nature.com/articles/s41558-018-0140-y?error=cookies_not_supported&code=5bdf8339-8c56-4e59-8fc2-d4855f4701d8
+- https://doi.org/10.1038/s41561-019-0300-3 -> https://www.nature.com/articles/s41561-019-0300-3?error=cookies_not_supported&code=6b0c88cd-b1e9-40f6-b87b-e93cf600ea24
+- https://doi.org/10.1038/s41561-019-0432-5 -> https://www.nature.com/articles/s41561-019-0432-5?error=cookies_not_supported&code=9b94ec9b-d338-4134-ba05-770894055ae3
+- https://doi.org/10.1038/s41586-018-0352-3 -> https://www.nature.com/articles/s41586-018-0352-3?error=cookies_not_supported&code=937092da-0a9d-4c34-aa9c-3350c8e2421e
+- https://doi.org/10.1038/s41586-021-03436-z -> https://www.nature.com/articles/s41586-021-03436-z?error=cookies_not_supported&code=a7b8c841-4a9a-4c81-94d9-7da6c8a5d128
+- https://doi.org/10.1038/s41586-021-03565-5 -> https://www.nature.com/articles/s41586-021-03565-5?error=cookies_not_supported&code=90b92b49-f9cb-402b-a0b6-788a62ebfe7d
+- https://doi.org/10.1038/s41586-023-05945-5 -> https://www.nature.com/articles/s41586-023-05945-5?error=cookies_not_supported&code=088823d5-7598-4e75-a53d-d0f9d1d40803
+- https://doi.org/10.1038/s41586-024-07881-4 -> https://www.nature.com/articles/s41586-024-07881-4?error=cookies_not_supported&code=6300ecd4-1237-4f33-a92a-9c330c461e83
+- https://doi.org/10.1038/s41592-018-0046-7 -> https://www.nature.com/articles/s41592-018-0046-7?error=cookies_not_supported&code=d2855e94-adcf-4852-b97a-89b77f7279c3
+- https://doi.org/10.1038/s41612-018-0012-1 -> https://www.nature.com/articles/s41612-018-0012-1?error=cookies_not_supported&code=a5b4cd7a-5802-473b-b15e-410af35afcee
+- https://doi.org/10.1038/s43017-021-00219-y -> https://www.nature.com/articles/s43017-021-00219-y?error=cookies_not_supported&code=f22c8869-abc7-4288-bd20-e170ee6dcd44
+- https://doi.org/10.1038/s43247-022-00459-w -> https://www.nature.com/articles/s43247-022-00459-w?error=cookies_not_supported&code=235ebc71-6023-4fb1-8c3e-0b0b550fddd0
+- https://doi.org/10.1038/s43247-025-02801-4 -> https://www.nature.com/articles/s43247-025-02801-4?error=cookies_not_supported&code=e6b38187-38c3-4239-a00a-f0c67c6e37c7
+- https://doi.org/10.1038/srep28581 -> https://www.nature.com/articles/srep28581?error=cookies_not_supported&code=564f3d4a-e05d-49ac-9112-b292a56151d7
+- https://doi.org/10.1088/1748-9326/11/5/054021 -> https://iopscience.iop.org/article/10.1088/1748-9326/11/5/054021
+- https://doi.org/10.1109/52.841602 -> https://ieeexplore.ieee.org/document/841602/
+- https://doi.org/10.1109/MC.2012.82 -> https://ieeexplore.ieee.org/document/6163451/
+- https://doi.org/10.1109/PROC.1981.11918 -> https://ieeexplore.ieee.org/document/1456186/
+- https://doi.org/10.1109/TCIAIG.2011.2148116 -> https://ieeexplore.ieee.org/document/5756645/
+- https://doi.org/10.1117/12.2278218 -> https://www.spiedigitallibrary.org/conference-proceedings-of-spie/10427/2278218/Sen2Cor-for-Sentinel-2/10.1117/12.2278218.full
+- https://doi.org/10.1186/1742-9994-7-23 -> https://link.springer.com/article/10.1186/1742-9994-7-23?error=cookies_not_supported&code=e260b7af-59f2-4a1d-9b31-6135de613138
+- https://doi.org/10.1249/mss.0b013e31802ca597 -> https://www.ovid.com/jnls/acsm-msse/abstract/10.1249/mss.0b013e31802ca597~exercise-and-fluid-replacement?redirectionsource=fulltextview
+- https://doi.org/10.1371/journal.pcbi.1003285 -> https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1003285
+- https://doi.org/10.1371/journal.pcbi.1005510 -> https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1005510
+- https://doi.org/10.1371/journal.pcbi.1007007 -> https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1007007
+- https://doi.org/10.1371/journal.pcbi.1008316 -> https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1008316
+- https://doi.org/10.1371/journal.pone.0053595 -> https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0053595
+- https://doi.org/10.1371/journal.pone.0142426 -> https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0142426
+- https://doi.org/10.1371/journal.pone.0210409 -> https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0210409
+- https://doi.org/10.1504/IJEM.2009.031564 -> https://www.inderscience.com/filter.php?id=31564
+- https://doi.org/10.1580/08-WEME-OR-299R.1 -> https://bioone.org/journals/wilderness-and-environmental-medicine/volume-20/issue-3/08-WEME-OR-299R.1/Dead-Men-Walking--Search-and-Rescue-in-US-National/10.1580/08-WEME-OR-299R.1.short
+- https://doi.org/10.22621/cfn.v129i3.1724 -> https://www.canadianfieldnaturalist.ca/index.php/cfn/article/view/1724
+- https://doi.org/10.2737/SRS-GTR-80 -> https://research.fs.usda.gov/treesearch/20371
+- https://doi.org/10.3189/2013JoG12J135 -> https://www.cambridge.org/core/journals/journal-of-glaciology/article/glacier-change-of-the-columbia-icefield-canadian-rocky-mountains-19192009/5C559B9555753755FEC2AEC299035D5A
+- https://doi.org/10.3233/978-1-61499-649-1-87 -> https://ebooks.iospress.nl/publication/42900
+- https://doi.org/10.3389/feart.2018.00081 -> https://www.frontiersin.org/journals/earth-science/articles/10.3389/feart.2018.00081/full
+- https://doi.org/10.3389/fevo.2026.1931122 -> https://www.frontiersin.org/journals/ecology-and-evolution/articles/10.3389/fevo.2026.1931122/full
+- https://doi.org/10.3390/min8080343 -> https://www.mdpi.com/2075-163X/8/8/343
+- https://doi.org/10.3390/rs11070747 -> https://www.mdpi.com/2072-4292/11/7/747
+- https://doi.org/10.3390/rs3020398 -> https://www.mdpi.com/2072-4292/3/2/398
+- https://doi.org/10.3390/rs4040950 -> https://www.mdpi.com/2072-4292/4/4/950
+- https://doi.org/10.3390/w3020445 -> https://www.mdpi.com/2073-4441/3/2/445
+- https://doi.org/10.4294/jpe1952.43.1 -> https://www.jstage.jst.go.jp/article/jpe1952/43/1/43_1_1/_article
+- https://doi.org/10.5194/acp-21-14427-2021 -> https://acp.copernicus.org/articles/21/14427/2021/
+- https://doi.org/10.5194/acp-26-681-2026 -> https://acp.copernicus.org/articles/26/681/2026/
+- https://doi.org/10.5194/amt-14-4617-2021 -> https://amt.copernicus.org/articles/14/4617/2021/
+- https://doi.org/10.5194/esd-13-1689-2022 -> https://esd.copernicus.org/articles/13/1689/2022/
+- https://doi.org/10.5194/hess-15-667-2011 -> https://hess.copernicus.org/articles/15/667/2011/
+- https://doi.org/10.5194/isprs-annals-V-2-2020-427-2020 -> https://isprs-annals.copernicus.org/articles/V-2-2020/427/2020/
+- https://doi.org/10.5210/fm.v21i1.6027 -> https://firstmonday.org/ojs/index.php/fm/article/view/6027
+- https://doi.org/10.5281/zenodo.13522065 -> https://zenodo.org/records/13522065
+- https://doi.org/10.7183/0002-7316.75.3.657 -> https://www.cambridge.org/core/journals/american-antiquity/article/abs/placing-the-poverty-point-mounds-in-their-temporal-context/68CAC45CF0AC8194EBF345CBBFF66828
+- https://en.wikipedia.org -> https://en.wikipedia.org/wiki/Main_Page
+- https://fs.usda.gov/r04/humboldt-toiyabe/recreation/opportunities/hiking -> https://www.fs.usda.gov/r04/humboldt-toiyabe/recreation/opportunities/hiking
+- https://fs.usda.gov/r04/recreation/geologic-wonders/glacial-activity -> https://www.fs.usda.gov/r04/recreation/geologic-wonders/glacial-activity
+- https://fuel.brooksgroves.com/ -> https://bdgroves.cloudflareaccess.com/cdn-cgi/access/login/fuel.brooksgroves.com?kid=e606b1c9f3a49618f480f0e9411f6724966148fd5bfaed8fc3198861c9479718&meta=eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiIsImtpZCI6IjlkNmE3MmI3MDMyMmIwOGM1OGNlMDg0ZWUzY2I4YmJjYTU0ZDI5NDgyODcyOTE2ODAyMTVhMDhjOTU0OTdmMGQifQ.eyJ0eXBlIjoibWV0YSIsImF1ZCI6ImU2MDZiMWM5ZjNhNDk2MThmNDgwZjBlOTQxMWY2NzI0OTY2MTQ4ZmQ1YmZhZWQ4ZmMzMTk4ODYxYzk0Nzk3MTgiLCJob3N0bmFtZSI6ImZ1ZWwuYnJvb2tzZ3JvdmVzLmNvbSIsInJlZGlyZWN0X3VybCI6Ii8iLCJzZXJ2aWNlX3Rva2VuX3N0YXR1cyI6ZmFsc2UsImlzX3dhcnAiOmZhbHNlLCJpc19nYXRld2F5IjpmYWxzZSwiZXhwIjoxNzk3Mjc4MzMzLCJuYmYiOjE3OTcyNzgwMzMsImlhdCI6MTc5NzI3ODAzMywiYXV0aF9zdGF0dXMiOiJOT05FIiwibXRsc19hdXRoIjp7ImNlcnRfaXNzdWVyX2RuIjoiIiwiY2VydF9zZXJpYWwiOiIiLCJjZXJ0X2lzc3Vlcl9za2kiOiIiLCJjZXJ0X3ByZXNlbnRlZCI6ZmFsc2UsImNvbW1vbl9uYW1lIjoiIiwiYXV0aF9zdGF0dXMiOiJOT05FIn0sInJlYWxfY291bnRyeSI6IlVTIiwiYXBwX3Nlc3Npb25faGFzaCI6IjhiMWIzZDQwYzBkY2MzM2M0YzJjMzhlOWQyMDc1OTEyZTVhZWI3YTkxZDVlMDMzMGU0MjllMmViZjdjNWZjZjcifQ.spmcAsUor0jeTph12ZdG12RmDyZygO_3Iy9JwZhDMUxKxAK9zA8m1aG4U8uj65f8W8xwt-FfB5kHk_wiePqk3hCZDcUIYx8nWIp_nI5Umtmdf5eX8y29EutWeGmTN6YycI_EUEnGdqq7t6RB6KLrfLyubaSOo1O_py1WHbVJS4VShDwc1diTPRUB4jDCSrZ67KMvMQxRds7tkQEX8-S-ZkIOf2PMPNNVzjQAO1AFM_sf_WXkblmlalG8cWnDSTmnvFhp2nKutR1Ped0BT1nJVpP1QnTqU6GWkpEKb3HK9yPxmZgFP20e9AHL4Mezgq5WeOi8DIIXAxF1ToOmXjABXQ&redirect_url=%2F
+- https://gdal.org/ -> https://gdal.org/en/stable/
+- https://guinnessworldrecords.com/world-records/498196-longest-flight-by-a-flyingfish-duration -> https://www.guinnessworldrecords.com/world-records/498196-longest-flight-by-a-flyingfish-duration
+- https://journal.brooksgroves.com -> https://bdgroves.cloudflareaccess.com/cdn-cgi/access/login/journal.brooksgroves.com?kid=48a6389c95fb927dfcf55f725162b772437e766c1813ba496640ef340ac4f0f2&meta=eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiIsImtpZCI6IjlkNmE3MmI3MDMyMmIwOGM1OGNlMDg0ZWUzY2I4YmJjYTU0ZDI5NDgyODcyOTE2ODAyMTVhMDhjOTU0OTdmMGQifQ.eyJ0eXBlIjoibWV0YSIsImF1ZCI6IjQ4YTYzODljOTVmYjkyN2RmY2Y1NWY3MjUxNjJiNzcyNDM3ZTc2NmMxODEzYmE0OTY2NDBlZjM0MGFjNGYwZjIiLCJob3N0bmFtZSI6ImpvdXJuYWwuYnJvb2tzZ3JvdmVzLmNvbSIsInJlZGlyZWN0X3VybCI6Ii8iLCJzZXJ2aWNlX3Rva2VuX3N0YXR1cyI6ZmFsc2UsImlzX3dhcnAiOmZhbHNlLCJpc19nYXRld2F5IjpmYWxzZSwiZXhwIjoxNzk3Mjc4MzMyLCJuYmYiOjE3OTcyNzgwMzIsImlhdCI6MTc5NzI3ODAzMiwiYXV0aF9zdGF0dXMiOiJOT05FIiwibXRsc19hdXRoIjp7ImNlcnRfaXNzdWVyX2RuIjoiIiwiY2VydF9zZXJpYWwiOiIiLCJjZXJ0X2lzc3Vlcl9za2kiOiIiLCJjZXJ0X3ByZXNlbnRlZCI6ZmFsc2UsImNvbW1vbl9uYW1lIjoiIiwiYXV0aF9zdGF0dXMiOiJOT05FIn0sInJlYWxfY291bnRyeSI6IlVTIiwiYXBwX3Nlc3Npb25faGFzaCI6IjMxMWRkNWM0NzFjOWFjOWRjMTQxZTg4MWViZDUzOGQzMzI4YWJhOTM4ZTBhYTk2NDgyOWFmZmI4YWQ0YzAwOWUifQ.hhcyXKnhRQSFTNWETF6wpw6IIqq5imf3jcjJZ-dx9DY7w8hsF8t2Z4qcxyYEWV6xFa6lcp4WOdW9wzX82xn4SgBpFc6ATuwF8OINolVOQE3NTkfTxWZmQu47PfFSXBZFt6auRbAiZIrWyiLRD29PatBG2Fi-It6BgREPTdGVyZLNCTr_KChWlqUWTzREpDs8Zr7JJK94ctuMbNxzTPM5mpcudfbOrv8H_rO0LepA2DoElujhVSlynqF16B4u2ZJLlCAW5Wq5VlY0VwB8iTqkklrR8s6uyWmQdJaFr4z2aaRQ4-rpoVTMIs3igBY5cKTqcUnIlzgmnnOLeFj46mTUfQ&redirect_url=%2F
+- https://journal.brooksgroves.com/myles.html -> https://bdgroves.cloudflareaccess.com/cdn-cgi/access/login/journal.brooksgroves.com?kid=48a6389c95fb927dfcf55f725162b772437e766c1813ba496640ef340ac4f0f2&meta=eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiIsImtpZCI6IjlkNmE3MmI3MDMyMmIwOGM1OGNlMDg0ZWUzY2I4YmJjYTU0ZDI5NDgyODcyOTE2ODAyMTVhMDhjOTU0OTdmMGQifQ.eyJ0eXBlIjoibWV0YSIsImF1ZCI6IjQ4YTYzODljOTVmYjkyN2RmY2Y1NWY3MjUxNjJiNzcyNDM3ZTc2NmMxODEzYmE0OTY2NDBlZjM0MGFjNGYwZjIiLCJob3N0bmFtZSI6ImpvdXJuYWwuYnJvb2tzZ3JvdmVzLmNvbSIsInJlZGlyZWN0X3VybCI6Ii9teWxlcy5odG1sIiwic2VydmljZV90b2tlbl9zdGF0dXMiOmZhbHNlLCJpc193YXJwIjpmYWxzZSwiaXNfZ2F0ZXdheSI6ZmFsc2UsImV4cCI6MTc5NzI3ODM4MiwibmJmIjoxNzk3Mjc4MDgyLCJpYXQiOjE3OTcyNzgwODIsImF1dGhfc3RhdHVzIjoiTk9ORSIsIm10bHNfYXV0aCI6eyJjZXJ0X2lzc3Vlcl9kbiI6IiIsImNlcnRfc2VyaWFsIjoiIiwiY2VydF9pc3N1ZXJfc2tpIjoiIiwiY2VydF9wcmVzZW50ZWQiOmZhbHNlLCJjb21tb25fbmFtZSI6IiIsImF1dGhfc3RhdHVzIjoiTk9ORSJ9LCJyZWFsX2NvdW50cnkiOiJVUyIsImFwcF9zZXNzaW9uX2hhc2giOiJiYWZlNTZjMjc0MDA1ZGQyZDRhMmU0M2I0ZjVhZWM4N2M2M2JkMDQ5NzRjOTkzNTQ3OWMzMjg2ZjcwMTVhMzZkIn0.OiMw7EXIZKalu74zpnfW3CeCbXzEK89jo3vbXd0LxGK4AigaZucts-niJZMT-xGqPcc4ROzNEN6Tgh-x9qP56OxkRnEKsq-L5XzI7PfKvbaJoTGVcL0n_x63khyOwpDIszqLHFkI__ehC_3MirDNv_yex96sIkne2FflixW3nlJ2S8T24JbF35hVp51MY8cNBalYNNnYRpillJirxy_OAQYAZLcx97bEVbZe4E9ru26aMcgaqeARMzYEuKP0ld0kwGEUfN0dunvWLwtt4Dcg37Bg7t7daCZF4T25zqxBIJR4o_e4O6aJnBZj0FIf5sMYwQtD8zZqC2xG4GXwauKAcw&redirect_url=%2Fmyles.html
+- https://kpbs.org/news/2013/jul/15/doubts-cloud-death-valleys-100-year-heat-record -> https://www.kpbs.org/news/evening-edition/2013/07/15/doubts-cloud-death-valleys-100-year-heat-record
+- https://kuow.org/stories/record-setting-tides-flood-washington-coastlines -> https://www.kuow.org/podcast/newsroom/2022-01-09/record-setting-tides-flood-washington-coastlines
+- https://kuow.org/stories/seattle-now-let-s-never-do-that-again -> https://www.kuow.org/2021-07-02/seattle-now-let-s-never-do-that-again
+- https://link.springer.com/10.1007/978-3-031-05382-5_4 -> https://link.springer.com/chapter/10.1007/978-3-031-05382-5_4?error=cookies_not_supported&code=47ade75a-f028-428b-980a-d7bece23691c
+- https://link.springer.com/10.1007/978-3-540-34911-2 -> https://link.springer.com/book/10.1007/978-3-540-34911-2?error=cookies_not_supported&code=1954f2b2-158b-42ef-b543-746937b3d222
+- https://link.springer.com/article/10.1007/s00253-022-12085-9 -> https://link.springer.com/article/10.1007/s00253-022-12085-9?error=cookies_not_supported&code=11360d2a-0db1-4ccc-bb48-80c3dd992ce7
+- https://lotw.arrl.org -> https://lotw.arrl.org/lotwuser/default
+- https://memoir.brooksgroves.com -> https://bdgroves.cloudflareaccess.com/cdn-cgi/access/login/memoir.brooksgroves.com?kid=5f73414d0e19f6490524d9a72593e31d1cabfd6459b9ce264bc9c1d1b23ec42b&meta=eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiIsImtpZCI6IjlkNmE3MmI3MDMyMmIwOGM1OGNlMDg0ZWUzY2I4YmJjYTU0ZDI5NDgyODcyOTE2ODAyMTVhMDhjOTU0OTdmMGQifQ.eyJ0eXBlIjoibWV0YSIsImF1ZCI6IjVmNzM0MTRkMGUxOWY2NDkwNTI0ZDlhNzI1OTNlMzFkMWNhYmZkNjQ1OWI5Y2UyNjRiYzljMWQxYjIzZWM0MmIiLCJob3N0bmFtZSI6Im1lbW9pci5icm9va3Nncm92ZXMuY29tIiwicmVkaXJlY3RfdXJsIjoiLyIsInNlcnZpY2VfdG9rZW5fc3RhdHVzIjpmYWxzZSwiaXNfd2FycCI6ZmFsc2UsImlzX2dhdGV3YXkiOmZhbHNlLCJleHAiOjE3OTcyNzgzMzIsIm5iZiI6MTc5NzI3ODAzMiwiaWF0IjoxNzk3Mjc4MDMyLCJhdXRoX3N0YXR1cyI6Ik5PTkUiLCJtdGxzX2F1dGgiOnsiY2VydF9pc3N1ZXJfZG4iOiIiLCJjZXJ0X3NlcmlhbCI6IiIsImNlcnRfaXNzdWVyX3NraSI6IiIsImNlcnRfcHJlc2VudGVkIjpmYWxzZSwiY29tbW9uX25hbWUiOiIiLCJhdXRoX3N0YXR1cyI6Ik5PTkUifSwicmVhbF9jb3VudHJ5IjoiVVMiLCJhcHBfc2Vzc2lvbl9oYXNoIjoiNjFiNzFjOWY1NmMzY2NiOGQ2Yjg1MDg4NjE0YTRmNTZjZmIyM2NjN2UzMmE1NzJhZmM0OTczMTJkYTM4YzczOSJ9.Gb16ox75DBb9hjLYc18vBr9BvgwcqK1fSrXaXEj3JJEKEEno1ekiRf6xG3bdgdsDKjLeNGHfYW6BmYI-D5Xd9dFM-XQzV8gai3ZOWdCiQ6sHRV1VPWgsL6ZqmROwn6ND_kIdldKhE7MaN741DBSsA42-dLnJqEkyqt-35G3usHMu2PlCZPW7TRKmkLWV-z4qu_Zu7exLKoFqLcMcdyxXqT-8Hx3ld5bPH8e3mfns3seQvmSDZCG1er8V3PYOLJkN3DHu4QDC7DgGexFW6RveTCWdM_Hgtk2lfzOe0CGm8FENHmCDS4P7JwtEOcyYn2CmIZumuiVEB7V-7ezFL9BMMw&redirect_url=%2F
+- https://memoir.brooksgroves.com/an-island-below-an-island.html -> https://bdgroves.cloudflareaccess.com/cdn-cgi/access/login/memoir.brooksgroves.com?kid=5f73414d0e19f6490524d9a72593e31d1cabfd6459b9ce264bc9c1d1b23ec42b&meta=eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiIsImtpZCI6IjlkNmE3MmI3MDMyMmIwOGM1OGNlMDg0ZWUzY2I4YmJjYTU0ZDI5NDgyODcyOTE2ODAyMTVhMDhjOTU0OTdmMGQifQ.eyJ0eXBlIjoibWV0YSIsImF1ZCI6IjVmNzM0MTRkMGUxOWY2NDkwNTI0ZDlhNzI1OTNlMzFkMWNhYmZkNjQ1OWI5Y2UyNjRiYzljMWQxYjIzZWM0MmIiLCJob3N0bmFtZSI6Im1lbW9pci5icm9va3Nncm92ZXMuY29tIiwicmVkaXJlY3RfdXJsIjoiL2FuLWlzbGFuZC1iZWxvdy1hbi1pc2xhbmQuaHRtbCIsInNlcnZpY2VfdG9rZW5fc3RhdHVzIjpmYWxzZSwiaXNfd2FycCI6ZmFsc2UsImlzX2dhdGV3YXkiOmZhbHNlLCJleHAiOjE3OTcyNzgzODEsIm5iZiI6MTc5NzI3ODA4MSwiaWF0IjoxNzk3Mjc4MDgxLCJhdXRoX3N0YXR1cyI6Ik5PTkUiLCJtdGxzX2F1dGgiOnsiY2VydF9pc3N1ZXJfZG4iOiIiLCJjZXJ0X3NlcmlhbCI6IiIsImNlcnRfaXNzdWVyX3NraSI6IiIsImNlcnRfcHJlc2VudGVkIjpmYWxzZSwiY29tbW9uX25hbWUiOiIiLCJhdXRoX3N0YXR1cyI6Ik5PTkUifSwicmVhbF9jb3VudHJ5IjoiVVMiLCJhcHBfc2Vzc2lvbl9oYXNoIjoiMTM1ZDFiZTk0MGYwOGQ1NGFmMWJjMzY2YmQ3NDAzNzEyN2ZjYTNiMTVlZjUxNGFkYzRhZTg2ODBjMWIyOGNkYSJ9.H8TGgcSnWuMyhr4Mjt1cG0GB9WETN8cyHsyGJI0sfDR3pkoZbtNTVocIGSdg7chLZZge6PoU9ORfOX3ZWtEFy_s2ozWEq-iKDGQUN9H-QMDJuhJ2UxkJE8uH8KkkOZ8-P4Nb_c9WDtrE5M0WyMcv_ZrPSdCWFNLPUzHQYskRSMZ0qtDqh5V3WzQcfIJW7o2Ool59c2ljQdMi6nNmYxh1ngyR_spoFczJEnpOzEPDC_6PpkUhG53g5TTuHDj2m7Vryhz1u4tc8SlCdnlTC2d7glps_ikgDiAIAdE3wRuotWdKdTsMdWEKE0FG6oiYFy6A0qJRW6xOXbB2e5iMJMMY2A&redirect_url=%2Fan-island-below-an-island.html
+- https://memoir.brooksgroves.com/paragon-peavine.html -> https://bdgroves.cloudflareaccess.com/cdn-cgi/access/login/memoir.brooksgroves.com?kid=5f73414d0e19f6490524d9a72593e31d1cabfd6459b9ce264bc9c1d1b23ec42b&meta=eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiIsImtpZCI6IjlkNmE3MmI3MDMyMmIwOGM1OGNlMDg0ZWUzY2I4YmJjYTU0ZDI5NDgyODcyOTE2ODAyMTVhMDhjOTU0OTdmMGQifQ.eyJ0eXBlIjoibWV0YSIsImF1ZCI6IjVmNzM0MTRkMGUxOWY2NDkwNTI0ZDlhNzI1OTNlMzFkMWNhYmZkNjQ1OWI5Y2UyNjRiYzljMWQxYjIzZWM0MmIiLCJob3N0bmFtZSI6Im1lbW9pci5icm9va3Nncm92ZXMuY29tIiwicmVkaXJlY3RfdXJsIjoiL3BhcmFnb24tcGVhdmluZS5odG1sIiwic2VydmljZV90b2tlbl9zdGF0dXMiOmZhbHNlLCJpc193YXJwIjpmYWxzZSwiaXNfZ2F0ZXdheSI6ZmFsc2UsImV4cCI6MTc5NzI3ODMzNiwibmJmIjoxNzk3Mjc4MDM2LCJpYXQiOjE3OTcyNzgwMzYsImF1dGhfc3RhdHVzIjoiTk9ORSIsIm10bHNfYXV0aCI6eyJjZXJ0X2lzc3Vlcl9kbiI6IiIsImNlcnRfc2VyaWFsIjoiIiwiY2VydF9pc3N1ZXJfc2tpIjoiIiwiY2VydF9wcmVzZW50ZWQiOmZhbHNlLCJjb21tb25fbmFtZSI6IiIsImF1dGhfc3RhdHVzIjoiTk9ORSJ9LCJyZWFsX2NvdW50cnkiOiJVUyIsImFwcF9zZXNzaW9uX2hhc2giOiJhMTJiNGZlMmY4ZmFjNTYwZDgxYWU3N2QzMzc4NjM1NzlkZWY4ZDQ2OGVhZGQ0MmUwMmYwZTQyZTM2ODMwYTZiIn0.TmT3iZY_0d07MhFC5tdVOaw6zV_2EZDMFTQr6aWmARri8tdGO9eRuxZH24L_rKU7gxYoYiQukrnXy_BLl7_xAdJZ3Dk-7vg9YBc8aUDNsdE5dLnunGNuhgxbAwJ_JT7PfvOcNE3zVTJ1wwjQ6KG_qbtQLI2peIqVopTBcwe8leYd9pRT7HyiOuBBZEAwq-BnXpyB31LuozEnqoTO1prui4VabBmc_YhZVQqt6pg5qYj31LZub_PK_9qaQFmhttrPhfNhvfJVynshSR82Tx7EIL_qZKQYMt6HTDJRskTFcUeq8K5J1c4pCQpVT7A2maGurKSRnh1XUiIOELrU3RxHQw&redirect_url=%2Fparagon-peavine.html
+- https://microbialcellfactories.biomedcentral.com/articles/10.1186/1475-2859-4-13 -> https://link.springer.com/article/10.1186/1475-2859-4-13?error=cookies_not_supported&code=22a06801-72bb-4705-b2ac-8616963a0b57
+- https://mil.wa.gov/volcanoes -> https://mil.wa.gov/volcano
+- https://mississippivalleytraveler.com/?p=27994 -> https://mississippivalleytraveler.com/episode-14-the-remarkable-earthworks-and-people-of-poverty-point/
+- https://noaa.gov/heritage/multimedia/video/noaa-rewind-brass-brains -> https://www.noaa.gov/multimedia/noaa-rewind-brass-brains
+- https://nrtapplication.org/trails/ruby-crest-trail -> https://www.nrtapplication.org/trails/ruby-crest-trail
+- https://opb.org/news/series/unprepared/jan-26-1700-how-scientists-know-when-the-last-big-earthquake-happened-here/ -> https://www.opb.org:443/news/series/unprepared/jan-26-1700-how-scientists-know-when-the-last-big-earthquake-happened-here/
+- https://outlooks.airfire.org/outlook/760194b8 -> https://smoke-outlooks.wildlandfiresmoke.net/?outlook=760194b8
+- https://pdal.org/ -> https://pdal.org/en/2.10.2/
+- https://pen-and-sword.co.uk/Interpreting-Archaeological-Topography-Hardback/p/51965 -> https://www.pen-and-sword.co.uk/
+- https://pixi.sh -> https://pixi.prefix.dev/
+- https://pixi.sh/ -> https://pixi.prefix.dev/
+- https://planetgeocast.buzzsprout.com/1237277/14716656-the-history-of-granite-dr-mike-ackerson -> https://planetgeocast.buzzsprout.com/1237277/episodes/14716656-the-history-of-granite-dr-mike-ackerson
+- https://planetgeocast.buzzsprout.com/1237277/9548739 -> https://planetgeocast.buzzsprout.com/1237277/episodes/9548739
+- https://portal.idigbio.org/ -> https://idigbio.gbif.us/
+- https://reptile-database.reptarium.cz/species?genus=Anolis&species=chrysops -> https://reptile-database.reptarium.cz/Anolis/chrysops
+- https://reptile-database.reptarium.cz/species?genus=Anolis&species=kahouannensis -> https://reptile-database.reptarium.cz/Anolis/kahouannensis
+- https://shapely.readthedocs.io/ -> https://shapely.readthedocs.io/en/stable/
+- https://shows.acast.com/65ca317b6000930017dd2f83/67d6ba8eb3ef7ea352e98fb5 -> https://shows.acast.com/65ca317b6000930017dd2f83/episodes/67d6ba8eb3ef7ea352e98fb5
+- https://sloppyjoes.com/?p=398 -> https://sloppyjoes.com/history/
+- https://talkpython.fm/198 -> https://talkpython.fm/episodes/show/198/catching-up-with-the-anaconda-distribution
+- https://trailsworthhiking.buzzsprout.com/1235132/9473271-ep-20-update-hiking-the-ruby-crest-trail -> https://trailsworthhiking.buzzsprout.com/1235132/episodes/9473271-ep-20-update-hiking-the-ruby-crest-trail
+- https://travelnevada.com/hiking/ruby-crest-national-recreation-trail/ -> https://travelnevada.com/outdoor-recreation/ruby-crest-national-recreation-trail/
+- https://volcanoes.usgs.gov/observatories/hvo/ -> https://www.usgs.gov/observatories/hvo
+- https://westin.brooksgroves.com -> https://bdgroves.cloudflareaccess.com/cdn-cgi/access/login/westin.brooksgroves.com?kid=67c1ad09960b0455fa6c8269926f4f3453a6236b27ea457d1268d346f7a591b5&meta=eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiIsImtpZCI6IjlkNmE3MmI3MDMyMmIwOGM1OGNlMDg0ZWUzY2I4YmJjYTU0ZDI5NDgyODcyOTE2ODAyMTVhMDhjOTU0OTdmMGQifQ.eyJ0eXBlIjoibWV0YSIsImF1ZCI6IjY3YzFhZDA5OTYwYjA0NTVmYTZjODI2OTkyNmY0ZjM0NTNhNjIzNmIyN2VhNDU3ZDEyNjhkMzQ2ZjdhNTkxYjUiLCJob3N0bmFtZSI6Indlc3Rpbi5icm9va3Nncm92ZXMuY29tIiwicmVkaXJlY3RfdXJsIjoiLyIsInNlcnZpY2VfdG9rZW5fc3RhdHVzIjpmYWxzZSwiaXNfd2FycCI6ZmFsc2UsImlzX2dhdGV3YXkiOmZhbHNlLCJleHAiOjE3OTcyNzgzMzIsIm5iZiI6MTc5NzI3ODAzMiwiaWF0IjoxNzk3Mjc4MDMyLCJhdXRoX3N0YXR1cyI6Ik5PTkUiLCJtdGxzX2F1dGgiOnsiY2VydF9pc3N1ZXJfZG4iOiIiLCJjZXJ0X3NlcmlhbCI6IiIsImNlcnRfaXNzdWVyX3NraSI6IiIsImNlcnRfcHJlc2VudGVkIjpmYWxzZSwiY29tbW9uX25hbWUiOiIiLCJhdXRoX3N0YXR1cyI6Ik5PTkUifSwicmVhbF9jb3VudHJ5IjoiVVMiLCJhcHBfc2Vzc2lvbl9oYXNoIjoiNzhmZmVjMmRhMzEzODA5ZTU5MDVmMmE5ODJmNDhiNGFlNDUwMTU4M2M5N2VjMjU4NWUxZjA2MGYwNDJlOGQwOCJ9.kQNeSYNEJQjCz2QIG0ofU3Akc3wlVOtyGszG5Jph4hD0xGX6klxfkeOxs4DGGu8HhcaW-DqZR31sBNkD1x5eet4DYlDktYoikg1VDyTEaWfnZ4qDfgY7OxCV0d-GG78zm_YDR86uXYNvpR2yHFWoDctPLScLfbTQ6PhLWy3SWd3fiI51b5p-0YhZGS9FKzR3Dk6Zo3X2q0KQNlYd_ChXnrDI84XlJq6eJN-qYLWgKu2HUOIw6hKkYH3ll0nqLibG35IZb8KflmrRpmdFB2cPqoQEBfopBwZcC9qnPguDcbaQvORu8dUefKu4BxCDF8SiNOGPEVu0DAOogrjEgL7B-A&redirect_url=%2F
+- https://westin.brooksgroves.com/cantina-wrestling.html -> https://bdgroves.cloudflareaccess.com/cdn-cgi/access/login/westin.brooksgroves.com?kid=67c1ad09960b0455fa6c8269926f4f3453a6236b27ea457d1268d346f7a591b5&meta=eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiIsImtpZCI6IjlkNmE3MmI3MDMyMmIwOGM1OGNlMDg0ZWUzY2I4YmJjYTU0ZDI5NDgyODcyOTE2ODAyMTVhMDhjOTU0OTdmMGQifQ.eyJ0eXBlIjoibWV0YSIsImF1ZCI6IjY3YzFhZDA5OTYwYjA0NTVmYTZjODI2OTkyNmY0ZjM0NTNhNjIzNmIyN2VhNDU3ZDEyNjhkMzQ2ZjdhNTkxYjUiLCJob3N0bmFtZSI6Indlc3Rpbi5icm9va3Nncm92ZXMuY29tIiwicmVkaXJlY3RfdXJsIjoiL2NhbnRpbmEtd3Jlc3RsaW5nLmh0bWwiLCJzZXJ2aWNlX3Rva2VuX3N0YXR1cyI6ZmFsc2UsImlzX3dhcnAiOmZhbHNlLCJpc19nYXRld2F5IjpmYWxzZSwiZXhwIjoxNzk3Mjc4MzgyLCJuYmYiOjE3OTcyNzgwODIsImlhdCI6MTc5NzI3ODA4MiwiYXV0aF9zdGF0dXMiOiJOT05FIiwibXRsc19hdXRoIjp7ImNlcnRfaXNzdWVyX2RuIjoiIiwiY2VydF9zZXJpYWwiOiIiLCJjZXJ0X2lzc3Vlcl9za2kiOiIiLCJjZXJ0X3ByZXNlbnRlZCI6ZmFsc2UsImNvbW1vbl9uYW1lIjoiIiwiYXV0aF9zdGF0dXMiOiJOT05FIn0sInJlYWxfY291bnRyeSI6IlVTIiwiYXBwX3Nlc3Npb25faGFzaCI6IjMyMGIyYjU0YzgzNGE5MjdkZDEwOTdjYzRmODY3NTdkMTI2NmZjMTcyN2JkN2ExY2JlOWU0YzkwYzlkMjE0ZGYifQ.OCb6ZgiIuOkeDWeulyOHcaFJqzO5m-Gzc8zLXTVkOUpZj-yZj4Ola-cRYrbHbtwfkyc4N3kQHVnzWhx3T672nyOzNS1CFeETPrNK1a1tkhlcaLt5qgqCdC--4RL5KlkX5aGMBSDsSv9RYOpdTUbdZvZX97VVXewF0zO6gPjddLN6ShLsb6vA45LRCSn7X93MbnjpKUDE7vuM9E8NxQ9hqIHxpj-hU7rvvzigRMG4o_0dqjAIw5KUiDlE2vOjwlBbe6eatn2FBGnnBD7mOET88ZDeQAqYQdFkElSfiklrnE11SzMgNApZnmQMbbC012N69fsvGcHCe0oOZZdWRi2__A&redirect_url=%2Fcantina-wrestling.html
+- https://whatcomtalk.com/2016/08/11/a-symbol-to-rally-behind-brad-lockhart-designs-bellingham-flag -> https://www.whatcomtalk.com/2016/08/11/a-symbol-to-rally-behind-brad-lockhart-designs-bellingham-flag/
+- https://www.amsat.org/status/ -> https://status.amsat.org/
+- https://www.ariss.org/current-status-of-iss-stations -> https://www.ariss.org/current-status-of-iss-stations.html
+- https://www.blm.gov/programs/cultural-resources/paleontology -> https://www.blm.gov/programs/paleontology
+- https://www.chacoarchive.org/ -> https://www.chacoarchive.org:443/cra/
+- https://www.conaf.cl/parques/parque-nacional-torres-del-paine/ -> https://www.conaf.cl/parque_nacionales/parque-nacional-torres-del-paine/
+- https://www.earthscope.org/news/the-rainier-volcanic-hazards-detection-system-has-been-growing/ -> https://ngf.earthscope.org/news/rainier-volcanic-hazards-detection-system-has-been-growing
+- https://www.esa.int/Applications/Observing_the_Earth/Copernicus/Sentinel-2 -> https://www.esa.int/missions/about-us/directorates/earth-observation-programmes/copernicus/sentinel-2
+- https://www.fincantieri.com/en/products-and-services/cruise-ships/nieuw-amsterdam -> https://www.fincantieri.com/en/business/products/cruise-ships/Nieuw-Amsterdam
+- https://www.fs.usda.gov/coconino -> https://www.fs.usda.gov/r03/coconino
+- https://www.fs.usda.gov/htnf -> https://www.fs.usda.gov/r04/humboldt-toiyabe
+- https://www.fs.usda.gov/stanislaus -> https://www.fs.usda.gov/r05/stanislaus
+- https://www.github.com/ARM-DOE/pyart -> https://github.com/ARM-DOE/pyart
+- https://www.glims.org/RGI/ -> https://rgidata.org/
+- https://www.global.hokudai.ac.jp/?p=5792 -> https://www.global.hokudai.ac.jp/wp/wp-content/uploads/2025/02/financial-report2022.jpg
+- https://www.goodreads.com/user/show/9579797 -> https://www.goodreads.com/user/show/9579797-brooks
+- https://www.hollandamerica.com/blog/?p=83916 -> https://www.hollandamerica.com/blog/cruise-planning/6-tips-for-a-flawless-cruise-disembarkation/
+- https://www.huffpost.com/entry/cruise-ships-financially-_b_1531590 -> https://www.huffpost.com/entry/cruise-ships-financially_b_1531590
+- https://www.ironman.com/im703-victoria -> https://www.ironman.com/races/im703-victoria
+- https://www.kuow.org/stories/for-the-methow-valley-wildfire-smoke-is-the-norm-it-s-now-regular-for-everyone-else-too -> https://www.kuow.org/health/2022-07-20/for-the-methow-valley-wildfire-smoke-is-the-norm-it-s-now-regular-for-everyone-else-too
+- https://www.kuow.org/stories/warm-winter-liquidates-nearly-half-of-washington-state-snowpack -> https://www.kuow.org/environment/2026-02-06/warm-winter-liquidates-nearly-half-of-washington-state-snowpack
+- https://www.lakewoodrotary.com/ -> https://lakewoodrotary.com/
+- https://www.letour.fr -> https://www.letour.fr/en/
+- https://www.lrb.co.uk/podcasts-and-videos/podcasts/close-readings/on-derek-walcott -> https://www.lrb.co.uk/podcasts-and-videos/podcasts/close-readings/modern-ish-poets-derek-walcott
+- https://www.marineinsight.com/tech/how-do-cruise-ships-get-fresh-water/ -> https://www.marineinsight.com/how-do-cruise-ships-get-fresh-water/
+- https://www.metsakeskus.fi/en/open-forest-and-nature-information -> https://www.metsakeskus.fi/en/forest-and-nature-information
+- https://www.milb.com/tacoma -> https://www.mlb.com/milb/tacoma
+- https://www.nature.com/articles/d41586-024-02963-9 -> https://www.nature.com/articles/d41586-024-02963-9?error=cookies_not_supported&code=64142a68-e1f0-4192-9df0-94f81cd544c8
+- https://www.nnf.org.na -> https://nnf.org.na/
+- https://www.nprillinois.org/2026-09-30/what-can-we-expect-with-this-years-record-breaking-el-nino -> https://www.nprillinois.org/2026-09-30/this-years-super-el-nino-could-be-a-preview-of-life-on-a-much-warmer-earth
+- https://www.nps.gov/bicy/ -> https://www.nps.gov/bicy/index.htm
+- https://www.nps.gov/efmo/ -> https://www.nps.gov/efmo/index.htm
+- https://www.nps.gov/havo/ -> https://www.nps.gov/havo/index.htm
+- https://www.oregon.gov/odf -> https://www.oregon.gov/odf/Pages/index.aspx
+- https://www.pbs.org/wnet/nature/pumas-legends-of-the-ice-mountains-xkdxvc/23754/ -> https://www.pbs.org/wnet/nature/about-pumas-legends-ice-mountains/23657/
+- https://www.silvertraveladvisor.com/blog/cruise-holland-america-line-blog/holland-america-line-ships-galley-catering-tour -> https://silvertraveladvisor.com/articles/blog-cruise-holland-america-line-blog-holland-america-line-ships-galley-catering-tour/
+- https://www.studioone.com -> https://www.ds1.com/
+- https://www.tchistory.org/ -> https://tchistory.org/
+- https://www.velonews.com -> https://velo.outsideonline.com/?scope=anon
+- https://www.wikidata.org -> https://www.wikidata.org/wiki/Wikidata:Main_Page
+- https://www.wikidata.org/ -> https://www.wikidata.org/wiki/Wikidata:Main_Page
+- https://y2k.brooksgroves.com -> https://bdgroves.cloudflareaccess.com/cdn-cgi/access/login/y2k.brooksgroves.com?kid=6f4270ff3590ed70ce9fbcd037d49302fe8c69fb2a51c44c949c9a0776799c0c&meta=eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiIsImtpZCI6IjlkNmE3MmI3MDMyMmIwOGM1OGNlMDg0ZWUzY2I4YmJjYTU0ZDI5NDgyODcyOTE2ODAyMTVhMDhjOTU0OTdmMGQifQ.eyJ0eXBlIjoibWV0YSIsImF1ZCI6IjZmNDI3MGZmMzU5MGVkNzBjZTlmYmNkMDM3ZDQ5MzAyZmU4YzY5ZmIyYTUxYzQ0Yzk0OWM5YTA3NzY3OTljMGMiLCJob3N0bmFtZSI6Inkyay5icm9va3Nncm92ZXMuY29tIiwicmVkaXJlY3RfdXJsIjoiLyIsInNlcnZpY2VfdG9rZW5fc3RhdHVzIjpmYWxzZSwiaXNfd2FycCI6ZmFsc2UsImlzX2dhdGV3YXkiOmZhbHNlLCJleHAiOjE3OTcyNzgzMzIsIm5iZiI6MTc5NzI3ODAzMiwiaWF0IjoxNzk3Mjc4MDMyLCJhdXRoX3N0YXR1cyI6Ik5PTkUiLCJtdGxzX2F1dGgiOnsiY2VydF9pc3N1ZXJfZG4iOiIiLCJjZXJ0X3NlcmlhbCI6IiIsImNlcnRfaXNzdWVyX3NraSI6IiIsImNlcnRfcHJlc2VudGVkIjpmYWxzZSwiY29tbW9uX25hbWUiOiIiLCJhdXRoX3N0YXR1cyI6Ik5PTkUifSwicmVhbF9jb3VudHJ5IjoiVVMiLCJhcHBfc2Vzc2lvbl9oYXNoIjoiNGU3NmU1YjQ1MDdjZmE3ZmJkZDZhODNlYzAwMTQzOWVmOTZlYTg3ZmY4Y2Q0NThhMzhjOWRhMzE1OTFmNDQ5ZSJ9.G7lbZqsJkbIv0_5z0jyoqxgynW2rNXKypAsUWtMRELt-Wp76HpTINWxnx3Ymcg6MHD0cyyFgfUbnAzZQAFLNCnOEDA-dNvfgpkRLowT3yZjStt5AhRI0oAF-c4dqmdFq-BDKM7dD6bDWnSQcwe_5bL6Hm0GxWXC3o3wFd0PAxSf43USejy16HzqSIvRwleg4yb9lGJPlaltOb6YSyWdbYEFP3OpD-2BDNFAfCU3SnhwtUMdB97oX20GACQ1qTc0BicbSg9UukuX7_K58g4BFx4CeTRHPNrKACxhUk5JOfBqI78dwCMJh0DqfSgHbN4IMUcASNG6XrSatyrAfazB7ew&redirect_url=%2F
