@@ -1872,8 +1872,17 @@ async function loadDakar() {
 
     // Categories. Trucks are pinned to the top regardless of file order.
     const cats = [...(d.categories || [])].sort((a,b) => (b.featured?1:0) - (a.featured?1:0));
-    const winners = d.last_edition?.winners || {};
-    const lastYear = d.last_edition?.year;
+    // Before the start: last year's winners. During the rally: who won the
+    // latest stage (from dakar.json stage_winners). After: this year's winners.
+    const sw = d.stage_winners || [];
+    const latest = sw.length ? sw[sw.length - 1] : null;
+    let winners = d.last_edition?.winners || {};
+    let winLabel = d.last_edition?.year ? d.last_edition.year + ' winners' : 'Categories';
+    if (state === 'done' && d.rally_winners) { winners = d.rally_winners; winLabel = e.year + ' winners'; }
+    else if (state !== 'upcoming' && latest) {
+      winners = latest.winners;
+      winLabel = (latest.stage === 'P' ? 'Prologue' : 'Stage ' + latest.stage) + ' winners';
+    }
     const catRows = cats.map(c => {
       const w = winners[c.key];
       const who = w
@@ -1904,7 +1913,7 @@ async function loadDakar() {
         <div class="dakar-stats">${stats}</div>
         ${note}
         <div class="dakar-cats">
-          <div class="dakar-stat-l" style="margin-bottom:0.2rem;">${lastYear ? lastYear + ' winners' : 'Categories'}</div>
+          <div class="dakar-stat-l" style="margin-bottom:0.2rem;">${esc(winLabel)}</div>
           ${catRows}
         </div>
       </div>`;

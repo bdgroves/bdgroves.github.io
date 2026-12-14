@@ -1,0 +1,34 @@
+name: Fetch Dakar stage winners
+
+# Every three hours from 9 to 25 January (the rally runs 9-23 Jan 2027).
+# Copies Wikipedia's "Stage winners" table into dakar.json for the Outside
+# card and the Dakar 2027 tracker. Outside those days it never runs.
+on:
+  schedule:
+    - cron: '41 */3 9-25 1 *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Stage winners from Wikipedia
+        run: python3 scripts/fetch_dakar.py
+      - name: Commit data
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add dakar.json
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "chore: dakar stage winners $(date -u +%Y-%m-%d)"
+            git pull --rebase origin "$(git rev-parse --abbrev-ref HEAD)" && git push
+          fi
