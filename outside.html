@@ -987,21 +987,21 @@
         <div class="tour-card-status">Upcoming</div>
         <div class="tour-card-cta">Stage Tracker →</div>
       </a>
-      <a href="https://www.giroditalia.it/en/" target="_blank" rel="noopener" class="tour-card giro" data-start="2027-05-08" data-end="2027-05-30" data-edition="110th Edition" data-tracker="/giro-2027.html">
+      <a href="/giro-2027.html" class="tour-card giro" data-start="2027-05-08" data-end="2027-05-30" data-edition="110th Edition" data-tracker="/giro-2027.html">
         <img class="tour-card-img" src="/img-opt/images/features/giro-2026.jpg.w640.webp" alt="" loading="lazy" decoding="async" srcset="/img-opt/images/features/giro-2026.jpg.w640.webp 640w, /img-opt/images/features/giro-2026.jpg.w1600.webp 1600w" sizes="(max-width: 600px) 92vw, 400px">
         <div class="tour-card-country">Italy</div>
         <div class="tour-card-name">Giro d'Italia</div>
         <div class="tour-card-dates">May 8–30 · Trieste → Rome · Mortirolo twice, Gavia, Zoncolan</div>
         <div class="tour-card-status">Upcoming</div>
-        <div class="tour-card-cta">Route →</div>
+        <div class="tour-card-cta">Stage guide →</div>
       </a>
-      <a href="https://www.letour.fr/en/" target="_blank" rel="noopener" class="tour-card tdf" data-start="2027-07-02" data-end="2027-07-25" data-edition="114th Edition" data-tracker="/tdf-2027.html">
+      <a href="/tdf-2027.html" class="tour-card tdf" data-start="2027-07-02" data-end="2027-07-25" data-edition="114th Edition" data-tracker="/tdf-2027.html">
         <img class="tour-card-img" src="/img-opt/images/features/tdf-2026.jpg.w640.webp" alt="" loading="lazy" decoding="async" srcset="/img-opt/images/features/tdf-2026.jpg.w640.webp 640w, /img-opt/images/features/tdf-2026.jpg.w1600.webp 1600w" sizes="(max-width: 600px) 92vw, 400px">
         <div class="tour-card-country">Scotland · England · Wales · France</div>
         <div class="tour-card-name">Tour de France</div>
         <div class="tour-card-dates">Jul 2–25 · Edinburgh → Paris · 71 km of time trials</div>
         <div class="tour-card-status">Upcoming</div>
-        <div class="tour-card-cta">Route →</div>
+        <div class="tour-card-cta">Stage guide →</div>
       </a>
       <a href="https://www.lavuelta.es/en/" target="_blank" rel="noopener" class="tour-card vuelta" data-start="2027-09-04" data-end="2027-09-26" data-edition="82nd Edition" data-tracker="/vuelta-2027.html">
         <img class="tour-card-img" src="/img-opt/images/features/vuelta-2026.jpg.w640.webp" alt="" loading="lazy" decoding="async" srcset="/img-opt/images/features/vuelta-2026.jpg.w640.webp 640w, /img-opt/images/features/vuelta-2026.jpg.w1600.webp 1600w" sizes="(max-width: 600px) 92vw, 400px">
@@ -1012,7 +1012,7 @@
         <div class="tour-card-cta">Route →</div>
       </a>
     </div>
-    <p class="races-note">The 2026 Giro, Tour and Vuelta trackers are in <a href="/archive/#events">the Attic</a>. The 2027 trackers go live on these cards when each race starts.</p>
+    <p class="races-note">The 2026 Giro, Tour and Vuelta trackers are in <a href="/archive/#events">the Attic</a>. The Giro and Tour stage guides are up now and turn into live trackers when the racing starts; the Vuelta's route comes out early in 2027.</p>
 
     <div class="zone-grid races-grid">
       <div id="dakar-block">
@@ -3039,13 +3039,15 @@ loadSonoraFootball();
     // Once a race has started, point the card at its tracker, but only if
     // that page is really there; otherwise it keeps the organiser's link.
     const tracker = card.dataset.tracker;
-    if(tracker && today >= start && card.getAttribute('href') !== tracker){
-      fetch(tracker, {method:'HEAD'}).then(r => {
+    const cta = card.querySelector('.tour-card-cta');
+    const goLive = () => { if(cta) cta.textContent = live ? 'Live tracker →' : 'Results →'; };
+    if(tracker && today >= start){
+      if(card.getAttribute('href') === tracker) goLive();
+      else fetch(tracker, {method:'HEAD'}).then(r => {
         if(!r.ok) return;
         card.setAttribute('href', tracker);
         card.removeAttribute('target'); card.removeAttribute('rel');
-        const cta = card.querySelector('.tour-card-cta');
-        if(cta) cta.textContent = live ? 'Live tracker →' : 'Results →';
+        goLive();
       }).catch(()=>{});
     }
     const name = card.querySelector('.tour-card-name')?.textContent || '';
