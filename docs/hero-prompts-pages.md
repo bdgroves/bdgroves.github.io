@@ -522,7 +522,7 @@ SOURCE MATERIAL:
 Read the attached README, webpage, or article before designing the image. Identify the project's central scientific story, geographic setting, data pipeline, and most visually meaningful process.
 
 PROJECT SUMMARY:
-My amateur radio hub: the road from a Technician licence to General with the Radio Club of Tacoma, a live grey-line map of where the sun is rising and setting on the radio bands, the International Space Station passing over Lakewood, and a channel plan for the South Sound repeaters.
+My amateur radio hub: the road from a Technician license to General with the Radio Club of Tacoma, a live grey-line map of where the sun is rising and setting on the radio bands, the International Space Station passing over Lakewood, and a channel plan for the South Sound repeaters.
 
 KEY VISUAL IDEAS:
 - Radio waves skipping off the ionosphere: faint arcs bouncing between the sky and the far horizon
