@@ -508,3 +508,51 @@ IMPORTANT CONSTRAINTS:
 - Keep the colours restrained pastels, not neon.
 - Generate the finished image directly without asking follow-up questions unless a truly essential detail is missing.
 ```
+
+## ON THE AIR
+
+Save as `images/features/radio.jpg` (for `/radio/`, and its homepage card)
+
+```
+Create a wide, cinematic website hero image for my project.
+
+PROJECT TITLE: "ON THE AIR"
+
+SOURCE MATERIAL:
+Read the attached README, webpage, or article before designing the image. Identify the project's central scientific story, geographic setting, data pipeline, and most visually meaningful process.
+
+PROJECT SUMMARY:
+My amateur radio hub: the road from a Technician licence to General with the Radio Club of Tacoma, a live grey-line map of where the sun is rising and setting on the radio bands, the International Space Station passing over Lakewood, and a channel plan for the South Sound repeaters.
+
+KEY VISUAL IDEAS:
+- Radio waves skipping off the ionosphere: faint arcs bouncing between the sky and the far horizon
+- Dusk over South Puget Sound from a Lakewood-area hillside: dark water, the Olympics in silhouette, Mount Rainier catching the last light
+- The grey line (the day–night terminator) as a soft glowing band across the sky, with a faint lat/long graticule and a thin satellite ground track
+- A simple wire antenna and mast in the foreground, and a warm-lit window with a handheld radio and a logbook on the sill
+- The International Space Station as a small bright point crossing the twilight sky
+
+DESIRED HOUSE STYLE:
+Create a sophisticated scientific-editorial illustration that blends cinematic landscape photography, realistic natural textures, geospatial visualization, and restrained data art. It should feel technically credible and atmospheric—appropriate for a GeoAI, environmental science, natural-history, or research project.
+
+Use a panoramic 16:9 composition designed for a website hero and social sharing. Build the scene around the actual process the project studies rather than showing a generic dashboard screenshot. Integrate maps, grids, contours, sensor points, waveforms, scientific traces, or other data elements naturally into the landscape. They should feel embedded in the world, not pasted on as a user interface.
+
+Keep the composition visually rich but readable. Use strong depth, a clear visual path, realistic terrain or environmental detail, and one memorable scientific idea. Leave some breathing room around the title.
+
+TITLE:
+Add only the exact title "ON THE AIR" in the upper-left. Use large, restrained uppercase lettering with generous tracking. Select a typography treatment appropriate to the project—geometric scientific, technical monospaced, engraved field-guide, or refined editorial. Add one short, thin accent rule beneath it.
+
+COLOR AND MOOD:
+Use deep navy, charcoal, slate, and natural earth tones as the foundation, with a restrained amber accent for the window light and a soft cyan for the radio arcs and the grey line. The image should feel mysterious, intelligent, exploratory, and grounded in real science—not apocalyptic or fantastical.
+
+IMPORTANT CONSTRAINTS:
+- Spell the title exactly.
+- Add no other words, labels, numbers, logos, or watermarks.
+- Do not create a dashboard, screenshot, infographic panel, or fake chart interface.
+- Avoid generic stock-photo composition.
+- Avoid neon cyberpunk styling.
+- Avoid sensational disaster imagery unless it is genuinely central to the project.
+- Keep scientific subjects plausible rather than cartoonish.
+- Do not invent major factual elements that are absent from the supplied source.
+- Make the result visually related to a polished series of environmental and geoscience project heroes, while giving this project its own distinctive identity.
+- Generate the finished image directly without asking follow-up questions unless a truly essential detail is missing.
+```
