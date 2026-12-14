@@ -1,0 +1,256 @@
+name: Fetch PLU Soccer
+
+on:
+  # Aiden Zawilski's team from fall 2027. Runs every day, but the script
+  # exits at once outside Aug 1 - Dec 15, so it only fetches in season.
+  schedule:
+    - cron: '7 6 * * *'    # after West Coast evening matches
+    - cron: '7 16 * * *'   # catches morning/midday kickoffs
+  workflow_dispatch:
+    inputs:
+      year:
+        description: 'Season to fetch (defaults to current). Use 2026 to test the parser against a completed season.'
+        required: false
+        default: ''
+      dry_run:
+        description: 'Parse and print, but do not write data/plu-soccer.json'
+        type: boolean
+        default: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install deps
+        run: pip install requests beautifulsoup4
+
+      - name: Fetch PLU men's soccer
+        env:
+          YEAR_OVERRIDE: ${{ github.event.inputs.year }}
+          DRY_RUN: ${{ github.event.inputs.dry_run }}
+        run: |
+          python3 << 'PYEOF'
+          """
+          Pull PLU (Pacific Lutheran) men's soccer results + goalkeeper stats into
+          data/plu-soccer.json.
+
+          Source: golutes.com cumulative statistics page (Sidearm, same layout as Whitman's). Server-rendered
+          HTML tables, and it is the school's own official record — the same
+          numbers that feed the conference and NCAA.
+
+          Copied from fetch-whitman.yml (Dec 2026). One request per run,
+          twice a day, in season only.
+          """
+          import json, os, re, sys
+          from datetime import date, datetime, timezone
+
+          import requests
+          from bs4 import BeautifulSoup
+
+          YEAR = int(os.environ.get("YEAR_OVERRIDE") or 2027)
+          DRY = os.environ.get("DRY_RUN", "").lower() == "true"
+          URL = f"https://golutes.com/sports/mens-soccer/stats/{YEAR}"
+          OUT = os.environ.get("OUT_FILE") or "data/plu-soccer.json"
+          WATCH = "Zawilski"          # highlight this keeper on the card
+
+          UA = ("BrooksGrovesSiteBot/1.0 "
+                "(https://github.com/bdgroves/bdgroves.github.io; "
+                "personal dashboard, 2 requests/day)")
+
+          # Only run in season. Outside it, leave the file alone rather than
+          # overwriting good data with an empty page.
+          today = date.today()
+          if YEAR == today.year and not (date(YEAR, 8, 1) <= today <= date(YEAR, 12, 15)):
+              print(f"outside season window ({today}) — nothing to do")
+              sys.exit(0)
+
+          try:
+              r = requests.get(URL, headers={"User-Agent": UA}, timeout=30)
+              r.raise_for_status()
+          except Exception as e:
+              print(f"fetch failed: {e}")
+              sys.exit(0)          # leave existing data untouched
+
+          soup = BeautifulSoup(r.text, "html.parser")
+
+          def cells(tr):
+              return [c.get_text(" ", strip=True) for c in tr.find_all(["td", "th"])]
+
+          def num(s, cast=float):
+              try:
+                  return cast(str(s).replace(",", "").strip())
+              except Exception:
+                  return None
+
+          # ── overall record, from the "Team (4-1-1, 2-0)" heading ──
+          # Two things this has to get right, both learned the hard way:
+          #
+          # 1. The conference half may be W-L or W-L-T. Sidearm drops the
+          #    tie column until the team actually ties a conference game.
+          #    A regex demanding three parts fails on "2-0".
+          # 2. When it fails it must not fall through to the rest of the
+          #    page. re.search keeps scanning, and the game-by-game table
+          #    is full of running records like "(1-1-0, 0-0-0)" — so an
+          #    unanchored pattern silently returns the record as it stood
+          #    after game two. Anchoring on the literal "Team (" heading is
+          #    what stops that.
+          #
+          # Whatever this produces is cross-checked against the results
+          # table further down, which is the real safety net.
+          record = {"overall": None, "conference": None}
+          PART = r"\d+-\d+(?:-\d+)?"
+          m = re.search(rf"Team\s*\(({PART})(?:,\s*({PART}))?\)", soup.get_text())
+          if m:
+              record["overall"] = m.group(1)
+              record["conference"] = m.group(2)
+          else:
+              print("WARN: no 'Team (record)' heading found — will derive from results")
+
+          # ── goalkeeping table ──
+          # Header: # Player GP GS MIN GA GAA SV SV% W L T SHO/CBO SF
+          keepers = []
+          for table in soup.find_all("table"):
+              head = " ".join(cells(table.find("tr"))) if table.find("tr") else ""
+              if not ("GAA" in head and "SV%" in head):
+                  continue
+              for tr in table.find_all("tr")[1:]:
+                  c = cells(tr)
+                  if len(c) < 12:
+                      continue
+                  name = c[1]
+                  if not name or name.lower() in ("total", "totals", "opponent", "opponents"):
+                      continue
+                  # Sidearm renders the cell as "Last, First {jersey}Last, First".
+                  # The \s* after \d+ matters: get_text(" ") can insert a space
+                  # between the jersey number and the repeated name, and without
+                  # it the backreference fails and the doubled name ships as-is
+                  # ("Isensee, Niclas 0 Isensee, Niclas").
+                  name = re.sub(r"^(.*?)\s*\d+\s*\1$", r"\1", name.strip())
+                  name = re.sub(r"\s+", " ", name).strip()
+                  keepers.append({
+                      "name": name,
+                      "gp": num(c[2], int), "gs": num(c[3], int),
+                      "min": c[4],
+                      "ga": num(c[5], int), "gaa": num(c[6]),
+                      "sv": num(c[7], int), "sv_pct": num(c[8]),
+                      "w": num(c[9], int), "l": num(c[10], int), "t": num(c[11], int),
+                      "sho": c[12] if len(c) > 12 else None,
+                      "watch": WATCH.lower() in name.lower(),
+                  })
+              break     # first such table is the overall one
+
+          # ── game results table ──
+          # Header: Date Opponent W/L Score Overall Conference Attend ...
+          results = []
+          for table in soup.find_all("table"):
+              head = " ".join(cells(table.find("tr"))) if table.find("tr") else ""
+              if not ("W/L" in head and "Score" in head):
+                  continue
+              for tr in table.find_all("tr")[1:]:
+                  c = cells(tr)
+                  if len(c) < 4 or not re.match(r"\d{1,2}/\d{1,2}/\d{4}", c[0]):
+                      continue
+                  opp = c[1]
+                  home_away = "away" if opp.lower().startswith("at ") else "home"
+                  opp = re.sub(r"^(at|vs)\s+", "", opp, flags=re.I).strip()
+                  results.append({
+                      "date": datetime.strptime(c[0], "%m/%d/%Y").date().isoformat(),
+                      "opponent": opp, "loc": home_away,
+                      "wl": c[2].strip().upper()[:1],
+                      "score": c[3].strip(),
+                  })
+              break
+
+          # ── cross-check the record against the results ────────────────
+          # The heading and the results table are two independent readings
+          # of the same fact, so they can be used to check each other. When
+          # they disagree the results win: they are itemised, and a wrong
+          # total is far easier to produce than six wrong rows.
+          #
+          # This exists because a regex once matched the wrong part of the
+          # page and shipped "1-1-0" while the results plainly showed 4-1-1.
+          # Nothing failed; the number was just quietly wrong for days. A
+          # scraper that cannot check its own output against a second
+          # source on the same page is one page redesign from lying.
+          if results:
+              wins   = sum(1 for g in results if g["wl"] == "W")
+              losses = sum(1 for g in results if g["wl"] == "L")
+              ties   = sum(1 for g in results if g["wl"] == "T")
+              derived = f"{wins}-{losses}-{ties}"
+              if record["overall"] != derived:
+                  print(f"WARN: record mismatch — heading said {record['overall']!r}, "
+                        f"{len(results)} results give {derived!r}. Using {derived!r}.")
+                  record["overall"] = derived
+              else:
+                  print(f"record cross-check OK: {derived} from {len(results)} results")
+
+          if not keepers and not results:
+              heads = []
+              for t in soup.find_all("table"):
+                  h = " ".join(cells(t.find("tr"))) if t.find("tr") else ""
+                  if h and h != "Team Period F":     # skip empty boxscore templates
+                      heads.append(h)
+              if not heads:
+                  print("no stat tables on the page yet — normal before the first match")
+              else:
+                  print("tables present but none matched — structure may have changed")
+                  for h in heads[:8]:
+                      print("  [DIAG] table head:", h[:110])
+              sys.exit(0)
+
+          doc = {
+              "team": "PLU Lutes",
+              "season": YEAR,
+              "source": URL,
+              "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "record": record,
+              "keepers": keepers,
+              "results": results,
+          }
+
+          os.makedirs("data", exist_ok=True)
+          prev = None
+          if os.path.exists(OUT):
+              try:
+                  with open(OUT, encoding="utf-8") as f:
+                      prev = json.load(f)
+              except Exception:
+                  pass
+          if prev:
+              prev.pop("updated", None)
+              cmp = dict(doc); cmp.pop("updated", None)
+              if prev == cmp:
+                  print("no change — not rewriting")
+                  sys.exit(0)
+
+          if DRY:
+              print("DRY RUN — parsed successfully, not writing")
+          else:
+              with open(OUT, "w", encoding="utf-8") as f:
+                  json.dump(doc, f, ensure_ascii=False, indent=2)
+
+          print(f"record: {record}")
+          print(f"results: {len(results)}  keepers: {len(keepers)}")
+          for k in keepers:
+              star = " <-- watch" if k["watch"] else ""
+              print(f"  {k['name']}: {k['gp']}gp {k['ga']}ga {k['gaa']}gaa "
+                    f"{k['sv']}sv {k['sv_pct']}sv%{star}")
+          PYEOF
+
+      - name: Commit data
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add data/plu-soccer.json 2>/dev/null || true
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "chore: plu soccer $(date -u +%Y-%m-%d)"
+            git pull --rebase origin "$(git rev-parse --abbrev-ref HEAD)" && git push
+          fi
