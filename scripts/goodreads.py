@@ -46,7 +46,14 @@ def get(url: str) -> str:
             try:
                 req = urllib.request.Request(url, headers={"User-Agent": ua, "Accept-Language": "en-US,en;q=0.8"})
                 with urllib.request.urlopen(req, timeout=20) as r:
-                    return r.read().decode("utf-8", "replace")
+                    body = r.read().decode("utf-8", "replace")
+                if len(body) >= 500:
+                    return body
+                # Dec 2026: the profile page started answering 200 with an empty body
+                # for the bot user agent; treat that as a miss and try the next one
+                last = f"empty page ({len(body)} chars)"
+                print(f"  {url}: {last} (ua {UAS.index(ua) + 1}, try {attempt + 1})")
+                break
             except urllib.error.HTTPError as e:
                 last = f"HTTP {e.code} {e.reason}"
                 if e.code == 404:          # a retired feed won't come back on a retry
@@ -86,6 +93,9 @@ def profile() -> str:
     return _PROFILE[0]
 
 
+_STARTED: list[dict] = []   # 'is currently reading' / 'started reading' entries, filled by from_updates()
+
+
 def from_updates() -> list[dict]:
     """Books finished lately, from the profile's 'Recent updates': each 'rated a book' or
     'finished reading' entry, newest first. (The shelf itself now needs a sign-in.)"""
@@ -95,9 +105,19 @@ def from_updates() -> list[dict]:
     for m in re.finditer(r"""<tr class=['"]update['"][^>]*data-timestamp=['"]([^'"]*)['"][^>]*>(.*?)</tr>""", page, re.S):
         when, row = m.group(1), m.group(2)
         action = strip((re.search(r"""class=['"]updateAction['"]>(.*?)</div>""", row, re.S) or [None, ""])[1])
-        if not re.search(r"\b(rated a book|finished reading|has read|marked .* as read)\b", action):
-            continue
         t = re.search(r'<a class="bookTitle" href="([^"]+)">(.*?)</a>', row, re.S)
+        if t and re.search(r"\b(is currently reading|started reading|is reading|is on page|is \d+% done)\b", action):
+            a = re.search(r'class="authorName"[^>]*>(.*?)</a>', row, re.S)
+            img = re.search(r'<img[^>]+src="([^"]+)"', row)
+            _STARTED.append({"title": strip(t.group(2)), "author": strip(a.group(1)) if a else "",
+                             "image": img.group(1) if img else "",
+                             "link": "https://www.goodreads.com" + t.group(1).split("?")[0],
+                             "rating": "", "shelf": "currently-reading", "read_at": ""})
+            continue
+        if not re.search(r"\b(rated a book|finished reading|has read|marked .* as read)\b", action):
+            if action:
+                print(f"  update skipped: {action[:80]}")
+            continue
         if not t:
             continue
         if not strip(t.group(2)):
@@ -191,6 +211,14 @@ def main() -> None:
     out.setdefault("currently_reading", [])
     out.setdefault("recently_read", [])
 
+    # the profile's recent updates feed both lists, so read them once, first
+    try:
+        fresh = from_updates()
+    except Exception as e:
+        fresh = []
+        print(f"read updates: {e}")
+    print(f"  updates: {len(_STARTED)} started lately: {', '.join(b['title'][:30] for b in _STARTED[:4]) or '-'}")
+
     # 1 + 2: currently reading
     try:
         out["currently_reading"] = from_rss("currently-reading", 3)
@@ -202,6 +230,12 @@ def main() -> None:
             print(f"currently-reading (profile): {len(out['currently_reading'])}")
         except Exception as e2:
             print(f"currently-reading profile: {e2}; keeping the last {len(out['currently_reading'])}")
+        # books started lately (from the updates) go on top, newest first
+        if _STARTED:
+            seen = {b["title"].lower() for b in _STARTED}
+            out["currently_reading"] = (_STARTED + [b for b in out["currently_reading"]
+                                                    if b["title"].lower() not in seen])
+            print(f"currently-reading (updates): {len(_STARTED)} on top; now {len(out['currently_reading'])}")
 
     # 1 + 3: finished
     fresh_finished = []
@@ -216,11 +250,6 @@ def main() -> None:
             books = from_export(SHELF_SIZE, out["recently_read"])
             if books:
                 out["recently_read"] = books
-        try:
-            fresh = from_updates()
-        except Exception as e2:
-            fresh = []
-            print(f"read updates: {e2}")
         fresh_finished = [b for b in fresh if b["title"].strip()]
         if fresh:
             key = lambda b: b.get("link") or b["title"].lower()
@@ -238,7 +267,7 @@ def main() -> None:
         return (b.get("link") or "").split("-")[0] or b["title"].lower()
     done_now = {key(b) for b in fresh_finished} | {b["title"].lower() for b in fresh_finished}
     out["currently_reading"] = [b for b in out["currently_reading"]
-                                if key(b) not in done_now and b["title"].lower() not in done_now]
+                                if key(b) not in done_now and b["title"].lower() not in done_now][:3]
     reading = {b["title"].lower() for b in out["currently_reading"]}
     out["recently_read"] = [b for b in out["recently_read"] if b["title"].lower() not in reading]
     out["recently_read"] = [b for b in out["recently_read"] if b["title"].strip()]
