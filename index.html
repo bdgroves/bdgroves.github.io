@@ -807,6 +807,44 @@
     </div>
   </div>
 
+  <!-- POPULAR — what search and visitors actually go for (Search Console + Cloudflare, Dec 2026) -->
+  <div class="lead-section" id="popular">
+    <div class="lead-section-label">
+      <span>Most visited</span>
+      <a href="/work/">All the projects →</a>
+    </div>
+    <div class="work-cards">
+      <a href="/hoplove/" class="support-story">
+        <span class="support-media"><img src="/images/thumbs/hoplove.webp" alt="" loading="lazy" decoding="async" width="640" height="360"></span>
+        <p class="support-kicker">Open Data · Hops · Pacific NW</p>
+        <h3 class="support-hed">🍺 HopLove — know your hops</h3>
+        <p class="support-dek">232 hop varieties with every source's numbers side by side, and 2,000+ Northwest beers, hop by hop.</p>
+        <span class="support-link">Open HopLove →</span>
+      </a>
+      <a href="https://brooksgroves.com/rainier-snowpack" target="_blank" class="support-story">
+        <span class="support-media"><img src="/images/thumbs/rainier.webp" alt="" loading="lazy" decoding="async" width="640" height="360"></span>
+        <p class="support-kicker">Snowpack · SNOTEL · NASA MODIS</p>
+        <h3 class="support-hed">❄️ Rainier Snowpack</h3>
+        <p class="support-dek">How much snow is on Mount Rainier right now, from seven SNOTEL stations and NASA satellite snow cover.</p>
+        <span class="support-link">Check the snow →</span>
+      </a>
+      <a href="https://brooksgroves.com/30DayMapChallenge/2026/" target="_blank" class="support-story">
+        <span class="support-media"><img src="/img-opt/images/features/30daymapchallenge.jpg.w640.webp" alt="" loading="lazy" decoding="async" width="640" height="360" srcset="/img-opt/images/features/30daymapchallenge.jpg.w640.webp 640w, /img-opt/images/features/30daymapchallenge.jpg.w1600.webp 1600w" sizes="(max-width: 600px) 92vw, 400px"></span>
+        <p class="support-kicker">Maps · #30DayMapChallenge</p>
+        <h3 class="support-hed">🗺️ 30 maps in 30 days</h3>
+        <p class="support-dek">My #30DayMapChallenge 2026 gallery: a new map every day of November.</p>
+        <span class="support-link">See the maps →</span>
+      </a>
+      <a href="/flags/" class="support-story">
+        <span class="support-media"><img src="/img-opt/images/features/game-flag-atlas-2.jpg.w640.webp" alt="" loading="lazy" decoding="async" width="640" height="360" srcset="/img-opt/images/features/game-flag-atlas-2.jpg.w640.webp 640w, /img-opt/images/features/game-flag-atlas-2.jpg.w1600.webp 1600w" sizes="(max-width: 600px) 92vw, 400px"></span>
+        <p class="support-kicker">Game · Flags · Geography</p>
+        <h3 class="support-hed">🚩 Flag Atlas</h3>
+        <p class="support-dek">Guess the flag: countries, states, provinces and cities, with a new Flag of the Day.</p>
+        <span class="support-link">Play →</span>
+      </a>
+    </div>
+  </div>
+
   <!-- LATEST WRITING — the four newest posts (written by scripts/home_topics.py) -->
   <div class="lead-section" id="latest">
     <div class="lead-section-label">
@@ -1423,7 +1461,11 @@
     const dots = document.getElementById('featured-dots');
     const pauseBtn = document.getElementById('featured-pause');
     const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let i = Math.floor(Math.random() * FEATURED.length), timer = null, paused = reduce, hover = false;
+    // Lead with what people come for (Search Console, Dec 2026): Rainier Snowpack in snow
+    // season (Nov-Apr), HopLove the rest of the year. The others follow in order.
+    const snowSeason = [10, 11, 0, 1, 2, 3].includes(new Date().getMonth());
+    const leadUrl = snowSeason ? 'https://brooksgroves.com/rainier-snowpack' : '/hoplove/';
+    let i = Math.max(0, FEATURED.findIndex(f => f.url === leadUrl)), timer = null, paused = reduce, hover = false;
 
     FEATURED.forEach((f, k) => {
       const b = document.createElement('button');
