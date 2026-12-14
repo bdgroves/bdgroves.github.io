@@ -556,3 +556,51 @@ IMPORTANT CONSTRAINTS:
 - Make the result visually related to a polished series of environmental and geoscience project heroes, while giving this project its own distinctive identity.
 - Generate the finished image directly without asking follow-up questions unless a truly essential detail is missing.
 ```
+
+## HOPLOVE (Dec 2026 refresh, to match the house style)
+
+Save as `images/features/hoplove-2.jpg` (new name so browsers drop the old one), and a 640×360 WebP as `images/thumbs/hoplove-2.webp`.
+
+```
+Create a wide, cinematic website hero image for my project.
+
+PROJECT TITLE: "HOPLOVE"
+
+SOURCE MATERIAL:
+Read the attached README, webpage, or article before designing the image. Identify the project's central scientific story, geographic setting, data pipeline, and most visually meaningful process.
+
+PROJECT SUMMARY:
+An open database of 232 hop varieties that keeps every source's numbers side by side, with USDA acreage for Washington, Oregon and Idaho and the hop lists of 2,000+ Pacific Northwest beers.
+
+KEY VISUAL IDEAS:
+- Hop cones ripening on tall bines: the lupulin glands, the gold resin that carries the oils and alpha acids
+- A Yakima Valley hop yard at late-summer golden hour: rows of 18-foot trellis poles and wires, bines climbing, dry brown hills beyond and Mount Adams on the horizon
+- Fine survey lines and field-plot grids laid over the rows, and a few thin threads of light linking individual cones to small hand-drawn sample markers, like a field notebook of measurements
+- A cut-open hop cone in the foreground showing the yellow lupulin, next to a weathered wooden harvest crate
+- A single pint glass of golden IPA on a fence post at the edge of the yard, catching the low sun
+
+DESIRED HOUSE STYLE:
+Create a sophisticated scientific-editorial illustration that blends cinematic landscape photography, realistic natural textures, geospatial visualization, and restrained data art. It should feel technically credible and atmospheric—appropriate for a GeoAI, environmental science, natural-history, or research project.
+
+Use a panoramic 16:9 composition designed for a website hero and social sharing. Build the scene around the actual process the project studies rather than showing a generic dashboard screenshot. Integrate maps, grids, contours, sensor points, waveforms, scientific traces, or other data elements naturally into the landscape. They should feel embedded in the world, not pasted on as a user interface.
+
+Keep the composition visually rich but readable. Use strong depth, a clear visual path, realistic terrain or environmental detail, and one memorable scientific idea. Leave some breathing room around the title.
+
+TITLE:
+Add only the exact title "HOPLOVE" in the upper-left. Use large, restrained uppercase lettering with generous tracking. Select a typography treatment appropriate to the project—geometric scientific, technical monospaced, engraved field-guide, or refined editorial. Add one short, thin accent rule beneath it.
+
+COLOR AND MOOD:
+Use deep navy, charcoal, slate, and natural earth tones as the foundation, with hop green and a warm lupulin gold as the accents. The image should feel mysterious, intelligent, exploratory, and grounded in real science—not apocalyptic or fantastical.
+
+IMPORTANT CONSTRAINTS:
+- Spell the title exactly.
+- Add no other words, labels, numbers, logos, or watermarks.
+- Do not create a dashboard, screenshot, infographic panel, or fake chart interface.
+- Avoid generic stock-photo composition.
+- Avoid neon cyberpunk styling.
+- Avoid sensational disaster imagery unless it is genuinely central to the project.
+- Keep scientific subjects plausible rather than cartoonish.
+- Do not invent major factual elements that are absent from the supplied source.
+- Make the result visually related to a polished series of environmental and geoscience project heroes, while giving this project its own distinctive identity.
+- Generate the finished image directly without asking follow-up questions unless a truly essential detail is missing.
+```
