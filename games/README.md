@@ -11,16 +11,16 @@ Live at [brooksgroves.com/games](https://brooksgroves.com/games.html).
 ## The games
 
 ### 🚀 [Kellath's Drift](https://brooksgroves.com/games/kellaths-drift.html)
-Percentile roll-under, in the spirit of the old TSR boxes. Your survey skiff is a smoking wedge in red scrub and there's a relay tower eleven kilometres north. Roll 2d10, try to roll *under* your target. That's the whole system and it's beautiful.
+Percentile roll-under, in the spirit of the old TSR boxes. Your survey skiff is a smoking wedge in red scrub and there's a relay tower eleven kilometres north. Roll 2d10, try to roll *under* your target — that's the whole system and it's beautiful. A Vrusk relay technician named Thess talks you through it from orbit, and your Dralasite co-pilot is alive in the wreck, which means you can carry him and be slower, or leave him the suit air. Six endings, and a different moon every run.
 
 ### 🛰️ [Offline Protocol](https://brooksgroves.com/games/offline-protocol.html)
-You're a security construct escorting a survey crew to a rig that isn't as dead as the paperwork says, and you quietly disabled your own governor module a while back. Seven acts, five crew who can die, an old guard construct you can fight *or talk down*, and a transport intelligence called Latitude who works out your secret in the first hour and remembers it between contracts.
+You're a security construct escorting a survey crew to a rig that isn't as dead as the paperwork says, and you quietly disabled your own governor module a while back. Five named people you can lose by name, an old guard construct you can fight *or talk down*, and a structural collapse where two of them are pinned on opposite sides of a gantry and you can only reach one. A transport intelligence called Latitude works out your secret in the first hour and still remembers who didn't come home last contract. Six endings, keyed to the headcount.
 
 ### 🗂️ [Adjuster's Report](https://brooksgroves.com/games/adjusters-report.html)
 No combat at all. You're an insurance loss adjuster on a station where a death is already ruled accidental, and clause 3.1 pays eleven million if it stays that way. Seven facts, three suspects, one liar, and a culprit redrawn every run. The policy wording is readable in-game and it is the entire moral engine.
 
-### 🏜️ [Railroad Valley: Nine Litres](https://brooksgroves.com/games/stay-with-the-vehicle.html)
-Real USGS terrain in Nye County, Nevada. Your Jeep stops on a two-track with nine litres of water. Search and rescue finds *vehicles*, not people — but the advice assumes a search, and a search assumes somebody noticed you were gone. Each trip rolls whether anyone is expecting you and tells you at the start.
+### 🏜️ [Railroad Valley: Nine Litres](https://brooksgroves.com/games/railroad-valley.html)
+Real USGS terrain in Nye County, Nevada. Your Jeep stops on a two-track with nine litres of water. Search and rescue finds *vehicles*, not people — but the advice assumes a search, and a search assumes somebody noticed you were gone. Before you leave, outside the motel in Ely, the game asks whether you told anybody where you were going. That answer is worth 61%, 28% or 0% on ever being found, and you give it before any of it looks like it matters.
 
 Somewhere out there is a geocache nobody has signed since 2004.
 
@@ -28,8 +28,8 @@ Somewhere out there is a geocache nobody has signed since 2004.
 
 Two of the four have stories worth telling outside the game. Both are complete spoilers — play first.
 
-- **[Forty-One Entries](forty-one-entries.md)** — the man who kept the logbook in Railroad Valley, in the order it actually happened.
-- **[Clause 15.2](clause-15-2.md)** — what really happened on Corvid-9, and the piece of administrative housekeeping that catches it.
+- **[Forty-One Entries](https://brooksgroves.com/games/forty-one-entries.html)** — the man who kept the logbook in Railroad Valley, in the order it actually happened.
+- **[Clause 15.2](https://brooksgroves.com/games/clause-15-2.html)** — what really happened on Corvid-9, and the piece of administrative housekeeping that catches it.
 
 ### 📋 [The Referee's Screen](https://brooksgroves.com/games/reference.html)
 Every mechanic in all four games, in panels, in the layout the old GM screens used. Prints cleanly if you want it on paper.
