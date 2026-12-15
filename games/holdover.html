@@ -191,6 +191,7 @@ function buildPanel(el){
         '<span class="swatch" style="background:#b4532a"></span><b>Your shot</b> &nbsp; ' +
         '<span class="swatch" style="background:#4a6fa5"></span><b>Duckwall</b> &nbsp; ' +
         '<span class="swatch" style="background:#5e7f4a"></span><b>North Mtn</b> &nbsp; ' +
+        '<span class="swatch" style="background:#c8922a;height:0.5rem;width:0.5rem;border-radius:50%"></span><b>Tape</b> &nbsp; ' +
         '<span class="swatch" style="background:#8a8378;height:1px"></span>county line &nbsp; ' +
         '<span class="swatch" style="background:#6b8f5e"></span>in the book' +
       '</div>' +
@@ -254,15 +255,38 @@ function drawPanel(){
     }
 
     if(S){
-      const shot = (from, brg, colour)=>{
+      /* A bearing is not a line, it is a wedge. The line is where you
+         think the smoke is; the wedge is everywhere it could be given
+         how well you read the ring. Drawing it is the difference
+         between being told your error is a quarter degree and watching
+         a quarter degree stay thin for twenty-six miles while two and a
+         quarter degrees opens up and swallows a drainage. */
+      const shot = (from, brg, err, colour)=>{
         const far = G.project(from, brg, 26);
         mapLayers.push(L.polyline([[from.lat, from.lon],[far.lat, far.lon]],
-          { color:colour, weight:2, opacity:0.85 }).addTo(map));
+          { color:colour, weight:2, opacity:0.9 }).addTo(map));
+        if(err > 0){
+          const pts = [[from.lat, from.lon]];
+          for(let a = -err; a <= err + 0.0001; a += (err * 2) / 8){
+            const e = G.project(from, brg + a, 26);
+            pts.push([e.lat, e.lon]);
+          }
+          mapLayers.push(L.polygon(pts, {
+            color: colour, weight: 0, fillColor: colour, fillOpacity: 0.13
+          }).addTo(map));
+        }
       };
-      shot(SMITH, S.myBearing, '#b4532a');
+      shot(SMITH, S.myBearing, S.err || 0, '#b4532a');
       if(S.theirBearing !== null && S.theirBearing !== undefined)
-        shot(S.from || DUCK, S.theirBearing, S.from ? '#5e7f4a' : '#4a6fa5');
+        shot(S.from || DUCK, S.theirBearing, S.theirErr || 0, S.from ? '#5e7f4a' : '#4a6fa5');
 
+      if(S.tape){
+        const tp = G.project(SMITH, S.myBearing, S.tape);
+        mapLayers.push(L.circleMarker([tp.lat, tp.lon], {
+          radius:5, color:'#8a6d2f', weight:1.5, fillColor:'#c8922a', fillOpacity:0.85
+        }).addTo(map).bindPopup('<b>Steel tape</b><br>Vertical angle and the map scale put it ' +
+          S.tape.toFixed(1) + ' mi out along this bearing. One tower, working alone.'));
+      }
       if(S.fix){
         mapLayers.push(L.circleMarker([S.fix.lat, S.fix.lon],
           { radius:8, color:'#1c1a16', weight:2, fill:false }).addTo(map)
@@ -294,12 +318,15 @@ function drawPanel(){
   if(!S){ read.innerHTML = 'No smoke reported.'; return; }
   const [qt, qc] = qualityOf(S.cut);
   read.innerHTML =
-    'Smith Peak <b>' + S.myBearing.toFixed(2) + '°</b> &plusmn;' + S.err.toFixed(2) + '°' +
+    'Smith Peak <b>' + dm(S.myBearing) + '</b> ' + errStr(S.err) +
     ((S.theirBearing !== null && S.theirBearing !== undefined)
-      ? '<br>' + (S.who || 'Duckwall').padEnd(9).replace(/ /g,'&nbsp;') + '<b>' + S.theirBearing.toFixed(2) + '°</b> &plusmn;' + (S.theirErr||0).toFixed(2) + '°' +
+      ? '<br>' + (S.who || 'Duckwall').padEnd(9).replace(/ /g,'&nbsp;') + '<b>' + dm(S.theirBearing) + '</b> ' + errStr(S.theirErr || 0) +
         '<br>cut angle <b>' + S.cut.toFixed(0) + '°</b> &middot; <span class="quality ' + qc + '">' + qt + '</span>' +
         '<br>fix good to about <b>&plusmn;' + S.unc.toFixed(2) + ' mi</b>'
-      : '<br>Duckwall &nbsp;&nbsp;<i>no answer</i> — one line locates nothing');
+      : (S.tape
+          ? '<br>steel tape <b>' + S.tape.toFixed(1) + ' mi</b> out along it' +
+            '<br><span class="quality q-fair">ONE TOWER, WORKING ALONE</span>'
+          : '<br><i>no cross yet</i> &mdash; the shaded wedge is everywhere it could be'));
 }
 
 /* ---------------- OPENING ---------------- */
@@ -620,6 +647,14 @@ function holdover(i, S){
    ============================================================ */
 
 /* 21.75 degrees -> "21° 45'" */
+/* An error of 135 minutes is really 2 degrees 15, and a lookout would
+   say it that way. Under a degree, minutes alone. */
+function errStr(deg){
+  const m = Math.round(deg * 60);
+  if(m < 60) return "\u00b1" + m + "'";
+  return "\u00b1" + Math.floor(m / 60) + '\u00b0 ' + String(m % 60).padStart(2,'0') + "'";
+}
+
 function dm(deg){
   let d = Math.floor(deg);
   let m = Math.round((deg - d) * 60);
@@ -708,6 +743,7 @@ function tapeDistance(i, S, onDone){
       const slop = ok ? 0.08 + Math.random() * 0.12 : 0.25 + Math.random() * 0.35;
       const est = trueDist * (1 + (Math.random() * 2 - 1) * slop);
       player.pending.tape = est;
+      if(player.shot){ player.shot.tape = est; Engine.updatePanel(); }
       const inches = est * 0.5;
       render(
         '<div class="story">You bring the bottom crosshair onto the base of the column and read the minus scale: <b>' +
@@ -822,7 +858,10 @@ function readBearing(i, S, identified){
     const myBrg = trueBrg + (Math.random()*2 - 1) * err + (player.bias || 0);
     player.pending.err = err;
     player.pending.myBearing = myBrg;
-    log('Bearing ' + dm(myBrg) + ", good to about ±" + Math.round(err * 60) + "'", ok ? 'l-good' : 'l-warn');
+    player.shot = { myBearing: myBrg, err: err, theirBearing: null, theirErr: 0,
+                    fix: null, cut: 0, unc: 0, truth: fire, revealed: false };
+    Engine.updatePanel();
+    log('Bearing ' + dm(myBrg) + ', good to about ' + errStr(err), ok ? 'l-good' : 'l-warn');
     go(()=> tapeDistance(i, S, ()=> callDuckwall(i, S)));
   });
 
@@ -868,6 +907,7 @@ function finishShot(i, S, theirBearing, theirErr){
   const unc = G.fixUncertainty(dist, Math.max(P.err, theirErr || P.err), cut);
 
   player.shot = {
+    tape: P.tape || null,
     myBearing: P.myBearing, err: P.err,
     theirBearing: (theirBearing === undefined ? null : theirBearing),
     theirErr: theirErr || 0, who: 'Duckwall',
@@ -922,6 +962,7 @@ function linesLyingDown(i, S){
       const fix = G.intersect(SMITH, P.myBearing, NORTH, theirB);
       const unc = G.fixUncertainty(G.distance(SMITH, P.fire), Math.max(P.err, theirErr), cut);
       player.shot = {
+        tape: P.tape || null,
         myBearing: P.myBearing, err: P.err, theirBearing: theirB, theirErr: theirErr,
         who: 'North Mountain', from: NORTH,
         fix: fix || player.shot.fix, cut: cut, unc: unc, truth: P.fire, revealed: false
