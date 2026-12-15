@@ -604,3 +604,55 @@ IMPORTANT CONSTRAINTS:
 - Make the result visually related to a polished series of environmental and geoscience project heroes, while giving this project its own distinctive identity.
 - Generate the finished image directly without asking follow-up questions unless a truly essential detail is missing.
 ```
+
+---
+
+## HARRY MORGAN'S SEA
+
+Save as `blog/img/to-have-and-have-not/og-2.jpg` (cover and link card for `blog/to-have-and-have-not-post.html`; the illustrated chart stays in the post)
+
+```
+Create a wide, cinematic website hero image for my project.
+
+PROJECT TITLE: "HARRY MORGAN'S SEA"
+
+SOURCE MATERIAL:
+Read the attached README, webpage, or article before designing the image. Identify the project's central scientific story, geographic setting, data pipeline, and most visually meaningful process.
+
+PROJECT SUMMARY:
+A forge3d flyover of the Florida Straits, the sea at the heart of Hemingway's 1937 Key West novel To Have and Have Not. The sea is drained to show the floor (NOAA ETOPO 2022 depths, heights doubled), with lidar detail under Key West and Havana on the far shore. The warm Florida Current, the start of the Gulf Stream, runs east through the channel, shown from NASA JPL satellite sea-surface temperature for the first week of December 2026. The film follows the book's places: Havana harbor, the crossing, the Sand Key light, the mangroves of Woman Key, and Old Town Key West.
+
+KEY VISUAL IDEAS:
+- A low aerial view from above Key West looking south across the drained straits toward the hills of Havana on the far horizon
+- The sea floor exposed as real terrain: the shallow reef shelf off the Keys dropping away into the deep channel, with faint depth contours tracing its walls
+- A warm ribbon of satellite sea-surface temperature, amber to copper, flowing east along the channel like a river of heat
+- The Sand Key lighthouse on its reef edge, its beam just visible
+- One small 1930s wooden charter fishing boat crossing the channel at dusk, tiny in the scale of the scene
+- Key West in the foreground with crisp lidar-sharp streets, harbor and mangrove keys; a faint survey grid over the water
+
+DESIRED HOUSE STYLE:
+Create a sophisticated scientific-editorial illustration that blends cinematic landscape photography, realistic natural textures, geospatial visualization, and restrained data art. It should feel technically credible and atmospheric—appropriate for a GeoAI, environmental science, natural-history, or research project. It should feel modern, not like an antique or parchment sea chart: no aged paper, scrollwork, cartouches or old-map lettering.
+
+Use a panoramic 16:9 composition designed for a website hero and social sharing. Build the scene around the actual process the project studies rather than showing a generic dashboard screenshot. Integrate maps, grids, contours, sensor points, waveforms, scientific traces, or other data elements naturally into the landscape. They should feel embedded in the world, not pasted on as a user interface.
+
+Keep the composition visually rich but readable. Use strong depth, a clear visual path, realistic terrain or environmental detail, and one memorable scientific idea. Leave some breathing room around the title.
+
+TITLE:
+Add only the exact title "HARRY MORGAN'S SEA" in the upper-left. Use large, restrained uppercase lettering with generous tracking. Select a typography treatment appropriate to the project—geometric scientific, technical monospaced, engraved field-guide, or refined editorial. Add one short, thin accent rule beneath it.
+
+COLOR AND MOOD:
+Deep navy, charcoal and slate sea floor, with the tropical turquoise of the shallow reef shelf, and the warm current in amber and copper. Dusk light low in the west. Mysterious, intelligent, exploratory and grounded in real science—not apocalyptic or fantastical.
+
+IMPORTANT CONSTRAINTS:
+- Spell the title exactly, with the apostrophe.
+- Add no other words, labels, numbers, logos, or watermarks.
+- Do not create a dashboard, screenshot, infographic panel, or fake chart interface.
+- Do not draw Hemingway or any real person, and no book cover.
+- Avoid generic stock-photo composition.
+- Avoid neon cyberpunk styling.
+- Avoid sensational disaster imagery unless it is genuinely central to the project.
+- Keep scientific subjects plausible rather than cartoonish.
+- Do not invent major factual elements that are absent from the supplied source.
+- Make the result visually related to a polished series of environmental and geoscience project heroes, while giving this project its own distinctive identity.
+- Generate the finished image directly without asking follow-up questions unless a truly essential detail is missing.
+```
