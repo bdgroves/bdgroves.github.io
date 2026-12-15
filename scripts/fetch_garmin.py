@@ -880,13 +880,14 @@ try:
     w = vic_from
     while w <= date.today():
         weeks[w.isoformat()] = {'week': w.isoformat(), 'swim_h': 0.0, 'ride_h': 0.0, 'run_h': 0.0,
-                                'swim_yd': 0, 'ride_mi': 0.0, 'run_mi': 0.0}
+                                'swim_yd': 0, 'ride_mi': 0.0, 'run_mi': 0.0,
+                                'strength_h': 0.0, 'strength_n': 0}
         w += timedelta(days=7)
     longest = {'swim_yd': 0, 'ride_mi': 0.0, 'run_mi': 0.0}
     cut8 = date.today() - timedelta(weeks=8)
     for a in vic_raw:
         cat = categorize((a.get('activityType') or {}).get('typeKey'))
-        if cat not in ('swim', 'ride', 'run'):
+        if cat not in ('swim', 'ride', 'run', 'strength'):
             continue
         try:
             d_ = datetime.strptime((a.get('startTimeLocal') or '')[:10], '%Y-%m-%d').date()
@@ -902,7 +903,10 @@ try:
         # slower than 4:00/100 yd is a float, not training: leave it out.
         if cat == 'swim' and dist > 0 and hrs * 3600 / (m_to_yd(dist) / 100) > 240:
             continue
-        if cat == 'swim':
+        if cat == 'strength':
+            # Not a race leg, but part of the training: hours and sessions only.
+            wk['strength_h'] += hrs; wk['strength_n'] += 1
+        elif cat == 'swim':
             wk['swim_h'] += hrs; wk['swim_yd'] += m_to_yd(dist)
             if d_ >= cut8: longest['swim_yd'] = max(longest['swim_yd'], m_to_yd(dist))
         elif cat == 'ride':
@@ -912,7 +916,7 @@ try:
             wk['run_h'] += hrs; wk['run_mi'] += m_to_mi(dist)
             if d_ >= cut8: longest['run_mi'] = max(longest['run_mi'], m_to_mi(dist))
     for wk in weeks.values():
-        for k in ('swim_h', 'ride_h', 'run_h', 'ride_mi', 'run_mi'):
+        for k in ('swim_h', 'ride_h', 'run_h', 'ride_mi', 'run_mi', 'strength_h'):
             wk[k] = round(wk[k], 1)
     victoria = {'race': 'Ironman 70.3 Victoria', 'race_day': RACE_DAY.isoformat(),
                 'race_distances': {'swim_yd': 2112, 'ride_mi': 56, 'run_mi': 13.1},
