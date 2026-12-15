@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HOLDOVER — Smith Peak Lookout, 1987</title>
+<meta name="description" content="A first season in a fire lookout on the Stanislaus. Your Osborne Firefinder gives you a line, not a point — you need the other tower to cross it. Real coordinates, real geometry.">
+<link rel="canonical" href="https://brooksgroves.com/games/holdover.html">
+<link rel="stylesheet" href="/games/engine.css">
+<style>
+  /* The firefinder panel: a plan view of the two towers, the shots, and
+     the county line. Drawn as plain SVG so it works everywhere. */
+  #ffWrap{ padding:0.6rem; }
+  #ffSvg{ width:100%; height:auto; display:block; border:1px solid var(--rule); background:var(--cream); }
+  .ffKey{ font-size:0.68rem; color:var(--stone); margin-top:0.4rem; line-height:1.5; }
+  .ffKey b{ color:var(--ink); }
+  .swatch{ display:inline-block; width:0.7rem; height:0.15rem; vertical-align:middle; margin-right:0.25rem; }
+  .readout{ font-family:var(--mono,monospace); font-size:0.74rem; color:var(--stone);
+            border-top:1px solid var(--rule); margin-top:0.5rem; padding-top:0.4rem; }
+  .readout b{ color:var(--ink); }
+  .quality{ font-weight:700; letter-spacing:0.06em; }
+  .q-good{ color:#2f7d4f; } .q-fair{ color:var(--accent); } .q-bad{ color:#a33; }
+</style>
+</head>
+<body>
+<div id="game"></div>
+
+<script src="/games/holdover-geo.js"></script>
+<script src="/games/engine.js"></script>
+<script>
+/* ============================================================
+   HOLDOVER
+   Smith Peak Lookout, Stanislaus National Forest, summer 1987.
+
+   You are seventeen and this is your first season. The job is not
+   putting fires out. The job is saying exactly where one is, to a
+   quarter of a degree, to a man on a radio who has never met you.
+
+   An Osborne Firefinder gives a BEARING, not a position. One tower
+   gives a line. You need Duckwall Mountain, eleven and a half miles
+   north across the Tuolumne canyon, to cross it. The geometry is in
+   holdover-geo.js and it is real: the towers are where they really
+   are, and the fixes are computed, not narrated.
+
+   On 29 August 1987 a dry lightning siege crossed this forest and
+   started more fires than anyone could chase. It becomes the
+   Stanislaus Complex, and before it is finished it burns over this
+   peak and takes this tower with it. None of that can be prevented.
+   The game is about being good at your part of something already
+   decided.
+   ============================================================ */
+
+const G = window.HoldoverGeo;
+const SMITH = G.TOWERS.smith, DUCK = G.TOWERS.duckwall;
+
+const go       = (fn)   => Engine.go(fn);
+const render   = (html) => Engine.render(html);
+const badge    = (t)    => Engine.badge(t);
+const log      = (t,c)  => Engine.log(t, c);
+const C        = ()     => Engine.contBtn();
+const W        = (fn)   => Engine.wire(fn);
+
+let player;
+
+/* ---------------- WHO YOU ARE ----------------
+   The difficulty dial is the character, the way it is in the other
+   games on this page, and each card says plainly what it costs. */
+const BACKGROUNDS = {
+  ridge: {
+    name: "YOU GREW UP ON THIS RIDGE",
+    desc: "Buck Meadows, Groveland, the same dirt road your whole life. You know what the canyon does with afternoon air because you have watched it do it.",
+    mods: { EYES: +3, INSTRUMENT: +1, RADIO: -1 },
+    cost: ["THE FORGIVING ONE", "Best in the world at the hardest part of the job — knowing whether that is smoke or a water dog. Dispatch does not know you from anybody."]
+  },
+  manual: {
+    name: "YOU READ THE MANUAL TWICE",
+    desc: "Osborne, Ltd., 1934, and the 1962 supplement. You can box a bearing to a quarter degree on the bench. The bench is not a ridge at four in the afternoon.",
+    mods: { EYES: -1, INSTRUMENT: +3, RADIO: +1 },
+    cost: ["TIGHTEST SHOTS", "Your bearings are the best anyone will get out of this tower. You will call in things that are not fires."]
+  },
+  family: {
+    name: "YOUR FATHER WORKED THE DISTRICT",
+    desc: "Twenty-two years out of Groveland. Everyone on the radio knows the name, which cuts in both directions and you are about to find out which way.",
+    mods: { EYES: +0, INSTRUMENT: -1, RADIO: +3 },
+    cost: ["THEY PICK UP", "Dispatch takes you seriously from the first morning. You have not earned it and your bearings will show it."]
+  }
+};
+
+const DICE = { EYES: 12, INSTRUMENT: 10, RADIO: 8 };
+
+function mod(stat){ return (BACKGROUNDS[player.bg].mods[stat] || 0); }
+function odds(stat, dc){ return Engine.odds({ die: DICE[stat], mod: mod(stat), dc: dc }); }
+function check(stat, dc, label, done){
+  Engine.check({ die: DICE[stat], mod: mod(stat), dc: dc, label: label }, done);
+}
+
+/* ---------------- THE SEASON ----------------
+   Each sighting puts a real fire at a real coordinate inside the
+   district, and everything after that is computed from where it is. */
+const AREA = { latMin: 37.70, latMax: 38.08, lonMin: -120.42, lonMax: -119.82 };
+
+function randomFire(opts){
+  opts = opts || {};
+  let lat, lon;
+  if(opts.alongBaseline){
+    // On the Smith-Duckwall line, where the cross-shot is worthless.
+    const d = 6 + Math.random() * 14;
+    const p = G.project(SMITH, 354.8 + (Math.random()*2 - 1), d);
+    lat = p.lat; lon = p.lon;
+  } else if(opts.offBaseline){
+    const brg = (Math.random() < 0.5 ? 70 : 265) + (Math.random()*40 - 20);
+    const p = G.project(SMITH, brg, 4 + Math.random()*11);
+    lat = p.lat; lon = p.lon;
+  } else {
+    lat = AREA.latMin + Math.random()*(AREA.latMax - AREA.latMin);
+    lon = AREA.lonMin + Math.random()*(AREA.lonMax - AREA.lonMin);
+  }
+  return { lat: lat, lon: lon };
+}
+
+/* How tight your bearing is, from the instrument roll. A good read on
+   an Osborne is a quarter degree. A bad one on a hazy afternoon with
+   the sun behind the smoke is a couple of degrees, and two degrees at
+   twelve miles is a quarter mile of nothing. */
+function readError(margin){
+  if(margin >= 6) return 0.25;
+  if(margin >= 3) return 0.5;
+  if(margin >= 0) return 1.0;
+  return 2.25;
+}
+
+function signed(n, places){
+  const v = n.toFixed(places || 1);
+  return (n >= 0 ? '+' : '') + v;
+}
+
+function qualityOf(cut){
+  if(cut >= 45) return ['A GOOD CROSS', 'q-good'];
+  if(cut >= 20) return ['USABLE', 'q-fair'];
+  return ['THE LINES ARE LYING DOWN', 'q-bad'];
+}
+
+/* ---------------- THE PANEL ----------------
+   Plan view: both towers, the county line, your shot, Duckwall's shot,
+   the computed fix and where the fire actually was. */
+function buildPanel(el){
+  el.innerHTML = '<div id="ffWrap">' +
+    '<svg id="ffSvg" viewBox="0 0 320 320" role="img" aria-label="Plan view of the two lookouts and the current shots"></svg>' +
+    '<div class="ffKey">' +
+      '<span class="swatch" style="background:var(--accent)"></span><b>Your shot</b> from Smith Peak &nbsp; ' +
+      '<span class="swatch" style="background:#4a6fa5"></span><b>Duckwall</b> &nbsp; ' +
+      '<span class="swatch" style="background:#999;height:1px"></span>county line' +
+    '</div>' +
+    '<div class="readout" id="ffRead">No smoke reported.</div>' +
+  '</div>';
+  drawPanel();
+}
+
+function xy(pt){
+  const x = (pt.lon - AREA.lonMin) / (AREA.lonMax - AREA.lonMin) * 300 + 10;
+  const y = 310 - (pt.lat - AREA.latMin) / (AREA.latMax - AREA.latMin) * 300;
+  return [x, y];
+}
+
+function drawPanel(){
+  const svg = document.getElementById('ffSvg');
+  if(!svg) return;
+  const S = player && player.shot;
+  let out = '';
+
+  // county line
+  const [, cy] = xy({ lat: G.COUNTY_LINE_LAT, lon: AREA.lonMin });
+  out += '<line x1="10" y1="'+cy.toFixed(1)+'" x2="310" y2="'+cy.toFixed(1)+'" stroke="#999" stroke-width="1" stroke-dasharray="4 3"/>';
+  out += '<text x="14" y="'+(cy-4).toFixed(1)+'" font-size="8" fill="#999">TUOLUMNE</text>';
+  out += '<text x="14" y="'+(cy+10).toFixed(1)+'" font-size="8" fill="#999">MARIPOSA</text>';
+
+  if(S){
+    const drawShot = (from, brg, colour) => {
+      const far = G.project(from, brg, 30);
+      const [x1,y1] = xy(from), [x2,y2] = xy(far);
+      out += '<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="'+colour+'" stroke-width="1.4" opacity="0.85"/>';
+    };
+    drawShot(SMITH, S.myBearing, 'var(--accent)');
+    if(S.theirBearing !== null) drawShot(DUCK, S.theirBearing, '#4a6fa5');
+    if(S.fix){
+      const [fx,fy] = xy(S.fix);
+      out += '<circle cx="'+fx.toFixed(1)+'" cy="'+fy.toFixed(1)+'" r="4.5" fill="none" stroke="var(--ink)" stroke-width="1.6"/>';
+      out += '<text x="'+(fx+7).toFixed(1)+'" y="'+(fy+3).toFixed(1)+'" font-size="8" fill="var(--ink)">your fix</text>';
+    }
+    if(S.revealed){
+      const [tx,ty] = xy(S.truth);
+      out += '<circle cx="'+tx.toFixed(1)+'" cy="'+ty.toFixed(1)+'" r="2.6" fill="#a33"/>';
+      out += '<text x="'+(tx+6).toFixed(1)+'" y="'+(ty-4).toFixed(1)+'" font-size="8" fill="#a33">the fire</text>';
+    }
+  }
+
+  [[SMITH,'Smith Peak'],[DUCK,'Duckwall']].forEach(([t,label])=>{
+    const [x,y] = xy(t);
+    out += '<rect x="'+(x-3)+'" y="'+(y-3)+'" width="6" height="6" fill="var(--ink)"/>';
+    out += '<text x="'+(x+6).toFixed(1)+'" y="'+(y+3).toFixed(1)+'" font-size="8.5" fill="var(--ink)">'+label+'</text>';
+  });
+
+  svg.innerHTML = out;
+
+  const read = document.getElementById('ffRead');
+  if(read){
+    if(!S){ read.innerHTML = 'No smoke reported.'; return; }
+    const [qt, qc] = qualityOf(S.cut);
+    read.innerHTML =
+      'Smith Peak <b>' + S.myBearing.toFixed(2) + '°</b> &plusmn;' + S.err.toFixed(2) + '°' +
+      (S.theirBearing !== null
+        ? '<br>Duckwall &nbsp;&nbsp;<b>' + S.theirBearing.toFixed(2) + '°</b> &plusmn;' + S.theirErr.toFixed(2) + '°' +
+          '<br>cut angle <b>' + S.cut.toFixed(0) + '°</b> &middot; <span class="quality ' + qc + '">' + qt + '</span>' +
+          '<br>fix good to about <b>&plusmn;' + S.unc.toFixed(2) + ' mi</b>'
+        : '<br>Duckwall &nbsp;&nbsp;<i>no answer</i> — one line locates nothing');
+  }
+}
+
+/* ---------------- OPENING ---------------- */
+function start(){
+  badge('JUNE');
+  render(
+    '<div class="story">The road in is eleven miles of Forest Service dirt with shelf sections above the canyon, and then a locked gate, and then the last of it on foot with your duffel. Nobody comes up here by accident.</div>' +
+    '<div class="story">The tower is a fourteen-by-fourteen box on the brink of the Tuolumne drop-off, three thousand eight hundred and fifty-five feet, three hundred and sixty degrees of country, and in the middle of the floor on its own stand is an Osborne Firefinder: a brass ring, a map, and two sights. It is the entire reason you are here.</div>' +
+    '<div class="thought">The district FMO showed you how to use it in about four minutes, said “you will get the hang of it,” and drove back down. That was Tuesday.</div>' +
+    '<div class="diePrimer">' +
+      '<b>WHAT THE JOB ACTUALLY IS.</b> You do not put fires out. You say where one is, precisely, to somebody who has never met you.<br><br>' +
+      '<b>THE FIREFINDER GIVES YOU A LINE.</b> Not a point. You sight the smoke through the ring and read a bearing — the direction, and nothing about how far. A fire two miles out and a fire twenty miles out on the same bearing read identically.<br><br>' +
+      '<b>SO YOU NEED THE OTHER TOWER.</b> Duckwall Mountain is eleven and a half miles due north, across the Tuolumne canyon, on a hundred feet of 1935 steel. Their line crossed with your line is a fix. <b>You cannot do this job alone, and that is not a story beat, it is geometry.</b>' +
+    '</div>' +
+    C()
+  );
+  W(primer2);
+}
+
+function primer2(){
+  badge('THE THREE THINGS');
+  render(
+    '<div class="diePrimer">' +
+      '<b>d12 · EYES.</b> Is that smoke, or is it a water dog — the mist that comes off a wet slope after rain and fools every first-season lookout alive?<br><br>' +
+      '<b>d10 · INSTRUMENT.</b> How tight your bearing is. A good read is a quarter of a degree. A bad one is two degrees, and two degrees at twelve miles is a quarter mile of empty timber.<br><br>' +
+      '<b>d8 · RADIO.</b> Whether dispatch believes you. It is a number, it moves, and you start near the bottom of it because you are seventeen.' +
+    '</div>' +
+    '<div class="diePrimer">' +
+      '<b>THE THING NOBODY TELLS YOU.</b> How good a fix is depends on where the fire is. Two shots crossing square give you a point you could walk to. Two shots crossing shallow give you a smear miles long.<br><br>' +
+      'Smith Peak and Duckwall sit almost dead north and south of each other. So a fire <b>east or west</b> of that line fixes beautifully — and a fire <b>north or south along it</b> barely fixes at all, because both towers are looking down nearly the same line.<br><br>' +
+      'That weak axis runs straight down the Tuolumne River canyon. Which is where fires are.' +
+    '</div>' +
+    '<div class="story">You will not be told which kind you are looking at. The panel will show you the cut angle and you will have to decide what it is worth.</div>' +
+    C()
+  );
+  W(pickBackground);
+}
+
+function pickBackground(){
+  badge('WHO YOU ARE');
+  const keys = Object.keys(BACKGROUNDS);
+  render(
+    '<div class="story">Seventeen, first season, and there are three reasons a kid ends up in a lookout. Yours is one of them.</div>' +
+    '<div class="loadoutGrid" id="bgGrid"></div>' +
+    '<button class="smallbtn primary-go" id="bgGo" disabled>CLIMB THE STAIRS →</button>'
+  );
+  const grid = document.getElementById('bgGrid');
+  keys.forEach(k=>{
+    const b = BACKGROUNDS[k];
+    const card = document.createElement('div');
+    card.className = 'loadoutCard';
+    card.innerHTML = '<div class="lname">' + b.name + '</div>' +
+      '<div class="ldesc">' + b.desc +
+        '<div class="mods">' + Object.entries(b.mods).map(([s,v])=>s + ' ' + signed(v,0)).join(' · ') + '</div>' +
+        '<div class="rcost"><b>' + b.cost[0] + '</b>' + b.cost[1] + '</div>' +
+      '</div>';
+    card.onclick = ()=>{
+      document.querySelectorAll('.loadoutCard').forEach(c=>c.classList.remove('selected'));
+      card.classList.add('selected');
+      player.bg = k;
+      document.getElementById('bgGo').disabled = false;
+    };
+    grid.appendChild(card);
+  });
+  document.getElementById('bgGo').onclick = ()=>{
+    player.credibility = 3 + mod('RADIO');
+    Engine.refreshStatus();
+    log('First season: ' + BACKGROUNDS[player.bg].name, 'l-info');
+    go(()=>sighting(0));
+  };
+}
+
+/* ---------------- THE SEASON'S SIGHTINGS ---------------- */
+const SEASON = [
+  { day: 'JUNE 29', opts: { offBaseline: true }, real: true,
+    lead: 'Ten past two in the afternoon, and there is a column over toward the east that was not there at one.',
+    teach: true },
+  { day: 'JULY 8', opts: {}, real: false,
+    lead: 'Rain last night, and this morning the whole west slope is steaming in the first sun.' },
+  { day: 'JULY 24', opts: { alongBaseline: true }, real: true,
+    lead: 'Something down the canyon. Straight down the canyon, which is the direction you have been quietly dreading since the primer.' },
+  { day: 'AUGUST 11', opts: {}, real: true,
+    lead: 'A thin grey feather a long way out, in country you cannot name yet.' },
+  { day: 'AUGUST 19', opts: { offBaseline: true }, real: true,
+    lead: 'Clean column, good light, no haze. The kind of smoke the manual has a photograph of.' }
+];
+
+function sighting(i){
+  if(i >= SEASON.length) return go(theSiege);
+  const S = SEASON[i];
+  player.shot = null;
+  drawPanel();
+  badge(S.day);
+
+  render(
+    '<div class="story">' + S.lead + '</div>' +
+    (S.teach ? '<div class="thought">Everything you do next, you do in this order: decide it is real, read the bearing, call Duckwall, give dispatch a fix. Get the order wrong and you are the kid who cried smoke.</div>' : '') +
+    '<div class="choices">' +
+      '<button class="choice" id="look"><span class="tag">GLASS IT FIRST</span>Binoculars, two full minutes, before you touch the Firefinder. ' + odds('EYES', 7) + '</button>' +
+      '<button class="choice" id="rush"><span class="tag">GO STRAIGHT TO THE FIREFINDER</span>Faster. You will be reading a bearing on something you have not identified.</button>' +
+    '</div>'
+  );
+
+  document.getElementById('look').onclick = ()=>{
+    check('EYES', 7, 'Smoke or water dog?', (ok, roll, total)=>{
+      if(ok && !S.real){
+        log('Called it: water dog.', 'l-good');
+        render('<div class="story">You watch it for two minutes and it never builds. It thins as the sun gets on it, and by half past it is gone. Water dog — wet slope breathing out after rain.</div>' +
+          '<div class="thought">The radio stays quiet. Nobody will ever know you got this one right, which is most of the job.</div>' +
+          C());
+        player.credibility += 1;
+        Engine.refreshStatus();
+        return W(()=>sighting(i+1));
+      }
+      if(!ok && !S.real){
+        log('Called in a water dog.', 'l-bad');
+        return go(()=>callIt(i, S, true));
+      }
+      if(ok) return go(()=>readBearing(i, S, true));
+      log('Not sure what you are looking at.', 'l-warn');
+      return go(()=>readBearing(i, S, false));
+    });
+  };
+  document.getElementById('rush').onclick = ()=>{
+    if(!S.real) return go(()=>callIt(i, S, true));
+    go(()=>readBearing(i, S, false));
+  };
+}
+
+function readBearing(i, S, identified){
+  badge(S.day + ' · THE FIREFINDER');
+  const fire = randomFire(S.opts);
+  player.pending = { fire: fire, identified: identified };
+
+  render(
+    '<div class="story">You swing the ring. The near sight has a vertical hair and the far sight has a slot, and the whole art of it is getting both onto the base of the column — the base, not the drift, because the drift lies to you about where the fire is.</div>' +
+    (identified ? '' : '<div class="thought">You still are not certain what you are looking at. You are about to put a number on it anyway.</div>') +
+    '<div class="choices">' +
+      '<button class="choice" id="fast"><span class="tag">TAKE THE SHOT NOW</span>While the column is still distinct. ' + odds('INSTRUMENT', 6) + '</button>' +
+      '<button class="choice" id="slow"><span class="tag">BOX IT — THREE READINGS, AVERAGE THEM</span>Slower, and the smoke may drift, but the manual is emphatic. ' + odds('INSTRUMENT', 9) + '</button>' +
+    '</div>'
+  );
+
+  const resolve = (dc)=> check('INSTRUMENT', dc, 'Read the bearing', (ok, roll, total)=>{
+    const margin = total - dc;
+    const err = readError(margin);
+    const trueBrg = G.bearing(SMITH, fire);
+    const myBrg = trueBrg + (Math.random()*2 - 1) * err;
+    player.pending.err = err;
+    player.pending.myBearing = myBrg;
+    log('Bearing ' + myBrg.toFixed(2) + '°, good to about ±' + err.toFixed(2) + '°', ok ? 'l-good' : 'l-warn');
+    go(()=>callDuckwall(i, S));
+  });
+
+  document.getElementById('fast').onclick = ()=> resolve(6);
+  document.getElementById('slow').onclick = ()=> resolve(9);
+}
+
+function callDuckwall(i, S){
+  badge(S.day + ' · CROSS-SHOT');
+  const P = player.pending;
+  render(
+    '<div class="story">You have a line. A line is a direction and nothing else: that fire is somewhere out along it, at two miles or at twenty, and your Firefinder has no opinion about which.</div>' +
+    '<div class="story">Duckwall Mountain is eleven and a half miles north, eighteen hundred feet above you, looking at the same country from the other side of the canyon. Their line and your line crossing is the only thing that makes a point.</div>' +
+    '<div class="choices">' +
+      '<button class="choice" id="ask"><span class="tag">RAISE DUCKWALL AND ASK FOR A CROSS</span>' + odds('RADIO', 6) + '</button>' +
+      '<button class="choice" id="alone"><span class="tag">CALL IT IN ON YOUR LINE ALONE</span>You have a bearing and a guess at the distance. People have done worse.</button>' +
+    '</div>'
+  );
+
+  document.getElementById('ask').onclick = ()=>{
+    check('RADIO', 6, 'Raise Duckwall', (ok)=>{
+      if(!ok){
+        log('Duckwall does not answer.', 'l-warn');
+        finishShot(i, S, null);
+        return;
+      }
+      // Their error is their own; a veteran on a taller tower reads well.
+      const theirErr = 0.3 + Math.random() * 0.4;
+      const trueB = G.bearing(DUCK, P.fire);
+      finishShot(i, S, trueB + (Math.random()*2 - 1) * theirErr, theirErr);
+    });
+  };
+  document.getElementById('alone').onclick = ()=> finishShot(i, S, null);
+}
+
+function finishShot(i, S, theirBearing, theirErr){
+  const P = player.pending;
+  const fix = theirBearing === null ? null
+            : G.intersect(SMITH, P.myBearing, DUCK, theirBearing);
+  const cut = theirBearing === null ? 0
+            : G.cutAngle(G.bearing(SMITH, P.fire), G.bearing(DUCK, P.fire));
+  const dist = G.distance(SMITH, P.fire);
+  const unc = G.fixUncertainty(dist, Math.max(P.err, theirErr || P.err), cut);
+
+  player.shot = {
+    myBearing: P.myBearing, err: P.err,
+    theirBearing: theirBearing === undefined ? null : theirBearing,
+    theirErr: theirErr || 0,
+    fix: fix, cut: cut, unc: unc, truth: P.fire, revealed: false
+  };
+  Engine.updatePanel();
+  go(()=>callIt(i, S, false));
+}
+
+function callIt(i, S, falseAlarm){
+  badge(S.day + ' · THE RADIO');
+  if(falseAlarm){
+    render(
+      '<div class="story">You key the mic and report smoke.</div>' +
+      '<div class="thought">Dispatch rolls an engine out of Groveland. It takes them fifty minutes on the road and about four seconds on scene to work out they are looking at a wet slope in the sun.</div>' +
+      '<div class="story">Nobody is unkind about it. That is somehow worse.</div>' +
+      C()
+    );
+    player.credibility -= 2;
+    player.falseAlarms = (player.falseAlarms || 0) + 1;
+    Engine.refreshStatus();
+    return W(()=>sighting(i+1));
+  }
+
+  const Sh = player.shot;
+  const [qt, qc] = qualityOf(Sh.cut);
+  const haveFix = !!Sh.fix;
+  const fixCounty = haveFix ? G.county(Sh.fix) : null;
+  const trueCounty = G.county(Sh.truth);
+
+  render(
+    '<div class="story">The panel has what you have. Now you decide what to tell a man in Groveland who is going to send people into the brush on the strength of it.</div>' +
+    (haveFix
+      ? '<div class="thought">Two lines, crossing at <b>' + Sh.cut.toFixed(0) + '°</b>. <span class="quality ' + qc + '">' + qt + '</span>. On this cross your fix is good to about <b>±' + Sh.unc.toFixed(2) + ' miles</b>.</div>'
+      : '<div class="thought">One line. No cross. You can give them a direction and an opinion.</div>') +
+    '<div class="choices">' +
+      '<button class="choice" id="firm"><span class="tag">GIVE THEM THE FIX, FLAT</span>Township, range, section. Say it like you are sure.</button>' +
+      '<button class="choice" id="hedge"><span class="tag">GIVE THEM THE FIX AND THE ERROR</span>Tell them how wide it might be. Honest, and it sounds like a kid hedging.</button>' +
+      (haveFix ? '<button class="choice" id="wait"><span class="tag">ASK DUCKWALL FOR A SECOND READING FIRST</span>Costs you fifteen minutes of a fire’s life.</button>' : '') +
+    '</div>'
+  );
+
+  const resolve = (style)=>{
+    Sh.revealed = true;
+    Engine.updatePanel();
+    const missMi = haveFix ? G.distance(Sh.fix, Sh.truth) : null;
+    const wrongCounty = haveFix && fixCounty !== trueCounty;
+    let text = '', cred = 0;
+
+    if(!haveFix){
+      text = '<div class="story">You give them the bearing and your best guess at the range. The engine goes out along your line and spends two hours looking at the right direction and the wrong distance.</div>' +
+             '<div class="thought">They find it eventually, because the smoke gets bigger. That is not the same as you having found it.</div>';
+      cred = -1;
+    } else if(missMi < 0.25){
+      text = '<div class="story">They roll to the section you gave them and the smoke is right there, close enough that the engine captain can see it from the road.</div>' +
+             '<div class="thought">“Good shot, Smith Peak.” Two words. You will think about them in November.</div>';
+      cred = style === 'firm' ? +3 : +2;
+    } else if(missMi < 1.0){
+      text = '<div class="story">They work out from your fix and pick it up inside half an hour. Close enough that nobody writes anything down.</div>';
+      cred = +1;
+    } else {
+      text = '<div class="story">Your fix puts it ' + missMi.toFixed(1) + ' miles from where it is. The crew walks a drainage that has nothing in it while the smoke builds somewhere they are not looking.</div>' +
+             (Sh.cut < 20
+               ? '<div class="thought">It is not that you read it badly. It is that the fire was straight up the line between the two towers, and two towers looking down the same line cannot tell you how far away anything is. You knew that. The panel told you. You called it anyway.</div>'
+               : '<div class="thought">Somewhere between the ring and the radio, that number went wrong.</div>');
+      cred = style === 'firm' ? -3 : -1;
+    }
+
+    if(wrongCounty){
+      text += '<div class="story"><b>And it is in ' + trueCounty + ' County.</b> You put it in ' + fixCounty + '. ' +
+        (trueCounty === 'Mariposa'
+          ? 'The tower sits on the line — a few hundred yards south of your own stairs is a different county, a different sheriff and a different dispatch. It takes forty minutes to sort out whose fire it is.'
+          : 'Groveland runs this district, but your fix had it over the Mariposa line, and everybody stopped to work out who was going.') +
+        '</div>';
+      cred -= 1;
+    }
+
+    if(style === 'hedge' && cred < 0) cred += 1;     // honesty softens a bad call
+    if(style === 'wait'){
+      cred += 1;
+      text = '<div class="story">You take the fifteen minutes. Duckwall reads it again, you average the two, and the second cross is tighter than the first.</div>' + text;
+    }
+
+    player.credibility += cred;
+    player.fixes = player.fixes || [];
+    player.fixes.push({ miss: missMi, cut: Sh.cut, county: wrongCounty ? 'wrong' : 'right' });
+    Engine.refreshStatus();
+    log('Credibility ' + signed(cred, 0), cred >= 0 ? 'l-good' : 'l-bad');
+
+    render(text + C());
+    W(()=>sighting(i+1));
+  };
+
+  document.getElementById('firm').onclick = ()=> resolve('firm');
+  document.getElementById('hedge').onclick = ()=> resolve('hedge');
+  const w = document.getElementById('wait');
+  if(w) w.onclick = ()=> resolve('wait');
+}
+
+/* ---------------- 29 AUGUST ---------------- */
+function theSiege(){
+  badge('29 AUGUST');
+  player.shot = null;
+  drawPanel();
+  render(
+    '<div class="story">It comes in dry from the southwest in the late afternoon and it does not rain. You count the strikes because counting is the only thing there is to do, and you lose count somewhere past forty.</div>' +
+    '<div class="story">By dark there are columns in four directions. The radio is a single unbroken voice with other voices under it. Nobody asks you for a fix on anything, because everybody can see everything.</div>' +
+    '<div class="thought">This becomes the Stanislaus Complex. There is nothing you could have done this afternoon that would have changed that, and there was nothing you could have done in June either. That was never the job.</div>' +
+    C()
+  );
+  W(theEnd);
+}
+
+function theEnd(){
+  const fixes = player.fixes || [];
+  const good = fixes.filter(f=> f.miss !== null && f.miss < 0.25).length;
+  const bad = fixes.filter(f=> f.miss === null || f.miss >= 1.0).length;
+  const cred = player.credibility;
+
+  let key, head, body;
+  if(cred >= 9 && good >= 3){
+    key = 'trusted'; head = 'THEY ASK FOR YOU BY NAME';
+    body = '<div class="story">In September the FMO puts a note in your file that you will not read for eleven years, when you are the one doing the hiring. It says: <i>reads well, says what he does not know, send him back.</i></div>';
+  } else if(cred >= 5){
+    key = 'kept'; head = 'ASKED BACK';
+    body = '<div class="story">Nobody makes a speech about it. In April an envelope comes with a start date in it, which is how the Forest Service says a thing like that.</div>';
+  } else if(cred >= 1){
+    key = 'green'; head = 'A FIRST SEASON';
+    body = '<div class="story">You were seventeen and they knew it and the season was what a first season is. You got better in August than you were in June, which is the only measurement that was ever available.</div>';
+  } else {
+    key = 'crywolf'; head = 'THE KID AT SMITH PEAK';
+    body = '<div class="story">By the end they were confirming your smokes with Duckwall before they rolled anything, which costs twenty minutes, and twenty minutes is what the difference looks like from the inside.</div>';
+  }
+
+  const tower =
+    '<div class="story">The fire burns over this peak before it is done. The tower you have been standing in for three months does not survive it — a lookout destroyed by the fire it existed to watch for. They rebuild it in 1988, on the same rock, in metal.</div>';
+
+  badge('SEPTEMBER');
+  Engine.recordEnding(key, { credibility: cred, tight: good, wide: bad });
+  render(
+    '<div class="endBox"><div class="endHead">' + head + '</div>' + body + tower + '</div>' +
+    '<div class="story"><b>' + good + '</b> fix' + (good === 1 ? '' : 'es') + ' inside a quarter mile. <b>' + bad + '</b> that sent people to the wrong drainage. Credibility ended at <b>' + cred + '</b>.</div>' +
+    '<button class="smallbtn primary-go" id="again">ANOTHER SEASON</button>'
+  );
+  document.getElementById('again').onclick = ()=> Engine.restart();
+}
+
+/* ---------------- BOOT ---------------- */
+Engine.init({
+  id: 'holdover',
+  title: 'HOLDOVER',
+  subtitle: 'Smith Peak Lookout · Stanislaus National Forest · 1987',
+  pageTitle: 'HOLDOVER — Smith Peak Lookout, 1987',
+  accent: '#b4532a',
+  mode: 'over',
+  lockBackOn: ['THE RADIO', '29 AUGUST', 'SEPTEMBER'],
+  state: ()=>{ player = { bg: null, credibility: 0, fixes: [], falseAlarms: 0, shot: null, pending: null }; },
+  status: ()=>[
+    ['SEASON', '1987'],
+    ['CREDIBILITY', player && player.bg ? String(player.credibility) : '—',
+      player && player.credibility >= 6 ? 'int-val' : player && player.credibility <= 0 ? 'int-low' : ''],
+    ['FIXES', player && player.fixes ? String(player.fixes.length) : '—']
+  ],
+  sheet: ()=>{
+    if(!player || !player.bg) return '<div class="flavor">Not posted yet.</div>';
+    const b = BACKGROUNDS[player.bg];
+    return '<div class="sheetName">' + b.name + '</div>' +
+      '<table class="sheetTable">' +
+      Object.keys(DICE).map(s=>
+        '<tr><td>' + s + '</td><td>d' + DICE[s] + ' ' + signed(mod(s), 0) + '</td></tr>').join('') +
+      '</table>' +
+      '<div class="flavor">Smith Peak 3,855 ft · Duckwall 5,823 ft · 11.66 mi apart on a 354.8° baseline.</div>';
+  },
+  sheetLabel: 'LOOKOUT',
+  panel: buildPanel,
+  panelUpdate: drawPanel,
+  start: start
+});
+</script>
+</body>
+</html>

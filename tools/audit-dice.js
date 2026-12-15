@@ -53,6 +53,15 @@ function boot(file) {
     .replace(/<script src="https?:[^"]*"><\/script>/g, '')   // leaflet etc
     .replace(/<link rel="stylesheet"[^>]*>/g, '');
 
+  // A module may split part of itself into a sibling file -- HOLDOVER keeps
+  // its geometry in holdover-geo.js. jsdom will not fetch it, so without
+  // this the page throws before it defines anything and the whole module
+  // drops silently out of the audit.
+  html = html.replace(/<script src="\/games\/([\w.-]+\.js)"><\/script>/g, (whole, name) => {
+    const p = path.join(GAMES_DIR, name);
+    return fs.existsSync(p) ? '<script>' + fs.readFileSync(p, 'utf8') + '</script>' : '';
+  });
+
   const vc = new VirtualConsole();
   const errs = [];
   vc.on('jsdomError', e => {
@@ -104,6 +113,26 @@ function findChecks(src) {
   const re2 = /(?:odds|dcTag)\(\s*(\d+)\s*,\s*'(\w+)'\s*,\s*([\w.]+)\s*\)/g;
   while ((m = re2.exec(src))) {
     out.push({ die: +m[1], stat: m[2], dcExpr: m[3], label: '(button preview)', preview: true });
+  }
+
+  // HOLDOVER keeps its dice in a table and names the stat at the call
+  // site -- check('EYES', 7) -- so the die never appears there. Read the
+  // table, then audit each call with the die it will actually roll. A
+  // game the audit cannot see is a game that can ship a dead button.
+  const diceTable = {};
+  const dm = /const DICE = \{([^}]*)\}/.exec(src);
+  if (dm) {
+    let p;
+    const pr = /(\w+)\s*:\s*(\d+)/g;
+    while ((p = pr.exec(dm[1]))) diceTable[p[1]] = +p[2];
+  }
+  if (Object.keys(diceTable).length) {
+    const re4 = /\b(?:check|odds)\(\s*'(\w+)'\s*,\s*(\d+)/g;
+    while ((m = re4.exec(src))) {
+      if (!diceTable[m[1]]) continue;
+      out.push({ die: diceTable[m[1]], stat: m[1], dcExpr: m[2],
+                 label: 'check ' + m[1] });
+    }
   }
 
   // Some scenes route their checks through a local helper that takes the
@@ -196,7 +225,7 @@ function splitTernary(expr) {
 /* ---------- enumerate character builds ---------- */
 function buildsFor(W) {
   // Every module names its build table differently; try each.
-  const tables = ['KITS', 'LOADOUTS', 'METHODS', 'RACES'];
+  const tables = ['KITS', 'LOADOUTS', 'METHODS', 'RACES', 'BACKGROUNDS'];
   for (const t of tables) {
     let obj;
     try { obj = W.eval('typeof ' + t + ' !== "undefined" ? ' + t + ' : null'); } catch (e) { obj = null; }
