@@ -1,0 +1,2911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Railroad Valley: Nine Litres — Brooks Groves</title>
+<meta name="description" content="A desert survival game on real USGS topo maps of Railroad Valley, Nevada. Your Jeep has broken down and you have nine litres of water. Stay, or walk?">
+<meta property="og:description" content="A desert survival game on real USGS topo maps of Railroad Valley, Nevada. Your Jeep has broken down and you have nine litres of water. Stay, or walk?">
+<meta property="og:image" content="https://brooksgroves.com/images/features/game-railroad-valley.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://brooksgroves.com/games/railroad-valley.html">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌲</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,900;1,400;1,600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link rel="stylesheet" href="/games/engine.css">
+<link rel="stylesheet" href="/css/site-footer.css">
+<style>
+  #map { height:380px; width:100%; background:#e8e2d6; }
+  [data-theme="dark"] #map { background:#1a1712; }
+  .leaflet-container { font-family:'DM Mono',monospace; font-size:0.7rem; }
+  .leaflet-popup-content { margin:10px 12px; font-family:'DM Mono',monospace; font-size:0.68rem; line-height:1.5; }
+  .leaflet-popup-content b { font-family:'Playfair Display',serif; font-size:0.85rem; }
+
+  .maplegend {
+    display:flex; gap:14px; flex-wrap:wrap; padding:8px 14px;
+    border-top:1px solid var(--mist); background:var(--cream);
+    font-family:'DM Mono',monospace; font-size:0.56rem; letter-spacing:0.06em;
+    text-transform:uppercase; color:var(--stone);
+  }
+  .maplegend i { width:9px; height:9px; border-radius:50%; display:inline-block; margin-right:4px; vertical-align:baseline; }
+
+  .legline {
+    font-family:'DM Mono',monospace; font-size:0.68rem; color:var(--stone);
+    border-left:3px solid var(--mist); padding:6px 0 6px 12px; margin:10px 0;
+  }
+  .legline b { color:var(--ink); }
+  .hereNote {
+    border-left:3px solid var(--gold); background:var(--cream);
+    padding:10px 14px; margin:12px 0; font-size:0.88rem; line-height:1.6;
+  }
+  .lead {
+    border-left:3px solid var(--sky); background:var(--cream);
+    padding:9px 13px; margin:10px 0;
+    font-family:'DM Mono',monospace; font-size:0.68rem; line-height:1.6; color:var(--ink);
+  }
+  .lead-label {
+    display:block; font-size:0.52rem; letter-spacing:0.14em; text-transform:uppercase;
+    color:var(--sky); margin-bottom:3px;
+  }
+  .whoknows {
+    border:1px solid var(--rust); background:var(--cream);
+    padding:12px 15px; margin:14px 0;
+  }
+  .whoknows .wk-label {
+    display:block; font-family:'DM Mono',monospace; font-size:0.55rem; letter-spacing:0.14em;
+    text-transform:uppercase; color:var(--rust); margin-bottom:6px;
+  }
+  .whoknows .wk-body { font-size:0.88rem; line-height:1.6; }
+  .whoknows .wk-verdict {
+    display:block; margin-top:8px; font-family:'DM Mono',monospace; font-size:0.66rem;
+    letter-spacing:0.04em; color:var(--ink);
+  }
+  .spotted {
+    border-left:3px solid var(--sky); background:var(--cream);
+    padding:10px 14px; margin:12px 0;
+    font-family:'DM Mono',monospace; font-size:0.7rem; line-height:1.7; color:var(--ink);
+  }
+  .spotted b { color:var(--sky); letter-spacing:0.06em; }
+  .nomap {
+    padding:22px; font-family:'DM Mono',monospace; font-size:0.7rem;
+    color:var(--stone); line-height:1.7; text-align:center;
+  }
+</style>
+<script>
+  (function(){
+    try {
+      var saved = localStorage.getItem('bg_theme');
+      var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (saved === 'dark' || (!saved && dark)) document.documentElement.setAttribute('data-theme','dark');
+    } catch(e) {}
+  })();
+</script>
+<link rel="stylesheet" href="https://brooksgroves.com/css/beer-note.css">
+</head>
+<body id="top">
+<div id="game"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/games/engine.js"></script>
+<script>
+/* ============================================================
+   RAILROAD VALLEY: NINE LITRES
+   Railroad Valley, Nye County, Nevada.
+   Phase 1: terrain, movement, and the map. No survival systems
+   wired in yet — this is the board before the rules.
+
+   Coordinates are real. The two-track and the breakdown point
+   are fiction. This is a game, not a route guide.
+   ============================================================ */
+
+/* ---------------- TERRAIN ---------------- */
+const TERRAIN = {
+  road:   { label:"two-track / road", color:'#8b3a2a', pace:4.0,
+            blurb:"Compacted. Easy going, and the only surface anyone drives." },
+  playa:  { label:"playa",            color:'#c8922a', pace:4.0,
+            blurb:"Flat, hard, and utterly exposed. Nothing between you and the sun." },
+  bajada: { label:"bajada",           color:'#7a7268', pace:3.2,
+            blurb:"Alluvial apron off the range front. Loose rock, low brush, endless." },
+  wash:   { label:"wash",             color:'#4a5c45', pace:3.0,
+            blurb:"Sand and gravel. Slower than it looks, and it channels water when there is any." },
+  ridge:  { label:"ridge / high ground", color:'#2a4a6b', pace:2.2,
+            blurb:"Climbing. Costly in every way except the one that matters — you can see, and be seen." },
+  mine:   { label:"workings",         color:'#5c3a5c', pace:2.5,
+            blurb:"Tailings and cut benches. Old ground, badly kept." },
+  ruin:   { label:"ruin",             color:'#a06840', pace:3.5,
+            blurb:"Somebody tried to live here. The evidence is mostly foundations." },
+  water:  { label:"tank / windmill",  color:'#2f7d8c', pace:3.4,
+            blurb:"Stock water. Somebody drilled here because somebody had to." }
+};
+
+/* ---------------- THE VALLEY ---------------- */
+const NODES = [
+  { id:'jeep',      name:"The Jeep",             lat:38.3180, lon:-115.7450, t:'road',   el:1460,
+    note:"Where it stopped. Hood up, nose pointed at nothing in particular. Everything you have is here." },
+  { id:'playa_n',   name:"Playa, north lobe",    lat:38.4020, lon:-115.7710, t:'playa',  el:1440 },
+  { id:'playa_c',   name:"Playa, center",        lat:38.3520, lon:-115.7960, t:'playa',  el:1435 },
+  { id:'calib',     name:"Calibration site",     lat:38.4970, lon:-115.6900, t:'playa',  el:1437, tall:true,
+    note:"Instrument masts on the mud. Fenced, solar-powered, immaculately maintained, and nobody is here." },
+  { id:'playa_s',   name:"Playa, south edge",    lat:38.2810, lon:-115.8080, t:'playa',  el:1438 },
+  { id:'mudflat',   name:"Wet mudflat",          lat:38.3300, lon:-115.8380, t:'playa',  el:1433,
+    note:"Crust gives underfoot. Every step costs double and one of them will take a boot." },
+
+  { id:'baj_w',     name:"West bajada",          lat:38.3400, lon:-115.8900, t:'bajada', el:1580 },
+  { id:'wash_w',    name:"West wash",            lat:38.3010, lon:-115.9120, t:'wash',   el:1620 },
+  { id:'pancake',   name:"Pancake Range foot",   lat:38.3600, lon:-115.9600, t:'ridge',  el:1890 },
+  { id:'spring_w',  name:"Seep below the rocks", lat:38.3760, lon:-115.9480, t:'wash',   el:1810,
+    note:"Green where nothing else is green. That means water, or it means water used to be here." },
+
+  { id:'baj_e',     name:"East bajada",          lat:38.3260, lon:-115.6300, t:'bajada', el:1610 },
+  { id:'wash_e',    name:"East wash",            lat:38.2960, lon:-115.5980, t:'wash',   el:1690 },
+  { id:'grant',     name:"Grant Range front",    lat:38.3450, lon:-115.5400, t:'ridge',  el:2130 },
+  { id:'mine',      name:"The adit",             lat:38.3610, lon:-115.5620, t:'mine',   el:2020,
+    note:"A hole in the hillside with a rail stub coming out of it. Cold air on your face, which is the good news and the bad news." },
+  { id:'headframe', name:"Collapsed headframe",  lat:38.3680, lon:-115.5750, t:'mine',   el:1960, tall:true },
+
+  { id:'homestead', name:"The homestead",        lat:38.2650, lon:-115.6720, t:'ruin',   el:1520,
+    note:"Four walls, no roof, and a cottonwood that has no business being alive out here and is." },
+  { id:'well',      name:"The well",             lat:38.2620, lon:-115.6760, t:'ruin',   el:1518,
+    note:"Casing pipe, hand pump, no handle. Drop a rock and count." },
+  { id:'corral',    name:"Corral posts",         lat:38.2710, lon:-115.6640, t:'ruin',   el:1525 },
+
+  { id:'cow',       name:"Cattle",               lat:38.2440, lon:-115.7050, t:'bajada', el:1490,
+    note:"Six head, standing in the open. Cattle do not range far from water \u2014 three miles, give or take. That is not folklore. That is a fact you can walk on." },
+  { id:'trough',    name:"Stock tank",           lat:38.2280, lon:-115.7240, t:'water',  el:1478,
+    note:"Float valve, algae, and a pipe running somewhere uphill to something." },
+  { id:'mill_s',    name:"Windmill, south",      lat:38.2050, lon:-115.7000, t:'water',  el:1482, tall:true,
+    note:"Aermotor head, most of a tail vane, turning when it feels like it. The tank below is half full and the water is not clean and that is not the same as undrinkable." },
+  { id:'mill_n',    name:"Windmill, north",      lat:38.4260, lon:-115.7960, t:'water',  el:1447, tall:true,
+    note:"Standing but not turning — the sucker rod is disconnected and hanging. The tank is dry and has been for a long time." },
+  { id:'tank_e',    name:"Buried tank",          lat:38.3020, lon:-115.6620, t:'water',  el:1545,
+    note:"A steel tank set into the bajada with a lid you can lift. Whether anything is in it is a separate question." },
+  { id:'pipeline',  name:"Pipeline scar",        lat:38.2360, lon:-115.7520, t:'bajada', el:1495 },
+
+  { id:'balloon',   name:"Downed balloon",       lat:38.3860, lon:-115.8320, t:'playa',  el:1442,
+    note:"Mylar and a shattered radiosonde. The mylar is the useful half." },
+  { id:'cache',     name:"Cairn on the point",   lat:38.3960, lon:-115.6480, t:'ridge',  el:1720,
+    note:"Ammo can under the rocks. Damp logbook, pencil stub. Somebody has been coming out here for years." },
+  { id:'sensor',    name:"Something buried",     lat:38.2900, lon:-115.7860, t:'playa',  el:1436 },
+  { id:'boundary',  name:"Range boundary",       lat:38.1900, lon:-115.8600, t:'bajada', el:1530,
+    note:"USE OF DEADLY FORCE AUTHORIZED. The fence behind the sign is three strands and forty years old." },
+
+  { id:'knob_n',    name:"North knob",           lat:38.4380, lon:-115.6900, t:'ridge',  el:1840 },
+  { id:'knob_s',    name:"South knob",           lat:38.2120, lon:-115.6420, t:'ridge',  el:1910 },
+  { id:'saddle',    name:"Grant Range saddle",   lat:38.3550, lon:-115.4980, t:'ridge',  el:2480,
+    note:"High enough that a phone might find something. Two thousand feet of climb to find out." },
+
+  { id:'twotrack_n',name:"Two-track, north",     lat:38.4600, lon:-115.7300, t:'road',   el:1455 },
+  { id:'twotrack_s',name:"Two-track, south",     lat:38.2200, lon:-115.7800, t:'road',   el:1470 },
+  { id:'graded',    name:"Graded county road",   lat:38.5400, lon:-115.6600, t:'road',   el:1490,
+    note:"Actual gravel, actual grading. Someone maintains this, which means someone drives it." },
+  { id:'us6',       name:"US-6",                 lat:38.6900, lon:-115.5900, t:'road',   el:1720,
+    note:"Pavement. Ely to Tonopah. A vehicle every twenty minutes, or every three hours, depending on the day and your luck." },
+  { id:'truck',     name:"A vehicle",             lat:38.3740, lon:-115.8760, t:'bajada', el:1560, hidden:true,
+    note:"A Ford, three-quarter ton, sun-bleached from red to pink. Both front tyres flat and rotted off the rims. It has been here a very long time." },
+  { id:'nyala',     name:"Nyala junction",       lat:38.0700, lon:-115.5300, t:'road',   el:1580,
+    note:"A road sign and a cattle guard. It is not a town. It has never been a town." }
+];
+
+const EDGES = [
+  ['jeep','playa_c'],['jeep','playa_n'],['jeep','baj_w'],['jeep','baj_e'],
+  ['jeep','twotrack_n'],['jeep','twotrack_s'],['jeep','sensor'],
+  ['playa_n','playa_c'],['playa_n','calib'],['playa_n','balloon'],['playa_n','twotrack_n'],
+  ['playa_c','playa_s'],['playa_c','mudflat'],['playa_c','balloon'],['playa_c','sensor'],
+  ['playa_s','mudflat'],['playa_s','twotrack_s'],['playa_s','baj_w'],
+  ['mudflat','baj_w'],['balloon','baj_w'],
+  ['calib','knob_n'],['calib','graded'],
+  ['baj_w','wash_w'],['baj_w','pancake'],['wash_w','pancake'],['pancake','spring_w'],['wash_w','spring_w'],
+  ['baj_w','boundary'],['boundary','twotrack_s'],
+  ['truck','baj_w'],['truck','balloon'],['truck','wash_w'],
+  ['baj_e','wash_e'],['baj_e','grant'],['baj_e','homestead'],['baj_e','cache'],
+  ['wash_e','grant'],['grant','mine'],['mine','headframe'],['headframe','grant'],
+  ['grant','saddle'],['saddle','mine'],
+  ['homestead','well'],['homestead','corral'],['corral','baj_e'],
+  ['homestead','cow'],['cow','trough'],['trough','pipeline'],['pipeline','twotrack_s'],
+  ['cow','twotrack_s'],['homestead','knob_s'],['knob_s','wash_e'],
+  ['trough','mill_s'],['mill_s','knob_s'],['mill_s','twotrack_s'],
+  ['playa_n','mill_n'],['mill_n','balloon'],['mill_n','twotrack_n'],
+  ['baj_e','tank_e'],['tank_e','corral'],['tank_e','homestead'],
+  ['cache','knob_n'],['knob_n','graded'],['knob_n','twotrack_n'],
+  ['twotrack_n','graded'],['graded','us6'],
+  ['twotrack_s','nyala'],['knob_s','nyala']
+];
+
+const N = Object.fromEntries(NODES.map(n=>[n.id,n]));
+const ADJ = {};
+NODES.forEach(n=> ADJ[n.id]=[]);
+EDGES.forEach(([a,b])=>{ ADJ[a].push(b); ADJ[b].push(a); });
+
+/* ---------------- GEO ---------------- */
+function metres(a,b){
+  const R=6371000, rad=d=>d*Math.PI/180;
+  const dp=rad(b.lat-a.lat), dl=rad(b.lon-a.lon);
+  const x=Math.sin(dp/2)**2 + Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dl/2)**2;
+  return 2*R*Math.asin(Math.sqrt(x));
+}
+function km(a,b){ return metres(N[a],N[b])/1000; }
+// Hours on foot, terrain-weighted, with a climb penalty (Naismith-ish).
+function hours(a,b){
+  const d = km(a,b);
+  const pace = (TERRAIN[N[a].t].pace + TERRAIN[N[b].t].pace)/2;
+  const climb = Math.max(0, N[b].el - N[a].el);
+  return d/pace + climb/600;
+}
+function bearing(a,b){
+  const rad=d=>d*Math.PI/180, deg=r=>r*180/Math.PI;
+  const φ1=rad(N[a].lat), φ2=rad(N[b].lat), Δλ=rad(N[b].lon-N[a].lon);
+  const y=Math.sin(Δλ)*Math.cos(φ2);
+  const x=Math.cos(φ1)*Math.sin(φ2)-Math.sin(φ1)*Math.cos(φ2)*Math.cos(Δλ);
+  return (deg(Math.atan2(y,x))+360)%360;
+}
+function compass(deg){
+  const pts=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+  return pts[Math.round(deg/22.5)%16];
+}
+
+
+
+/* ---------------- THE DAY ----------------
+   Railroad Valley in summer. Cold at dawn, murderous by late
+   afternoon, and the difference decides everything you do.     */
+function tempAt(h){
+  const x = ((h % 24) - 4) / 24 * Math.PI * 2;
+  return Math.round(26 - 12 * Math.cos(x));      // ~14C at 04:00, ~38C at 16:00
+}
+function temp(){ return tempAt(player.clock); }
+function clockStr(h){
+  const t = ((h % 24) + 24) % 24;
+  const hh = Math.floor(t), mm = Math.floor((t - hh) * 60);
+  return String(hh).padStart(2,'0') + ':' + String(mm).padStart(2,'0');
+}
+function isNight(h){ const t=(h%24+24)%24; return t < 5.5 || t >= 20.0; }
+function lightWord(){
+  const t = (player.clock % 24 + 24) % 24;
+  if(t < 4.5)  return 'dark';
+  if(t < 6.0)  return 'first grey';
+  if(t < 8.0)  return 'early light';
+  if(t < 11.0) return 'morning';
+  if(t < 15.0) return 'high sun';
+  if(t < 18.5) return 'late heat';
+  if(t < 20.0) return 'evening';
+  return 'dark';
+}
+
+/* Litres per hour. Heat drives everything. */
+function drinkRate(activity){
+  const T = temp();
+  const over = Math.max(0, T - 20);
+  if(activity === 'walk')  return 0.40 + over * 0.055;
+  if(activity === 'shade') return 0.10 + over * 0.016;
+  return 0.14 + over * 0.034;                        // resting in the open
+}
+function heatGain(activity){
+  const T = temp();
+  if(activity === 'walk')  return Math.max(-6, (T - 30) * 1.7);
+  if(activity === 'shade') return Math.min(0, (T - 34) * 0.5) - 5;
+  return (T - 33) * 0.6 - 1;
+}
+
+function advance(h, activity){
+  player.clock += h;
+  while(player.clock >= 24){ player.clock -= 24; player.day += 1; }
+  const need = drinkRate(activity) * h;
+  const short = Math.max(0, need - player.water);
+  player.water = Math.max(0, player.water - need);
+  if(player.water <= 0){
+    // Once you are out, heat and effort decide how fast this goes.
+    const T = temp();
+    const load = (activity === 'walk' ? 1.7 : activity === 'shade' ? 0.75 : 1.0);
+    const heat = 1 + Math.max(0, T - 24) / 22;
+    player.dry += (short > 0 ? h : h) * load * heat;
+  }
+  player.core  = Math.max(0, Math.min(100, player.core + heatGain(activity) * h));
+  if(player.bitten) player.core = Math.min(100, player.core + h * 1.1);
+  if(player.sick)   player.water = Math.max(0, player.water - h * 0.06 * player.sick);
+  if(activity === 'walk'){
+    // dehydration makes everything worse, including your feet
+    const dry = player.water < 2 ? 1.5 : 1;
+    player.feet = Math.min(100, player.feet + h * 2.2 * (player.bitten?1.3:1) * dry);
+  } else {
+    player.feet = Math.max(0, player.feet - h * 1.4);
+  }
+  // Nobody starts looking on day one, and if nobody is expecting
+  // you, nobody starts looking at all.
+  if(player.day >= 2){
+    player.searchHeat += h * (player.day >= 3 ? 1.6 : 0.7) * RUN.expected.rate;
+  }
+  Engine.refreshStatus();
+}
+
+/* How wrong things are, in one number. Drives the prose. */
+function strain(){
+  // Below ~9 L you are on a budget; at zero the clock is player.dry,
+  // which is what actually kills you.
+  const thirst = player.water <= 0
+    ? 70 + Math.min(30, player.dry / 9 * 30)
+    : Math.max(0, 70 - player.water/9*70);
+  return Math.round(Math.min(100, Math.max(thirst, player.core*0.85, player.feet*0.55)));
+}
+function condition(){
+  const s = strain();
+  if(player.water <= 0) return 'critical';
+  if(s >= 75) return 'bad';
+  if(s >= 50) return 'poor';
+  if(s >= 25) return 'worn';
+  return 'ok';
+}
+
+/* Walking gets slower as you fall apart. */
+function paceFactor(){
+  let f = 1;
+  if(player.feet > 55) f *= 0.82;
+  if(player.feet > 80) f *= 0.78;
+  if(player.core > 60) f *= 0.85;
+  if(player.water < 2) f *= 0.85;
+  return f;
+}
+
+/* ---------------- SEEING ----------------
+   On a flat valley floor you can see almost nothing. From high
+   ground you can see a very long way, and the only things worth
+   seeing at that range are tall: a windmill, a headframe, masts.
+   This is how you actually navigate that country.               */
+function seeingRange(){
+  const here = N[player.at];
+  if(here.t === 'ridge') return 22;      // km, from a knob or saddle
+  if(here.el >= 1900)    return 18;
+  if(here.t === 'playa') return 6;       // dead flat, heat shimmer
+  return 9;
+}
+function spotFrom(){
+  const range = seeingRange();
+  const found = [];
+  NODES.forEach(n=>{
+    if(n.id === player.at) return;
+    if(player.visited[n.id] || player.spotted[n.id]) return;
+    if(!n.tall) return;                                   // only tall things carry
+    if(km(player.at, n.id) > range) return;
+    player.spotted[n.id] = true;
+    found.push(n);
+  });
+  return found;
+}
+function spotLine(found){
+  if(!found.length) return '';
+  return '<div class="spotted"><b>From here you can see:</b><br>' +
+    found.map(n=> n.name + ' \u2014 ' + km(player.at,n.id).toFixed(1) + ' km ' +
+      compass(bearing(player.at,n.id)) + tell(n.id)).join('<br>') +
+    '</div>';
+}
+
+/* What a landmark tells you about itself at distance. A windmill
+   that is turning has wind and a connected pump. One that is
+   standing dead still on a breezy afternoon does not. */
+function tell(id){
+  const src = RUN.water[id];
+  if(id === 'mill_s' || id === 'mill_n'){
+    if(src) return ' \u2014 <b>the head is turning</b>';
+    return ' \u2014 <b>standing dead still</b>';
+  }
+  if(id === 'calib')     return ' \u2014 masts and a solar array';
+  if(id === 'headframe') return ' \u2014 collapsed, nothing standing';
+  return '';
+}
+
+
+/* You know a place if you have been there, or seen it from high
+   ground. Otherwise you know a direction and the look of the
+   ground, and nothing whatsoever about how far it runs.          */
+function knows(id){ return !!player.visited[id] || !!player.spotted[id]; }
+function vagueDistance(d){
+  if(d < 5)  return 'not far';
+  if(d < 10) return 'a fair way';
+  if(d < 16) return 'a long way';
+  return 'no telling how far';
+}
+
+
+
+/* ---------------- IS ANYBODY COMING? ----------------
+   The advice is "stay with the vehicle." The advice assumes a
+   search. A search assumes somebody noticed. That is the part
+   nobody puts on the poster, and it changes per trip.          */
+const EXPECTED = {
+  soon: {
+    key:'soon',
+    line:"You told your sister you would call Tuesday night. It is Sunday. She is the kind of person who calls the county when you do not.",
+    hint:"Somebody will miss you, and soon.",
+    rate:1.0
+  },
+  eventually: {
+    key:'eventually',
+    line:"You mentioned to the guy at the motel in Ely that you were headed down the valley. He nodded. He may or may not have been listening, and you are not on his register past tonight.",
+    hint:"Somebody might miss you. Eventually. Maybe.",
+    rate:0.35
+  },
+  nobody: {
+    key:'nobody',
+    line:"You did not tell anyone. Not because you are careless \u2014 because there was nobody to tell, and because it was going to be a day trip, and because it always has been before.",
+    hint:"Nobody knows you are out here.",
+    rate:0.0
+  }
+};
+
+/* ---------------- WHO YOU ARE ---------------- */
+const KITS = {
+  wrench: {
+    name:"YOU WORK ON YOUR OWN VEHICLES",
+    desc:"Tools in the back, a spare belt, and the specific confidence of someone who has fixed this rig before. +4 MECHANICAL, \u22122 FIELDCRAFT.",
+    mods:{MECHANICAL:4, FIELDCRAFT:-2}, water:8.0
+  },
+  country: {
+    name:"YOU KNOW THIS COUNTRY",
+    desc:"Out here for the rocks, or the birds, or the quiet. You read ground well and you brought a hat that works. +4 FIELDCRAFT, \u22122 MECHANICAL.",
+    mods:{FIELDCRAFT:4, MECHANICAL:-2}, water:9.0
+  },
+  careful: {
+    name:"YOU OVER-PREPARE",
+    desc:"Fifteen litres because the internet said ten. A mirror, a whistle, and a paper map you cannot quite place yourself on. +2 IMPROVISE, +1 ENDURANCE.",
+    mods:{IMPROVISE:2, ENDURANCE:1}, water:15.0, mirror:true
+  }
+};
+const SUB_DICE = {MECHANICAL:10, FIELDCRAFT:12, ENDURANCE:20, IMPROVISE:8};
+
+/* What actually stopped the Jeep. Drawn fresh each trip, and
+   two of the five cannot be fixed with what you have.          */
+const FAULTS = {
+  belt:   { name:"serpentine belt",  fixable:true,  dc:8,
+            clue:"Shredded rubber on the skid plate and a squeal you ignored for twenty miles.",
+            fix:"The spare belt is the right one. Twenty knuckle-splitting minutes and it turns over." },
+  fuel:   { name:"fuel pump",        fixable:false, dc:99,
+            clue:"Cranks strong, catches for half a second, dies. No pressure at the rail.",
+            fix:"" },
+  hose:   { name:"upper radiator hose", fixable:true, dc:9,
+            clue:"Green all down the block and a puddle already dried to a stain.",
+            fix:"Duct tape, a hose clamp, and the last of the drinking water going into the radiator instead of you." },
+  spark:  { name:"crank sensor",     fixable:false, dc:99,
+            clue:"Cranks and cranks and never once tries to fire. No codes you can read without a scanner.",
+            fix:"" },
+  tyre:   { name:"two flats",        fixable:true,  dc:9,
+            clue:"One sidewall opened on a rock and the spare went soft an hour later.",
+            fix:"Plug kit, a lot of pumping, and a tyre that will hold if you drive it like it is made of glass." }
+};
+
+/* ---------------- WATER IN THE GROUND ----------------
+   Every source is a question, and the answer changes per trip. */
+function rollWater(){
+  const r = ()=> Math.random();
+  return {
+    mill_s:  r() < 0.75 ? {L: 4 + Math.random()*6,  foul:true }  : null,
+    mill_n:  r() < 0.15 ? {L: 1 + Math.random()*2,  foul:true }  : null,
+    trough:  r() < 0.60 ? {L: 3 + Math.random()*5,  foul:true }  : null,
+    tank_e:  r() < 0.45 ? {L: 5 + Math.random()*8,  foul:false } : null,
+    well:    r() < 0.50 ? {L: 6 + Math.random()*10, foul:false } : null,
+    spring_w:r() < 0.55 ? {L: 2 + Math.random()*3,  foul:false } : null
+  };
+}
+function sourceHere(){ return RUN.water[player.at] !== undefined; }
+
+/* ---------------- STATE ---------------- */
+let RUN = {};
+function rollRun(){
+  RUN = {
+    fault: Engine.pick(Object.keys(FAULTS)),
+    expected: EXPECTED[Engine.pick(['soon','soon','eventually','eventually','nobody','nobody'])],
+    water: rollWater(),
+    caches: rollCaches(),
+    band:  Engine.pick([640, 1160, 720])
+  };
+}
+
+function freshState(){ return {
+  kit:null,
+  stats:{MECHANICAL:1, FIELDCRAFT:1, ENDURANCE:1, IMPROVISE:1},
+  at:'jeep',
+  visited:{jeep:true},
+  spotted:{},
+  legs:0,
+  walked:0,        // km on foot
+  clock:14.5,      // hours since midnight, day 1. It broke down in the afternoon.
+  day:1,
+  water:9.0,       // litres. Everything you have.
+  core:0,          // heat strain, 0-100
+  dry:0,           // effective hours since the water ran out
+  feet:0,          // wear, 0-100
+  shaded:false,
+  searchHeat:0,    // how likely anyone is looking for you yet
+  battery:100,     // shared between the radio and the starter motor
+  diagnosed:false,
+  fixed:false,
+  mirror:false,
+  mylar:false,
+  drank:{},        // sources already emptied
+  read:{},         // sources you have assessed from a distance
+  note:false,      // did you say where you were going
+  threads:[],      // the other situation
+  anomaly:0,
+  batteries:false,
+  readPages:[],    // which sections of the logbook you have read
+  pulled:{},       // stashes already emptied
+  seenRooms:[],    // rooms entered
+  looked:[],       // things examined, as 'room:thing'
+  trucks:0,        // times you have been watched
+  ravens:0,        // it has been following you
+  signed:false,    // did you put your name in the book
+  tapped:false,    // found the standpipe
+  maxWater:22,     // everything you own, full
+  carrierHits:0,   // nights spent on 1530
+  repairTries:0,   // how many times you have gone at it
+  sick:0,          // from bad water
+  bitten:false,
+  dead:null,
+  saved:null
+}; }
+let player;
+
+/* ---------------- MAP ---------------- */
+let map=null, markers={}, lines=[], hereRing=null, mapOK=false;
+
+function buildMap(el){
+  el.innerHTML = '<div id="map"></div>' +
+    '<div class="maplegend">' +
+      Object.keys(TERRAIN).map(k=>
+        '<span><i style="background:'+TERRAIN[k].color+'"></i>'+TERRAIN[k].label+'</span>').join('') +
+    '</div>';
+
+  if(typeof L === 'undefined'){
+    document.getElementById('map').outerHTML =
+      '<div class="nomap">The map could not load.<br>Everything still works \u2014 you can travel from the list below.</div>';
+    return;
+  }
+  mapOK = true;
+
+  map = L.map('map', { zoomControl:true, attributionControl:true })
+         .setView([38.34,-115.72], 10);
+
+  L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom:16, minZoom:8,
+    attribution:'USGS The National Map'
+  }).addTo(map);
+
+  // edges as faint lines
+  EDGES.forEach(([a,b])=>{
+    lines.push(L.polyline([[N[a].lat,N[a].lon],[N[b].lat,N[b].lon]],
+      { color:'#7a7268', weight:1, opacity:0.35, dashArray:'3,5' }).addTo(map));
+  });
+
+  NODES.forEach(n=>{
+    const m = L.circleMarker([n.lat,n.lon], {
+      radius:6, color:'#1c1a16', weight:1,
+      fillColor:TERRAIN[n.t].color, fillOpacity:0.9
+    }).addTo(map);
+    m.on('click', ()=> onMarkerClick(n.id));
+    markers[n.id] = m;
+  });
+
+  hereRing = L.circleMarker([N.jeep.lat,N.jeep.lon],
+    { radius:13, color:'#8b3a2a', weight:2, fill:false }).addTo(map);
+}
+
+function refreshMap(){
+  if(!mapOK || !player) return;
+  const here = player.at;
+  const near = ADJ[here] || [];
+  NODES.forEach(n=>{
+    const m = markers[n.id];
+    if(!m) return;
+    const isHere = n.id===here;
+    const isNear = near.indexOf(n.id)!==-1;
+    const seen   = !!player.visited[n.id];
+    const spot   = !!player.spotted[n.id];
+    m.setStyle({
+      radius: isHere?8 : isNear?7 : 5,
+      fillOpacity: isHere?1 : isNear?0.9 : (seen?0.6 : spot?0.5 : 0.18),
+      color: isNear ? '#8b3a2a' : '#1c1a16',
+      weight: isNear ? 2 : 1
+    });
+    const label = (seen||isNear||spot) ? n.name : 'Unvisited ground';
+    const dist  = isNear ? '<br>' + km(here,n.id).toFixed(1) + ' km ' + compass(bearing(here,n.id)) +
+                           ' \u00b7 ~' + hours(here,n.id).toFixed(1) + ' h on foot' : '';
+    m.bindPopup('<b>' + label + '</b><br>' + TERRAIN[n.t].label + ' \u00b7 ' + n.el + ' m' + dist +
+                (isNear ? '<br><i>Click again to walk here.</i>' : ''));
+  });
+  hereRing.setLatLng([N[here].lat, N[here].lon]);
+  map.panTo([N[here].lat, N[here].lon], {animate:true});
+}
+
+let armed = null;
+function onMarkerClick(id){
+  if(!player) return;
+  if(id === player.at) return;
+  if((ADJ[player.at]||[]).indexOf(id) === -1) return;
+  if(armed === id){ armed=null; travelTo(id); }
+  else { armed = id; }
+}
+
+/* ---------------- STATUS + SHEET ---------------- */
+function dryHoursLeft(){
+  // 9 effective hours, spent faster by heat and effort.
+  const T = temp();
+  const rate = 1 * (1 + Math.max(0, T - 24) / 22);
+  return Math.max(0, (9 - player.dry) / rate);
+}
+function statusFields(){
+  if(!player) return [['WATER','\u2014'],['CLOCK','\u2014'],['CONDITION','\u2014']];
+  const wcls = player.water <= 2 ? 'int-low' : 'int-val';
+  if(player.water <= 0){
+    const h = dryHoursLeft();
+    return [
+      ['NO WATER', h < 1 ? 'under an hour' : 'about ' + h.toFixed(0) + ' h left', 'int-low'],
+      ['DAY ' + player.day, clockStr(player.clock) + ' \u00b7 ' + temp() + '\u00b0C'],
+      ['CONDITION', condition().toUpperCase(), 'int-low']
+    ];
+  }
+  return [
+    ['WATER', player.water.toFixed(1) + ' L', wcls],
+    ['DAY ' + player.day, clockStr(player.clock) + ' \u00b7 ' + temp() + '\u00b0C'],
+    ['CONDITION', condition().toUpperCase(), condition()==='ok'?'int-val':'int-low']
+  ];
+}
+function sheetHTML(){
+  if(!player) return '';
+  const seen = Object.keys(player.visited).length;
+  const unreached = Object.keys(player.spotted).filter(id=>!player.visited[id]).map(id=>N[id].name);
+  const t = TERRAIN[N[player.at].t];
+  const rows = (ADJ[player.at]||[]).map(id=>{
+    const k = knows(id);
+    return '<tr><td style="padding:2px 10px 2px 0;">' + (k ? N[id].name : 'unknown ground') + '</td>' +
+    '<td style="padding:2px 10px 2px 0; color:var(--rust);">' + (k ? km(player.at,id).toFixed(1)+' km' : vagueDistance(km(player.at,id))) + '</td>' +
+    '<td style="padding:2px 10px 2px 0; color:var(--stone);">' + compass(bearing(player.at,id)) + '</td>' +
+    '<td style="padding:2px 0; color:var(--stone);">' + (k ? '~'+ (hours(player.at,id)/paceFactor()).toFixed(1) +' h' : '\u2014') + '</td></tr>';
+  }).join('');
+  const bar = (v)=>{ const n=Math.round(v/10); return '\u2588'.repeat(n) + '\u2591'.repeat(10-n); };
+  return '<div class="sheetMeta">' +
+    'Water <b>' + player.water.toFixed(1) + ' L</b> &nbsp; Heat strain <b>' + bar(player.core) + '</b> &nbsp; Feet <b>' + bar(player.feet) + '</b><br>' +
+    'Drinking about <b>' + drinkRate('walk').toFixed(2) + ' L/h</b> walking, <b>' + drinkRate('shade').toFixed(2) + ' L/h</b> in shade, at ' + temp() + '\u00b0C<br>' +
+    'Shade here: <b>' + shadeHere() + '</b> &nbsp;\u00b7&nbsp; Chance of being found: <b>' + rescueLabel() + '</b><br>' +
+    'Clarity: <b>' + lucidity() + '%</b>' +
+      (player.trucks ? ' \u00b7 watched <b>' + player.trucks + '\u00d7</b>' : '') + '<br>' +
+    'Expecting you: <b>' + RUN.expected.hint + '</b>' + (player.note ? ' \u00b7 <b>note left</b>' : '') + '<br>' +
+    (player.kit ? 'MECH <b>+' + player.stats.MECHANICAL + '</b> d10 &nbsp; FIELD <b>+' + player.stats.FIELDCRAFT +
+      '</b> d12 &nbsp; END <b>+' + player.stats.ENDURANCE + '</b> d20 &nbsp; IMPROV <b>+' + player.stats.IMPROVISE + '</b> d8<br>' : '') +
+    'Battery <b>' + Math.round(player.battery) + '%</b>' +
+      (player.diagnosed ? ' \u00b7 fault: <b>' + FAULTS[RUN.fault].name + (player.fixed?' (fixed)':(FAULTS[RUN.fault].fixable?'':' \u2014 not fixable here')) + '</b>' : ' \u00b7 fault unknown') +
+      (player.mylar||player.mirror ? ' \u00b7 <b>mirror</b>' : '') +
+      (player.bitten ? ' \u00b7 <b style="color:var(--rust);">snakebite</b>' : '') +
+      (player.sick ? ' \u00b7 <b style="color:var(--gold);">bad water</b>' : '') + '<br>' +
+    '<span style="color:var(--stone);">\u2500\u2500\u2500</span><br>' +
+    'Standing on: <b>' + t.label + '</b> at <b>' + N[player.at].el + ' m</b><br>' +
+    '<span style="color:var(--stone);">' + t.blurb + '</span><br>' +
+    'Ground covered: <b>' + player.walked.toFixed(1) + ' km</b> over <b>' + player.legs + '</b> legs \u00b7 ' +
+    'places reached: <b>' + seen + ' / ' + NODES.length + '</b><br>' +
+    'Visibility from here: <b>' + seeingRange() + ' km</b> for anything tall' +
+    (unreached.length ? '<br>Spotted, not reached: <b>' + unreached.join(', ') + '</b>' : '') +
+    notesHTML() +
+    '<div style="margin-top:10px; padding-top:8px; border-top:1px solid var(--mist);">' +
+      '<div style="font-size:0.55rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--stone); margin-bottom:5px;">From here</div>' +
+      '<table style="font-family:\'DM Mono\',monospace; font-size:0.62rem;">' + rows + '</table>' +
+    '</div>' +
+  '</div>';
+}
+
+
+/* ---------------- BEING FOUND ----------------
+   The whole argument of the game lives in these numbers.
+   Search and rescue finds vehicles. It does not find people.  */
+function shadeHere(){
+  const t = N[player.at].t;
+  if(player.at === 'jeep') return 'good';          // the vehicle itself
+  if(t === 'mine' || t === 'ruin') return 'good';
+  if(t === 'wash' || t === 'ridge') return 'some'; // a cutbank, a boulder
+  return 'none';                                   // playa, bajada: nothing
+}
+function rescueChancePerHour(){
+  const id = player.at;
+  const n = N[id];
+  // A parked vehicle is a target an aircraft can actually see.
+  if(id === 'jeep'){
+    return Math.min(0.20, player.searchHeat * 0.0045);
+  }
+  // Roads depend on traffic, not on anyone looking for you.
+  if(n.t === 'road'){
+    if(id === 'us6')    return 0.34;
+    if(id === 'graded') return 0.055;
+    return 0.010;                                   // two-tracks
+  }
+  // Out in the country, essentially nobody \u2014 unless a search is
+  // running and you told them which way you went.
+  const base = 0.0008 + Math.min(0.006, player.searchHeat * 0.00012);
+  return player.note ? base * 3.2 : base;
+}
+function rescueLabel(){
+  const p = rescueChancePerHour();
+  if(p >= 0.25) return 'good';
+  if(p >= 0.05) return 'fair';
+  if(p >= 0.012) return 'poor';
+  if(p >= 0.004) return 'faint';
+  return 'none';
+}
+function rollRescue(hours){
+  const p = rescueChancePerHour();
+  const miss = Math.pow(1 - p, hours);
+  return Math.random() > miss;
+}
+
+/* ---------------- REST ---------------- */
+function restFor(h, mode){
+  const shade = (mode === 'shade');
+  player.shaded = shade;
+  const before = player.day;
+  advance(h, shade ? 'shade' : 'rest');
+  const found = rollRescue(h);
+  Engine.log('Waited ' + h + ' h' + (shade?' in shade':'') + ' \u2014 ' +
+             clockStr(player.clock) + ', ' + temp() + '\u00b0C, ' +
+             player.water.toFixed(1) + ' L left.', 'l-info');
+  if(checkDead()) return;
+  if(found) return Engine.go(()=>rescued(mode));
+  Engine.go(arrive);
+}
+
+function checkDead(){
+  if(player.core >= 100){ player.dead='heat';   Engine.go(()=>ending()); return true; }
+  if(player.dry  >= 9)  { player.dead='thirst'; Engine.go(()=>ending()); return true; }
+  return false;
+}
+
+/* ---------------- SCENES ---------------- */
+
+/* ---------------- CHARGEN ---------------- */
+function startTrip(){
+  Engine.badge('DAY 1');
+  Engine.showPanel(false);
+  Engine.render(
+    '<div class="story">The Jeep stopped at 14:30 on a two-track in Railroad Valley, Nye County, and did not start again. ' +
+    'The nearest pavement is somewhere north. You are not certain how far, because you turned off the graded road ' +
+    'a long time ago and the odometer is not a map.</div>' +
+    '<div class="thought">You are somewhere in the middle of a valley eighty kilometres long, off the graded road, on a two-track that is not on most maps. That part is simply true.</div>' +
+    whoKnowsBlock() +
+    '<div class="story">Who came out here today?</div>' +
+    '<div class="loadoutGrid" id="kitGrid"></div>' +
+    '<button class="smallbtn primary-go" id="kitNext" disabled>GET OUT AND LOOK \u2192</button>'
+  );
+  const g = document.getElementById('kitGrid');
+  Object.keys(KITS).forEach(k=>{
+    const K = KITS[k];
+    const card = document.createElement('div');
+    card.className = 'loadoutCard';
+    card.innerHTML = '<div class="lname">' + K.name + '</div><div class="ldesc">' + K.desc + '</div>';
+    card.onclick = ()=>{
+      document.querySelectorAll('.loadoutCard').forEach(x=>x.classList.remove('selected'));
+      card.classList.add('selected');
+      player.kit = k;
+      document.getElementById('kitNext').disabled = false;
+    };
+    g.appendChild(card);
+  });
+  document.getElementById('kitNext').onclick = ()=>{
+    const K = KITS[player.kit];
+    player.stats = {MECHANICAL:1, FIELDCRAFT:1, ENDURANCE:1, IMPROVISE:1};
+    Object.keys(K.mods).forEach(s=> player.stats[s] += K.mods[s]);
+    player.water = K.water;
+    if(K.mirror) player.mirror = true;
+    Engine.showPanel(true);
+    Engine.log('Set out as: ' + K.name, 'l-info');
+    Engine.refreshStatus();
+    Engine.go(arrive);
+  };
+}
+function whoKnowsBlock(){
+  return '<div class="whoknows">' +
+    '<span class="wk-label">Who knows you came out here</span>' +
+    '<span class="wk-body">' + RUN.expected.line + '</span>' +
+    '<span class="wk-verdict">\u2192 ' + RUN.expected.hint +
+      (RUN.expected.key === 'nobody'
+        ? ' No search will start. Waiting is not a plan.'
+        : RUN.expected.key === 'soon'
+          ? ' A search will start. Waiting is a plan.'
+          : ' A search might start. It might not.') +
+    '</span></div>';
+}
+
+
+/* Your own notes, in your own words, because a person keeping
+   track of this would write it down and would not use jargon
+   at themselves. */
+
+/* One line, always visible, saying what the open lead is.
+   Without this the threads are atmosphere and nothing else. */
+function leadBanner(){
+  const open = player.threads.filter(t => THREADS[t] && THREADS[t].next && !nextDone(t));
+  if(!open.length) return '';
+  const t = open[open.length - 1];
+  return '<div class="lead"><span class="lead-label">Following up</span>' +
+    THREADS[t].short + ' \u2014 ' + THREADS[t].next + '</div>';
+}
+
+function notesHTML(){
+  const ts = player.threads.filter(t=>THREADS[t]);
+  if(!ts.length) return '';
+  const rows = ts.map(t=>{
+    const T = THREADS[t];
+    const done = T.next ? nextDone(t) : true;
+    return '<div style="margin-bottom:7px;">' +
+      '<b style="color:var(--ink);">' + T.short + '</b><br>' +
+      '<span style="color:var(--stone);">' + T.note + '</span>' +
+      (T.next && !done
+        ? '<br><span style="color:var(--rust);">\u2192 ' + T.next + '</span>'
+        : '') +
+    '</div>';
+  }).join('');
+  return '<div style="margin-top:10px; padding-top:8px; border-top:1px solid var(--mist);">' +
+    '<div style="font-size:0.55rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--stone); margin-bottom:6px;">' +
+      'What you have written down</div>' +
+    '<div style="font-family:\'Libre Baskerville\',Georgia,serif; font-size:0.75rem; line-height:1.55;">' + rows + '</div>' +
+  '</div>';
+}
+/* Has the lead already been followed? Keeps the arrow from
+   nagging about something you have done. */
+function nextDone(t){
+  if(t === 'freq')   return found('carrier') || found('digits');
+  if(t === 'carrier')return found('digits');
+  if(t === 'coords') return found('sensor');
+  if(t === 'digits') return found('truck');
+  if(t === 'camera') return player.threads.indexOf('lidopen') !== -1;
+  return false;
+}
+
+function mod(s){ return player.stats[s]; }
+function odds(die, stat, dc){ return Engine.odds({die:die, mod:mod(stat), dc:dc}); }
+
+/* ---------------- WATER ---------------- */
+function drinkScene(){
+  const id = player.at;
+  const src = RUN.water[id];
+  Engine.badge('WATER');
+  if(player.drank[id]){
+    Engine.render('<div class="story">You have already taken what this one had.</div>' + Engine.contBtn());
+    return Engine.wire(arrive);
+  }
+  if(!src){
+    Engine.render(
+      '<div class="story">Dry. Not recently dry \u2014 dry the way a thing is dry when nothing has come out of it in years.</div>' +
+      '<div class="thought">This is the part the maps do not tell you. A symbol for a well is not a promise.</div>' +
+      Engine.contBtn());
+    player.drank[id] = true;
+    Engine.sfxFail();
+    return Engine.wire(arrive);
+  }
+  const L = src.L.toFixed(1);
+  const foul = src.foul;
+  Engine.render(
+    '<div class="hereNote">There is water in it. Roughly ' + L + ' litres you could actually carry off, ' +
+    (foul ? 'and it is green, warm, and has things living in it.' : 'and it is clear, cold, and almost certainly fine.') + '</div>' +
+    (foul ? '<div class="thought">Stock water. Cattle drink it and cattle are fine. You are not a cow, and giardia takes about a week to matter \u2014 which is longer than this situation is going to last either way.</div>' : '') +
+    '<div class="choices">' +
+      '<button class="choice" id="w1"><span class="tag">FILL EVERYTHING</span>Take all of it.' + (foul ? ' Deal with the consequences later, if there is a later.' : '') + '</button>' +
+      (foul ? '<button class="choice" id="w2"><span class="tag">STRAIN AND SETTLE IT \u00b7 2 h</span>Cloth, patience, and letting the worst of it drop out.' + odds(8,'IMPROVISE',7) + '</button>' : '') +
+      '<button class="choice" id="w3"><span class="tag">LEAVE IT</span>Walk away from water. People have.</button>' +
+    '</div>'
+  );
+  document.getElementById('w1').onclick = ()=>{
+    player.water += src.L; player.drank[id] = true;
+    if(foul) player.sick += 1;
+    Engine.sfxSuccess();
+    Engine.log('Took ' + L + ' L' + (foul?' of bad water':''), 'l-good');
+    Engine.refreshStatus();
+    Engine.render('<div class="story">You drink until it hurts and fill everything that holds liquid. ' +
+      (foul ? 'It tastes like a tank. That is exactly what it is.' : 'It is the best thing that has happened in two days.') + '</div>' + Engine.contBtn());
+    Engine.wire(arrive);
+  };
+  if(document.getElementById('w2')) document.getElementById('w2').onclick = ()=>{
+    advance(2, 'shade');
+    if(checkDead()) return;
+    Engine.check({die:8, mod:mod('IMPROVISE'), dc:7, label:'Strain the water (IMPROVISE)'}, (ok)=>{
+      player.water += src.L; player.drank[id] = true;
+      if(!ok) player.sick += 1;
+      Engine.refreshStatus();
+      Engine.render('<div class="story">' + (ok
+        ? 'Two hours of straining through a shirt and letting it stand. It is not clean. It is a great deal less filthy.'
+        : 'Two hours of effort and it is still, unmistakably, tank water.') + '</div>' + Engine.contBtn());
+      Engine.wire(arrive);
+    });
+  };
+  document.getElementById('w3').onclick = ()=> Engine.go(arrive);
+}
+
+
+
+/* ============================================================
+   THE OTHER SITUATION
+   Water and the Jeep are one problem. This is a different one,
+   running underneath it, and the pieces connect if you find
+   enough of them. Nothing here is ever confirmed. Everything
+   has a reading that is completely ordinary, and the person
+   doing the reading has not had water since yesterday.
+   ============================================================ */
+
+/* Threads you have picked up. Some unlock others. */
+function found(t){ return player.threads.indexOf(t) !== -1; }
+function pickUp(t){
+  if(found(t)) return false;
+  player.threads.push(t);
+  player.anomaly += 1;
+  Engine.log('\u25c8 ' + THREADS[t].short + ' \u2014 ' + THREADS[t].note, 'l-info');
+  Engine.refreshStatus();
+  return true;
+}
+const THREADS = {
+  log:      { short:"R.H.'s logbook",
+              note:"A man called R.H. found this cache in 2001 and kept coming back for four years. His entries stop in August 2004." },
+  freq:     { short:"1530 kHz",
+              note:"There is a transmitter on 1530 that broadcasts a signal with nothing on it \u2014 no music, no voice, no station name. R.H. logged the same thing in 2002.",
+              next:"Keep listening to it. It does something." },
+  coords:   { short:"A trench line",
+              note:"R.H. followed a buried trench and found it runs past the calibration site, not to it. He wrote down where he dug.",
+              next:"There is a straight line in the playa crust west of the Jeep." },
+  sensor:   { short:"The buried box",
+              note:"Grey conduit sixty centimetres down, with a sealed box spliced into it. Antenna, stencilled serial." },
+  serial:   { short:"The serial format",
+              note:"A letter, a dash, seven digits, a two-digit year. Worth remembering if you see it again." },
+  plaque:   { short:"The calibration site",
+              note:"Legitimate and openly labelled: satellites are aimed at this ground to check their instruments. The equipment hut uses the same serial format as the buried box." },
+  assembly: { short:"The bottle chamber",
+              note:"Somebody spent years setting bottles into the walls of the old mine in colour bands. Nobody was ever meant to see it." },
+  carrier:  { short:"The gap",
+              note:"The 1530 signal cuts out for eleven seconds every four minutes, exactly. Machines keep time like that. Nothing else does.",
+              next:"Something might come through in the gap." },
+  digits:   { short:"A position",
+              note:"A voice read twelve digits in the gap. Twelve digits in that format is a latitude and a longitude \u2014 a place, about thirteen kilometres west, under the Pancake Range.",
+              next:"Go there. It is marked on your map now." },
+  truck:    { short:"R.H.'s truck",
+              note:"His Ford, out there since 2004, with the keys in it and four jerry cans in the bed. He never came back to it." },
+  camera:   { short:"His last notebook",
+              note:"His final entry, September 2004: he walked the trench line two kilometres north of where he dug, and found a lid.",
+              next:"Two kilometres north of the buried box." },
+  tended:   { short:"Somebody still comes here",
+              note:"The batteries in the cache are dated 2019 \u2014 about ten years old, not twenty-two. Nobody has signed the logbook since 2004, but somebody has been maintaining the can.",
+              next:"Look properly at the lid of the can." },
+  signed:   { short:"You signed it",
+              note:"Forty-two entries. You wrote the date, where the Jeep is, and everything you worked out. She comes in the spring." },
+  daughter: { short:"His daughter",
+              note:"R.H. was 51. He did not come home in September 2004 and neither he nor his truck was ever found. His daughter Dana has kept the cache going ever since \u2014 she comes when she can, in the spring \u2014 and has never signed the log, because she would rather the last name in it stayed his." },
+  tap:      { short:"A working tap",
+              note:"There is plumbed, pressurised water in the maintenance bay sixty rungs under the playa. It works. It has been working the whole time." },
+  schedule: { short:"The maintenance schedule",
+              note:"A clipboard on a steel desk, ruled columns, initials and dates. The most recent line was signed off four weeks ago." },
+  propped:  { short:"The propped door",
+              note:"AUTHORIZED PERSONNEL ONLY, propped open with a fire extinguisher. Behind it a stair down one flight, and lit corridor in both directions from the landing." },
+  firsttry: { short:"FIRST TRY \u2014 2002",
+              note:"The worst band in the mine is the oldest, pencilled FIRST TRY \u2014 2002 with BETTER NEXT TIME under it. He was learning. The work in the corridor is his best, and it is in the place nobody could ever see." },
+  photo:    { short:"The photograph in the visor",
+              note:"A girl of about thirteen, squinting, holding up an ammo can with both hands like a fish she caught." },
+  lights:   { short:"Lights over the south end",
+              note:"Two lights, low, holding station for four minutes with no strobes and no closing. There is a working explanation. There is always a working explanation." },
+  habits:   { short:"How he resupplied",
+              note:"R.H. cached water at the places he used \u2014 under slabs, in contractor bags, weighted with rock. Ruins, workings and high points are where he put them.",
+              next:"Search likely ground. You know what you are looking for now." },
+  bench:    { short:"His workbench",
+              note:"Snips, mortar gone to stone, and a coffee tin of bottle bases sorted by shade and waiting to go in. He left mid-job." },
+  bothplaces:{ short:"The same work, twice",
+              note:"Same hand in the mine and in the gallery \u2014 but the gallery work is visibly better. Even spacing, clean colour steps, not one cracked base. He did his best work sixty rungs underground in a corridor belonging to somebody else, where nobody he knew would ever see it." },
+  theirpaint:{ short:"Their paint",
+              note:"He used the corridor's own industrial enamel as his base coat. He did not carry materials down a ladder. He worked with what was there." },
+  recent:   { short:"Recent stickers",
+              note:"Some of the inventory stickers on the junction boxes carry recent years. Whatever this is, it is maintained now, not abandoned in 2004." },
+  kit:      { short:"A folded jacket",
+              note:"Headlamp, dead. Jacket, folded rather than dropped. A supermarket receipt dated September 2004." },
+  answer:   { short:"His last line",
+              note:"<i>They know I come down here. Nobody has ever said anything. I think they like it.</i>" },
+  north:    { short:"It keeps going",
+              note:"The corridor runs north past the last bottle, lit and swept, with no door and no sign, for further than you were willing to walk." },
+  below:    { short:"The gallery",
+              note:"A lit, swept corridor under the playa, with his bottle-work on the wall of it, and a jacket folded at the end where the work stops." }
+};
+
+/* How unreliable the narrator currently is. Heat and thirst do
+   this. It is not a metaphor and it is not the supernatural. */
+function lucidity(){
+  let l = 100;
+  if(player.water < 4) l -= (4 - player.water) * 9;
+  if(player.water <= 0) l -= 25;
+  l -= player.core * 0.35;
+  l -= Math.min(20, player.dry * 2.5);
+  if(player.bitten) l -= 10;
+  return Math.max(0, Math.round(l));
+}
+/* Pick a description appropriate to how much you can trust yourself.
+   plain = you are fine. thin = something is a little off.
+   gone = you are in no condition to be a witness to anything. */
+function seen(plain, thin, gone){
+  const L = lucidity();
+  if(L > 70) return plain;
+  if(L > 40) return thin;
+  return gone;
+}
+
+
+
+/* ============================================================
+   ROOMS
+   Two places in this game are not descriptions, they are
+   spaces. A room has things to look at, exits to other rooms,
+   and a memory of what you have already examined. Everything
+   in them has an ordinary reading and none of them get one.
+   ============================================================ */
+let ROOM = null;
+
+const ROOMS = {
+  /* ---- the stope, in the adit ---- */
+  stope: {
+    name:"The stope",
+    where:"mine",
+    intro:{
+      plain:"Eighty metres in, the adit opens out. Your light does not reach the far wall and it does not have to \u2014 the walls are doing something to it on their own.",
+      thin:"The adit opens out and your light stops behaving. It is going places you are not pointing it.",
+      gone:"It opens out. The light comes back wrong."
+    },
+    look:{
+      bands:{ label:"THE COLOUR BANDS", t:{
+        plain:"Bottle bases set into mortar, thousands of them, sorted by colour into horizontal bands that run the length of the chamber. Brown at the floor, then green, then a long stretch of clear, then a narrow band at head height of cobalt blue that must have taken years to collect out here.",
+        thin:"Bottle bases in bands by colour. Brown, green, clear, and one narrow blue course at head height that he can only have got by saving every blue bottle he ever saw.",
+        gone:"Bands of glass. Brown at the bottom. Blue up high. It is very organised and you are not."} },
+      mirrors:{ label:"THE MIRROR WORK", t:{
+        plain:"Mirror shards set at intervals and at angles. Stand in the middle and your own lamp comes back at you from six places at once. He worked out the geometry. In the dark, with no help, over years.",
+        thin:"Mirror shards at angles. Your lamp comes back from places you are not pointing it, which is geometry, and knowing it is geometry does not stop you turning around.",
+        gone:"Mirrors. Your light is behind you. You keep checking."} },
+      frames:{ label:"THE ARMATURES", t:{
+        plain:"Rebar, bent and wired into freestanding forms about human height, six of them spaced down the chamber. Not figures exactly. Suggestions of figures, the way a coat on a chair is.",
+        thin:"Six rebar forms about your height, spaced down the chamber. Not figures. Nearly figures.",
+        gone:"There are six of them and they are standing and they are not people and you know they are not people."} },
+      bench:{ label:"THE WORKBENCH", t:{
+        plain:"A plank on two buckets. Tile nips, a mortar bucket gone to stone, a wire brush, a box of nitrile gloves, a short-handled probe rod, and a coffee tin of bottle bases sorted by shade and waiting to go in.<br><br>" +
+              "It is a bottle digger's kit and a tradesman's kit in the same crate, which is to say it is one man's, and he left mid-job. People always do.",
+        thin:"A plank on buckets. Tools. A tin of bottle bases sorted and waiting. He left mid-job.",
+        gone:"His tools are here. Sorted glass waiting to go in the wall."},
+        thread:'bench' },
+      firsttry:{ label:"THE LOW COURSE BY THE ENTRANCE", t:{
+        plain:"Before the good work starts, down at ankle height near the mouth, there is a band about three feet long and plainly worse. Spacing all over the place. Two bases cracked and left in. Brown and green mixed together like he had not yet decided that sorting was the point.<br><br>" +
+              "Pencilled on the mortar beside it, in block capitals:<br><b>FIRST TRY \u2014 2002</b><br>And under that, smaller:<br><b>BETTER NEXT TIME</b>",
+        thin:"A short bad band near the entrance, colours mixed, two cracked. On the mortar: <b>FIRST TRY \u2014 2002</b>, and under it, <b>BETTER NEXT TIME</b>.",
+        gone:"There is a worse bit near the door with writing on it. It says first try and it says better next time."},
+        thread:'firsttry' },
+      far:{ label:"THE FAR WALL", t:{
+        plain:"The bands run to within two metres of the end wall and stop. Not finished and not tidied \u2014 stopped. The mortar in the last course is still proud where he would have struck it off.",
+        thin:"The work stops two metres short of the end. Mortar unstruck in the last course.",
+        gone:"It stops before the end. He did not get to the end."} }
+    },
+    exits:{ out:{ label:"BACK OUT INTO THE LIGHT", go:'leave' } }
+  },
+
+  /* ---- below the lid ---- */
+  shaftfoot: {
+    name:"Foot of the shaft",
+    where:"lid",
+    intro:{
+      plain:"Sixty rungs. The shaft opens into a corridor with a poured floor and a strip light running the length of it, and the strip light is <b>on</b>.",
+      thin:"Sixty rungs and then a corridor with a poured floor and a light that is on.",
+      gone:"You are at the bottom and there is a light on."
+    },
+    look:{
+      trays:{ label:"THE CABLE TRAYS", t:{
+        plain:"Galvanised trays overhead carrying bundled conduit north. Junction boxes at regular intervals, each with an inventory sticker \u2014 letter, dash, seven digits, two-digit year. Some of the years are recent.",
+        thin:"Trays, conduit, junction boxes with stickers in that format. Some of the years are recent.",
+        gone:"Cables. Stickers. Recent years on some of them."},
+        thread:'recent' },
+      floor:{ label:"THE FLOOR", t:{
+        plain:"Swept. Not clean \u2014 swept. There is a broom-shaped absence of dust and a faint arc where somebody works from a fixed point and turns.",
+        thin:"Swept. Somebody sweeps this.",
+        gone:"Somebody sweeps down here."} },
+      air:{ label:"THE AIR", t:{
+        plain:"Moving, steadily, north to south. Cool and dry and slightly overprocessed, the smell of a building rather than a hole. Somewhere north of here is a fan, and a fan needs a reason.",
+        thin:"Moving air, cool, the smell of a building. There is a fan somewhere north.",
+        gone:"It smells like indoors. You cannot stop noticing that."} }
+    },
+    exits:{
+      alcove:{ label:"THE ALCOVE OFF THE CORRIDOR \u00b7 5 min", go:'alcove' },
+      north:{ label:"NORTH, ALONG THE CORRIDOR \u00b7 20 min", go:'bottlerun' },
+      up:{ label:"BACK UP THE LADDER", go:'leave' }
+    }
+  },
+
+
+  alcove: {
+    name:"Maintenance bay",
+    where:"lid",
+    intro:{
+      plain:"An alcove off the corridor, six metres square, with a roller door at the back that is shut and a personnel door beside it that is not.",
+      thin:"An alcove off the corridor. A roller door, shut. A personnel door beside it, open.",
+      gone:"A room off the corridor. One door shut, one open."
+    },
+    look:{
+      standpipe:{ label:"THE STANDPIPE", t:{
+        plain:"Galvanised pipe up the wall to a gate valve and a bib tap over a floor gully, the way there is a tap in every plant room in the world. There is a hose coiled on a hook beside it.<br><br>" +
+              "You turn it. It knocks twice in the wall and then it runs, and it runs cold, and it keeps running.",
+        thin:"A bib tap over a floor gully. You turn it. It knocks in the wall and then it runs cold.",
+        gone:"There is a tap. It works. It has been working this whole time."},
+        thread:'tap', water:true },
+      desk:{ label:"THE DESK", t:{
+        plain:"A grey steel desk against the wall with a swivel chair pushed in square. On it: a telephone with no dial tone, a mug with a dried ring in the bottom, a box of pencils, and a clipboard.<br><br>" +
+              "The clipboard is a maintenance schedule. Ruled columns, a task list down the left, and initials and dates in the boxes. The most recent line is signed off <b>four weeks ago</b>.",
+        thin:"A steel desk, a chair pushed in square, a dead telephone, and a clipboard. It is a maintenance schedule and the last line was signed off four weeks ago.",
+        gone:"There is a desk and a clipboard and somebody signed it four weeks ago."},
+        thread:'schedule' },
+      calendar:{ label:"THE CALENDAR", t:{
+        plain:"A wall calendar from a valve manufacturer in Sparks, Nevada. <b>1987.</b> Turned to August and never turned again. Nobody has taken it down in thirty-nine years and somebody wipes the desk under it.",
+        thin:"A 1987 calendar from a valve company in Sparks. August. Nobody has taken it down and somebody dusts under it.",
+        gone:"There is a calendar from 1987 on the wall and the desk beneath it is clean."} },
+      door:{ label:"THE OPEN DOOR", t:{
+        plain:"A steel personnel door, propped with a fire extinguisher, and a sign on it at eye height:<br><br><b>AUTHORIZED PERSONNEL ONLY</b><br><br>" +
+              "Behind it, a stair going down one flight to a landing, and from the landing the same strip lighting going on in both directions.",
+        thin:"A propped door. AUTHORIZED PERSONNEL ONLY. Behind it a stair down to a landing, and lit corridor both ways.",
+        gone:"The door says authorized personnel only and somebody has propped it open with a fire extinguisher."},
+        thread:'propped' }
+    },
+    exits:{
+      back:{ label:"BACK TO THE SHAFT", go:'shaftfoot' },
+      north:{ label:"ON UP THE CORRIDOR \u00b7 20 min", go:'bottlerun' }
+    }
+  },
+
+  bottlerun: {
+    name:"The bottle run",
+    where:"lid",
+    intro:{
+      plain:"Forty metres along, the left-hand wall changes. Somebody has painted it in careful bands and set bottle bases into the paint, in colour order, exactly the way the stope is done.",
+      thin:"The wall changes. Bottles in colour bands, the way the mine is done. The same hand.",
+      gone:"The bottles are here too. Down here. Under the lights."
+    },
+    look:{
+      same:{ label:"COMPARE IT TO THE MINE", t:{
+        plain:"Same sequence, same cobalt course at head height, same hand.<br><br>" +
+              "It is also <b>better</b>. Not a little \u2014 obviously. The spacing is even. The colour steps are clean where the mine steps are muddled. Not one cracked base in sixty metres, which means he was carrying them down a ladder one at a time.<br><br>" +
+              "Whatever he learned in twenty years of doing this, he put it here.",
+        thin:"Same hand. And better \u2014 even spacing, clean steps, not one cracked base in sixty metres. He carried them down a ladder one at a time.",
+        gone:"The same, and better. It is much better than the mine."},
+        thread:'bothplaces' },
+      paint:{ label:"THE PAINT", t:{
+        plain:"Industrial floor enamel, grey base, the sort that comes in five-gallon pails and belongs to whoever owns the corridor. He did not carry this down a ladder. He used what was here.",
+        thin:"Industrial enamel in the base coat. Not his. He used what was down here.",
+        gone:"The paint is theirs. He used their paint."},
+        thread:'theirpaint' },
+      graffiti:{ label:"LOOK BEHIND THE BOTTLES", t:{
+        plain:"Where a base has fallen out, the grey enamel underneath carries a stencil: a corridor designation, a section number, and an arrow north. Ordinary infrastructure marking. He set a bottle over it, deliberately, and left the arrow showing.",
+        thin:"Under a missing base, a stencilled corridor designation and an arrow north. He covered the letters and left the arrow.",
+        gone:"There is an arrow under the glass and it points the way you are going."} }
+    },
+    exits:{
+      north:{ label:"KEEP GOING NORTH \u00b7 25 min", go:'theend' },
+      back:{ label:"BACK TO THE SHAFT", go:'shaftfoot' }
+    }
+  },
+
+  theend: {
+    name:"Where the work stops",
+    where:"lid",
+    intro:{
+      plain:"The bottles run about sixty metres and then stop, mid-band, in the middle of a colour, the way work stops when the person stops.",
+      thin:"The bottles stop mid-colour. That is how work stops when the person stops.",
+      gone:"It stops. In the middle. Like the mine."
+    },
+    look:{
+      kit:{ label:"WHAT IS ON THE FLOOR", t:{
+        plain:"A headlamp, dead, switch still forward. A canvas jacket, folded \u2014 folded, not dropped \u2014 with a supermarket receipt in the pocket dated September 2004. And a spiral notebook, the twin of the one in the truck.",
+        thin:"A dead headlamp. A jacket, folded. A receipt from September 2004. A notebook.",
+        gone:"His coat is folded on the floor. Folded."},
+        thread:'kit' },
+      book:{ label:"THE NOTEBOOK", t:{
+        plain:"Mostly blank. The last written page, in handwriting you have been reading all week and would know anywhere:<br><br><i>They know I come down here. Nobody has ever said anything. I think they like it.</i>",
+        thin:"Mostly blank. Last page: <i>They know I come down here. Nobody has ever said anything. I think they like it.</i>",
+        gone:"<i>They know I come down here.</i> That is what it says."},
+        thread:'answer' },
+      onward:{ label:"WHAT IS FURTHER NORTH", t:{
+        plain:"The corridor continues past the last bottle with the lights still on, straight, for as far as your light and the strip lighting agree to show you. There is no door. There is no sign. It simply goes on, maintained, lit, and swept, and it has been doing that the entire time you have been having your emergency up on the surface.",
+        thin:"It goes on north, lit and swept, with no door and no sign, and it has been doing that the whole time you have been up there dying of thirst.",
+        gone:"It keeps going. It has been keeping going this whole time."} }
+    },
+    exits:{
+      deeper:{ label:"FOLLOW IT NORTH", go:'onward' },
+      back:{ label:"BACK THE WAY YOU CAME", go:'bottlerun' }
+    }
+  }
+};
+
+/* The one room you cannot look around in. */
+function onwardScene(){
+  Engine.badge('NORTH');
+  pickUp('north');
+  Engine.render(
+    '<div class="story">You walk north past the last bottle.</div>' +
+    '<div class="hereNote">' + seen(
+      "Four hundred metres. Five. The strip lighting continues and the floor stays swept and nothing changes at all, and at some point you stop because you have done the arithmetic you should have done before you started: " +
+      "you are underground, a long way from a vehicle that does not run, with water you are carrying and a corridor that has not ended.<br><br>" +
+      "You turn around. It is the correct decision and it does not feel like one.",
+      "Four hundred metres, five, and nothing changes, and you stop because the arithmetic caught up with you. Underground, far from the Jeep, carrying everything you have, in a corridor that does not end.<br><br>You turn around.",
+      "It does not end. You turn around because you have to, and you are not sure at what point you decided to."
+    ) + '</div>' +
+    '<div class="thought">Whatever is at the other end of this has been at the other end of it the whole time, and will be tomorrow, and was in September 2004.</div>' +
+    Engine.contBtn()
+  );
+  Engine.wire(()=>enterRoom('theend'));
+}
+
+/* ---- the room renderer ---- */
+function enterRoom(id){
+  const R = ROOMS[id];
+  ROOM = id;
+  Engine.badge(R.where === 'mine' ? 'THE STOPE' : 'BELOW');
+  const first = player.seenRooms.indexOf(id) === -1;
+  if(first) player.seenRooms.push(id);
+
+  const looks = Object.keys(R.look).map(k=>{
+    const done = player.looked.indexOf(id + ':' + k) !== -1;
+    return '<button class="choice" data-look="' + k + '">' +
+      '<span class="tag">' + R.look[k].label + (done ? ' \u00b7 seen' : '') + '</span>' +
+      (done ? 'Look again.' : 'Take a proper look.') + '</button>';
+  }).join('');
+  const exits = Object.keys(R.exits).map(k=>
+    '<button class="choice" data-exit="' + k + '"><span class="tag">' + R.exits[k].label + '</span></button>').join('');
+
+  Engine.render(
+    '<div class="story"><b>' + R.name + '</b></div>' +
+    (first ? '<div class="hereNote">' + seen(R.intro.plain, R.intro.thin, R.intro.gone) + '</div>' : '') +
+    '<div class="choices">' + looks + exits + '</div>'
+  );
+
+  document.querySelectorAll('#main .choice[data-look]').forEach(b=>{
+    b.onclick = ()=>{
+      const k = b.dataset.look, L = R.look[k];
+      const key = id + ':' + k;
+      if(player.looked.indexOf(key) === -1) player.looked.push(key);
+      if(L.thread) pickUp(L.thread);
+      let gained = 0;
+      if(L.water && !player.tapped){
+        player.tapped = true;
+        gained = Math.max(0, player.maxWater - player.water);
+        player.water = player.maxWater;
+        Engine.sfxSuccess();
+        Engine.log('Filled everything from a working tap, sixty rungs underground.', 'l-good');
+      }
+      advance(0.15, 'shade');
+      if(checkDead()) return;
+      Engine.render(
+        '<div class="story"><b>' + L.label + '</b></div>' +
+        '<div class="hereNote">' + seen(L.t.plain, L.t.thin, L.t.gone) + '</div>' +
+        (gained > 0
+          ? '<div class="story"><span class="flavor">You drink until it hurts and then you fill everything you own. ' +
+            '<b>+' + gained.toFixed(1) + ' litres.</b></span></div>' +
+            '<div class="thought">There is plumbed, pressurised, potable water sixty rungs under a valley where people die of not having any. It has been down here the whole time you have been up there doing arithmetic.</div>'
+          : '') +
+        Engine.contBtn()
+      );
+      Engine.wire(()=>enterRoom(id));
+    };
+  });
+  document.querySelectorAll('#main .choice[data-exit]').forEach(b=>{
+    b.onclick = ()=>{
+      const go = R.exits[b.dataset.exit].go;
+      if(go === 'leave'){ ROOM = null; return Engine.go(arrive); }
+      if(go === 'onward'){ advance(0.4,'shade'); if(checkDead()) return; return Engine.go(onwardScene); }
+      advance(0.35, 'shade');
+      if(checkDead()) return;
+      Engine.go(()=>enterRoom(go));
+    };
+  });
+}
+
+/* ---------------- R.H.'s STASHES ----------------
+   A man who drove out here forty-one times over four years did
+   not carry every litre in with him each trip. He cached. The
+   logbook tells you where to look; fieldcraft finds them without
+   it. This is the mystery paying the survival game directly \u2014
+   there is always a way to live, if you work for it.            */
+const CACHE_SITES = ['corral','headframe','cache','boundary','pipeline','wash_w','knob_s',
+                     'knob_n','twotrack_n','calib','spring_w'];
+
+function rollCaches(){
+  // Three or four of the seven sites still hold something.
+  const sites = CACHE_SITES.slice();
+  const out = {};
+  const n = 5 + Math.floor(Math.random()*2);
+  for(let i=0;i<n;i++){
+    const pick = sites.splice(Math.floor(Math.random()*sites.length),1)[0];
+    out[pick] = {
+      L: 4 + Math.random()*5,
+      intact: Math.random() < 0.7,
+      note: Math.random() < 0.45
+    };
+  }
+  return out;
+}
+function cacheHere(){ return RUN.caches[player.at] && !player.pulled[player.at]; }
+
+/* Once you have read him, you know how he thought. */
+function knowsHisHabits(){ return found('log') || found('coords'); }
+
+const STASH_NOTES = [
+  "A index card in a sandwich bag, biro faded to brown: <i>2 gal. Rotate next visit. \u2014 R.H.</i>",
+  "A card: <i>If you are reading this and you are not me, you are having a worse day than I am. Take it. \u2014 R.H.</i>",
+  "A card with a date and a tally of five scratch marks, and nothing else.",
+  "A card: <i>Refilled. Bad week. The trucks were out both days. \u2014 R.H.</i>"
+];
+
+function stashScene(){
+  Engine.badge('A STASH');
+  const s = RUN.caches[player.at];
+  player.pulled[player.at] = true;
+  const L = s.intact ? s.L : s.L * 0.35;
+  player.water += L;
+  if(!s.intact) player.sick += 0;      // evaporation, not contamination
+  Engine.sfxSuccess();
+  Engine.log('Recovered ' + L.toFixed(1) + ' L from a stash.', 'l-good');
+  Engine.refreshStatus();
+  if(s.note) pickUp('habits');
+  Engine.render(
+    '<div class="hereNote">' + seen(
+      (s.intact
+        ? "Two one-gallon jugs in a black contractor bag, wedged under a slab and weighted with rock. The bag has done its job \u2014 no sun on the plastic in twenty years. The water is flat and tastes of container and is otherwise perfect."
+        : "Two jugs, but one has gone brittle and split at a seam and given itself back to the air. The other held. Less than you hoped for and more than you had."),
+      (s.intact
+        ? "Jugs in a black bag under a slab. Both sound. You get the cap off the first one with more difficulty than a cap should present."
+        : "One jug split, one sound. You take the sound one and sit down harder than you meant to."),
+      "Water. There is water here. You are drinking before you have finished working out what you found."
+    ) + '</div>' +
+    '<div class="story">Recovered <b>' + L.toFixed(1) + ' litres</b>.</div>' +
+    (s.note ? '<div class="story">' + Engine.pick(STASH_NOTES) + '</div>' +
+      '<div class="thought">He was not stockpiling for an emergency. He was running a resupply chain for himself, because he intended to keep coming out here indefinitely, which he did until he did not.</div>' : '') +
+    Engine.contBtn()
+  );
+  Engine.wire(arrive);
+}
+
+function stashOption(){
+  const here = RUN.caches[player.at];
+  if(!here || player.pulled[player.at]) return '';
+  const t = N[player.at].t;
+  const likely = ['ruin','mine','ridge'].indexOf(t) !== -1;
+  // Knowing his habits turns a blind search into a directed one.
+  const dc = knowsHisHabits() ? (likely ? 6 : 8) : (likely ? 9 : 11);
+  return '<button class="choice" data-act="stash"><span class="tag">SEARCH FOR A STASH \u00b7 1 h</span>' +
+    (knowsHisHabits()
+      ? 'He cached water. He would have used this \u2014 shade, a slab, something to weight a bag against.'
+      : 'Rock, slab, and the specific tidiness of a place somebody has used before.') +
+    odds(12,'FIELDCRAFT',dc) + '</button>';
+}
+
+/* ---------------- THE CAIRN ----------------
+   Forty-one entries. Twenty-six of them are one man, and the
+   log is the only place his story exists. Read in passes so it
+   accumulates instead of arriving all at once.                */
+const LOGBOOK = [
+  { id:'log1', label:'THE EARLY ENTRIES \u00b7 2001\u20132002', thread:'log',
+    plain:
+      "<i>04/2001 \u2014 FTF. Drove down from Ely for the Dutchman dump, got skunked, found this instead. Good spot. Left a compass. \u2014 R.H.</i><br><br>" +
+      "<i>09/2001 \u2014 Dana with me. She had it in four minutes and I had it in twenty-five and I am not going to hear the end of this. Two amber, one aqua out of the dump below. \u2014 R.H.</i><br><br>" +
+      "<i>12/2001 \u2014 Cold, no wind. Walked the fence line out of habit. Spoil along it for about a mile, backfilled rough, no settling yet. Somebody trenched this in the last year or two. Nothing on it above ground.</i><br><br>" +
+      "<i>03/2002 \u2014 Antelope on the playa first light, forty head. Dug the east dump, mostly clear glass, one good cobalt base. Trench still bothering me.</i>",
+    thin:
+      "<i>Drove down from Ely for the Dutchman dump, got skunked, found this instead.</i> \u2026 " +
+      "<i>Dana with me. She had it in four minutes and I had it in twenty-five.</i> \u2026 " +
+      "<i>Spoil along it for about a mile, backfilled rough, no settling yet.</i><br><br>" +
+      "You have to hold the book at arm's length to focus, which is new.",
+    gone:
+      "Ordinary entries. A man, a girl called Dana, antelope, glass, weather. One of them is about spoil along a fence line and you read that one four times." },
+
+  { id:'log2', label:'THE MIDDLE ENTRIES \u00b7 2002\u20132003', thread:'freq',
+    plain:
+      "<i>06/2002 \u2014 Walked the trench line 2.6km with the probe. It does not go to the site. It runs past it, parallel, sixty yards this side of the fence. No riser, no pedestal, no marker tape in the spoil. You do not lay cable and not flag it. Nobody lays cable and not flags it.</i><br><br>" +
+      "<i>09/2002 \u2014 BLM office in Ely. No permit on file, no work order, girl at the counter could not have been nicer and had no idea what I was describing. Called the co-op too. Not ours.</i><br><br>" +
+      "<i>11/2002 \u2014 Bad night, slept in the truck. Ran the AM band for something to do. Carrier on 1530. No modulation, no ID, no fade. It is still there at four in the morning.</i><br><br>" +
+      "<i>04/2003 \u2014 1530 again. On four minutes, off eleven seconds, on four minutes. Timed it two hours, never varied by more than a second. That is not a fault. Faults drift.</i>",
+    thin:
+      "<i>It runs past it, parallel, sixty yards this side of the fence. No marker tape in the spoil.</i> \u2026 " +
+      "<i>No permit on file. Not ours.</i> \u2026 <i>Carrier on 1530. No modulation, no ID, no fade.</i> \u2026 " +
+      "<i>Never varied by more than a second. That is not a fault. Faults drift.</i>",
+    gone:
+      "Trench. Parallel. No permit. 1530. Four minutes, eleven seconds. <i>Faults drift.</i> You are getting the words without much of what holds them together." },
+
+  { id:'log3', label:'THE LAST ENTRIES \u00b7 2004', thread:'coords',
+    plain:
+      "<i>01/2004 \u2014 White pickup on the rise when I came out. Sat the whole time I was at the cairn. Left when I left. No plate I could read at that range.</i><br><br>" +
+      "<i>03/2004 \u2014 Two today. I waved. One of them waved back, which I did not expect and have thought about since.</i><br><br>" +
+      "<i>05/2004 \u2014 Dug the line at the coordinates below. Grey conduit, thumb gauge, and a sealed enclosure spliced in at a pull point. Stub antenna. Inventory tag, letter-dash-seven-and-year, same format we use. Not our numbers. Photographed it and put the spoil back the way I found it.</i><br><br>" +
+      "<i>08/2004 \u2014 Film came back 24 blanks. Could be the lab. Taking the good camera in September and doing it properly.</i><br><br>" +
+      "<b>1530 all night now. Not a station.</b><br>" +
+      "<span style=\"font-family:monospace;\">38\u00b017.4' N &nbsp; 115\u00b047.2' W</span>",
+    thin:
+      "<i>Sat the whole time I was at the cairn. Left when I left.</i> \u2026 " +
+      "<i>One of them waved back, which I did not expect.</i> \u2026 " +
+      "<i>Same format we use. Not our numbers.</i> \u2026 <i>Film came back 24 blanks. Could be the lab.</i> \u2026 " +
+      "<i>Taking the good camera in September.</i><br><br><b>1530 all night now. Not a station.</b> And coordinates.",
+    gone:
+      "White pickup. Waved back. Twenty-four blanks. Going back in September. 1530 all night now, not a station, and a set of numbers you copy onto your hand because you do not trust yourself to keep them any other way." }
+];
+
+function cacheScene(){
+  Engine.badge('THE CAIRN');
+  const opened = found('log') || player.threads.indexOf('cacheopen') !== -1;
+  if(!opened) player.threads.push('cacheopen');
+
+  const unread = LOGBOOK.filter(p => player.readPages.indexOf(p.id) === -1);
+  Engine.render(
+    (!opened
+      ? '<div class="hereNote">A .30 cal ammo can, painted flat brown, wedged under the cairn with the lid gasket still good. ' +
+        'Inside: a logbook in a freezer bag, a golf pencil worn to a stub, four AA batteries, a plastic army man, ' +
+        'a Nevada quarter, and a laminated card explaining the game to whoever found it by accident.</div>' +
+        '<div class="story">Forty-one entries. The first is dated 2001. <b>The last is dated 2004.</b> ' +
+        'Nobody has signed it in twenty-two years.</div>' +
+        '<div class="thought">Twenty-six of the forty-one are the same handwriting. R.H., whoever that was, kept coming back out here for four years and then stopped.</div>'
+      : '<div class="story">The can, the book, the pencil. R.H.\u2019s handwriting getting smaller across four years.</div>') +
+    '<div class="choices">' +
+      unread.map(p => '<button class="choice" data-page="' + p.id + '"><span class="tag">' + p.label +
+        ' \u00b7 30 min</span>' + (p.id==='log1' ? 'Start at the beginning.' :
+                                    p.id==='log2' ? 'Keep going. It changes.' :
+                                    'The last year he came out here.') + '</button>').join('') +
+      (player.readPages.indexOf('log3') !== -1 && !found('daughter')
+        ? '<button class="choice" id="k5"><span class="tag">THE CARD IN THE LID \u00b7 5 min</span>There is a laminated card taped inside the lid. It is not the one that explains the game.</button>' : '') +
+      (!player.batteries ? '<button class="choice" id="k2"><span class="tag">TAKE THE BATTERIES</span>Four AAs in the bottom of the can. Probably dead. Probably.</button>' : '') +
+      (found('daughter') && !player.signed
+        ? '<button class="choice" id="k6"><span class="tag">SIGN THE LOG \u00b7 5 min</span>Twenty-two years after the last entry. The pencil still works.</button>' : '') +
+      '<button class="choice" id="k3"><span class="tag">PUT THE ROCKS BACK</span></button>' +
+    '</div>'
+  );
+  document.querySelectorAll('#main .choice[data-page]').forEach(btn=>{
+    btn.onclick = ()=>{
+      const p = LOGBOOK.find(x=>x.id===btn.dataset.page);
+      advance(0.5, shadeHere()!=='none' ? 'shade' : 'rest');
+      if(checkDead()) return;
+      player.readPages.push(p.id);
+      pickUp(p.thread);
+      Engine.render(
+        '<div class="story"><b>' + p.label + '</b></div>' +
+        '<div class="hereNote">' + seen(p.plain, p.thin, p.gone) + '</div>' +
+        (p.id === 'log2' && player.carrierHits > 0
+          ? '<div class="thought">You have been listening to 1530. He was listening to 1530. Twenty-four years apart, in the same valley, to the same nothing.</div>'
+          : '') +
+        (p.id === 'log3'
+          ? '<div class="thought">He was going back out in September. The book stops in August.</div>' +
+            (found('sensor') ? '<div class="thought">Those coordinates are the hole you already dug.</div>' : '')
+          : '') +
+        Engine.contBtn()
+      );
+      Engine.wire(cacheScene);
+    };
+  });
+  if(document.getElementById('k5')) document.getElementById('k5').onclick = ()=>{
+    pickUp('daughter');
+    Engine.render(
+      '<div class="story">Taped inside the lid, under the card that explains the game to people who find these by accident, there is a second card. Different lamination. Newer. Printed rather than handwritten, which somebody did deliberately so it would last.</div>' +
+      '<div class="hereNote">' + seen(
+        "<i>This cache belonged to my father. He put it here in 2001. He came out here a lot. I came with him sometimes.</i><br><br>" +
+        "<i>He stopped coming home in September 2004. He was 51. His truck was never found. Neither was he.</i><br><br>" +
+        (found('truck')
+          ? "<span style=\"color:var(--rust);\">You know where his truck is. You were standing beside it. You drank his water.</span><br><br>"
+          : "") +
+        "<i>I come out when I can and change the batteries. I have never signed the log. He signed it. I would rather the last name in it stayed his.</i><br><br>" +
+        "<i>If you knew him, or you found something of his, there is a number on the back.</i><br><br>" +
+        "You turn it over. There is a number. The lamination has lifted along that edge and the last four digits have gone to a grey smear.",
+
+        "<i>He put it here in 2001. He came out here a lot. I came with him sometimes.</i> " +
+        "<i>He stopped coming home in September 2004. He was 51.</i><br><br>" +
+        (found('truck') ? "<span style=\"color:var(--rust);\">You know where his truck is.</span><br><br>" : "") +
+        "<i>I have never signed the log. He signed it.</i><br><br>" +
+        "There is a number on the back and the last four digits are gone.",
+
+        "It is from his daughter. He stopped coming home. She changes the batteries and will not sign it. There is a number and you cannot read all of it."
+      ) + '</div>' +
+      '<div class="thought">The card has been in here a while. The batteries have not. Somebody drives out to a point above an empty valley to change them, on the chance that one day somebody comes through who knew him.</div>' +
+      '<div class="story"><span class="flavor">You are somebody who came through.</span></div>' +
+      Engine.contBtn()
+    );
+    Engine.wire(cacheScene);
+  };
+  if(document.getElementById('k2')) document.getElementById('k2').onclick = ()=>{
+    player.batteries = true;
+    Engine.sfxSuccess();
+    Engine.log('Took four AA batteries from the cache.', 'l-good');
+    pickUp('tended');
+    Engine.render('<div class="story">Two of the four still read something on your tongue, which is a terrible test that everyone uses.</div>' +
+      '<div class="hereNote">' + seen(
+        "You turn one over to check the terminal and there is a date printed on the wrapper. <b>Best before 2019.</b><br><br>" +
+        "These batteries are not twenty-two years old. They are about ten. Somebody put them in this can long after the last entry in the logbook, and did not sign it.",
+        "There is a date on the wrapper. 2019. These are not twenty-two-year-old batteries and somebody put them here without signing the book.",
+        "The wrapper says 2019 and you look at it for a while trying to make that mean something other than what it means."
+      ) + '</div>' +
+      '<div class="thought">A headlamp with two working cells is a different tool than a headlamp with none. That is the smaller of the two things you just learned.</div>' +
+      Engine.contBtn());
+    Engine.wire(cacheScene);
+  };
+  if(document.getElementById('k6')) document.getElementById('k6').onclick = ()=>{
+    player.signed = true;
+    pickUp('signed');
+    Engine.sfxSuccess();
+    Engine.log('Signed the logbook.', 'l-good');
+    Engine.render(
+      '<div class="story">The golf pencil is worn to about forty millimetres and it still writes, because a pencil does not care how long it has been in a box.</div>' +
+      '<div class="hereNote">' + seen(
+        "You do not write much. The date. That the Jeep is down about twelve kilometres south-west on the two-track. That you took water and you are sorry and you will replace it if you can.<br><br>" +
+        "And then, because it is the only thing you have that she asked for, you write down what you found. The trench. The frequency. The lid. Where the lid is.<br><br>" +
+        (found('truck')
+          ? "And at the top of the page, in capitals, because it is the only part of this that will matter to one person: " +
+            "<b>HIS TRUCK IS AT 38\u00b022.4' N 115\u00b052.6' W. THE KEYS ARE IN IT.</b><br><br>"
+          : "") +
+        "Then you put the book in the bag and the bag in the can and the can under the rocks, the way he did, the way she does.",
+        "You write the date, and where the Jeep is, and that you took water. Then the trench, the frequency, the lid." +
+        (found('truck') ? " And at the top, in capitals, where his truck is and that the keys are still in it." : ""),
+        "You write it all down. You are not sure afterwards how much of it you wrote or how much of it you only meant to."
+      ) + '</div>' +
+      '<div class="thought">Forty-two entries. The book goes back in the bag, the bag in the can, the can under the rocks.</div>' +
+      Engine.contBtn()
+    );
+    Engine.wire(cacheScene);
+  };
+  document.getElementById('k3').onclick = ()=> Engine.go(arrive);
+}
+
+
+
+/* ---------------- THE LID ----------------
+   Two kilometres north of the box, because a man wrote it down
+   twenty-two years ago and then did not come back. You can go
+   down, or you can not. Both are defensible.                    */
+function lidScene(){
+  Engine.badge('THE LID');
+  const opened = player.threads.indexOf('lidopen') !== -1;
+  const lit = player.batteries;
+
+  if(!opened){
+    Engine.render(
+      '<div class="hereNote">' + seen(
+        "Two kilometres north of your hole, exactly where the notebook says, the playa crust has been cut and relaid in a square about a metre on a side. " +
+        "Under a finger of silt: steel. A plate, flush, with a recessed handle and no lock \u2014 no lock at all, which is somehow the most alarming detail available.",
+        "A steel plate set flush in the playa, a metre square, recessed handle, no lock. He wrote <i>there is a lid</i> and there is a lid.",
+        "There is a lid. He said there was a lid and there is a lid and you are sitting next to it in the sun."
+      ) + '</div>' +
+      '<div class="story">It is not heavy. It comes up on a hinge and stays up. Beneath it, a shaft with rungs, going down further than the light reaches, and cool air coming out steadily.</div>' +
+      '<div class="thought">Cool air. In this. Whatever is down there is either open to a very large volume of rock or it is conditioned, and only one of those is free. ' +
+    'Conditioned air means plant. Plant means services. Services, in every building you have ever been in, means there is a tap somewhere.</div>' +
+    '<div class="thought">That is either the best thought you have had all week or it is the kind of thought a man has at eleven percent body water, and you are aware you cannot currently tell which.</div>' +
+      '<div class="choices">' +
+        (lit ? '<button class="choice" id="l1"><span class="tag">GO DOWN \u00b7 2 h</span>You have light. Rungs, and a shaft, and no way of knowing how deep.' + odds(20,'ENDURANCE',9) + '</button>'
+             : '<button class="choice" id="l1b"><span class="tag">GO DOWN BLIND \u00b7 2 h</span>No light. Counting rungs. You would be doing this by feel.' + odds(20,'ENDURANCE',14) + '</button>') +
+        '<button class="choice" id="l2"><span class="tag">SHELTER IN THE SHAFT \u00b7 4 h</span>Ten rungs down is the coolest place in the valley and you do not have to go further.</button>' +
+        '<button class="choice" id="l3"><span class="tag">CLOSE IT</span>Put the silt back. Walk away. People have done less sensible things.</button>' +
+      '</div>'
+    );
+    const go = (dc)=>{
+      player.threads.push('lidopen');
+      advance(2,'shade');
+      if(checkDead()) return;
+      Engine.check({die:20, mod:mod('ENDURANCE'), dc:dc, label:'The shaft (ENDURANCE)'}, (ok)=>{
+        if(!ok){
+          player.core = Math.min(100, player.core + 14);
+          Engine.sfxHurt();
+          Engine.render('<div class="story">Forty rungs down, the air changes \u2014 not bad, just <i>different</i>, moving, coming from somewhere with a fan in it \u2014 and your hands stop agreeing to go further.</div>' +
+            '<div class="thought">You climb out. It takes longer than going down did. You are not proud of it and you are also not sorry.</div>' + Engine.contBtn());
+          Engine.refreshStatus();
+          return Engine.wire(arrive);
+        }
+        Engine.go(()=>enterRoom('shaftfoot'));
+      });
+    };
+    if(document.getElementById('l1'))  document.getElementById('l1').onclick  = ()=> go(9);
+    if(document.getElementById('l1b')) document.getElementById('l1b').onclick = ()=> go(14);
+    document.getElementById('l2').onclick = ()=> restFor(4,'shade');
+    document.getElementById('l3').onclick = ()=> Engine.go(arrive);
+    return;
+  }
+
+  Engine.render('<div class="story">The lid is where you left it. The air is still coming up.</div>' +
+    '<div class="choices">' +
+      '<button class="choice" id="l4"><span class="tag">GO BACK DOWN \u00b7 30 min</span>You know the way now.</button>' +
+      '<button class="choice" id="l2"><span class="tag">SHELTER IN THE SHAFT \u00b7 4 h</span>The coolest place in the valley.</button>' +
+      '<button class="choice" id="l3"><span class="tag">LEAVE IT</span></button>' +
+    '</div>');
+  document.getElementById('l4').onclick = ()=>{ advance(0.5,'shade'); if(checkDead()) return; Engine.go(()=>enterRoom('shaftfoot')); };
+  document.getElementById('l2').onclick = ()=> restFor(4,'shade');
+  document.getElementById('l3').onclick = ()=> Engine.go(arrive);
+}
+
+
+
+/* ---------------- THE VEHICLE ----------------
+   The position off the carrier. A man went back out in September
+   2004 to do it properly. This is as far as he got. It is also,
+   because the desert is like this, four gallons of water.       */
+function truckScene(){
+  Engine.badge('THE VEHICLE');
+  if(!found('truck')) pickUp('truck');
+  const took = player.threads.indexOf('tookwater') !== -1;
+  Engine.render(
+    '<div class="hereNote">A Ford three-quarter ton, sun-bleached from red to something like pink, both front tyres flat and rotted off the rims. ' +
+    'Nevada plate, tags expired 2005. The driver door is open and has been open for a long time.</div>' +
+    '<div class="story">' + seen(
+      "There is nobody in it and nobody near it. The keys are in the ignition. A hat is on the passenger seat. In the bed, under a tarp gone brittle as a crisp: a spare, a shovel, a jack, and four sealed military jerry cans.",
+      "Nobody in it. Keys in it. A hat on the seat. Four jerry cans in the bed under a tarp, and you are looking at the cans before you are looking at anything else, which tells you where you are up to.",
+      "Nobody. Keys. A hat. Cans in the back. You go for the cans."
+    ) + '</div>' +
+    '<div class="thought">The dig site is thirteen kilometres east of here. He did not park anywhere near the thing he was going to look at \u2014 he left the truck under the range, out of sight of every rise that matters, and walked. ' +
+    'A man who has been watched by unmarked pickups for two years learns to park somewhere else.</div>' +
+    '<div class="thought">Which also explains the jugs under slabs all over this valley. He was not preparing for an emergency. He was running a supply line for a man who walked everywhere, on purpose, for years.</div>' +
+    '<div class="story">He parked here in September 2004, and he got out, and he did not come back to the vehicle.</div>' +
+    '<div class="choices">' +
+      (!took ? '<button class="choice" id="v1"><span class="tag">THE JERRY CANS</span>Four of them. Sealed. Twenty-three years old.' + odds(12,'FIELDCRAFT',7) + '</button>' : '') +
+      (!found('camera') ? '<button class="choice" id="v2"><span class="tag">THE GLOVEBOX \u00b7 30 min</span>His camera was in the log. It might still be here.</button>' : '') +
+      (!found('photo') ? '<button class="choice" id="v4"><span class="tag">THE CAB</span>Seat, visor, console. The ordinary places.</button>' : '') +
+      '<button class="choice" id="v3"><span class="tag">STEP BACK</span>It is a grave with the keys in it and you would rather not.</button>' +
+    '</div>'
+  );
+  const B = id => document.getElementById(id);
+  if(B('v1')) B('v1').onclick = ()=>{
+    player.threads.push('tookwater');
+    Engine.check({die:12, mod:mod('FIELDCRAFT'), dc:7, label:'Assess the cans (FIELDCRAFT)'}, (ok)=>{
+      const litres = ok ? 16 : 7;
+      player.water += litres;
+      if(!ok) player.sick += 1;
+      Engine.sfxSuccess();
+      Engine.log('Recovered ' + litres + ' L from the vehicle.', 'l-good');
+      Engine.refreshStatus();
+      Engine.render('<div class="story">' + (ok
+        ? "Three of the four are still sealed and still full. Plastic-tasting, warm as blood, and completely, absolutely drinkable. <b>Sixteen litres.</b><br><br>You sit in the shade of a dead man's truck and drink until your stomach hurts."
+        : "Two have gone. One is sound. The fourth you take anyway and you will regret some of it. <b>Seven litres</b>, and a taste you are going to remember.") + '</div>' +
+        '<div class="thought">He brought enough water. That is the part that stays with you. He brought plenty of water and it is still here.</div>' +
+        Engine.contBtn());
+      Engine.wire(truckScene);
+    });
+  };
+  if(B('v2')) B('v2').onclick = ()=>{
+    advance(0.5,'shade');
+    if(checkDead()) return;
+    pickUp('camera');
+    Engine.render(
+      '<div class="story">Glovebox: registration, a tyre gauge, half a roll of mints fused into one object, and a Pentax with the back sprung open and the film gone chalky.</div>' +
+      '<div class="hereNote">' + seen(
+        "Wedged in with it, a spiral notebook. The last page is dated 09/2004 and it is not an entry, it is a list. " +
+        "<i>Trench \u2014 runs N/S not E/W. Site is a decoy? Or site is real and trench is separate.</i> " +
+        "<i>1530 gap = 11s. Gap is when the array is talking. Talking to what.</i> " +
+        "<i>Walked the line 2km N of the box. There is a lid.</i><br><br>" +
+        "That is the last thing written in it. <i>There is a lid.</i>",
+        "A notebook. The last page is a list, 09/2004. Trench runs the wrong way. The gap is when the array is talking. " +
+        "<i>Walked the line 2km N of the box. There is a lid.</i> That is where it stops.",
+        "There is a notebook and the last line of it says there is a lid, and you read that four or five times sitting in the dirt."
+      ) + '</div>' +
+      '<div class="thought">You could go and look. It is two kilometres north of a hole you have already dug, and you know exactly where that is, and it is the middle of the afternoon.</div>' +
+      Engine.contBtn()
+    );
+    Engine.wire(truckScene);
+  };
+  if(B('v4')) B('v4').onclick = ()=>{
+    pickUp('photo');
+    Engine.render(
+      '<div class="story">The cab has been closed and opened by the weather for twenty-two years and smells of hot vinyl and nothing else. Registration in the door pocket. A tyre gauge. Half a roll of mints fused into one object.</div>' +
+      '<div class="story">The driver seat is pushed all the way back.</div>' +
+      '<div class="hereNote">' + seen(
+        "Tucked into the visor, a photograph gone almost white \u2014 a girl of about thirteen, squinting into the sun, holding up an ammo can with both hands like a fish she caught.",
+        "A photograph in the visor, nearly white. A girl of about thirteen holding up an ammo can with both hands.",
+        "There is a photograph of a girl holding a box. You put it back where it was."
+      ) + '</div>' +
+      Engine.contBtn()
+    );
+    Engine.wire(truckScene);
+  };
+  B('v3').onclick = ()=> Engine.go(arrive);
+}
+
+/* ---------------- THE ADIT ---------------- */
+function mineScene(){
+  Engine.badge('THE ADIT');
+  const lit = player.batteries;
+  Engine.render(
+    '<div class="hereNote">Cold air comes out of it steadily, which means it goes somewhere. That is the good news and it is also the bad news.</div>' +
+    '<div class="story">Shade, immediately and completely, ten metres in. Beyond that the light stops.</div>' +
+    '<div class="thought">Old workings kill people every year and almost never by collapse. It is the air. Oxygen goes low, carbon dioxide pools in the bottoms, and it is odourless and you feel fine right up until you do not.</div>' +
+    '<div class="choices">' +
+      '<button class="choice" id="m1"><span class="tag">SHELTER AT THE MOUTH \u00b7 4 h</span>Real shade without going in. The correct answer.</button>' +
+      (found('assembly')
+        ? '<button class="choice" id="m4"><span class="tag">GO BACK IN \u00b7 30 min</span>You know the air holds and you know the way.</button>' : '') +
+      (lit
+        ? '<button class="choice" id="m2"><span class="tag">GO IN \u00b7 1 h</span>You have light. Test the air as you go and turn around when it changes.' + odds(12,'FIELDCRAFT',9) + '</button>'
+        : '<button class="choice" id="m2b"><span class="tag">GO IN BLIND \u00b7 1 h</span>No light. Hands on the wall, counting steps.' + odds(12,'FIELDCRAFT',11) + '</button>') +
+      '<button class="choice" id="m3"><span class="tag">LEAVE IT</span></button>' +
+    '</div>'
+  );
+  document.getElementById('m1').onclick = ()=> restFor(4,'shade');
+  const go = (dc)=>{
+    advance(1,'shade');
+    if(checkDead()) return;
+    Engine.check({die:12, mod:mod('FIELDCRAFT'), dc:dc, label:'Read the air (FIELDCRAFT)'}, (ok)=>{
+      if(!ok){
+        player.core = Math.min(100, player.core + 22);
+        Engine.sfxHurt();
+        Engine.log('Bad air. Got out.', 'l-bad');
+        Engine.render('<div class="story">Forty metres in the flame of your lighter goes orange and lazy and then goes out, and you are already turning around when your head starts to go light.</div>' +
+          '<div class="thought">You come out on your hands. It takes a while to stop shaking and the shaking is not the problem \u2014 the problem is how good you felt thirty seconds before it happened.</div>' +
+          Engine.contBtn());
+        Engine.refreshStatus();
+        return Engine.wire(arrive);
+      }
+      pickUp('assembly');
+      Engine.go(()=>enterRoom('stope'));
+    });
+  };
+  if(document.getElementById('m2'))  document.getElementById('m2').onclick  = ()=> go(9);
+  if(document.getElementById('m2b')) document.getElementById('m2b').onclick = ()=> go(11);
+  if(document.getElementById('m4')) document.getElementById('m4').onclick = ()=>{
+    advance(0.5,'shade'); if(checkDead()) return; Engine.go(()=>enterRoom('stope'));
+  };
+  document.getElementById('m3').onclick = ()=> Engine.go(arrive);
+}
+
+/* ---------------- THE THING ON THE PLAYA ---------------- */
+function sensorScene(){
+  Engine.badge('THE PLAYA');
+  if(found('sensor')){
+    Engine.render('<div class="story">The hole you dug is still open. The conduit is still going both directions.</div>' + Engine.contBtn());
+    return Engine.wire(arrive);
+  }
+  const guided = found('coords');
+  Engine.render(
+    '<div class="hereNote">' + (guided
+      ? 'The coordinates from the logbook put you within thirty metres, and thirty metres on a playa is nothing \u2014 you can see the disturbance in the crust from here.'
+      : 'A line in the playa crust, straight, running about forty metres before the surface closes over it. Nothing else out here is straight.') + '</div>' +
+    '<div class="choices">' +
+      '<button class="choice" id="p1"><span class="tag">DIG IT UP \u00b7 2 h</span>Playa crust over silt. Hard work, no tools worth the name.' + odds(20,'ENDURANCE',10) + '</button>' +
+      '<button class="choice" id="p2"><span class="tag">LEAVE IT</span>You have a water problem, not a curiosity problem.</button>' +
+    '</div>'
+  );
+  document.getElementById('p1').onclick = ()=>{
+    advance(2, 'rest');
+    if(checkDead()) return;
+    Engine.check({die:20, mod:mod('ENDURANCE'), dc:10, label:'Dig (ENDURANCE)'}, (ok)=>{
+      if(!ok){
+        Engine.render('<div class="story">Two hours, forty centimetres, and a great deal of water you did not have. Whatever it is, it is deeper than that.</div>' + Engine.contBtn());
+        return Engine.wire(arrive);
+      }
+      pickUp('sensor'); pickUp('serial');
+      Engine.render(
+        '<div class="story">Sixty centimetres down: grey conduit, thumb-thick, running both directions further than you are going to dig. ' +
+        'Spliced into it at this point is a sealed grey box the size of a paperback, with a stub antenna and a stencilled serial.</div>' +
+        '<div class="hereNote">' + seen(
+          'The serial is a letter, a dash, seven digits, and a two-digit year. The year is not old. Nothing about the installation is old.',
+          'A letter, a dash, seven digits, a year. You read it three times to be sure of the digits and you are sure of them and you write them on your hand.',
+          'You write the number on your hand because you do not trust yourself to carry it any other way, and later you will look at your hand and the number will be there in your own writing.'
+        ) + '</div>' +
+        '<div class="thought">Seismic monitoring uses buried arrays. So does groundwater work. So do a number of things that are none of your business, and every one of them is a boring explanation that fits perfectly.</div>' +
+        Engine.contBtn()
+      );
+      Engine.wire(arrive);
+    });
+  };
+  document.getElementById('p2').onclick = ()=> Engine.go(arrive);
+}
+
+/* ---------------- THE CALIBRATION SITE ---------------- */
+function calibScene(){
+  Engine.badge('THE MASTS');
+  if(found('plaque')){
+    Engine.render('<div class="story">Same fence, same masts, same nobody.</div>' + Engine.contBtn());
+    return Engine.wire(arrive);
+  }
+  pickUp('plaque');
+  const match = found('serial');
+  Engine.render(
+    '<div class="hereNote">Chain-link, eight foot, in good repair. Inside: four instrument masts, a solar array, a small equipment hut, ' +
+    'and a patch of playa that has been groomed flat and left alone.</div>' +
+    '<div class="story">A weatherproof placard is wired to the gate. It explains, in plain language and small type, that this is a ' +
+    '<b>radiometric calibration site</b>, that satellites are pointed at this specific piece of ground to check whether their instruments still tell the truth, ' +
+    'and that the surface must not be disturbed. There is a phone number with an area code eight hundred miles from here.</div>' +
+    '<div class="thought">This is the most reassuring thing you have found all week. It is a government installation in the middle of nowhere doing exactly what it says it is doing, which is measuring dirt so that satellites can be honest.</div>' +
+    (match ? '<div class="hereNote">' + seen(
+        'The equipment hut has an inventory sticker by the door. Letter, dash, seven digits, two-digit year. The same format as the box on the playa. Which proves nothing whatsoever \u2014 half the federal government numbers its property this way.',
+        'The sticker on the hut is the same format as the box you dug up. That is either an entirely ordinary procurement standard or it is not, and you have gone back and forth on it twice already.',
+        'Same format. Same format as the box. You know that means nothing. You know it. You are standing in the sun holding a fence and you cannot make it mean nothing.'
+      ) + '</div>' : '') +
+    Engine.contBtn()
+  );
+  Engine.wire(arrive);
+}
+
+/* ---------------- THE HOMESTEAD ---------------- */
+function homesteadScene(){
+  Engine.badge('THE HOMESTEAD');
+  const first = !found('cottonwood');
+  if(first){ player.threads.push('cottonwood'); }
+  Engine.render(
+    '<div class="hereNote">Four walls of dry-laid rock, no roof, a stove flue lying in the corner where it fell. ' +
+    'And out front, forty feet of living cottonwood, which is the only tree for thirty kilometres in any direction.</div>' +
+    '<div class="story">' + (first
+      ? 'A cottonwood cannot get water from the sky here. There is not enough sky. It is drinking from something within about six metres of the surface, and it has been for a hundred years.'
+      : 'The cottonwood is still standing, which is still the most useful fact on this property.') + '</div>' +
+    (first ? '<div class="thought">Which is presumably why somebody built here, and why there is a well, and why the well is worth trying even though the handle is gone.</div>' : '') +
+    Engine.contBtn()
+  );
+  Engine.wire(arrive);
+}
+
+/* ---------------- THE FENCE ---------------- */
+function boundaryScene(){
+  Engine.badge('THE BOUNDARY');
+  const rep = found('boundary');
+  if(!rep) player.threads.push('boundary');
+  Engine.render(
+    '<div class="hereNote">Orange and white sign, bolted to a steel post, weathered but perfectly legible:<br>' +
+    '<b>WARNING \u2014 RESTRICTED AREA. PHOTOGRAPHY PROHIBITED. USE OF DEADLY FORCE AUTHORIZED.</b></div>' +
+    '<div class="story">Behind it, three strands of barbed wire on cedar posts, forty years old, sagging. ' +
+    'You could step over it in a second and a half without touching it.</div>' +
+    '<div class="thought">The fence is not the security. The fence is a courtesy so that nobody can say they did not know. The security is something else and it is not visible from here.</div>' +
+    (found('sensor') ? '<div class="hereNote">' + seen(
+        'The conduit you dug up runs this direction. Not toward the fence exactly. Parallel to it, a few hundred metres out, on your side.',
+        'The buried line runs parallel to this fence. On your side of it. You have thought about that for longer than is useful.',
+        'It runs along the fence. On this side. On your side. You keep saying that phrase to yourself and it keeps sounding like it means something.'
+      ) + '</div>' : '') +
+    Engine.contBtn()
+  );
+  Engine.wire(arrive);
+}
+
+/* ---------------- THE RADIO ----------------
+   After dark the ionosphere lifts and the AM band fills up with
+   places you are not. It costs battery. So does the starter.    */
+const BANDS = [
+  { khz:640, call:"KFI", city:"Los Angeles",
+    night:["A traffic report. Southbound 405 is stacked to the airport and a caller is furious about it. It is 2 a.m. and somebody in Los Angeles is furious about the 405.",
+           "Ads for a mattress warehouse in Torrance, delivered with tremendous urgency, to you, here."],
+    day:null },
+  { khz:1160, call:"KSL", city:"Salt Lake City",
+    night:["Regional forecast. Moisture pushing up out of Arizona, thunderstorms possible over the eastern Nevada ranges tomorrow afternoon.",
+           "Forecast: high pressure, clear, no precipitation anywhere in the Great Basin for five days."],
+    day:null },
+  { khz:720, call:"KDWN", city:"Las Vegas",
+    night:["Cattle prices, then a county road advisory for Nye and Lincoln. Nothing about a Jeep. Nobody has reported you yet, or nobody has told the radio.",
+           "A swap-meet show. A man is trying to sell a horse trailer to nobody at all."],
+    day:null },
+  { khz:1070, call:"KNX", city:"Los Angeles",
+    night:["News on the hour, fading up and down like someone is turning a dial that is not your dial.",
+           "It comes in for eleven seconds at a time and goes out for thirty. You listen to eleven-second pieces of the world."],
+    day:null },
+  { khz:1200, call:"\u2014", city:"nowhere in particular",
+    night:["A man is taking calls about lights over Nye County. The caller describes a ridge. You are looking at that ridge.",
+           "Somebody is explaining, patiently and at length, what the government has out here. He is wrong about most of it and right about the fence."],
+    day:null },
+  { khz:1530, call:"", city:"", odd:true,
+    night:["A carrier. No modulation, no station identification, no programme. Just something transmitting on 1530 and saying nothing at all.",
+           "Still there. Same frequency, same nothing. It was there last night too, if you were listening last night."],
+    day:null }
+];
+
+
+/* 1530 is a carrier and nothing else, until you have found enough
+   for your own head to start doing the work. */
+function carrierLine(){
+  const n = player.anomaly;
+  if(!found('freq')){
+    // You can get there without the logbook. It just takes sitting
+    // with it, which is the one thing staying at the Jeep gives you.
+    player.carrierHits = (player.carrierHits || 0) + 1;
+    if(player.carrierHits === 1)
+      return "1530 is not silent and it is not a station either. There is a steady tone sitting on the frequency \u2014 the sound a transmitter makes when it is switched on and nobody is talking into it. " +
+             "No music, no voice, no station name, ever. Just a transmitter, on, saying nothing.";
+    if(player.carrierHits === 2)
+      return "Still there. Same frequency, same nothing. You leave it running while you do other things and it does not go away.";
+    if(player.carrierHits === 3)
+      return seen(
+        "Third night. You start timing it, because there is nothing else to do with a battery and a dial. It runs about four minutes, drops out for a few seconds, and comes back.",
+        "You have started timing it. Four minutes, a gap, four minutes. You are aware that timing a carrier is not a normal way to spend a night.",
+        "You time it. You have been timing it. You could not say for how long."
+      );
+    pickUp('freq');
+    return seen(
+      "Eleven seconds. The gap is eleven seconds, every four minutes, and you have it twice running now. Nothing that is not a machine keeps time like that.",
+      "Eleven seconds, four minutes, eleven seconds. You have it twice and you wanted it both times, and you know what that is worth.",
+      "Eleven. Four. Eleven. You have written it on the inside of the door with a pen that is running out."
+    );
+  }
+  if(n <= 2) return seen(
+    "This is the frequency out of R.H.'s logbook, and it is doing exactly what he wrote down in 2002: on all night, not a station, a transmitter with nothing on it. " +
+    "He noted it twenty-four years ago. It is still here, still on, still saying nothing.",
+    "1530. On all night, not a station, exactly as written. Twenty-three years later. You sit with the key on longer than you meant to.",
+    "1530 all night now. Not a station. You are reading a dead man's handwriting off the inside of your own eyelids and the carrier is still there."
+  );
+  if(n <= 4) return seen(
+    "The carrier holds steady for four minutes, then drops out for eleven seconds, then comes back. You wait. Four minutes. Eleven seconds. Four minutes.",
+    "It goes away for eleven seconds every four minutes. You have timed it twice and got eleven both times, and you are aware that you wanted it to be eleven both times.",
+    "Four minutes and then a gap. You have been counting the gaps instead of sleeping and you could not say for how long."
+  );
+  if(n <= 6) return seen(
+    "Under the carrier, very low, there is structure \u2014 a fast repeating tone pattern, the sound a modem makes. It is not talking to you. It is not talking to anybody who listens on this band.",
+    "There is something under the carrier. Fast, regular, machine. You know what data sounds like and this sounds like data, and you also know what your own head sounds like at this point.",
+    "There is something under it and you cannot tell any more whether the something is in the radio."
+  );
+  if(!found('digits')){
+    pickUp('digits');
+    unlockTruck();
+    return seen(
+      "Four minutes, eleven seconds of nothing, and in the gap tonight \u2014 once, clearly, in the clear \u2014 a woman's voice reading a string of digits. " +
+      "Six of them, then six more, then the carrier again.<br><br>You write them down before you have finished deciding whether you heard them. " +
+      "Then you sit looking at what you have written, because a number in that format is not a number. It is a place. " +
+      "It is about thirteen kilometres west of here, out on the bajada under the Pancakes, and there is nothing there.",
+      "Digits in the gap. Six and six. You write them down and then you look at what you have written and understand the format, and it is a position, " +
+      "and it is west, under the Pancakes, where there is nothing.",
+      "There were numbers and you wrote them on your hand and the hand says a place. West. You do not remember deciding to write it."
+    );
+  }
+  return seen(
+    "The carrier, the gap, the carrier. No voice tonight. You wait through six cycles to be sure.",
+    "No voice tonight. You wait anyway, longer than you should, with a battery you cannot spare.",
+    "Nothing tonight. You keep the key on regardless."
+  );
+}
+
+/* The one thing the strange track gives you that you can walk to. */
+function unlockTruck(){
+  if(player.spotted['truck']) return;
+  player.spotted['truck'] = true;
+  Engine.log('Position plotted \u2014 a vehicle, west under the Pancakes. It is on your map.', 'l-good');
+  Engine.sfxSuccess();
+}
+
+function radioScene(){
+  Engine.badge('THE RADIO');
+  const night = isNight(player.clock);
+  const skip = night ? 'The band is wide open.' : 'Daylight. The band is dead \u2014 nothing but local static until the sun goes down.';
+  Engine.render(
+    '<div class="hereNote">Key on, engine off. Battery at <b>' + Math.round(player.battery) + '%</b>. ' +
+    'Every minute of this is a minute of starter motor you do not get back.</div>' +
+    '<div class="story">' + skip + '</div>' +
+    (night ? '<div class="thought">At night the AM band carries much further than it does in daylight \u2014 signals bounce off the upper atmosphere instead of dying at the horizon. ' +
+             'Six hundred miles is nothing at 2 a.m., which is why you are about to hear Los Angeles.</div>' : '') +
+    '<div class="choices">' +
+      (night ? BANDS.map((b,i)=>
+        '<button class="choice" data-b="' + i + '"><span class="tag">' + b.khz + ' kHz' +
+        (b.call ? ' \u00b7 ' + b.call + ', ' + b.city : ' \u00b7 no station listed') + '</span>' +
+        (b.odd && player.carrierHits > 0 ? 'The one that is not a station.' : 'Tune it.') +
+        ' \u22124% battery, 30 minutes.</button>').join('')
+        : '<button class="choice" id="rx"><span class="tag">SCAN ANYWAY \u00b7 \u22124%</span>Hiss, and the sound of your own alternator not charging.</button>') +
+      '<button class="choice" id="rq"><span class="tag">KEY OFF</span>Save what is left.</button>' +
+    '</div>'
+  );
+  document.querySelectorAll('#main .choice[data-b]').forEach(btn=>{
+    btn.onclick = ()=>{
+      const b = BANDS[+btn.dataset.b];
+      player.battery = Math.max(0, player.battery - 4);
+      advance(0.5, 'shade');
+      Engine.sfxTick();
+      let line = Engine.pick(b.night);
+      if(b.odd) line = carrierLine();
+      Engine.log('Tuned ' + b.khz + ' kHz.', 'l-info');
+      if(b.odd && found('freq') && player.anomaly >= 3) pickUp('carrier');
+      Engine.refreshStatus();
+      if(checkDead()) return;
+      Engine.render(
+        '<div class="story"><b>' + b.khz + ' kHz</b>' + (b.call ? ' \u2014 ' + b.call + ', ' + b.city : '') + '</div>' +
+        '<div class="hereNote">' + line + '</div>' +
+        '<div class="thought">Half an hour gone. Four percent gone. It was worth it, and you will have to decide later whether that is true.</div>' +
+        Engine.contBtn()
+      );
+      Engine.wire(radioScene);
+    };
+  });
+  if(document.getElementById('rx')) document.getElementById('rx').onclick = ()=>{
+    player.battery = Math.max(0, player.battery - 4);
+    advance(0.5,'shade');
+    Engine.refreshStatus();
+    if(checkDead()) return;
+    Engine.render('<div class="story">Static, and one station in Ely so faint it is more an idea than a signal.</div>' + Engine.contBtn());
+    Engine.wire(radioScene);
+  };
+  document.getElementById('rq').onclick = ()=> Engine.go(jeepScene);
+}
+
+/* ---------------- THE JEEP ---------------- */
+
+/* Tell the player what the arithmetic actually is, because a
+   10% chance costing two hours and a litre is a bad bet and the
+   game should not hide that behind an inviting button. */
+function repairMood(){
+  const F = FAULTS[RUN.fault];
+  const p = Math.max(0, Math.min(1, (10 - (F.dc - mod('MECHANICAL')) + 1) / 10));
+  const tries = player.repairTries;
+  if(tries === 0){
+    if(p >= 0.6) return 'You have the parts and you know the job. ';
+    if(p >= 0.3) return 'You could do this. It would help to have better tools. ';
+    return 'You are not really equipped for this, and you know it. ';
+  }
+  if(p < 0.3 && tries >= 2)
+    return 'Attempt ' + (tries+1) + '. At roughly ' + Math.round(p*100) + '% a go, this has already cost you ' +
+           (tries*2) + ' hours and about ' + (tries*1.2).toFixed(1) + ' litres. ';
+  if(tries >= 3)
+    return 'Attempt ' + (tries+1) + '. Nothing is different this time except how much less you have. ';
+  return 'Again. ';
+}
+
+function jeepScene(){
+  Engine.badge('THE JEEP');
+  const F = FAULTS[RUN.fault];
+  const diag = player.diagnosed;
+  const dryWarn = player.water <= 0
+    ? '<div class="story"><span class="danger">You have no water and roughly ' +
+      (dryHoursLeft() < 1 ? 'under an hour' : dryHoursLeft().toFixed(0) + ' hours') +
+      ' of useful life. Two of those hours on this engine is a real fraction of what is left.</span></div>'
+    : (player.water < 2
+      ? '<div class="story"><span class="danger">Under two litres. Bench work in this heat costs about a litre an hour whether it succeeds or not.</span></div>'
+      : '');
+  Engine.render(
+    '<div class="hereNote">Hood up. Everything you own is in the back and none of it starts an engine.</div>' +
+    dryWarn +
+    (diag ? '<div class="story">It is the <b>' + F.name + '</b>. ' + F.clue + '</div>' : '') +
+    '<div class="choices">' +
+      (!diag ? '<button class="choice" id="j1"><span class="tag">WORK OUT WHAT IS WRONG \u00b7 1 h</span>Systematically, in the heat, with the tools you have.' + odds(10,'MECHANICAL',8) + '</button>' : '') +
+      (diag && F.fixable && !player.fixed ? '<button class="choice" id="j2"><span class="tag">FIX IT \u00b7 2 h \u00b7 attempt ' + (player.repairTries+1) + '</span>' +
+        F.name + '. ' + repairMood() + odds(10,'MECHANICAL',F.dc) + '</button>' : '') +
+      (diag && !F.fixable ? '<button class="choice" id="j3"><span class="tag">TRY ANYWAY \u00b7 2 h</span>You already know how this ends. Two hours and some water to prove it.</button>' : '') +
+      (player.fixed ? '<button class="choice" id="j4"><span class="tag">DRIVE OUT</span>Turn the key and go.</button>' : '') +
+      '<button class="choice" id="j5"><span class="tag">THE RADIO \u00b7 1 h</span>Battery at ' + Math.round(player.battery) + '%. It is also what turns the starter.</button>' +
+      '<button class="choice" id="j6"><span class="tag">BACK</span>Leave it for now.</button>' +
+    '</div>'
+  );
+  const B = id => document.getElementById(id);
+  if(B('j1')) B('j1').onclick = ()=>{
+    advance(1,'rest');
+    if(checkDead()) return;
+    Engine.check({die:10, mod:mod('MECHANICAL'), dc:8, label:'Diagnose (MECHANICAL)'}, (ok)=>{
+      if(ok){
+        player.diagnosed = true;
+        Engine.log('Diagnosed: ' + F.name, 'l-good');
+        Engine.render('<div class="story">' + F.clue + ' It is the <b>' + F.name + '</b>.</div>' +
+          (F.fixable ? '<div class="thought">Which you might be able to do something about.</div>'
+                     : '<div class="thought">Which you cannot do anything about out here, with these tools, at all. Knowing that is worth something. It is worth not spending tomorrow finding out.</div>') +
+          Engine.contBtn());
+      } else {
+        Engine.render('<div class="story">An hour bent over a hot engine and you are no wiser. Something electrical, or something fuel, or something you cannot see.</div>' + Engine.contBtn());
+      }
+      Engine.wire(jeepScene);
+    });
+  };
+  if(B('j2')) B('j2').onclick = ()=>{
+    advance(2,'rest');
+    player.repairTries += 1;
+    if(checkDead()) return;
+    Engine.check({die:10, mod:mod('MECHANICAL'), dc:F.dc, label:'Repair (MECHANICAL)'}, (ok)=>{
+      if(ok){
+        player.fixed = true;
+        Engine.sfxSuccess();
+        Engine.log('Repair successful: ' + F.name, 'l-good');
+        Engine.render('<div class="story">' + F.fix + '</div>' + Engine.contBtn());
+      } else {
+        const p = Math.max(0, Math.min(1, (10 - (F.dc - mod('MECHANICAL')) + 1) / 10));
+        Engine.render('<div class="story">Two hours, a lot of sweat, and it still will not catch.</div>' +
+          (player.repairTries >= 3 && p < 0.35
+            ? '<div class="thought">You have now spent ' + (player.repairTries*2) + ' hours on this. At the rate you are managing it, ' +
+              'the expected cost of getting it running is more time and more water than you have. ' +
+              'Knowing when a job is beyond your tools is a skill and you are running out of room to practise it.</div>'
+            : '<div class="thought">You can try again. The water you spent is not coming back.</div>') +
+          Engine.contBtn());
+      }
+      Engine.wire(jeepScene);
+    });
+  };
+  if(B('j3')) B('j3').onclick = ()=>{
+    advance(2,'rest');
+    if(checkDead()) return;
+    player.battery -= 12;
+    Engine.render('<div class="story">Two hours confirming what you already knew, and twelve percent of a battery you are going to want later.</div>' + Engine.contBtn());
+    Engine.wire(jeepScene);
+  };
+  if(B('j4')) B('j4').onclick = ()=>{
+    if(player.battery < 20){
+      Engine.render('<div class="story">It is fixed and the battery is flat. You spent it on the radio. That is a specific kind of joke to be the punchline of.</div>' + Engine.contBtn());
+      return Engine.wire(jeepScene);
+    }
+    Engine.go(()=>rescued('drove'));
+  };
+  B('j5').onclick = ()=> Engine.go(radioScene);
+  B('j6').onclick = ()=> Engine.go(arrive);
+}
+
+
+function arrive(){
+  Engine.badge(player.at==='jeep' ? 'THE JEEP' : 'DAY ' + player.day);
+  const n = N[player.at];
+  const t = TERRAIN[n.t];
+  const near = (ADJ[player.at] || []).filter(id => !N[id].hidden || player.spotted[id] || player.visited[id]);
+  const spottedNow = spotFrom();
+  const T = temp();
+  const night = isNight(player.clock);
+  const shade = shadeHere();
+
+  // The country reads differently depending on how bad things are.
+  const cond = condition();
+  const bodyLine =
+    cond === 'critical' ? '<div class="story"><span class="danger">The water is gone.' +
+      (player.dry > 5 ? ' You have stopped sweating, which is the sign everyone misreads as improvement.' : '') +
+      ' At this temperature you have <b>' +
+      (dryHoursLeft() < 1 ? 'under an hour' : 'roughly ' + dryHoursLeft().toFixed(0) + ' hours') +
+      '</b> of useful life left, and every one of them spent working is worth less than one spent lying still in shade.</span></div>' :
+    cond === 'bad'      ? '<div class="story"><span class="danger">Head pounding, mouth thick, and the light has gone hard at the edges.</span></div>' :
+    cond === 'poor'     ? '<div class="story">Thirsty in the way that stops being a sensation and becomes a fact about you.</div>' :
+    cond === 'worn'     ? '<div class="story">Feet complaining. Otherwise holding.</div>' : '';
+
+  const heatWarn = (!night && T >= 34 && shade === 'none')
+    ? '<div class="story"><span class="danger">No shade here and it is ' + T + '\u00b0C. Standing still in this costs almost as much as walking.</span></div>' : '';
+
+  const opts = near.map(id=>{
+    const known = knows(id);
+    const h = hours(player.at,id)/paceFactor();
+    const cost = drinkRate('walk') * h;
+    const dir = compass(bearing(player.at,id));
+    const risk = (night && !known && N[id].t!=='road' && N[player.at].t!=='ridge')
+      ? ' \u00b7 easy to miss in the dark' : '';
+
+    if(known){
+      return '<button class="choice" data-go="' + id + '">' +
+        '<span class="tag">' + dir + ' \u00b7 ' + km(player.at,id).toFixed(1) + ' km \u00b7 ~' +
+          h.toFixed(1) + ' h \u00b7 ~' + cost.toFixed(1) + ' L' + risk + '</span>' +
+        N[id].name + (player.visited[id] ? '' : ' \u2014 spotted from a distance') +
+        '</button>';
+    }
+    // Unknown ground: a heading, a surface, and a guess.
+    const surface = N[id].t === 'road'
+      ? (N[player.at].t === 'road' ? 'The track runs on this way' : 'A vehicle track')
+      : 'Open ' + TERRAIN[N[id].t].label;
+    return '<button class="choice" data-go="' + id + '">' +
+      '<span class="tag">' + dir + ' \u00b7 ' + vagueDistance(km(player.at,id)) + risk + '</span>' +
+      surface + ' \u2014 you have not been that way' +
+      '</button>';
+  }).join('');
+
+  const ctx = [
+    (player.at === 'jeep'
+      ? '<button class="choice" data-act="jeep"><span class="tag">THE JEEP</span>Hood, tools, radio. ' +
+        (player.fixed ? 'It runs.' : player.diagnosed ? FAULTS[RUN.fault].name + ', diagnosed.'
+                                                      : 'You have not worked out what is wrong yet.') + '</button>'
+      : ''),
+    (player.at === 'jeep' && !player.note
+      ? '<button class="choice" data-act="note"><span class="tag">LEAVE A NOTE</span>Date, time, water carried, direction of travel. Under the wiper.</button>'
+      : ''),
+    (player.at==='truck'     ? '<button class="choice" data-act="truck"><span class="tag">THE VEHICLE</span>Both front tyres flat. Driver door open.</button>' : ''),
+    (player.at==='cache'     ? '<button class="choice" data-act="cache"><span class="tag">THE AMMO CAN</span>Under the rocks. Somebody put it here on purpose.</button>' : ''),
+    (player.at==='mine'      ? '<button class="choice" data-act="mine"><span class="tag">THE ADIT</span>Shade, and cold air coming out of it.</button>' : ''),
+    (player.at==='sensor'    ? '<button class="choice" data-act="sensor"><span class="tag">THE STRAIGHT LINE</span>Nothing else out here is straight.</button>' : ''),
+    (player.at==='sensor' && found('camera')
+      ? '<button class="choice" data-act="lid"><span class="tag">TWO KILOMETRES NORTH \u00b7 1 h</span>His last note said there is a lid. You know where the line runs.</button>' : ''),
+    (player.at==='calib'     ? '<button class="choice" data-act="calib"><span class="tag">THE FENCE AND THE PLACARD</span>Read what it actually says.</button>' : ''),
+    (player.at==='homestead' ? '<button class="choice" data-act="home"><span class="tag">LOOK AROUND</span>The walls, the stove flue, the tree.</button>' : ''),
+    (player.at==='boundary'  ? '<button class="choice" data-act="bound"><span class="tag">READ THE SIGN</span>All of it, including the small print.</button>' : ''),
+    stashOption(),
+    readOption(),
+    (sourceHere() && !player.drank[player.at]
+      ? '<button class="choice" data-act="water"><span class="tag">CHECK FOR WATER</span>' +
+        (player.read[player.at]
+          ? (RUN.water[player.at] ? 'You read it as wet from up there. Confirm it.' : 'You read it as dry. Look anyway.')
+          : 'See whether there is anything in it.') + '</button>'
+      : ''),
+    (player.at === 'balloon' && !player.mylar
+      ? '<button class="choice" data-act="mylar"><span class="tag">TAKE THE MYLAR</span>A square metre of it. Signal mirrors are just bright flat things.</button>'
+      : ''),
+    ((player.mirror || player.mylar) && N[player.at].t === 'ridge'
+      ? '<button class="choice" data-act="flash"><span class="tag">WORK THE MIRROR \u00b7 2 h</span>High ground, clear sky, and something reflective. This is how people actually get found.' + odds(8,'IMPROVISE',7) + '</button>'
+      : '')
+  ].join('');
+
+  const restOpts =
+    (shade !== 'none'
+      ? '<button class="choice" data-rest="shade4"><span class="tag">SHADE UP \u00b7 4 h \u00b7 ~' +
+          (drinkRate('shade')*4).toFixed(1) + ' L</span>Get out of the sun and do nothing. It is not doing nothing.</button>'
+      : '<button class="choice" data-rest="rest2"><span class="tag">SIT \u00b7 2 h \u00b7 ~' +
+          (drinkRate('rest')*2).toFixed(1) + ' L</span>No shade here worth the name. Rest anyway.</button>') +
+    '<button class="choice" data-rest="night"><span class="tag">WAIT FOR DARK / FOR LIGHT \u00b7 ~' +
+      (night ? 'until 05:30' : 'until 20:00') + '</span>Sit out the part of the day that kills people.</button>';
+
+  Engine.render(
+    leadBanner() +
+    (n.note ? '<div class="hereNote">' + n.note + '</div>' : '') +
+    spotLine(spottedNow) +
+    '<div class="story"><b>' + n.name + '</b> \u2014 ' + t.label + ', ' + n.el + ' m. ' +
+      lightWord() + ', ' + T + '\u00b0C.</div>' +
+    bodyLine + heatWarn +
+    '<div class="thought">' + t.blurb + '</div>' +
+    (player.at==='jeep' && player.day===1 ? whoKnowsBlock() : '') +
+    (player.at==='jeep' && player.day>=2
+      ? '<div class="legline">Day ' + player.day + '. ' +
+        (RUN.expected.key === 'nobody'
+          ? 'Nobody has noticed, because there is nobody to notice. No aircraft, no dust on the horizon, and no reason for either.'
+          : RUN.expected.key === 'eventually'
+            ? 'Somebody may have started wondering. Nothing has come up the valley yet.'
+            : 'Somebody has noticed by now that you did not come back.') +
+        ' Chance of being spotted here: <b>' + rescueLabel() + '</b>.</div>' : '') +
+    '<div class="story" style="font-size:0.82rem; color:var(--stone);">Move, or wait.</div>' +
+    '<div class="choices">' + ctx + restOpts + opts + '</div>'
+  );
+  document.querySelectorAll('#main .choice').forEach(b=>{
+    if(b.dataset.go)   b.onclick = ()=> travelTo(b.dataset.go);
+    if(b.dataset.rest) b.onclick = ()=> doRest(b.dataset.rest);
+    if(b.dataset.act)  b.onclick = ()=> doAct(b.dataset.act);
+  });
+  refreshMap();
+}
+
+
+
+/* Glassing the valley from high ground for green and stock trails.
+   Only worth doing where you can actually see down into it. */
+function readOption(){
+  if(N[player.at].t !== 'ridge') return '';
+  const cands = (ADJ[player.at]||[]).filter(id =>
+    RUN.water[id] !== undefined && !player.drank[id] && !player.read[id]);
+  if(!cands.length) return '';
+  return '<button class="choice" data-act="read"><span class="tag">READ THE COUNTRY \u00b7 1 h</span>' +
+    'Glass the ground below for green, for stock trails, for anything turning.' +
+    odds(12,'FIELDCRAFT',8) + '</button>';
+}
+
+function doAct(kind){
+  if(kind === 'jeep')   return Engine.go(jeepScene);
+  if(kind === 'cache')  return Engine.go(cacheScene);
+  if(kind === 'truck')  return Engine.go(truckScene);
+  if(kind === 'lid'){
+    advance(1,'rest');
+    if(checkDead()) return;
+    return Engine.go(lidScene);
+  }
+  if(kind === 'mine')   return Engine.go(mineScene);
+  if(kind === 'sensor') return Engine.go(sensorScene);
+  if(kind === 'calib')  return Engine.go(calibScene);
+  if(kind === 'home')   return Engine.go(homesteadScene);
+  if(kind === 'bound')  return Engine.go(boundaryScene);
+  if(kind === 'water') return Engine.go(drinkScene);
+  if(kind === 'stash'){
+    const t = N[player.at].t;
+    const likely = ['ruin','mine','ridge'].indexOf(t) !== -1;
+    const dc = knowsHisHabits() ? (likely ? 6 : 8) : (likely ? 9 : 11);
+    advance(1, shadeHere()!=='none' ? 'shade' : 'rest');
+    if(checkDead()) return;
+    Engine.check({die:12, mod:mod('FIELDCRAFT'), dc:dc, label:'Search for a stash (FIELDCRAFT)'}, (ok)=>{
+      if(ok) return Engine.go(stashScene);
+      Engine.render('<div class="story">An hour turning over rock in the heat. If there is anything here you have not found the shape of it.</div>' +
+        (knowsHisHabits() ? '<div class="thought">He would have put it somewhere he could find it again in the dark. Which is not the same as somewhere you can find it at all.</div>' : '') +
+        Engine.contBtn());
+      Engine.wire(arrive);
+    });
+    return;
+  }
+  if(kind === 'note'){
+    player.note = true;
+    Engine.log('Left a note on the windscreen.', 'l-good');
+    Engine.render('<div class="story">You write it on the back of the registration, in block capitals, and wedge it under the wiper: ' +
+      'the date, the time, how much water you took, and the direction you are walking.</div>' +
+      '<div class="thought">If anyone ever reaches the Jeep, this is the difference between a search and a recovery. It costs nothing but the two minutes and the admission that you might not come back to it.</div>' +
+      Engine.contBtn());
+    return Engine.wire(arrive);
+  }
+  if(kind === 'read'){
+    advance(1, shadeHere()!=='none' ? 'shade' : 'rest');
+    if(checkDead()) return;
+    const cands = (ADJ[player.at]||[]).filter(id=> RUN.water[id] !== undefined && !player.drank[id] && !player.read[id]);
+    Engine.check({die:12, mod:mod('FIELDCRAFT'), dc:8, label:'Read the country (FIELDCRAFT)'}, (ok)=>{
+      let out;
+      if(ok){
+        cands.forEach(id=> player.read[id] = true);
+        out = cands.map(id=>{
+          const has = !!RUN.water[id];
+          return '<b>' + N[id].name + '</b> \u2014 ' + (has
+            ? 'green showing at the base, and stock trails converging on it. <span style="color:var(--sage);">There is water there.</span>'
+            : 'no green, no trails, and the ground around it is as pale as everything else. <span style="color:var(--rust);">Dry.</span>');
+        }).join('<br><br>');
+        Engine.sfxSuccess();
+      } else {
+        out = 'An hour of glassing the valley and you cannot tell one patch of grey-green brush from another. Everything down there looks the same, which is the problem with this country.';
+      }
+      Engine.log('Read the country: ' + (ok?'informative':'inconclusive'), ok?'l-good':'l-bad');
+      Engine.render('<div class="hereNote">' + out + '</div>' +
+        '<div class="thought">Cattle wear paths to water and nothing else out here is worth walking to. If the trails converge, so should you.</div>' +
+        Engine.contBtn());
+      Engine.refreshStatus();
+      Engine.wire(arrive);
+    });
+    return;
+  }
+  if(kind === 'mylar'){
+    player.mylar = true;
+    Engine.sfxSuccess();
+    Engine.log('Recovered mylar from the radiosonde.', 'l-good');
+    Engine.render('<div class="story">The balloon envelope tears easily and folds smaller than you expect. ' +
+      'The radiosonde itself is a cheap plastic box with a dead battery and a serial number, and it has been out here a while.</div>' +
+      '<div class="thought">Every few years somebody finds one of these and it makes the local paper. Roswell was one of these.</div>' +
+      Engine.contBtn());
+    return Engine.wire(arrive);
+  }
+  if(kind === 'flash'){
+    advance(2, shadeHere()!=='none' ? 'shade' : 'rest');
+    if(checkDead()) return;
+    Engine.check({die:8, mod:mod('IMPROVISE'), dc:7, label:'Work the mirror (IMPROVISE)'}, (ok)=>{
+      if(ok){
+        player.searchHeat += 26;
+        Engine.sfxSuccess();
+        Engine.log('Sustained mirror flashes from high ground.', 'l-good');
+        Engine.render('<div class="story">Two hours of aiming at every aircraft contrail and every dust plume on every horizon. ' +
+          'Twice you are certain something changed course. Once you are almost certain.</div>' +
+          '<div class="thought">A mirror flash carries further than a fire, further than a shout, further than anything else you have. On a clear day it is visible for tens of miles.</div>' +
+          Engine.contBtn());
+      } else {
+        Engine.render('<div class="story">Two hours of throwing light at empty sky. Nothing came, or nothing saw.</div>' + Engine.contBtn());
+      }
+      Engine.refreshStatus();
+      Engine.wire(arrive);
+    });
+    return;
+  }
+}
+
+
+
+/* ============================================================
+   ENCOUNTERS
+   The valley is mostly nothing happening, which is accurate and
+   also boring if nothing happens at all. These fire on arrival,
+   weighted by ground, hour, heat and how deep you are into the
+   other situation. Some cost you. Some are the best news you
+   will get all week. Most are just the desert being the desert.
+   ============================================================ */
+function encounterPool(){
+  const t = N[player.at].t;
+  const hour = (player.clock % 24 + 24) % 24;
+  const T = temp();
+  const night = isNight(player.clock);
+  const dusk = (hour >= 18.5 && hour <= 23) || (hour >= 4.5 && hour <= 7.5);
+  const west = ['boundary','baj_w','wash_w','playa_s','twotrack_s','mudflat','truck','pancake'].indexOf(player.at) !== -1;
+  const open = t === 'playa' || t === 'bajada';
+  const A = player.anomaly;
+  const pool = [];
+  const add = (id, w)=>{ if(w > 0) pool.push({id:id, w:w}); };
+
+  add('snake',  (['wash','ruin','mine','bajada'].indexOf(t)!==-1 && T>=20 && T<=36) ? (dusk?16:7) : 0);
+  add('truck',  (west || A>=3) ? ((west?13:4) + A*2) * (night?0.4:1) : 0);
+  add('horses', (open || t==='water') ? 8 : 3);
+  add('raven',  6 + (player.water < 3 ? 6 : 0));
+  add('devil',  (open && !night && T>=30) ? 10 : 0);
+  add('boom',   (!night && (west || A>=2)) ? 7 : 2);
+  add('aircraft', night ? 4 : 9);
+  add('bees',   (t==='water' || player.at==='spring_w') ? 14 : 0);
+  add('storm',  (!night && T>=32) ? 6 : 0);
+  add('lights', (night && A>=2) ? 9 + A : 0);
+  add('bones',  (t==='bajada' || t==='wash') ? 5 : 0);
+  return pool;
+}
+
+function rollEncounter(){
+  const pool = encounterPool();
+  const total = pool.reduce((s,p)=>s+p.w, 0);
+  // Roughly a one-in-three chance that anything at all happens.
+  if(Math.random() > Math.min(0.42, total/100)) return null;
+  let r = Math.random() * total;
+  for(const p of pool){ r -= p.w; if(r <= 0) return p.id; }
+  return null;
+}
+
+function maybeEncounter(next){
+  const e = rollEncounter();
+  if(!e) return next();
+  if(e === 'snake') return maybeSnake(next, true);
+  if(e === 'truck') return maybeTruck(next, true);
+  return ENCOUNTERS[e](next);
+}
+
+/* Small events. Most cost a little time and give you something to
+   look at. A few genuinely matter. */
+const ENCOUNTERS = {
+
+  horses: function(next){
+    Engine.badge('HORSES');
+    const near = (ADJ[player.at]||[]).filter(id => RUN.water[id] && !player.drank[id]);
+    if(near.length) player.spotted[near[0]] = true;
+    Engine.render(
+      '<div class="hereNote">' + seen(
+        "Eleven mustangs on the flat, maybe four hundred metres off, heads up and watching you with the total attention of animals who have never been hunted and have also never been fed. A bay stallion walks four steps toward you and stops.",
+        "Horses. Eleven of them, watching. One walks toward you and stops, and you have no idea what that means and neither does he.",
+        "There are horses. They are looking at you. You sit down for a minute."
+      ) + '</div>' +
+      '<div class="thought">Wild horses in the Great Basin water every day or two in summer, and they do not wander far from it. ' +
+      (near.length ? 'They came from somewhere and they are going back. <span class="flavor">That direction is worth your attention.</span>' : 'Which tells you there is water within a few miles, if you could work out which few.') +
+      '</div>' + Engine.contBtn());
+    Engine.wire(next);
+  },
+
+  raven: function(next){
+    Engine.badge('A RAVEN');
+    player.ravens = (player.ravens||0) + 1;
+    const n = player.ravens;
+    Engine.render('<div class="hereNote">' + (
+      n === 1 ? seen("A raven on a yucca stalk, side-on, working one eye and then the other. It makes the noise they make when they are not calling to anything \u2014 a low wooden knock, three times.",
+                     "A raven watching you with one eye and then the other. Three low knocks.",
+                     "There is a raven. It is looking at you sideways.")
+      : n === 2 ? seen("The raven again, or its colleague. Two hundred metres ahead, on the ground this time, walking. Ravens walk when they are in no hurry.",
+                       "The raven again. On the ground, walking, in no hurry at all.",
+                       "It is here again. It walks. You do not like that it walks.")
+      : seen("It has been with you for a while now. This is what ravens do \u2014 they follow large animals because large animals eventually stop moving. It is not an omen. It is a business decision.",
+             "It has been with you a while. Ravens follow large animals because large animals eventually stop moving. That is all this is.",
+             "It is waiting. You know exactly what it is waiting for and so does it.")
+    ) + '</div>' + Engine.contBtn());
+    Engine.wire(next);
+  },
+
+  devil: function(next){
+    Engine.badge('DUST');
+    advance(0.25, 'rest');
+    if(checkDead()) return;
+    Engine.render('<div class="hereNote">' + seen(
+      "A dust devil comes up off the playa a hundred metres out and walks across your line, sixty feet tall, sounding like a held breath. It carries a sheet of something \u2014 paper, plastic, the top of a mylar balloon \u2014 up and out of sight.",
+      "A dust devil crosses in front of you carrying something bright up and out of sight. You do not get a look at it.",
+      "Dust goes up in a column and something shiny goes up with it and you watch it until it is gone."
+    ) + '</div>' +
+    '<div class="thought">Fifteen minutes of grit in everything, and one more thing you cannot quite account for.</div>' +
+    Engine.contBtn());
+    Engine.wire(next);
+  },
+
+  boom: function(next){
+    Engine.badge('OVERHEAD');
+    Engine.render('<div class="hereNote">' + seen(
+      "A double crack, flat and enormous, from somewhere south and high. No aircraft. You scan the whole sky twice and there is nothing in it, and the sound rolls off the Grants and comes back at you eight seconds later.",
+      "Two cracks from high and south. Nothing in the sky. The echo comes back off the range.",
+      "Something went over and it was not there when you looked."
+    ) + '</div>' +
+    '<div class="thought">Sonic boom. Supersonic aircraft over the ranges, which is a completely ordinary thing to happen in this part of Nevada and never once feels ordinary.</div>' +
+    Engine.contBtn());
+    Engine.wire(next);
+  },
+
+  aircraft: function(next){
+    Engine.badge('AIRCRAFT');
+    const canSignal = player.mirror || player.mylar;
+    Engine.render(
+      '<div class="hereNote">' + seen(
+        "A light aircraft, high, tracking north-east on a line that will take it over the far side of the valley in about ninety seconds. Single engine. Probably somebody going to Ely.",
+        "An aircraft, high, going north-east. Ninety seconds of it and then it is past.",
+        "There is a plane. It is very high and it is not going to be there long."
+      ) + '</div>' +
+      '<div class="choices">' +
+        (canSignal ? '<button class="choice" id="e1"><span class="tag">MIRROR IT</span>Ninety seconds and one chance at the angle.' + odds(8,'IMPROVISE',8) + '</button>' : '') +
+        '<button class="choice" id="e2"><span class="tag">WAVE</span>Both arms. It will not work. You do it anyway.</button>' +
+      '</div>'
+    );
+    if(document.getElementById('e1')) document.getElementById('e1').onclick = ()=>{
+      Engine.check({die:8, mod:mod('IMPROVISE'), dc:8, label:'Flash the aircraft (IMPROVISE)'}, (ok)=>{
+        if(ok){
+          player.searchHeat += 22;
+          Engine.sfxSuccess();
+          Engine.log('You put light on an aircraft.', 'l-good');
+          Engine.render('<div class="story">You catch it twice. The second time the wing dips \u2014 not a waggle, not unmistakable, but a dip that was not there before.</div>' +
+            '<div class="thought">Somebody in that cockpit either saw a flash in an empty valley and thought about it, or did not. You will find out or you will not.</div>' + Engine.contBtn());
+        } else {
+          Engine.render('<div class="story">You cannot hold the angle. Ninety seconds of throwing light at a moving thing and it goes over the ridge without changing course.</div>' + Engine.contBtn());
+        }
+        Engine.refreshStatus();
+        Engine.wire(next);
+      });
+    };
+    document.getElementById('e2').onclick = ()=>{
+      Engine.render('<div class="story">You wave both arms at an aircraft two thousand metres up, which is exactly as effective as you knew it would be, and you feel better for about four minutes afterward.</div>' + Engine.contBtn());
+      Engine.wire(next);
+    };
+  },
+
+  bees: function(next){
+    Engine.badge('BEES');
+    Engine.render(
+      '<div class="hereNote">' + seen(
+        "The sound reaches you before you see it. Bees on the tank rim, hundreds of them, working the wet edge \u2014 and a hum coming off the pipe housing that is not hundreds, it is thousands. There is a colony in there.",
+        "Bees. Hundreds on the tank rim and a sound out of the pipe housing that says a great many more.",
+        "The tank is making a noise. You work out what the noise is."
+      ) + '</div>' +
+      '<div class="thought">Desert bees defend water harder than they defend anything else, and in this part of the country a fair number of them are not the placid kind. People die of this out here more often than of snakes.</div>' +
+      '<div class="choices">' +
+        '<button class="choice" id="b1"><span class="tag">WORK AROUND THEM \u00b7 1 h</span>Slow, low, downwind, and take what you can from the far side.' + odds(12,'FIELDCRAFT',8) + '</button>' +
+        '<button class="choice" id="b2"><span class="tag">LEAVE IT</span>Water you cannot reach is not water.</button>' +
+      '</div>'
+    );
+    document.getElementById('b1').onclick = ()=>{
+      advance(1,'rest');
+      if(checkDead()) return;
+      Engine.check({die:12, mod:mod('FIELDCRAFT'), dc:8, label:'Work around the bees (FIELDCRAFT)'}, (ok)=>{
+        if(ok){
+          Engine.render('<div class="story">An hour of moving like the slowest thing alive. You get to the far side, you fill what you came to fill, and nothing in the colony decides you are a problem.</div>' + Engine.contBtn());
+        } else {
+          player.core = Math.min(100, player.core + 12);
+          Engine.sfxHurt();
+          Engine.log('Stung. Several times.', 'l-bad');
+          Engine.render('<div class="story">You get about four minutes before the note changes. Then you are running, badly, in heat, having taken somewhere between nine and fifteen of them across the neck and one hand.</div>' +
+            '<div class="thought">Not enough to kill you unless you are the unlucky sort. Enough that your heart is going to be doing extra work for hours you needed it not to.</div>' + Engine.contBtn());
+        }
+        Engine.refreshStatus();
+        Engine.wire(next);
+      });
+    };
+    document.getElementById('b2').onclick = ()=>{ Engine.go(next); };
+  },
+
+  storm: function(next){
+    Engine.badge('WEATHER');
+    const inWash = N[player.at].t === 'wash';
+    Engine.render(
+      '<div class="hereNote">' + seen(
+        "Cell building over the Quinn Canyons, black underneath and dragging a grey skirt of virga that is not reaching the ground. Thunder about forty seconds out. It is not raining here and it may be raining very hard somewhere you cannot see.",
+        "Storm over the Quinns, dragging virga. Thunder forty seconds out. Not raining here.",
+        "There is weather. It is not here yet."
+      ) + '</div>' +
+      (inWash
+        ? '<div class="story"><span class="danger">You are standing in a wash. A dry wash in the Great Basin is a river that is not currently running, and the water that fills it falls somewhere you cannot see.</span></div>'
+        : '<div class="thought">If it does rain, there will be water standing in the low ground for a few hours and then there will not be. Pools on a playa go fast.</div>') +
+      '<div class="choices">' +
+        (inWash ? '<button class="choice" id="w1"><span class="tag">GET OUT OF THE WASH \u00b7 30 min</span>Uphill, now, before you find out.</button>' : '') +
+        '<button class="choice" id="w2"><span class="tag">SIT IT OUT \u00b7 2 h</span>Wait and see what it does.</button>' +
+      '</div>'
+    );
+    if(document.getElementById('w1')) document.getElementById('w1').onclick = ()=>{
+      advance(0.5,'rest');
+      if(checkDead()) return;
+      Engine.render('<div class="story">You get up onto the bank and forty minutes later a brown head of water comes down the channel at about the speed of a jogging man, carrying half a juniper.</div>' +
+        '<div class="thought">It is nine inches deep. It would have taken your feet out and then it would have been a different afternoon.</div>' + Engine.contBtn());
+      Engine.wire(next);
+    };
+    document.getElementById('w2').onclick = ()=>{
+      advance(2, shadeHere()!=='none' ? 'shade' : 'rest');
+      if(checkDead()) return;
+      const rained = Math.random() < 0.45;
+      if(rained){
+        const got = 2 + Math.random()*3;
+        player.water += got;
+        Engine.sfxSuccess();
+        Engine.log('Collected ' + got.toFixed(1) + ' L of rainwater.', 'l-good');
+        Engine.render('<div class="story">Twenty minutes of hard rain, the kind that comes sideways and stops like a tap. You get everything you own upturned and catch <b>' + got.toFixed(1) + ' litres</b> off a groundsheet and a bumper.</div>' +
+          '<div class="thought">It is the best water you will ever taste and it is gone off the surface within the hour.</div>' + Engine.contBtn());
+      } else {
+        Engine.render('<div class="story">It tracks north and rains on somewhere else. You watch it happen, from here, in the dry.</div>' +
+          '<div class="thought">Virga. The rain evaporates before it lands. There is a specific cruelty to watching weather work perfectly well four kilometres away.</div>' + Engine.contBtn());
+      }
+      Engine.refreshStatus();
+      Engine.wire(next);
+    };
+  },
+
+  lights: function(next){
+    Engine.badge('NIGHT');
+    pickUp('lights');
+    Engine.render('<div class="hereNote">' + seen(
+      "Two lights over the south end of the valley, low, holding station. They are not moving the way aircraft move \u2014 no crossing, no closing, no navigation strobes. They sit for about four minutes and then one of them goes out, and the other one is gone the next time you find it.",
+      "Two lights, low, south, holding. No strobes. Four minutes, then one goes out and you cannot find the other.",
+      "Lights. They stay. Then they do not. You are not going to be a good witness to this."
+    ) + '</div>' +
+    '<div class="thought">Everybody who spends time in this part of Nevada sees this eventually. There is a working explanation \u2014 there is always a working explanation, and it is usually aircraft doing something ordinary at a strange angle, or flares, or a satellite. You have the explanation. You are lying on your back on a playa at two in the morning and the explanation is not helping much.</div>' +
+    Engine.contBtn());
+    Engine.wire(next);
+  },
+
+  bones: function(next){
+    Engine.badge('BONES');
+    Engine.render('<div class="hereNote">' + seen(
+      "A cow, or what the sun and the ravens left of one. Hide gone to parchment over the ribs, hooves still on, the skull picked completely clean and bleached to the colour of the ground. It has been here a season or two.",
+      "A dead cow, dried to parchment and bone. A season or two of sun on it.",
+      "Bones. Cow bones. You look at them longer than there is any reason to."
+    ) + '</div>' +
+    '<div class="thought">Cattle die out here of the same thing that kills people, in the same order, for the same reason, and a rancher loses a few every summer and factors it in. Nobody is factoring you in.</div>' +
+    Engine.contBtn());
+    Engine.wire(next);
+  }
+};
+
+/* ---------------- THE TRUCKS ----------------
+   No dialogue, no confrontation, no explanation. They arrive,
+   they sit, they leave. The whole effect is that nothing
+   happens, repeatedly, on purpose.                            */
+function truckChance(){
+  const t = N[player.at].t;
+  const west = ['boundary','baj_w','wash_w','playa_s','twotrack_s','mudflat'].indexOf(player.at) !== -1;
+  if(!west && player.anomaly < 3) return 0;
+  let p = west ? 0.16 : 0.05;
+  p += player.anomaly * 0.02;
+  if(t === 'ridge') p += 0.05;              // you are skylined
+  if(isNight(player.clock)) p *= 0.4;
+  return Math.min(0.35, p);
+}
+function maybeTruck(next, forced){
+  if(!forced && Math.random() > truckChance()) return next();
+  player.trucks += 1;
+  const n = player.trucks;
+  Engine.badge('ON THE RISE');
+  const body = n === 1 ? seen(
+      "A white pickup on the rise about a kilometre south. Clean, newish, no markings and no plate you can read at this distance. " +
+      "It is not coming toward you. It has stopped, facing you, and the engine is off.",
+      "White pickup on the rise. No markings. It has stopped and it is facing this way and the engine is off, and you have been looking at it long enough to be sure of all three.",
+      "There is a white truck on the rise. You are not certain how long it has been there. You are fairly sure it was not there."
+    )
+    : n === 2 ? seen(
+      "The same pickup, or one exactly like it, on a different rise. Same distance. Same stillness. Nobody gets out.",
+      "It is here again. Same distance, which is the part you keep coming back to \u2014 not closer, not further, the same.",
+      "Again. The same distance. You have started measuring it against your thumb."
+    )
+    : seen(
+      "Two of them now, parked apart, both facing you. You raise a hand. After a moment, somebody raises one back.",
+      "Two. You raise a hand and after a moment somebody raises one back, and that is somehow the worst part of the whole week.",
+      "You wave at them. One waves back. You sit down."
+    );
+  Engine.render(
+    '<div class="hereNote">' + body + '</div>' +
+    '<div class="choices">' +
+      '<button class="choice" id="t1"><span class="tag">WALK TOWARD IT</span>You need water more than you need to be polite about this.</button>' +
+      '<button class="choice" id="t2"><span class="tag">SIGNAL</span>Arms, shirt, anything. Make it unmistakable that you are in trouble.' + odds(8,'IMPROVISE',7) + '</button>' +
+      '<button class="choice" id="t3"><span class="tag">DO NOTHING</span>Let them watch. Get on with your day.</button>' +
+    '</div>'
+  );
+  document.getElementById('t1').onclick = ()=>{
+    advance(1,'rest');
+    if(checkDead()) return;
+    Engine.render('<div class="story">You get maybe four hundred metres before it starts, reverses off the rise without turning around, and is gone behind the ridge line.</div>' +
+      '<div class="thought">An hour and a litre to learn that it did not want to be approached. You did learn that.</div>' + Engine.contBtn());
+    Engine.wire(next);
+  };
+  document.getElementById('t2').onclick = ()=>{
+    advance(0.5,'rest');
+    if(checkDead()) return;
+    Engine.check({die:8, mod:mod('IMPROVISE'), dc:7, label:'Signal the truck (IMPROVISE)'}, (ok)=>{
+      if(ok){
+        player.searchHeat += 30;
+        Engine.log('You were seen, and they know it.', 'l-good');
+        Engine.render('<div class="story">Shirt off, both arms, the full slow wave that means distress and not hello. ' +
+          'The truck does not move. But after about a minute it flashes its headlights, twice, and then goes on sitting there.</div>' +
+          '<div class="thought">Somebody now knows there is a man on foot out here. What they do about it is entirely up to them and on a timescale you do not control.</div>' +
+          Engine.contBtn());
+      } else {
+        Engine.render('<div class="story">You wave until your shoulders burn. Nothing acknowledges it. At some point you look up and the rise is empty.</div>' + Engine.contBtn());
+      }
+      Engine.refreshStatus();
+      Engine.wire(next);
+    });
+  };
+  document.getElementById('t3').onclick = ()=>{
+    Engine.render('<div class="story">You get on with your day. When you next look up, it is gone, and you did not hear it go.</div>' + Engine.contBtn());
+    Engine.wire(next);
+  };
+}
+
+/* ---------------- SNAKES ----------------
+   Not a fight. A thing you nearly stepped on.                  */
+function snakeRisk(){
+  const t = (player.clock % 24 + 24) % 24;
+  const warm = temp() >= 22 && temp() <= 34;
+  const dusk = (t >= 18.5 && t <= 23) || (t >= 4.5 && t <= 7.5);
+  const ground = ['wash','ruin','mine','bajada'].indexOf(N[player.at].t) !== -1;
+  if(!ground || !warm) return 0;
+  return dusk ? 0.13 : 0.05;
+}
+function maybeSnake(next, forced){
+  if(player.bitten) return next();
+  if(!forced && Math.random() > snakeRisk()) return next();
+  Engine.badge('CAREFUL');
+  Engine.render(
+    '<div class="hereNote">The buzz does not sound like a rattle. It sounds like a sprinkler, or a cicada, or nothing at all until your body understands it before you do and you are already stopping.</div>' +
+    '<div class="story">A Great Basin rattlesnake, coiled in the shade of the rock you were about to put a hand on.</div>' +
+    '<div class="choices">' +
+      '<button class="choice" id="s1"><span class="tag">BACK OFF SLOWLY</span>Give it the whole rock. Go around.' + odds(12,'FIELDCRAFT',7) + '</button>' +
+      '<button class="choice" id="s2"><span class="tag">FREEZE</span>Do nothing at all and let it decide.' + odds(20,'ENDURANCE',9) + '</button>' +
+    '</div>'
+  );
+  const resolve = (ok)=>{
+    if(ok){
+      Engine.render('<div class="story">It holds its ground, and you give it a wide berth, and that is the entire event. ' +
+        'Your hands do not stop shaking for a while.</div>' + Engine.contBtn());
+    } else {
+      player.bitten = true;
+      player.core += 18;
+      Engine.sfxHurt();
+      Engine.log('Bitten. Left hand.', 'l-bad');
+      Engine.render('<div class="story"><span class="danger">It gets you on the back of the left hand.</span> Two punctures, not much blood, and a burning that arrives about thirty seconds later and does not stop arriving.</div>' +
+        '<div class="thought">No cutting, no sucking, no tourniquet \u2014 all of that is worse than nothing. Keep it below the heart, stay calm, and understand that calm is now a physical task.</div>' + Engine.contBtn());
+    }
+    Engine.refreshStatus();
+    Engine.wire(next);
+  };
+  document.getElementById('s1').onclick = ()=>
+    Engine.check({die:12, mod:mod('FIELDCRAFT'), dc:7, label:'Back off (FIELDCRAFT)'}, resolve);
+  document.getElementById('s2').onclick = ()=>
+    Engine.check({die:20, mod:mod('ENDURANCE'), dc:9, label:'Freeze (ENDURANCE)'}, resolve);
+}
+
+function doRest(kind){
+  if(kind === 'shade4') return restFor(4, 'shade');
+  if(kind === 'rest2')  return restFor(2, 'rest');
+  // wait out the heat, or wait out the dark
+  const t = (player.clock % 24 + 24) % 24;
+  let h;
+  if(isNight(player.clock)) h = (t >= 20 ? (24 - t) + 5.5 : 5.5 - t);
+  else                      h = 20 - t;
+  h = Math.max(0.5, Math.round(h*10)/10);
+  return restFor(h, shadeHere() !== 'none' ? 'shade' : 'rest');
+}
+
+function travelTo(id){
+  const from = player.at;
+  const d = km(from,id);
+  const h = hours(from,id) / paceFactor();
+  const night = isNight(player.clock);
+  const known = !!player.visited[id];
+
+  // Walking at night is correct — far less water — but finding an
+  // unvisited point in the dark on open ground is a different job.
+  let lost = false;
+  if(night && !known && N[id].t !== 'road'){
+    const anchor = N[from].t === 'ridge' || player.spotted[id];
+    if(!anchor && Math.random() < 0.35) lost = true;
+  }
+
+  advance(h, 'walk');
+  player.legs += 1;
+  player.walked += d;
+
+  if(lost){
+    // You did not arrive. You spent the hours anyway.
+    const back = Engine.pick(ADJ[from].filter(x=>x!==id).concat([from]));
+    player.at = back;
+    player.visited[back] = true;
+    Engine.log('Lost the line in the dark. ' + d.toFixed(1) + ' km walked, nowhere useful.', 'l-bad');
+    Engine.sfxFail();
+    if(checkDead()) return;
+    return Engine.go(()=>strayed(id, back, h));
+  }
+
+  player.at = id;
+  player.visited[id] = true;
+  Engine.log('Walked ' + d.toFixed(1) + ' km ' + compass(bearing(from,id)) + ' to ' + N[id].name +
+             ' \u2014 ' + h.toFixed(1) + ' h, ' + player.water.toFixed(1) + ' L left.', 'l-info');
+  if(checkDead()) return;
+  if(rollRescue(h)) return Engine.go(()=>rescued('walk'));
+  Engine.go(()=>maybeEncounter(arrive));
+}
+
+function strayed(intended, actual, h){
+  Engine.badge('LOST');
+  Engine.render(
+    '<div class="hereNote">You walked ' + h.toFixed(1) + ' hours on a bearing you were sure of, and the ground did not match. ' +
+    'No landmark, no lights, and the range you were using to steer by went black an hour ago.</div>' +
+    '<div class="story">When the sky greys enough to read the country, you are at <b>' + N[actual].name + '</b>. ' +
+    'Not ' + N[intended].name + '. The water is gone regardless.</div>' +
+    '<div class="thought">This is the part nobody tells you about walking at night. The cool is real and the savings are real, and none of it helps if you arrive somewhere else.</div>' +
+    Engine.contBtn()
+  );
+  Engine.wire(arrive);
+}
+
+/* ---------------- ENDINGS ---------------- */
+function rescued(how){
+  player.saved = how;
+  const id = player.at;
+  let text;
+  if(how === 'drove'){
+    text = "It catches on the third crank and idles like nothing happened. You drive out at fifteen miles an hour, watching the temperature gauge the whole way, and you hit the graded road as the light goes orange. " +
+           "Nobody ever knows this happened except you.";
+  } else if(id === 'jeep'){
+    text = "A Civil Air Patrol Cessna comes up the valley at maybe six hundred feet, following the two-track because that is what you follow when you are looking for a vehicle. It banks once, comes back lower, and waggles its wings. " +
+           "It found the Jeep. It was never going to find you.";
+  } else if(N[id].t === 'road'){
+    text = "A truck. Actual dust on the horizon resolving into an actual truck, and it slows, and the window comes down, and a rancher who is not remotely surprised to see you asks if you are the one with the Jeep.";
+  } else {
+    text = (player.trucks > 0
+      ? "The same white pickup, or one exactly like it, comes over the rise and this time it does not stop at a kilometre. Two men get out. They give you water before they ask you anything, which you appreciate more than you can express, and then they ask you a number of things."
+      : "A white pickup with no markings comes over the rise and stops thirty metres off. Two men get out. They give you water before they ask you anything, which you appreciate, and then they ask you a number of things.")
+      + (found('sensor')
+        ? " One of them asks, pleasantly, whether you did any digging. You tell him the truth, because you have run out of everything including the energy to do otherwise, and he writes it down and does not react."
+        : "")
+      + " Then they drive you to a gate and have you sign a form about what you did and did not see.";
+  }
+  const tangled = player.threads.filter(t=>THREADS[t]).length;
+  const signedCoda = player.signed
+    ? "<div class=\"thought\">She comes in the spring now. She stopped coming in September at some point and never made a decision about it.<br><br>" +
+      "So: April, probably. She parks, and walks up to the point, and lifts the rocks off a box she has lifted the rocks off a great many times, " +
+      "and there is a forty-second entry in it in handwriting that is not hers and is not his.</div>"
+    : "";
+  const coda = tangled >= 5
+    ? "<div class=\"thought\">Nobody asks what you found out there, because the question people ask is whether you are all right. " +
+      "You have a serial number written on your hand in your own writing, half a frequency you cannot stop hearing, and a photograph you did not take of a chamber full of bottles. " +
+      "Every single piece of it has an explanation. You have all of the explanations and you are going to be thinking about it for years.</div>"
+    : tangled >= 3
+      ? "<div class=\"thought\">You will tell the water story. It is a good story and it is the one people want. The other thing you will mention once, to one person, and watch their face, and then not mention again.</div>"
+      : "";
+  Engine.recordEnding(how === 'drove' ? 'drove-out'
+      : 'rescued-' + (id === 'jeep' ? 'vehicle' : N[id].t === 'road' ? 'road' : 'other'),
+    {day:player.day, water:+player.water.toFixed(1), walked:+player.walked.toFixed(1), at:id, tangled:tangled});
+  Engine.sfxSuccess();
+  Engine.badge('FOUND');
+  Engine.render(
+    '<div class="story"><span class="flavor">' + (how==='drove'?'DROVE OUT':'FOUND') + ' \u2014 DAY ' + player.day + ', ' + clockStr(player.clock) + '</span></div>' +
+    '<div class="story">' + text + '</div>' + coda + signedCoda + manifest() +
+    '<button class="smallbtn primary-go" id="again">ANOTHER TRIP \u2192</button>'
+  );
+  document.getElementById('again').onclick = ()=>Engine.restart();
+}
+
+function ending(){
+  const how = player.dead;
+  const far = km('jeep', player.at);
+  let text;
+  if(how === 'thirst'){
+    text = "The water ran out " + (far < 1 ? "at the Jeep" : far.toFixed(1) + " kilometres from the Jeep") +
+           " and there was nothing between here and anywhere. It is not dramatic. You get slower, and then you get confused, and the confusion is the part that finishes it.";
+  } else {
+    text = "Core temperature is the one that gets people who think thirst is the danger. You stopped sweating an hour ago and took that as good news.";
+  }
+  const lesson = (player.at === 'jeep')
+    ? (RUN.expected.key === 'nobody'
+        ? "You stayed with the vehicle. That is the advice, and the advice assumes a search, and a search assumes somebody noticed you were gone. Nobody did. Staying was the right move in a situation you were not actually in."
+        : "You stayed. That was right. The margin was simply not there \u2014 the water and a valley this size is a hard arithmetic problem no matter how well you play it.")
+    : "The Jeep is " + far.toFixed(1) + " km back that way, with shade, and a shape an aircraft can see from six hundred feet"
+      + (RUN.expected.key === 'nobody' ? " \u2014 though nobody was ever going to be flying it." : ".");
+  Engine.recordEnding('lost-' + how, {day:player.day, walked:+player.walked.toFixed(1), at:player.at});
+  Engine.sfxFail();
+  Engine.badge('END');
+  Engine.render(
+    '<div class="story"><span class="danger">DAY ' + player.day + ', ' + clockStr(player.clock) + '</span></div>' +
+    '<div class="story">' + text + '</div>' +
+    '<div class="thought">' + lesson + '</div>' +
+    (player.signed
+      ? '<div class="thought">The book is in the can and the can is under the rocks. She comes in the spring. She will lift them off and find a forty-second entry in handwriting that is not hers and is not his. ' +
+        'It says where the Jeep is. It says where the lid is.' +
+        (found('truck') ? ' It says, in capitals, where her father parked twenty-two years ago.' : '') +
+        '</div>'
+      : player.threads.filter(t=>THREADS[t]).length >= 4
+        ? '<div class="thought">Whatever else you worked out in the last three days goes with you. The logbook is still in the can. The can is still under the rocks. You did not write any of it down.</div>' : '') +
+    manifest() +
+    '<button class="smallbtn primary-go" id="again">ANOTHER TRIP \u2192</button>'
+  );
+  document.getElementById('again').onclick = ()=>Engine.restart();
+}
+
+function manifest(){
+  return '<div style="border:1px solid var(--mist); background:var(--cream); padding:12px 14px; margin:18px 0; font-family:\'DM Mono\',monospace; font-size:0.64rem; line-height:1.8;">' +
+    '<div style="font-size:0.56rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--stone); margin-bottom:8px;">Trip log</div>' +
+    'Days out: <b style="color:var(--ink);">' + player.day + '</b><br>' +
+    'On foot: <b style="color:var(--ink);">' + player.walked.toFixed(1) + ' km</b> over ' + player.legs + ' legs<br>' +
+    'Water remaining: <b style="color:var(--ink);">' + player.water.toFixed(1) + ' L</b><br>' +
+    'Furthest from the Jeep: <b style="color:var(--ink);">' + km('jeep', player.at).toFixed(1) + ' km</b><br>' +
+    'Places reached: <b style="color:var(--ink);">' + Object.keys(player.visited).length + ' / ' + NODES.length + '</b>' +
+    (player.threads.filter(t=>THREADS[t]).length
+      ? '<div style="margin-top:8px; padding-top:8px; border-top:1px solid var(--mist);">' +
+        '<div style="font-size:0.56rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--stone); margin-bottom:5px;">Loose ends</div>' +
+        player.threads.filter(t=>THREADS[t]).map(t=>'\u25c8 ' + THREADS[t].short).join('<br>') + '</div>'
+      : '') +
+    '<div style="margin-top:8px; padding-top:8px; border-top:1px solid var(--mist); color:var(--stone);">' +
+      'Trips taken: <b style="color:var(--ink);">' + Engine.runCount() + '</b>' +
+    '</div></div>';
+}
+
+/* ---------------- LAUNCH ---------------- */
+Engine.init({
+  id: 'stay-with-the-vehicle',
+  title: 'RAILROAD VALLEY',
+  subtitle: 'Nine litres \u00b7 Nye County, Nevada \u00b7 nobody within forty miles',
+  accent: 'var(--rust)',
+  mode: 'over',
+  sheetLabel: 'TERRAIN',
+  lockBackOn: [],
+  state: ()=>{ rollRun(); player = freshState(); return player; },
+  status: statusFields,
+  sheet: sheetHTML,
+  panel: buildMap,
+  panelUpdate: refreshMap,
+  start: startTrip
+});
+</script>
+<!-- BEER MONEY (games) — styles in /css/beer-note.css -->
+<aside class="beer-box" aria-label="Tip jar">
+  <a class="beer-art-link" href="https://ko-fi.com/brooksgroves" target="_blank" rel="noopener" aria-label="Buy me a beer on Ko-fi" title="Buy me a beer"><img class="beer-art" src="https://brooksgroves.com/images/thumbs/beer-note.webp" alt="A pint of amber beer on a wooden bar rail, Mount Rainier and the Port of Tacoma at dusk through the window" width="400" height="400" loading="lazy" decoding="async"></a>
+  <p class="beer-kicker">If You've Played This Far</p>
+  <h3 class="beer-title">Beer money for the game maker</h3>
+  <p class="beer-text">These games are free and always will be. If one of them kept you up past bedtime or made you laugh, you're welcome to buy me a beer &mdash; most likely something strange and wonderful from the tap log at <a href="https://www.peaksandpints.com/" target="_blank" rel="noopener">Peaks &amp; Pints</a> here in Tacoma. No pressure, and thanks for playing.</p>
+  <a class="beer-btn" href="https://ko-fi.com/brooksgroves" target="_blank" rel="noopener">&#127866; Buy me a beer</a>
+  <p class="beer-fine">via Ko-fi &middot; secure &middot; no account needed</p>
+</aside>
+
+<script src="https://brooksgroves.com/js/site-footer.js" defer></script>
+<!-- ANALYTICS:START --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "6735f78105644b35a5b026c6e3c2b72a"}'></script><!-- ANALYTICS:END -->
+</body>
+</html>
