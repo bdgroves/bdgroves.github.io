@@ -10,6 +10,16 @@
  *
  *   Smith Peak Lookout   37.8008 N, 120.1002 W, 3,855 ft (Jawbone Ridge quad)
  *   Duckwall Mountain    37.9688 N, 120.1196 W, 5,823 ft (Duckwall Mtn quad)
+ *   North Mountain       37.9027 N, 119.8980 W, 5,725 ft (Cherry Lake South)
+ *
+ * North Mountain is the answer to the baseline problem. It stands 13.1
+ * miles north-east of Smith Peak, well off the Smith-Duckwall line, so a
+ * fire down the Tuolumne canyon that gives Smith and Duckwall a cut
+ * angle of zero gives Smith and North a cut of 44 to 90 degrees. On that
+ * axis it is the difference between a fix good to four and a half miles
+ * and one good to a fifth of one. It is nineteen road miles into the
+ * backcountry, though, and nobody there is taking a first-season kid's
+ * word for anything until he has earned it.
  *
  * They sit 11.66 miles apart at 354.8 degrees true -- very nearly a
  * north-south baseline, with the Tuolumne River canyon in between and
@@ -33,6 +43,11 @@
       id: 'smith', name: 'Smith Peak', lat: 37.8007605, lon: -120.1001862,
       elev: 3855, quad: 'Jawbone Ridge',
       note: 'Your tower. On the south rim, right on the brink of the canyon drop-off.'
+    },
+    north: {
+      id: 'north', name: 'North Mountain', lat: 37.902701, lon: -119.897958,
+      elev: 5725, quad: 'Cherry Lake South',
+      note: 'Nineteen road miles out and properly in the backcountry. They do not answer a first-season tower for nothing.'
     },
     duckwall: {
       id: 'duckwall', name: 'Duckwall Mountain', lat: 37.968812, lon: -120.119630,
