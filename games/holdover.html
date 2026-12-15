@@ -343,7 +343,7 @@ function pickBackground(){
     player.credibility = 3 + mod('RADIO');
     Engine.refreshStatus();
     log('First season: ' + BACKGROUNDS[player.bg].name, 'l-info');
-    go(()=>sighting(0));
+    go(()=>morningRitual(()=>sighting(0)));
   };
 }
 
@@ -379,6 +379,39 @@ function loggedNear(pt, milesTol){
 }
 
 /* ---- the storm ---- */
+function theDisagreement(i, S){
+  badge('A WORD FROM DUCKWALL');
+  const dir = player.bias > 0 ? 'east' : 'west';
+  render(
+    '<div class="story">Duckwall comes up on the admin channel in the middle of the morning, when there is nothing burning and nothing to do.</div>' +
+    '<div class="hereNote"><i>\u201cSmith Peak. No fire. Just something I have been sitting on.\u201d</i><br><br>' +
+      '<i>\u201cLast three crosses we have taken together, your line has come in on the same side of mine every time. Not by much. Always the same side. Which is not how being wrong works \u2014 being wrong is scattered. Being the same amount wrong every time is an instrument.\u201d</i></div>' +
+    '<div class="thought">He is describing a plate that is out. Mine. He is being polite about it by saying it on the channel nobody logs, which tells you he worked out what it was before he called.</div>' +
+    '<div class="story">Everything you have called in this season has been ' + dir + ' of where it actually was, by about the same amount, and nothing in this tower was ever going to tell you.</div>' +
+    '<div class="choices">' +
+      '<button class="choice" id="dg1"><span class="tag">STRIP IT DOWN AND RE-ORIENT</span>Level, plumb the hair, set the vernier on Duckwall and bring the plate round. An hour you were not going to spend.</button>' +
+      '<button class="choice" id="dg2"><span class="tag">THANK HIM AND CARRY ON</span>Now that you know which way it leans you can allow for it in your head.</button>' +
+    '</div>'
+  );
+  document.getElementById('dg1').onclick = ()=>{
+    player.credibility += 1;
+    render('<div class="story">It takes the better part of an hour and the bubble fights you at 225 again, and then it does not, and the sights come onto Duckwall exactly where the vernier says they should.</div>' +
+      '<div class="thought">Nobody will ever know this happened except the two of you and the next fire.</div>' + C());
+    log('Instrument re-oriented. Bias cleared.', 'l-good');
+    player.bias = 0;
+    Engine.refreshStatus();
+    W(()=>sighting(i));
+  };
+  document.getElementById('dg2').onclick = ()=>{
+    player.bias = player.bias * 0.45;   // you can hold about half of it in your head
+    render('<div class="story">You tell him you will allow for it, and you mean it, and you do \u2014 for about a day and a half, the way anybody does.</div>' +
+      '<div class="thought">Correcting an instrument in your head is a thing people say they are doing right up until the afternoon it matters.</div>' + C());
+    log('Allowing for it by eye.', 'l-warn');
+    Engine.refreshStatus();
+    W(()=>sighting(i));
+  };
+}
+
 function theStorm(i, S){
   badge(S.day + ' · DRY LIGHTNING');
   player.stormStrikes = [];
@@ -413,7 +446,7 @@ function strike(i, S){
     check('INSTRUMENT', 7, 'Log the strike', (ok, roll, total)=>{
       const err = readError(total - 7);
       logStrike({
-        truth: fire, myBearing: G.bearing(SMITH, fire) + (Math.random()*2 - 1) * err,
+        truth: fire, myBearing: G.bearing(SMITH, fire) + (Math.random()*2 - 1) * err + (player.bias || 0),
         err: err, fix: null, used: false, night: S.day
       });
       log('Strike ' + (k+1) + ' logged at ±' + err.toFixed(2) + '°', ok ? 'l-good' : 'l-warn');
@@ -525,6 +558,151 @@ function holdover(i, S){
   };
 }
 
+/* ============================================================
+   THE INSTRUMENT
+   Everything here comes out of the Forest Service's own 1955
+   operating guide for the Osborne Firefinder, because the texture
+   of the thing is most of why anybody wants to stand in a tower
+   in 1987 in the first place.
+
+   What the real instrument gives you, which the game previously
+   threw away in a single dice roll:
+
+     DEGREES AND MINUTES. The rim is graduated in degrees; a
+     vernier reads the minutes. 21 degrees 30 minutes plus a
+     vernier reading of 15 is 21 degrees 45. Dispatch wants the
+     nearest half degree. You want better than that for yourself.
+
+     LEVELLING AND ORIENTING, every morning. Level at 45, 135,
+     225 and 315. Then set the vernier to the recorded bearing of
+     the orientation point and rotate THE PLATE -- not the sights
+     -- until the sights are on it. Get that wrong and every
+     bearing you take all day is wrong by the same amount, in the
+     same direction, and nothing in the tower will tell you.
+
+     THE VERTICAL ANGLE AND THE STEEL TAPE. The sliding peep on
+     the rear sight reads a vertical angle, minus for anything
+     below you, which is nearly everything. Lay the tape from the
+     centre pin and you have a distance in map inches. Which
+     means one lookout CAN produce a position by itself -- worse
+     than a cross-shot, but not nothing, and only if you can
+     actually see where the fire starts.
+
+   The systematic error is the good part. A bad morning gives you
+   a bias you cannot see from inside the tower; you find it the
+   way a real lookout does, by noticing that Duckwall keeps
+   disagreeing with you the same way.
+   ============================================================ */
+
+/* 21.75 degrees -> "21° 45'" */
+function dm(deg){
+  let d = Math.floor(deg);
+  let m = Math.round((deg - d) * 60);
+  if(m === 60){ d += 1; m = 0; }
+  return d + '° ' + String(m).padStart(2, '0') + "'";
+}
+
+/* The orientation point: a real one would be a named peak on a
+   recorded bearing. Duckwall is the obvious choice here, and it is
+   the one the plate gets set against. */
+function orientationPoint(){
+  return { name: 'Duckwall Mountain', bearing: G.bearing(SMITH, DUCK) };
+}
+
+function morningRitual(next){
+  badge('FIRST LIGHT');
+  const op = orientationPoint();
+  render(
+    '<div class="story">Before anything else, every morning, the instrument.</div>' +
+    '<div class="diePrimer">' +
+      '<b>LEVEL IT.</b> Set the level on the rim at 45, 135, 225 and 315 and bring the bubble in at each one with the screws. The guide lugs sit below the track centre so there is no side play, because side play puts every horizontal reading out and nothing will tell you it has.<br><br>' +
+      '<b>CHECK THE HAIR.</b> A weighted string off the nail in the window frame. The horsehair in the front sight should lie along it. If it does not, loosen the screw, pull it tight, retighten.<br><br>' +
+      '<b>ORIENT IT.</b> Set the vernier to <b>' + dm(op.bearing) + '</b>, the recorded bearing of ' + op.name + ', then rotate <i>the plate</i> until the sights are on it. Not the sights. The plate. Everyone gets that wrong once.' +
+    '</div>' +
+    '<div class="choices">' +
+      '<button class="choice" id="orA"><span class="tag">DO ALL OF IT, PROPERLY</span>Twenty minutes before the coffee. ' + odds('INSTRUMENT', 6) + '</button>' +
+      '<button class="choice" id="orB"><span class="tag">LEVEL IT AND CALL IT GOOD</span>It was oriented yesterday and nobody touched it overnight. Probably.</button>' +
+    '</div>'
+  );
+
+  const settle = (bias, note, cls)=>{
+    player.bias = bias;
+    player.oriented = true;
+    render('<div class="story">' + note + '</div>' +
+      (Math.abs(bias) > 0.001
+        ? '<div class="thought">Nothing about the instrument looks wrong. That is the entire problem with an instrument that is wrong.</div>'
+        : '<div class="thought">Levelled, plumb, and oriented on ' + op.name + ' to the minute. Whatever is wrong today, it will not be this.</div>') +
+      C());
+    log(Math.abs(bias) > 0.001 ? 'Instrument oriented — imperfectly.' : 'Instrument levelled and oriented.',
+        Math.abs(bias) > 0.001 ? 'l-warn' : 'l-good');
+    W(next);
+  };
+
+  document.getElementById('orA').onclick = ()=>{
+    check('INSTRUMENT', 6, 'Level and orient', (ok, roll, total)=>{
+      if(ok) return settle(0, 'The bubble comes in at all four marks. The hair lies along the plumb string. You set the vernier on ' + dm(op.bearing) + ', rotate the plate, and the sights come onto the far tower like they were poured there.');
+      const bias = (Math.random() < 0.5 ? -1 : 1) * (0.4 + Math.random() * 0.8);
+      return settle(bias, 'The bubble will not quite come in at 225 and you chase it for ten minutes and then decide it is close enough, because it is nearly eight and the coffee is going cold. You orient on ' + op.name + ' anyway.');
+    });
+  };
+  document.getElementById('orB').onclick = ()=>{
+    const bias = (Math.random() < 0.45) ? 0 : (Math.random() < 0.5 ? -1 : 1) * (0.5 + Math.random() * 1.4);
+    settle(bias, 'You level it, which takes four minutes, and you leave the orientation where yesterday left it. The plate has a clamp. The clamp has been holding fine all summer.');
+  };
+}
+
+/* ---- the vertical angle and the steel tape ----
+   Real procedure: read the vertical angle off the sliding peep --
+   the minus scale and bottom crosshair for anything below you,
+   which is almost everything -- then lay the tape from the centre
+   pin and read the distance in map inches. The guide is explicit
+   that you do not take a vertical reading if you cannot see where
+   the fire starts, and that is the interesting constraint: drift
+   is not origin. */
+function tapeDistance(i, S, onDone){
+  const P = player.pending;
+  const trueDist = G.distance(SMITH, P.fire);
+  const trueVert = -Math.atan2(SMITH.elev - 2200, trueDist * 5280) * 180 / Math.PI;
+
+  badge(S.day + ' · THE TAPE');
+  render(
+    '<div class="story">One line is a direction. The instrument will give you a distance too, if the country lets it: the vertical angle off the sliding peep, and then the steel tape laid out from the centre pin across the map.</div>' +
+    '<div class="thought">The guide is firm about one thing. <i>Do not take a vertical reading if you cannot see the fire’s origin.</i> Smoke drifts. Drift is not origin. A vertical angle taken on the top of a column is a number about the wind.</div>' +
+    '<div class="choices">' +
+      '<button class="choice" id="tp1"><span class="tag">READ THE VERTICAL ANGLE AND LAY THE TAPE</span>' +
+        'Minus scale, bottom crosshair, nearest ten minutes. ' + odds('EYES', 8) + '</button>' +
+      '<button class="choice" id="tp2"><span class="tag">YOU CANNOT SEE THE BASE</span>' +
+        'All you have is column. Take the bearing and leave the distance alone.</button>' +
+    '</div>'
+  );
+
+  document.getElementById('tp1').onclick = ()=>{
+    document.getElementById('tp1').disabled = true;
+    document.getElementById('tp2').disabled = true;
+    check('EYES', 8, 'Vertical angle and tape', (ok, roll, total)=>{
+      const slop = ok ? 0.08 + Math.random() * 0.12 : 0.25 + Math.random() * 0.35;
+      const est = trueDist * (1 + (Math.random() * 2 - 1) * slop);
+      player.pending.tape = est;
+      const inches = est * 0.5;
+      render(
+        '<div class="story">You bring the bottom crosshair onto the base of the column and read the minus scale: <b>' +
+          dm(Math.abs(trueVert)) + ' below</b>. Then the tape, from the centre pin out along the bearing: <b>' +
+          inches.toFixed(1) + ' map inches</b> on a half-inch-to-the-mile sheet.</div>' +
+        '<div class="thought">Which is <b>' + est.toFixed(1) + ' miles</b>, call it ' + (Math.round(est * 2) / 2).toFixed(1) +
+          ' for the form. ' + (ok ? 'That is a number I would say out loud.' : 'That is a number I would say out loud with my voice doing something I do not like.') + '</div>' +
+        C());
+      log('Tape distance: ' + est.toFixed(1) + ' mi (' + (ok ? 'good read' : 'rough') + ')', ok ? 'l-good' : 'l-warn');
+      W(()=> onDone());
+    });
+  };
+  document.getElementById('tp2').onclick = ()=>{
+    player.pending.tape = null;
+    render('<div class="story">The base is behind a shoulder of ridge and what you can see is the part the wind has already moved. You leave the vertical scale alone.</div>' +
+      '<div class="thought">A vertical angle on drifting smoke is a measurement of the wind with a fire’s name on it. The guide says do not. I am going to not.</div>' + C());
+    W(()=> onDone());
+  };
+}
+
 /* ---------------- THE SEASON'S SIGHTINGS ---------------- */
 const SEASON = [
   { day: 'JUNE 29', kind: 'sighting', opts: { offBaseline: true }, real: true,
@@ -546,6 +724,15 @@ const SEASON = [
 function sighting(i){
   if(i >= SEASON.length) return go(theSiege);
   const S = SEASON[i];
+
+  // A bias you cannot find is not a mechanic, it is a punishment. You
+  // find it the way a real lookout does: the other tower keeps
+  // disagreeing with you in the same direction, and eventually somebody
+  // says so on the radio.
+  if(Math.abs(player.bias || 0) > 0.001 && (player.fixes || []).length >= 2 && !player.biasWarned){
+    player.biasWarned = true;
+    return go(()=>theDisagreement(i, S));
+  }
   if(S.kind === 'storm')    return theStorm(i, S);
   if(S.kind === 'holdover') return holdover(i, S);
   player.shot = null;
@@ -605,11 +792,13 @@ function readBearing(i, S, identified){
     const margin = total - dc;
     const err = readError(margin);
     const trueBrg = G.bearing(SMITH, fire);
-    const myBrg = trueBrg + (Math.random()*2 - 1) * err;
+    // The reading error is yours and random. The bias is the morning's,
+    // and it is the same on every bearing you take all day.
+    const myBrg = trueBrg + (Math.random()*2 - 1) * err + (player.bias || 0);
     player.pending.err = err;
     player.pending.myBearing = myBrg;
-    log('Bearing ' + myBrg.toFixed(2) + '°, good to about ±' + err.toFixed(2) + '°', ok ? 'l-good' : 'l-warn');
-    go(()=>callDuckwall(i, S));
+    log('Bearing ' + dm(myBrg) + ", good to about ±" + Math.round(err * 60) + "'", ok ? 'l-good' : 'l-warn');
+    go(()=> tapeDistance(i, S, ()=> callDuckwall(i, S)));
   });
 
   document.getElementById('fast').onclick = ()=> resolve(6);
@@ -903,13 +1092,17 @@ Engine.init({
   accent: '#b4532a',
   mode: 'over',
   lockBackOn: ['THE RADIO', '29 AUGUST', 'SEPTEMBER'],
-  state: ()=>{ player = { bg: null, credibility: 0, usedNorth: 0, fixes: [], falseAlarms: 0, shot: null, pending: null,
+  state: ()=>{ player = { bg: null, credibility: 0, usedNorth: 0, bias: 0, oriented: false, biasWarned: false, fixes: [], falseAlarms: 0, shot: null, pending: null,
       log: [], stormStrikes: [], stormIdx: 0, holdoversCaught: 0 }; },
   status: ()=>[
     ['SEASON', '1987'],
     ['CREDIBILITY', player && player.bg ? String(player.credibility) : '—',
       player && player.credibility >= 6 ? 'int-val' : player && player.credibility <= 0 ? 'int-low' : ''],
     ['FIXES', player && player.fixes ? String(player.fixes.length) : '—'],
+    ['INSTRUMENT', player && player.oriented
+        ? (Math.abs(player.bias || 0) > 0.001 ? 'ORIENTED' : 'TRUE')
+        : '\u2014',
+      player && player.oriented && Math.abs(player.bias || 0) < 0.001 ? 'int-val' : ''],
     ['THE BOOK', player && player.log
         ? (player.log.filter(e=>e.fix).length + ' / ' + player.log.length) : '—',
       player && player.log && player.log.filter(e=>e.fix).length ? 'int-val' : '']
