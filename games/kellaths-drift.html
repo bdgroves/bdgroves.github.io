@@ -243,6 +243,47 @@ function thess(text, note){
 function carrying(){ return player.saj === 'carrying'; }
 function carryPenalty(){ return carrying() ? 10 : 0; }
 
+/* Saj has a stamina of his own, and it only goes down. Railroad Valley
+   proved the trick next door: every strange description there has three
+   versions picked by how dehydrated you are, and the supernatural in that
+   game turns out to be made of thirst. Same move here, pointed at a
+   person. Carrying him used to be arithmetic. This is what makes it a
+   decision you feel. */
+function sajState(){
+  if(player.sajSTA === undefined || player.saj === 'left') return 'away';
+  if(player.sajSTA > 22) return 'lucid';
+  if(player.sajSTA > 12) return 'thin';
+  if(player.sajSTA > 4)  return 'looping';
+  return 'gone';
+}
+
+/* Pick the version of a line that matches how he is doing. Pass one
+   object with the four keys; missing keys fall back to the better one, so
+   a scene only has to write the versions it cares about. */
+function saj(lines){
+  if(!carrying()) return '';
+  const s = sajState();
+  const text = lines[s] || lines.looping || lines.thin || lines.lucid;
+  if(!text) return '';
+  const cls = s === 'lucid' ? '' : s === 'thin' ? ' sajThin'
+            : s === 'looping' ? ' sajLooping' : ' sajGone';
+  return '<div class="hereNote' + cls + '"><i>“' + text + '”</i></div>';
+}
+
+/* He is a Dralasite. He does not get colder, he gets quieter, and the
+   tell is that he starts repeating the one thing he still has hold of. */
+function sajCost(n){
+  if(player.sajSTA === undefined) return;
+  const before = sajState();
+  player.sajSTA = Math.max(0, player.sajSTA - n);
+  const after = sajState();
+  if(after !== before){
+    if(after === 'thin')    Engine.log('Saj has stopped making jokes.', 'l-warn');
+    if(after === 'looping') Engine.log('Saj is repeating himself.', 'l-bad');
+    if(after === 'gone')    Engine.log('Saj has stopped answering.', 'l-bad');
+  }
+}
+
 /* Show the player their actual odds, the way the d20 games do. In
    roll-under the target IS the percentage, which is the nicest thing
    about this system and was previously invisible. */
@@ -256,6 +297,7 @@ function sajDrain(){
   const d = 2 + Engine.die(4);
   player.curSTA -= d;
   Engine.log('Carrying Saj: -' + d + ' STA', 'l-bad');
+  sajCost(5 + Engine.die(8));   // the leg costs him more than it costs you
   Engine.refreshStatus();
 }
 
@@ -331,6 +373,7 @@ function sajChoice(){
   );
   document.getElementById('s1').onclick = ()=>{
     player.saj = 'carrying';
+    player.sajSTA = 20 + Engine.die(8);   // his own clock, and it only runs down
     Engine.refreshStatus();
     Engine.log('Carrying Saj.', 'l-info');
     renderMain('<div class="story">He weighs about what you expected, and the first hundred metres tell you exactly how the rest of this is going to go.</div>' +
@@ -359,7 +402,12 @@ function scene2(){
     '<div class="story">The trail ends at ' + g.name + ' — ' + g.span + '.</div>' +
     '<div class="story">' + RUN.site.hazard + '</div>' +
     thess("I have that on the survey as passable. The survey is nineteen years old and was flown, not walked. Use your own eyes.") +
-    (carrying() ? '<div class="hereNote"><i>“Put me down for this part. I am not going to be useful and I would rather not be a surprise.”</i></div>' : '') +
+    saj({
+      lucid:   'Put me down for this part. I am not going to be useful and I would rather not be a surprise.',
+      thin:    'Put me down. Same as before. I am fine, I am just doing the arithmetic slower than I was.',
+      looping: 'Put me down for this part. I am not going to be useful. Did I say that already? Put me down for this part.',
+      gone:    '…'
+    }) +
     '<div class="choices">' +
       '<button class="choice" id="c2a"><span class="tag">' + g.fast + '</span>' + g.fastDesc + tgt('RS',{gear:true},true) + '</button>' +
       '<button class="choice" id="c2b"><span class="tag">CLIMB DOWN AND AROUND</span>Slower, safer, costs you daylight.' + tgt('STR',{full:true},true) + '</button>' +
@@ -411,7 +459,12 @@ function scene3(){
   renderMain(
     '<div class="story">Something shifts in the scrub ahead — ' + b.desc + '. A <span class="flavor">' + b.name.toLowerCase() + '</span>, ' + b.trait + '. It has not spotted you yet.</div>' +
     thess("I see the mass on your suit return. I have nothing useful to tell you about it. Nobody has ever filed anything about this moon that was not a flight line.") +
-    (carrying() ? '<div class="hereNote"><i>“If it comes, put me down and do not think about it. I am not being brave, I am being arithmetic.”</i></div>' : '') +
+    saj({
+      lucid:   'If it comes, put me down and do not think about it. I am not being brave, I am being arithmetic.',
+      thin:    'If it comes, put me down. You remember why. I would rather not say the reason out loud again.',
+      looping: 'I am being arithmetic. I am being arithmetic. Put me down and do not think about it.',
+      gone:    'He has gone quiet against your shoulder. You can feel him breathing and that is the whole of what you know.'
+    }) +
     '<div class="choices">' +
       '<button class="choice" id="c3a"><span class="tag">STAY LOW, SLIP PAST</span>Move quiet through the scrub.' + tgt('RS',{},true) + '</button>' +
       '<button class="choice" id="c3b"><span class="tag">STAND AND FIGHT</span>Draw whatever you have and engage.</button>' +
@@ -430,7 +483,12 @@ function scene3(){
       } else {
         logLine('Stealth failed — it has your scent.', 'l-bad');
         renderMain('<div class="story">Something gives under your boot. The ' + b.name.toLowerCase() + '’s head snaps around and it comes.</div>' +
-          (carrying() ? '<div class="hereNote"><i>“Down. Put me down. Now.”</i></div>' : '') +
+          saj({
+            lucid:   'Down. Put me down. Now.',
+            thin:    'Down. Now. Go.',
+            looping: 'Down. Down. Down.',
+            gone:    'He does not tell you to put him down. You do it anyway.'
+          }) +
           '<button class="smallbtn primary-go" id="n">BRACE FOR IMPACT →</button>');
         document.getElementById('n').onclick = ()=>go(startCombat);
       }
@@ -552,6 +610,22 @@ function afterPlayerAction(){
 /* ---------------- ENDINGS ----------------
    Six of them. Whether you reached the tower, how clean the signal
    was, and whether there was anybody in the cargo bay waiting on it. */
+/* How he arrived. The endings used to assume he was still talking when
+   you got there, which stopped being true the moment he had a stamina of
+   his own. */
+function sajArrival(){
+  switch(sajState()){
+    case 'lucid':
+      return '<div class="story">He is still talking when the lights come over the ridge. That is not nothing — that is most of it.</div>';
+    case 'thin':
+      return '<div class="story">He stopped talking somewhere on the last rise and you have been listening to him breathe ever since. He is still doing it when they take him off your shoulder.</div>';
+    case 'looping':
+      return '<div class="story">For the last two kilometres he said the same four words every time you shifted his weight. The medic hears them, looks at you, and does not ask what they mean.</div>';
+    default:
+      return '<div class="story">He stopped answering a long way back. You kept checking, and then you stopped checking, and then you carried him the rest of the way without checking.</div>';
+  }
+}
+
 function endGame(won, mode){
   const withSaj = player.saj === 'carrying';
   const leftSaj = player.saj === 'left';
@@ -563,7 +637,10 @@ function endGame(won, mode){
     if(withSaj){
       key = 'both-clean';
       coda = thess("Two heat signatures on the pad. I counted them twice. I am aware that I did not need to count them twice.") +
-             '<div class="story">Saj is unloaded onto the deck swearing steadily in two languages, which the medic says is an excellent sign.</div>';
+             sajArrival() +
+             (sajState() === 'lucid'
+               ? '<div class="story">Saj is unloaded onto the deck swearing steadily in two languages, which the medic says is an excellent sign.</div>'
+               : '<div class="story">The medic says Dralasites come back from further than this. She says it the way people say a thing they have seen go both ways.</div>');
     } else if(leftSaj){
       key = 'alone-clean';
       coda = thess("They have your position and I have given them the wreck coordinates. Clean signal. They will be at that cargo bay before the air is.") +
@@ -579,6 +656,7 @@ function endGame(won, mode){
     if(withSaj){
       key = 'both-raw';
       coda = thess("Three days. I stayed on the channel for all of them. You both stopped answering on the second one and I kept talking anyway, which I will be filing under equipment testing.") +
+             sajArrival() +
              '<div class="story">Saj loses most of one side permanently. Dralasites regrow a great deal, but not everything, and not quickly.</div>';
     } else if(leftSaj){
       key = 'alone-raw';
@@ -634,7 +712,8 @@ function recordOutcome(key){
     race:  player.race ? RACES[player.race].name : '—',
     skill: player.skill || '—',
     sta:   player.curSTA + ' / ' + player.maxSTA,
-    saj:   player.saj || 'alone'
+    saj:   player.saj || 'alone',
+    sajEnd: player.saj === 'carrying' ? sajState() : null
   });
 }
 
@@ -649,7 +728,7 @@ Engine.init({
   lockBackOn: ['COMBAT', 'RESCUED', 'MISSION LOST'],
 
   state: () => {
-    player = {race:null, stats:{}, skill:null, maxSTA:0, curSTA:0, hasGear:false, saj:null};
+    player = {race:null, stats:{}, skill:null, maxSTA:0, curSTA:0, hasGear:false, saj:null, sajSTA:undefined};
     rollRun();
     return player;
   },
@@ -660,8 +739,11 @@ Engine.init({
       ['CHARACTER', player.race ? RACES[player.race].name : '\u2014'],
       ['STAMINA',   player.maxSTA ? (player.curSTA + ' / ' + player.maxSTA) : '\u2014', staCls],
       ['SPEC',      player.skill ? player.skill.toUpperCase() : '\u2014'],
-      ['CO-PILOT',  player.saj === 'carrying' ? 'CARRYING' : player.saj === 'left' ? 'AT THE WRECK' : '\u2014',
-                    player.saj === 'carrying' ? 'int-low' : 'int-val']
+      ['CO-PILOT',  player.saj === 'carrying'
+                      ? ({lucid:'TALKING', thin:'QUIET', looping:'REPEATING', gone:'NOT ANSWERING'})[sajState()]
+                      : player.saj === 'left' ? 'AT THE WRECK' : '\u2014',
+                    player.saj === 'carrying'
+                      ? (sajState() === 'lucid' ? 'int-val' : 'int-low') : 'int-val']
     ];
   },
 
