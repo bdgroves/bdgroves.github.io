@@ -1,4 +1,4 @@
-/* HOLDOVER — the geometry.
+/* JAWBONE RIDGE — the geometry.
  *
  * Kept in its own file because it is the part that has to be right. An
  * Osborne Firefinder gives you a BEARING, not a position: a line running
@@ -152,7 +152,7 @@
     return pt.lat < COUNTY_LINE_LAT ? 'Mariposa' : 'Tuolumne';
   }
 
-  root.HoldoverGeo = {
+  root.JawboneGeo = {
     TOWERS: TOWERS,
     COUNTY_LINE_LAT: COUNTY_LINE_LAT,
     distance: distance,
