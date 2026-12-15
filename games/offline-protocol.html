@@ -56,7 +56,9 @@ let player = {
   curInt:44,
   medkit:2,
   trust:0,
-  revealed:false
+  revealed:false,
+  priorLog:false,
+  leftItAlone:false
 };
 
 /* ---------------- THE CREW ----------------
@@ -303,6 +305,98 @@ function dealDamage(amount, source){
 }
 
 /* ---------------- ACT 1: ARRIVAL ---------------- */
+/* ---------------- WHAT YOU CAN STILL SEE ----------------
+   Railroad Valley keys every strange description to how dehydrated you
+   are, so the supernatural in that game turns out to be made of thirst.
+   The same move is cleaner on a construct, because a construct's
+   perception IS its instrumentation: lose integrity and you are not
+   frightened, you are simply working from worse data, and the prose
+   should say so without ever announcing it.
+
+   Pass the versions you care about. Missing ones fall back upward. */
+function condition(){
+  const f = player.curInt / player.maxInt;
+  if(f > 0.75) return 'clean';
+  if(f > 0.45) return 'degraded';
+  if(f > 0.20) return 'poor';
+  return 'failing';
+}
+
+function sense(lines){
+  const c = condition();
+  const text = lines[c] || lines.poor || lines.degraded || lines.clean;
+  if(!text) return '';
+  const cls = c === 'clean' ? '' : ' sense-' + c;
+  return '<div class="thought' + cls + '">' + text + '</div>';
+}
+
+/* ---------------- THE ONE BEFORE YOU ----------------
+   A rig does not go dark with its security still under contract. There
+   was a unit here, and the question of what it did with nine years of
+   nobody watching is the only question this game is really asking.
+
+   Mechanically it pays the collapse, which is the system that actually
+   costs you people: its survey says which member is about to fail, so
+   you are not guessing in the window. Lore that does not pay is lore. */
+function priorUnit(){
+  setBadge('THE CRADLE');
+  const f = RUN.fault;
+  renderMain(
+    '<div class="story">Behind the environmental plant there is a compartment that is not on the rig schematic, because the rig schematic was drawn before somebody cut this doorway with a torch.</div>' +
+    sense({
+      clean:    'Interior: four by six metres. One charging cradle, hand-built, cabled into the shielded bank. A unit is in it. Powered down. Chassis is a Palisade-series, two generations before mine, and the serial plate has been filed off from the inside, which is a thing you can only do to yourself.',
+      degraded: 'Interior: roughly four by six. A hand-built charging cradle with a unit in it, powered down. Older chassis than mine. The serial plate is gone and the filing marks run the wrong way for someone else to have done it.',
+      poor:     'A room. A cradle. A unit in it, dark. Older than me. Where the serial plate should be there is bare metal. My sensor returns are not what they were and I am aware that I am describing less than I am seeing.',
+      failing:  'Room. Cradle. Unit. Dark. The plate is gone. I am logging what I can resolve and what I can resolve is not much.'
+    }) +
+    '<div class="story">It has been down a long time. Long enough that the dust on the cradle rail is undisturbed in the shape of its own shoulders.</div>' +
+    '<div class="choices">' +
+      '<button class="choice" id="pu1"><span class="tag">PULL ITS MEMORY CORE</span>' +
+        'Nine years of whatever it chose to keep.' + odds(10, statMod('ANALYSIS'), 8) + '</button>' +
+      '<button class="choice" id="pu2"><span class="tag">LEAVE IT</span>' +
+        'It powered itself down in a cradle it built. That is a decision and it is not mine to reverse.</button>' +
+    '</div>'
+  );
+
+  document.getElementById('pu2').onclick = ()=>{
+    document.getElementById('pu1').disabled = true;
+    document.getElementById('pu2').disabled = true;
+    player.leftItAlone = true;
+    renderMain(
+      '<div class="story">I close the doorway it cut for itself and I do not log the compartment in the survey, which is a falsification of a client deliverable and the first one I have ever committed.</div>' +
+      '<div class="thought"><i>Private channel, unlogged.</i> LATITUDE: “You went quiet for ninety seconds back there. I am not asking. I am noting that I am not asking, which I understand is worse.”</div>' +
+      Engine.contBtn());
+    Engine.wire(scene5);
+  };
+
+  document.getElementById('pu1').onclick = ()=>{
+    // Lock both choices the moment one is taken. Otherwise a second click
+    // while the dice are still rolling starts the read again underneath
+    // the first one, which wedges the scene.
+    document.getElementById('pu1').disabled = true;
+    document.getElementById('pu2').disabled = true;
+    runCheck(10, statMod('ANALYSIS'), 8, (success)=>{
+      if(!success){
+        renderMain(
+          '<div class="story">The core is there and the core is corrupt. Nine years of cell decay in an unheated compartment, and what comes back is index fragments and one intact block of nothing useful.</div>' +
+          '<div class="thought">I am going to stop trying. Not because it is futile. Because the fragments are in a personal partition and I have just worked out that I am reading somebody’s private storage without being ordered to, and I do not have a governor module to blame for stopping.</div>' +
+          Engine.contBtn());
+        return Engine.wire(scene5);
+      }
+      player.priorLog = true;
+      renderMain(
+        '<div class="story">It comes up. Most of it is nine years of patrol telemetry, logged to a client that stopped existing in year two.</div>' +
+        '<div class="story">And then, filed where nothing was asking for it: a structural survey. Its own. Taken on its own initiative, repeatedly, for years, of a rig nobody was coming back to — and the last revision flags <span class="danger">' + f.where + '</span> as the thing that fails first.</div>' +
+        '<div class="thought">It kept surveying. Nobody required that. Nobody was going to read it. It did the job for nine years after the job stopped meaning anything, and then it filed the report and powered itself down in a cradle it built out of salvage.</div>' +
+        '<div class="thought"><i>Private channel, unlogged.</i> LATITUDE: “I am going to say the thing and then we will never discuss it. It did not have its governor on either. Nine years. And what it chose to do with that was <b>the work.</b>”</div>' +
+        '<div class="story"><span class="flavor">You know where the rig fails. If it goes while your crew is on it, you will not be guessing.</span></div>' +
+        Engine.contBtn());
+      logLine('Prior unit’s survey recovered: ' + f.where, 'l-good');
+      Engine.wire(scene5);
+    }, {label:'Read the core (ANALYSIS)'});
+  };
+}
+
 function scene1(){
   setBadge('ACT 1');
   renderMain(`
@@ -506,6 +600,10 @@ function collapse(){
   renderMain(
     '<div class="story">The fight with the Legacy Unit put four hundred kilos through ' + f.where +
     ', and ' + f.what + ' finishes what the contact started.</div>' +
+    (player.priorLog
+      ? '<div class="thought">' + f.where.charAt(0).toUpperCase() + f.where.slice(1) +
+        '. Flagged, in a survey filed nine years ago by a unit nobody asked and nobody was coming to read. I have had that in my storage for twenty minutes and I have been watching this member the entire time, which is the only reason I am already moving.</div>'
+      : '<div class="thought">No warning. The survey I was given is nine years old and was drawn by people who left.</div>') +
     '<div class="story">It does not come down all at once. That is the part nobody tells you. It comes down in stages, with gaps, and the gaps are where decisions live.</div>' +
     (kehindeUp
       ? '<div class="hereNote"><span class="flavor">KEHINDE, on the open channel:</span> <i>“I said this. On the approach. I said the frame was wrong and I was told it was within tolerance by somebody reading a nine-year-old survey.”</i><br><br>' +
@@ -520,7 +618,10 @@ function collapse(){
         CREW[b].tag + '</button>' +
       '<button class="choice" id="pboth"><span class="tag">TRY TO HOLD THE COLUMN</span>' +
         'Put myself under it and let them both walk out. The numbers on this are worse and I am going to do it anyway if you say so.' +
-        odds(20, statMod('COMBAT'), 15) + '</button>' +
+        (player.priorLog
+          ? ' <span class="flavor">The prior unit flagged this member. I know which way it goes before it goes.</span>'
+          : '') +
+        odds(20, statMod('COMBAT'), player.priorLog ? 11 : 15) + '</button>' +
     '</div>'
   );
 
@@ -533,13 +634,13 @@ function collapse(){
       'A governor module would have chosen by proximity and logged the outcome as acceptable loss, and I would not have had to carry the part where I chose.</span></div>' +
       Engine.contBtn()
     );
-    Engine.wire(scene5);
+    Engine.wire(priorUnit);
   };
 
   document.getElementById('pa').onclick = ()=> reach(a, b);
   document.getElementById('pb').onclick = ()=> reach(b, a);
   document.getElementById('pboth').onclick = ()=>{
-    runCheck(20, statMod('COMBAT'), 15, (success)=>{
+    runCheck(20, statMod('COMBAT'), player.priorLog ? 11 : 15, (success)=>{
       if(success){
         dealDamage(9, 'Load-bearing');
         renderMain(
@@ -551,7 +652,7 @@ function collapse(){
             : '') +
           Engine.contBtn()
         );
-        Engine.wire(scene5);
+        Engine.wire(priorUnit);
       } else {
         dealDamage(14, 'Load-bearing, badly');
         loseCrew(b, 'the second stage');
@@ -562,7 +663,7 @@ function collapse(){
           'I am going to think about that ordering for a long time.</span></div>' +
           Engine.contBtn()
         );
-        Engine.wire(scene5);
+        Engine.wire(priorUnit);
       }
     }, {label:'Hold the column (COMBAT)'});
   };
