@@ -75,6 +75,9 @@
     .game-card-kicker { font-family:'DM Mono',monospace; font-size:0.55rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--stone); margin-bottom:0.5rem; }
     .game-card-name { font-family:'Playfair Display',serif; font-size:1.3rem; font-weight:700; margin-bottom:0.5rem; }
     .game-card-desc { font-size:0.85rem; color:var(--stone); line-height:1.65; margin-bottom:1rem; flex-grow:1; }
+    .game-progress { font-family:'DM Mono',monospace; font-size:0.5rem; letter-spacing:0.08em; text-transform:uppercase; margin:-0.5rem 0 0.9rem; color:var(--rust,#b4532a); }
+    .game-progress .bar { display:inline-block; width:62px; height:4px; border-radius:2px; background:var(--mist,#ddd6cc); vertical-align:middle; margin-left:0.5rem; overflow:hidden; }
+    .game-progress .bar i { display:block; height:100%; background:currentColor; }
     .game-card-meta { font-family:'DM Mono',monospace; font-size:0.5rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--stone); margin-bottom:0.9rem; }
     .game-btn { font-family:'DM Mono',monospace; font-size:0.55rem; letter-spacing:0.1em; text-transform:uppercase; text-decoration:none; color:var(--gold); border:1px solid var(--gold); padding:0.4rem 0.85rem; display:inline-block; transition:all 0.15s; align-self:flex-start; }
     .game-btn:hover { background:var(--gold); color:var(--white); }
@@ -241,7 +244,7 @@
     </div>
 
     <div class="zone-grid">
-      <div class="game-card">
+      <div class="game-card" data-game="kellaths-drift">
         <a class="game-card-media" href="/games/kellaths-drift.html" tabindex="-1" aria-hidden="true"><img class="game-card-img" src="/img-opt/images/features/game-kellaths-drift-2.jpg.w640.webp" alt="" loading="lazy" decoding="async" width="640" height="360" srcset="/img-opt/images/features/game-kellaths-drift-2.jpg.w640.webp 640w, /img-opt/images/features/game-kellaths-drift-2.jpg.w1600.webp 1600w" sizes="(max-width: 600px) 92vw, 400px"></a>
         <div class="game-card-kicker">Percentile Dice · Sci-Fi Adventure</div>
         <div class="game-card-name">🚀 Kellath's Drift</div>
@@ -250,7 +253,7 @@
         <a href="/games/kellaths-drift.html" class="game-btn">Play →</a>
       </div>
 
-      <div class="game-card">
+      <div class="game-card" data-game="offline-protocol">
         <a class="game-card-media" href="/games/offline-protocol.html" tabindex="-1" aria-hidden="true"><img class="game-card-img" src="/img-opt/images/features/game-offline-protocol.jpg.w640.webp" alt="" loading="lazy" decoding="async" width="640" height="360" srcset="/img-opt/images/features/game-offline-protocol.jpg.w640.webp 640w, /img-opt/images/features/game-offline-protocol.jpg.w1600.webp 1600w" sizes="(max-width: 600px) 92vw, 400px"></a>
         <div class="game-card-kicker">d4–d20 Ladder · Sci-Fi Escort Thriller</div>
         <div class="game-card-name">🛰️ Offline Protocol</div>
@@ -259,7 +262,7 @@
         <a href="/games/offline-protocol.html" class="game-btn">Play →</a>
       </div>
 
-      <div class="game-card">
+      <div class="game-card" data-game="adjusters-report">
         <a class="game-card-media" href="/games/adjusters-report.html" tabindex="-1" aria-hidden="true"><img class="game-card-img" src="/img-opt/images/features/game-adjusters-report.jpg.w640.webp" alt="" loading="lazy" decoding="async" width="640" height="360" srcset="/img-opt/images/features/game-adjusters-report.jpg.w640.webp 640w, /img-opt/images/features/game-adjusters-report.jpg.w1600.webp 1600w" sizes="(max-width: 600px) 92vw, 400px"></a>
         <div class="game-card-kicker">Deduction · No Combat</div>
         <div class="game-card-name">🗂️ Adjuster's Report</div>
@@ -268,7 +271,7 @@
         <a href="/games/adjusters-report.html" class="game-btn">Play →</a>
       </div>
 
-      <div class="game-card">
+      <div class="game-card" data-game="stay-with-the-vehicle">
         <a class="game-card-media" href="/games/railroad-valley.html" tabindex="-1" aria-hidden="true"><img class="game-card-img" src="/img-opt/images/features/game-railroad-valley.jpg.w640.webp" alt="" loading="lazy" decoding="async" width="640" height="360" srcset="/img-opt/images/features/game-railroad-valley.jpg.w640.webp 640w, /img-opt/images/features/game-railroad-valley.jpg.w1600.webp 1600w" sizes="(max-width: 600px) 92vw, 400px"></a>
         <div class="game-card-kicker">Survival · Real USGS Terrain</div>
         <div class="game-card-name">🏜️ Railroad Valley: Nine Litres</div>
@@ -411,5 +414,35 @@
 })();
 </script>
 <!-- ANALYTICS:START --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "6735f78105644b35a5b026c6e3c2b72a"}'></script><!-- ANALYTICS:END -->
+<script>
+/* Each dice game keeps its own save in localStorage. If you have played
+   one, the card says so, and says what you have not found yet. */
+(function(){
+  var TOTAL = {
+    'kellaths-drift': 4,
+    'offline-protocol': 5,
+    'adjusters-report': 8,
+    'stay-with-the-vehicle': 6
+  };
+  document.querySelectorAll('.game-card[data-game]').forEach(function(card){
+    var id = card.getAttribute('data-game');
+    var save;
+    try { save = JSON.parse(localStorage.getItem('bg_save_' + id) || 'null'); } catch(e){ return; }
+    if(!save || !save.runs) return;
+    var total = TOTAL[id] || 0;
+    var found = save.endings ? Object.keys(save.endings).length : 0;
+    var pct = total ? Math.round(found / total * 100) : 0;
+    var runs = save.runs;
+    var done = total && found >= total;
+    var el = document.createElement('div');
+    el.className = 'game-progress';
+    el.innerHTML = (done ? 'All ' + total + ' endings found' : found + ' of ' + total + ' endings')
+      + ' \u00b7 ' + runs + (runs === 1 ? ' run' : ' runs')
+      + '<span class="bar"><i style="width:' + pct + '%"></i></span>';
+    var meta = card.querySelector('.game-card-meta');
+    if(meta && meta.parentNode) meta.parentNode.insertBefore(el, meta.nextSibling);
+  });
+})();
+</script>
 </body>
 </html>
