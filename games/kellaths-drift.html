@@ -224,6 +224,7 @@ function rollRun(){
       { name:"DRELL", desc:"a flat armoured slab of an animal, half-buried, only its eye-ridge showing",
         hp:25, hit:7, trait:"nearly blind, and it hits like a dropped engine" }
     ]),
+    beastAt: Engine.pick(['scrub','flat','tubes','rim']),
     tower: Engine.pick([
       "half its housing sheared open by weather",
       "listing eleven degrees off plumb, guy-wires humming",
@@ -383,7 +384,7 @@ function sajChoice(){
       '<div class="hereNote"><i>\u201cRight. Well. Thank you, and also I think you are wrong, and I am going to hold both of those at once for about eleven kilometres.\u201d</i></div>' +
       thess("Noted. I will slow my estimates accordingly. For what it is worth \u2014 and it may be worth nothing \u2014 I would have done the same and I would also have regretted it by the ridge.") +
       Engine.contBtn());
-    Engine.wire(theOtherSkiff);
+    Engine.wire(arrive);
   };
   document.getElementById('s2').onclick = ()=>{
     player.saj = 'left';
@@ -393,7 +394,7 @@ function sajChoice(){
       '<div class="hereNote"><i>\u201cGood. Go on. And listen \u2014 if the signal you send is a clean one they come straight here. If it is a scrappy one they come in three days. I am telling you so that you choose properly up there, not so that you feel badly down here.\u201d</i></div>' +
       thess("He is correct about the timings. I wish he were not.") +
       Engine.contBtn());
-    Engine.wire(theOtherSkiff);
+    Engine.wire(arrive);
   };
 }
 
@@ -405,6 +406,149 @@ function sajChoice(){
    player is actually fighting. Ray's logbook is worth sixteen litres of
    water, which is the only reason anyone reads it. This is worth knowing
    which crossing holds, which is the roll the next scene turns on. */
+/* Getting across the gap is the thing that opens the last leg. */
+function afterGap(){
+  player.crossedGap = true;
+  travelTo('mast', 3.4);
+}
+
+/* ---------------- THE MOON ----------------
+   Eleven kilometres used to be a sentence: crash, gap, creature, tower.
+   You advanced through it and it advanced the same way every time.
+
+   It is a place now. Seven locations with real distances between them,
+   and more than one way north. Stamina is the clock and every leg spends
+   some of it, so the short way across the open ground and the long way
+   around the rim are a genuine trade rather than a line of prose. The
+   creature is somewhere out here and it is not always in the same place.
+
+   The encounters themselves are unchanged -- the gap, the animal, the
+   other skiff, the mast. The map decides which ones you meet. */
+const MAP = {
+  wreck: {
+    name: 'THE WRECK',
+    line: 'The skiff, cooling and ticking, with the cargo bay open behind you.',
+    links: [ ['scrub', 2.1, 'scrub belt'], ['flat', 2.4, 'open ground'] ]
+  },
+  scrub: {
+    name: 'THE SCRUB BELT',
+    line: 'Chest-high growth that rattles when you pass, running north-east along a shallow rise.',
+    links: [ ['bowl', 1.8, 'down into a bowl'], ['rim', 2.6, 'up to the rim'], ['wreck', 2.1, 'back'] ]
+  },
+  flat: {
+    name: 'THE OPEN GROUND',
+    line: 'Hard pan and no cover at all. You can see a long way, which means a long way can see you.',
+    links: [ ['rim', 2.2, 'the rim'], ['tubes', 2.9, 'the lava field'], ['wreck', 2.4, 'back'] ]
+  },
+  bowl: {
+    name: 'THE BOWL',
+    line: 'A shallow depression with something in it that is the wrong colour for this moon.',
+    links: [ ['rim', 2.0, 'climb out to the rim'], ['scrub', 1.8, 'back up to the scrub'] ],
+    encounter: 'skiff'
+  },
+  rim: {
+    name: 'THE RIM',
+    line: 'The high ground, and the end of the easy walking. Below and ahead, the ground simply stops.',
+    links: [ ['mast', 3.4, 'across'], ['tubes', 2.3, 'down to the lava field'], ['scrub', 2.6, 'back'] ],
+    gate: 'gap'
+  },
+  tubes: {
+    name: 'THE LAVA FIELD',
+    line: 'Collapsed tube roofs and black glass. Slow going, and every footfall sounds like breaking crockery.',
+    links: [ ['mast', 2.8, 'north to the mast'], ['rim', 2.3, 'back up to the rim'] ]
+  },
+  mast: {
+    name: 'THE RELAY MAST',
+    line: 'The tower.',
+    links: []
+  }
+};
+
+/* Stamina per kilometre, before anything else gets a say. */
+function legCost(km){ return Math.max(1, Math.round(km * 1.0)); }
+
+function here(){ return MAP[player.at]; }
+
+function travelTo(to, km){
+  const cost = legCost(km) + (carrying() ? 1 : 0);
+  player.curSTA -= cost;
+  player.km = (player.km || 0) + km;
+  Engine.log('Walked ' + km.toFixed(1) + ' km to ' + MAP[to].name.toLowerCase() + ': -' + cost + ' STA', 'l-bad');
+  if(carrying()) sajCost(2 + Engine.die(4));
+  player.at = to;
+  Engine.refreshStatus();
+  if(player.curSTA <= 0) return go(()=>endGame(false, 'wounded'));
+  go(arrive);
+}
+
+/* Arriving somewhere. If the place has something in it, that happens
+   first and hands back to the map when it is finished. */
+function arrive(){
+  const n = here();
+
+  if(player.at === 'mast') return scene4();
+
+  if(n.encounter === 'skiff' && !player.sawSkiff){
+    player.sawSkiff = true;
+    return theOtherSkiff();
+  }
+
+  // The animal is somewhere out here, and where it is changes per run.
+  if(player.at === RUN.beastAt && !player.metBeast){
+    player.metBeast = true;
+    return scene3();
+  }
+
+  traverse();
+}
+
+function traverse(){
+  const n = here();
+  setBadge(n.name);
+  const far = (11 - (player.km || 0)).toFixed(1);
+
+  renderMain(
+    '<div class="story">' + n.line + '</div>' +
+    (player.at === 'rim' && !player.crossedGap
+      ? '<div class="story">To go on from here you have to get across ' + RUN.gap.name + ' — ' + RUN.gap.span + '.</div>'
+      : '') +
+    thess(mapVoice(), '<span class="flavor">' + (player.km || 0).toFixed(1) + ' km walked · roughly ' + far + ' km of north left in it.</span>') +
+    saj({
+      lucid:   'Where are we going, then? I am along for it either way, but I would like to know.',
+      thin:    'Which way.',
+      looping: 'Which way. Which way.',
+      gone:    ''
+    }) +
+    '<div class="choices">' +
+      n.links.map(([to, km, how], i)=>
+        '<button class="choice" id="mv' + i + '"><span class="tag">' +
+        MAP[to].name + '</span>' + how.charAt(0).toUpperCase() + how.slice(1) +
+        ', ' + km.toFixed(1) + ' km. <span class="flavor">(−' +
+        (legCost(km) + (carrying() ? 1 : 0)) + ' STA)</span></button>').join('') +
+    '</div>'
+  );
+
+  n.links.forEach(([to, km], i)=>{
+    const el = document.getElementById('mv' + i);
+    if(!el) return;
+    el.onclick = ()=>{
+      if(player.at === 'rim' && to === 'mast' && !player.crossedGap) return go(scene2);
+      travelTo(to, km);
+    };
+  });
+}
+
+/* She is watching a dot move on a chart nineteen years out of date. */
+function mapVoice(){
+  if(player.curSTA <= player.maxSTA * 0.25)
+    return "Your suit is telling me things about your blood chemistry that I am choosing not to read out. Pick the short leg.";
+  if(player.sawSkiff && !player.metBeast)
+    return "Still reading you. There is a mass return somewhere ahead of you and it is not geology, and I cannot tell you where because the survey is nineteen years old and was flown, not walked.";
+  if(player.km > 6)
+    return "You are past halfway. I am going to keep saying that at intervals because it is true and because there is not much else I can give you from up here.";
+  return "I have you on the old survey chart. Where it says a route, treat that as a rumour. Where it says nothing, that is also a rumour.";
+}
+
 function theOtherSkiff(){
   setBadge('OFF THE LINE');
   const g = RUN.gap;
@@ -426,7 +570,7 @@ function theOtherSkiff(){
   document.getElementById('w2').onclick = ()=>{
     renderMain('<div class="story">You keep north. It stays in the corner of your eye for about four hundred metres and then the ground takes it.</div>' +
       Engine.contBtn());
-    Engine.wire(scene2);
+    Engine.wire(traverse);
   };
   document.getElementById('w1').onclick = ()=>{
     player.curSTA -= 5;
@@ -452,7 +596,7 @@ function theOtherSkiff(){
       const back = rations();
       renderMain('<div class="story">You take the tubes and you climb back out of the bowl, and you eat one of them walking, and it is the best thing you have ever tasted and you do not enjoy it at all.</div>' +
         '<div class="flavor">+' + back + ' STA.</div>' + Engine.contBtn());
-      Engine.wire(scene2);
+      Engine.wire(traverse);
     };
     document.getElementById('w3').onclick = ()=>{
       const back = rations();
@@ -475,7 +619,7 @@ function theOtherSkiff(){
           renderMain('<div class="story">You crank until your forearm burns and the slate flickers amber twice and gives you a corrupted index and nothing else. Whatever they wrote, they wrote it for somebody with a working reader.</div>' +
             '<div class="flavor">+' + back + ' STA.</div>' + Engine.contBtn());
         }
-        Engine.wire(scene2);
+        Engine.wire(traverse);
       }, {label:'Read the slate (LOGIC)'});
     };
   };
@@ -507,7 +651,7 @@ function scene2(){
         ? "Both of you still reading. I am going to keep saying that out loud because it is the only metric I have."
         : "Still reading you. Keep north. There is a scrub belt next and I do not like what the thermal map does there.") +
       Engine.contBtn());
-    Engine.wire(scene3);
+    Engine.wire(afterGap);
   };
   document.getElementById('c2a').onclick = ()=>{
     const target = statTarget('RS', {gear:true}) - carryPenalty();
@@ -566,7 +710,7 @@ function scene3(){
           '’s head swings toward something skittering the other way, and you are past.</div>' +
           thess("Mass return falling behind you. Whatever you just did, I would do that again next time.") +
           Engine.contBtn());
-        Engine.wire(scene4);
+        Engine.wire(traverse);
       } else {
         logLine('Stealth failed — it has your scent.', 'l-bad');
         renderMain('<div class="story">Something gives under your boot. The ' + b.name.toLowerCase() + '’s head snaps around and it comes.</div>' +
@@ -638,7 +782,7 @@ function startCombat(){
 
 function combatRound(){
   if(player.curSTA <= 0){ return go(()=>endGame(false, 'wounded')); }
-  if(creature.hp <= 0){ return go(scene4); }
+  if(creature.hp <= 0){ return go(traverse); }
   document.getElementById('combatBody').innerHTML = `
     <div class="gridPairs">
       <div class="statPair"><div class="pname">${creature.name} HP</div><div class="pval">${creature.hp} / ${creature.maxHp}</div></div>
@@ -669,7 +813,7 @@ function afterPlayerAction(){
     if(creature.hp <= 0){
       renderMain(`<div class="story">The ${creature.name.toLowerCase()} shudders, buckles, and stops moving.</div>
       <button class="smallbtn primary-go" id="n">MOVE ON →</button>`);
-      document.getElementById('n').onclick = ()=>go(scene4);
+      document.getElementById('n').onclick = ()=>go(traverse);
       return;
     }
     // creature attacks back
@@ -815,7 +959,8 @@ Engine.init({
   lockBackOn: ['COMBAT', 'RESCUED', 'MISSION LOST'],
 
   state: () => {
-    player = {race:null, stats:{}, skill:null, maxSTA:0, curSTA:0, hasGear:false, saj:null, sajSTA:undefined, priorLog:false};
+    player = {race:null, stats:{}, skill:null, maxSTA:0, curSTA:0, hasGear:false, saj:null, sajSTA:undefined, priorLog:false,
+    at:'wreck', km:0, sawSkiff:false, metBeast:false, crossedGap:false};
     rollRun();
     return player;
   },
