@@ -105,7 +105,92 @@ function findChecks(src) {
   while ((m = re2.exec(src))) {
     out.push({ die: +m[1], stat: m[2], dcExpr: m[3], label: '(button preview)', preview: true });
   }
-  return out;
+
+  // Some scenes route their checks through a local helper that takes the
+  // difficulty as a parameter:
+  //
+  //   const go = (dc)=>{ ... Engine.check({die:20, mod:mod('ENDURANCE'), dc:dc, ...
+  //   document.getElementById('m2').onclick = ()=> go(9);
+  //
+  // The DC is then the bare identifier `dc`, which resolves to nothing, so
+  // those checks used to drop out of the audit entirely. Follow the helper
+  // to its call sites and audit one check per difficulty actually passed in.
+  return out.flatMap(c => expandParamDC(c, src));
+}
+
+/* Turn a check whose DC is a bare parameter into one check per call site. */
+function expandParamDC(c, src) {
+  if (!/^[a-z]\w*$/.test(c.dcExpr)) return [c];          // not a bare parameter
+
+  // Find the helper that declares this parameter and wraps this check.
+  const declRe = new RegExp(
+    'const\\s+(\\w+)\\s*=\\s*\\(\\s*' + c.dcExpr + '\\b[^)]*\\)\\s*=>', 'g');
+  const helpers = [];
+  let d;
+  while ((d = declRe.exec(src))) helpers.push({ name: d[1], at: d.index });
+  if (!helpers.length) return [c];
+
+  // The right helper is the last one declared before the check site.
+  const siteAt = src.indexOf(c.label && c.label !== '(unlabelled)'
+    ? c.label : 'dc:' + c.dcExpr);
+  const before = helpers.filter(h => siteAt < 0 || h.at < siteAt);
+  const helper = (before.length ? before : helpers).pop();
+
+  // Any `dc += N` inside the helper shifts every difficulty it is given.
+  const bodyEnd = src.indexOf('\n  };', helper.at);
+  const body = src.slice(helper.at, bodyEnd > 0 ? bodyEnd : helper.at + 2000);
+  let bump = 0;
+  const bumpM = new RegExp('\\b' + c.dcExpr + '\\s*\\+=\\s*(\\d+)').exec(body);
+  if (bumpM) bump = +bumpM[1];
+
+  // ...and a clamp back down to the die's ceiling, if the scene caps itself.
+  let clampDie = null;
+  const clampM = new RegExp(
+    '\\b' + c.dcExpr + '\\s*=\\s*Math\\.min\\(\\s*' + c.dcExpr + '\\s*,\\s*(\\d+)\\s*\\+\\s*mod\\(').exec(body);
+  if (clampM) clampDie = +clampM[1];
+
+  // Collect the difficulties passed at every call site, including simple
+  // arithmetic on a named DC (resolved later) and ternary alternatives.
+  // Scan only the enclosing scene: two scenes in Railroad Valley both call
+  // their difficulty helper `go`, and scanning the whole file credited one
+  // scene's difficulties to the other scene's dice.
+  const sceneEnd = src.indexOf('\n}\n', helper.at);
+  const scope = src.slice(helper.at, sceneEnd > 0 ? sceneEnd : src.length);
+  const callRe = new RegExp('\\b' + helper.name + '\\(\\s*([^,)]+)', 'g');
+  const seen = new Set();
+  let k;
+  while ((k = callRe.exec(scope))) {
+    const arg = k[1].trim();
+    if (arg === c.dcExpr) continue;                       // the declaration
+    // A helper may share its name with something else in the file — Railroad
+    // Valley's scene helper is `go`, and so is the engine's scene changer, so
+    // `go(mineScene)` turns up here too. Only accept difficulty-shaped
+    // arguments: a number, or arithmetic on a named DC.
+    // `Engine.go(()=>scene())` matches a helper named `go` too, capturing a
+    // bare "(" — a difficulty always contains a number or a named DC.
+    if (!/\d/.test(arg) && !/^DC\./.test(arg)) continue;
+    if (!/^[\d(]/.test(arg) && !/^DC\./.test(arg)) continue;
+    for (const piece of splitTernary(arg)) seen.add(piece);
+  }
+  if (!seen.size) return [c];
+
+  return [...seen].map(expr => ({
+    die: c.die,
+    stat: c.stat,
+    dcExpr: bump ? '(' + expr + ')+' + bump : expr,
+    label: c.label + (bump ? ' [' + expr + ', +' + bump + ' on the thin route]' : ' [' + expr + ']'),
+    preview: c.preview,
+    clampDie: clampDie
+  }));
+}
+
+/* "DC.defend + (proof>=5?-2:proof>=4?0:2)" -> each branch, worst case included. */
+function splitTernary(expr) {
+  if (!expr.includes('?')) return [expr];
+  const head = expr.slice(0, expr.indexOf('(')).trim().replace(/[+\-]\s*$/, '').trim();
+  const nums = expr.match(/[?:]\s*(-?\d+)/g) || [];
+  const base = head || '0';
+  return nums.map(n => base + '+(' + n.replace(/[?:]\s*/, '') + ')');
 }
 
 /* ---------- enumerate character builds ---------- */
@@ -217,16 +302,23 @@ for (const file of MODULES) {
       const bestTotal  = c.die + mod;
       const worstTotal = 1 + mod;
 
+      // A scene may clamp its own difficulty to what the die can express —
+      // `dc = Math.min(dc, 10 + mod('PROCEDURE'))` — which is the right fix
+      // when penalties stack. The audit reads source, not runtime, so honour
+      // the clamp here instead of reporting a bug that the code already caps.
+      const capped = c.clampDie === c.die ? Math.min(hardest, bestTotal) : hardest;
+
       let level = null, msg = null;
-      if (bestTotal < hardest) {
+      if (bestTotal < capped) {
         level = 'IMPOSSIBLE';
-        msg = `${c.label}: d${c.die}${mod>=0?'+':''}${mod} tops out at ${bestTotal}, needs ${hardest}`;
+        msg = `${c.label}: d${c.die}${mod>=0?'+':''}${mod} tops out at ${bestTotal}, needs ${capped}`;
       } else if (worstTotal >= easiest) {
         level = 'AUTOPASS';
         msg = `${c.label}: d${c.die}${mod>=0?'+':''}${mod} cannot roll below ${worstTotal}, needs only ${easiest}`;
-      } else if (bestTotal === hardest) {
+      } else if (bestTotal === capped) {
         level = 'BRUTAL';
-        msg = `${c.label}: only a natural ${c.die} passes at DC ${hardest}`;
+        msg = `${c.label}: only a natural ${c.die} passes at DC ${capped}`
+          + (capped < hardest ? ' (clamped down from ' + hardest + ')' : '');
       } else if (worstTotal === easiest - 1) {
         level = 'CERTAIN';
         msg = `${c.label}: only a natural 1 fails at DC ${easiest}`;
