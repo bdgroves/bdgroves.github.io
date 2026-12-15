@@ -143,7 +143,7 @@ MAP_PROJECTS = ["https://brooksgroves.com/mother-lode/", "https://brooksgroves.c
                 "https://brooksgroves.com/30DayMapChallenge/2026/"]
 MAP_DASH_TOPICS = ["earth", "weather", "nature"]       # everything else in these topics counts as a dashboard
 FILMS = [  # flyovers, newest first
-    ("/blog/to-have-and-have-not-post.html", "/blog/img/to-have-and-have-not/og-chart.jpg", "🌊 Harry Morgan’s Sea",
+    ("/blog/to-have-and-have-not-post.html", "/blog/img/to-have-and-have-not/og-2.jpg", "🌊 Harry Morgan’s Sea",
      "Havana to Key West across a drained Florida Straits, the Gulf Stream lit from space."),
     ("/blog/pitons-flyover-post.html", "/blog/img/pitons-flyover/og.jpg", "🏝️ Between the Pitons",
      "A golden-hour flight over Saint Lucia, built from a cruise ship cabin."),
