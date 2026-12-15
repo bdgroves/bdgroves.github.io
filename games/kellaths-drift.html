@@ -173,7 +173,7 @@ function chooseSkill(){
       logLine('Specialization locked: ' + player.skill.toUpperCase() + '.', 'l-info');
       renderMain(`<div class="story">Character sealed. ${RACES[player.race].name}, STA ${player.maxSTA}, trained in ${player.skill}.<br><br>The skiff's hull ticks as it cools. Somewhere on this moon, a working relay tower is your only way home.</div>
       <button class="smallbtn primary-go" id="begin">BEGIN DESCENT →</button>`);
-      document.getElementById('begin').onclick = ()=>go(scene1);
+      document.getElementById('begin').onclick = ()=>go(dicePrimer);
     };
   });
 }
@@ -243,12 +243,42 @@ function thess(text, note){
 function carrying(){ return player.saj === 'carrying'; }
 function carryPenalty(){ return carrying() ? 10 : 0; }
 
+/* Show the player their actual odds, the way the d20 games do. In
+   roll-under the target IS the percentage, which is the nicest thing
+   about this system and was previously invisible. */
+function tgt(stat, opts, carry){
+  const t = Math.max(5, statTarget(stat, opts || {}) - (carry ? carryPenalty() : 0));
+  return ' <span class="tgtBadge">roll \u2264 ' + t + ' \u00b7 ' + t + '%</span>';
+}
+
 function sajDrain(){
   if(!carrying()) return;
   const d = 2 + Engine.die(4);
   player.curSTA -= d;
   Engine.log('Carrying Saj: -' + d + ' STA', 'l-bad');
   Engine.refreshStatus();
+}
+
+/* ---------------- HOW THIS WORKS ----------------
+   Percentile roll-under is the least familiar system a modern player
+   will meet, and this is the first game on the page. Explain it once,
+   plainly, before anything is at stake. */
+function dicePrimer(){
+  setBadge('BRIEFING');
+  renderMain(
+    '<div class="story">Scout protocol, one page, before you go down.</div>' +
+    '<div class="diePrimer">' +
+      '<b>TWO TEN-SIDED DICE.</b> One reads tens, one reads ones. Together they give you a number from 1 to 100.<br><br>' +
+      '<b>YOU WANT TO ROLL LOW.</b> Every check gives you a target. Roll that number or under and you succeed. ' +
+      'A target of <b>45</b> means a 45% chance \u2014 the number on the button is literally your odds.<br><br>' +
+      '<b>YOUR TARGET COMES FROM YOU.</b> Half the relevant ability score, plus 15 if the job is in your specialization, ' +
+      'plus 10 if you are carrying gear that helps. Better scout, better odds.<br><br>' +
+      '<b>STAMINA IS YOUR MARGIN.</b> Falls, bites and bad landings come out of it. Run it low enough and the moon decides for you.' +
+    '</div>' +
+    '<div class="thought">That is the whole system. Everything after this is just the moon.</div>' +
+    '<button class="smallbtn primary-go" id="go">GO DOWN \u2192</button>'
+  );
+  document.getElementById('go').onclick = ()=>go(scene1);
 }
 
 /* ---------------- SCENE 1: THE WRECK ----------------
@@ -265,7 +295,7 @@ function scene1(){
     thess("Survey skiff, this is Kellath relay. I have your emergency carrier and nothing else. I cannot come to you \u2014 I have no vehicle and I am, structurally speaking, a relay technician. What I have is a map and a radio and the next nine hours.",
           '<span class="flavor">A Vrusk voice. Clipped, methodical, entirely calm in a way that is either professional or alarming.</span>') +
     '<div class="choices">' +
-      '<button class="choice" id="c1a"><span class="tag">SEARCH THE WRECK FIRST</span>Dig through the crushed cargo bay for anything that still works. (LOGIC check)</button>' +
+      '<button class="choice" id="c1a"><span class="tag">SEARCH THE WRECK FIRST</span>Dig through the crushed cargo bay for anything that still works.' + tgt('LOG',{skillBonus:'technological'}) + '</button>' +
       '<button class="choice" id="c1b"><span class="tag">DON\u2019T BOTHER</span>The light is going. Decide about Saj and move.</button>' +
     '</div>'
   );
@@ -331,8 +361,8 @@ function scene2(){
     thess("I have that on the survey as passable. The survey is nineteen years old and was flown, not walked. Use your own eyes.") +
     (carrying() ? '<div class="hereNote"><i>“Put me down for this part. I am not going to be useful and I would rather not be a surprise.”</i></div>' : '') +
     '<div class="choices">' +
-      '<button class="choice" id="c2a"><span class="tag">' + g.fast + '</span>' + g.fastDesc + ' (REACTION SPEED check)</button>' +
-      '<button class="choice" id="c2b"><span class="tag">CLIMB DOWN AND AROUND</span>Slower, safer, costs you daylight. (STRENGTH check)</button>' +
+      '<button class="choice" id="c2a"><span class="tag">' + g.fast + '</span>' + g.fastDesc + tgt('RS',{gear:true},true) + '</button>' +
+      '<button class="choice" id="c2b"><span class="tag">CLIMB DOWN AND AROUND</span>Slower, safer, costs you daylight.' + tgt('STR',{full:true},true) + '</button>' +
     '</div>'
   );
   const after = (text)=>{
@@ -383,7 +413,7 @@ function scene3(){
     thess("I see the mass on your suit return. I have nothing useful to tell you about it. Nobody has ever filed anything about this moon that was not a flight line.") +
     (carrying() ? '<div class="hereNote"><i>“If it comes, put me down and do not think about it. I am not being brave, I am being arithmetic.”</i></div>' : '') +
     '<div class="choices">' +
-      '<button class="choice" id="c3a"><span class="tag">STAY LOW, SLIP PAST</span>Move quiet through the scrub. (REACTION SPEED check)</button>' +
+      '<button class="choice" id="c3a"><span class="tag">STAY LOW, SLIP PAST</span>Move quiet through the scrub.' + tgt('RS',{},true) + '</button>' +
       '<button class="choice" id="c3b"><span class="tag">STAND AND FIGHT</span>Draw whatever you have and engage.</button>' +
     '</div>'
   );
@@ -427,8 +457,8 @@ function scene4(){
       ? '<div class="hereNote"><span class="danger">Saj is in the cargo bay with half a suit of air. Clean signal, they reach him. Raw signal, they do not.</span></div>'
       : '') +
     '<div class="choices">' +
-      '<button class="choice" id="c4a"><span class="tag">RE-ROUTE THE CONSOLE</span>Careful, methodical repair work. (LOGIC check)</button>' +
-      '<button class="choice" id="c4b"><span class="tag">FORCE A RAW BROADCAST</span>Skip the repair. Blast it unrouted and hope. (LEADERSHIP check, harder)</button>' +
+      '<button class="choice" id="c4a"><span class="tag">RE-ROUTE THE CONSOLE</span>Careful, methodical repair work.' + tgt('LOG',{skillBonus:'technological',gear:true}) + '</button>' +
+      '<button class="choice" id="c4b"><span class="tag">FORCE A RAW BROADCAST</span>Skip the repair. Blast it unrouted and hope.' + tgt('LDR',{skillBonus:'biosocial'}) + '</button>' +
     '</div>'
   );
   document.getElementById('c4a').onclick = ()=>{
