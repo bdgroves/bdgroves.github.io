@@ -187,98 +187,221 @@ function runCheck(target, onDone, opts){
   Engine.check({target: target, label: opts.label || 'SKILL CHECK'}, onDone);
 }
 
-/* ---------------- STORY SCENES ---------------- */
+/* ---------------- WHAT CHANGES EVERY RUN ----------------
+   The moon is the same moon. Where you came down on it, what lives
+   in the scrub, and what the tower has left are not. */
+let RUN = {};
+
+function rollRun(){
+  RUN = {
+    site: Engine.pick([
+      { where:"red scrub",
+        line:"The skiff is a smoking wedge in red scrub, one wing folded back over the cargo bay like a bad hand of cards.",
+        hazard:"The scrub is chest-high and full of things that rattle when you pass." },
+      { where:"a salt flat",
+        line:"The skiff went in flat and slid, and the salt pan behind it is a two-hundred-metre scar with your name on it.",
+        hazard:"Out here you are the tallest thing for a kilometre, and everything can see you." },
+      { where:"a boulder field",
+        line:"The skiff is wedged between two house-sized boulders, which is the only reason any of it is recognisable.",
+        hazard:"Every step is a decision. Nothing out here is flat." }
+    ]),
+    gap: Engine.pick([
+      { name:"a rusted service line", span:"sixty metres down to jagged rock",
+        fast:"CROSS THE LINE", fastDesc:"Hand over hand on a cable nobody has inspected this century." },
+      { name:"a collapsed causeway", span:"forty metres of nothing",
+        fast:"JUMP THE GAP", fastDesc:"Three metres across, and the far slab looks solid from here." },
+      { name:"a lava tube mouth", span:"a black hole of unknown depth",
+        fast:"GO THROUGH THE TUBE", fastDesc:"Straight line, no wind, and absolutely no light." }
+    ]),
+    beast: Engine.pick([
+      { name:"RAVIK", desc:"a low, six-limbed shape with a plated head, tasting the air with a forked tongue",
+        hp:28, hit:5, trait:"territorial and fast" },
+      { name:"KESSIN", desc:"something tall and thin and patient, folded up in the rocks like a closed umbrella",
+        hp:31, hit:4, trait:"slow to commit, impossible to shake once it does" },
+      { name:"DRELL", desc:"a flat armoured slab of an animal, half-buried, only its eye-ridge showing",
+        hp:25, hit:7, trait:"nearly blind, and it hits like a dropped engine" }
+    ]),
+    tower: Engine.pick([
+      "half its housing sheared open by weather",
+      "listing eleven degrees off plumb, guy-wires humming",
+      "intact, and somehow that is worse — it means nobody has come to fix it because nobody has needed to"
+    ])
+  };
+}
+
+/* ---------------- THESS ----------------
+   There is somebody on the relay. She cannot come and get you and
+   she is not going to pretend otherwise. */
+function thess(text, note){
+  return '<div class="thought"><span class="flavor">THESS · relay channel</span><br>' +
+         '<i>“' + text + '”</i>' + (note ? '<br><br>' + note : '') + '</div>';
+}
+
+/* ---------------- SAJ ----------------
+   Your co-pilot. Dralasite, which is the only reason there is
+   anything left of him to find. */
+function carrying(){ return player.saj === 'carrying'; }
+function carryPenalty(){ return carrying() ? 10 : 0; }
+
+function sajDrain(){
+  if(!carrying()) return;
+  const d = 2 + Engine.die(4);
+  player.curSTA -= d;
+  Engine.log('Carrying Saj: -' + d + ' STA', 'l-bad');
+  Engine.refreshStatus();
+}
+
+/* ---------------- SCENE 1: THE WRECK ----------------
+   Saj is not behind a dice roll. He is the first thing you hear. */
 function scene1(){
   setBadge('SCENE 1');
-  renderMain(`
-    <div class="story">The skiff is a smoking wedge in red scrub. Your suit display shows a relay tower blinking eleven kilometers north across broken canyon country. Life support has maybe two days left in it.</div>
-    <div class="choices">
-      <button class="choice" id="c1a"><span class="tag">SEARCH THE WRECK</span>Dig through the crushed cargo bay for anything useful before you go. (LOGIC check)</button>
-      <button class="choice" id="c1b"><span class="tag">MOVE OUT NOW</span>Don't waste time. Head straight for the ridge line.</button>
-    </div>
-  `);
+  renderMain(
+    '<div class="story">' + RUN.site.line +
+    ' Your suit display shows a relay tower blinking eleven kilometres north across broken canyon country. Life support has maybe two days left in it.</div>' +
+    '<div class="story">Somebody is swearing inside the cargo bay.</div>' +
+    '<div class="hereNote">Saj is pinned under a strut, and he is a Dralasite, which is the only reason there is anything left of him to find. One side of him has gone the colour of a bruise and he cannot put weight on anything. He is entirely conscious and would rather not be.<br><br>' +
+    '<i>\u201cBefore you say anything \u2014 I have done the arithmetic too. Eleven kilometres. You carrying me. I know what that number does.\u201d</i></div>' +
+    '<div class="story">And then, thin and badly routed, something that is not static:</div>' +
+    thess("Survey skiff, this is Kellath relay. I have your emergency carrier and nothing else. I cannot come to you \u2014 I have no vehicle and I am, structurally speaking, a relay technician. What I have is a map and a radio and the next nine hours.",
+          '<span class="flavor">A Vrusk voice. Clipped, methodical, entirely calm in a way that is either professional or alarming.</span>') +
+    '<div class="choices">' +
+      '<button class="choice" id="c1a"><span class="tag">SEARCH THE WRECK FIRST</span>Dig through the crushed cargo bay for anything that still works. (LOGIC check)</button>' +
+      '<button class="choice" id="c1b"><span class="tag">DON\u2019T BOTHER</span>The light is going. Decide about Saj and move.</button>' +
+    '</div>'
+  );
   document.getElementById('c1a').onclick = ()=>{
     const target = statTarget('LOG', {skillBonus:'technological'});
     runCheck(target, (success)=>{
       if(success){
         player.hasGear = true;
-        renderMain(`<div class="story">Under a buckled panel you find a intact stun-charge sidearm and a coil of climbing line, both still functional. <span class="flavor">(+10 to future checks where gear helps.)</span></div>
-        <button class="smallbtn primary-go" id="n">CONTINUE →</button>`);
+        renderMain('<div class="story">Under a buckled panel: an intact stun-charge sidearm and a coil of climbing line, both still functional. <span class="flavor">(+10 to future checks where gear helps.)</span></div>' +
+          thess("Good. Take the line especially. The terrain between you and me was surveyed from the air by somebody who never had to touch it.") +
+          Engine.contBtn());
       } else {
-        renderMain(`<div class="story">The cargo bay is slag. Ten minutes lost for nothing but a scorched glove.</div>
-        <button class="smallbtn primary-go" id="n">CONTINUE →</button>`);
+        renderMain('<div class="story">The cargo bay is slag. Ten minutes lost for nothing but a scorched glove.</div>' +
+          thess("Understood. Then you are carrying what you stand in. That is not the worst I have heard today.") +
+          Engine.contBtn());
       }
-      document.getElementById('n').onclick = ()=>go(scene2);
+      Engine.wire(sajChoice);
     }, {label:'Search wreckage (LOGIC)'});
   };
-  document.getElementById('c1b').onclick = ()=>go(scene2);
+  document.getElementById('c1b').onclick = ()=> go(sajChoice);
 }
 
+/* The decision the whole run turns on. */
+function sajChoice(){
+  setBadge('THE CARGO BAY');
+  renderMain(
+    '<div class="story">Saj watches you work it out. He does not help, which is its own kind of help.</div>' +
+    thess("I am going to stay out of this one. It is not my call and I am not the one carrying anybody.") +
+    '<div class="choices">' +
+      '<button class="choice" id="s1"><span class="tag">TAKE HIM WITH YOU</span>Slower, heavier, and every check from here is harder. <span class="flavor">(\u221210 to checks, stamina drain each leg)</span></button>' +
+      '<button class="choice" id="s2"><span class="tag">LEAVE HIM THE SUIT AIR</span>Seal him in the cargo bay, go fast, send somebody back.</button>' +
+    '</div>'
+  );
+  document.getElementById('s1').onclick = ()=>{
+    player.saj = 'carrying';
+    Engine.refreshStatus();
+    Engine.log('Carrying Saj.', 'l-info');
+    renderMain('<div class="story">He weighs about what you expected, and the first hundred metres tell you exactly how the rest of this is going to go.</div>' +
+      '<div class="hereNote"><i>\u201cRight. Well. Thank you, and also I think you are wrong, and I am going to hold both of those at once for about eleven kilometres.\u201d</i></div>' +
+      thess("Noted. I will slow my estimates accordingly. For what it is worth \u2014 and it may be worth nothing \u2014 I would have done the same and I would also have regretted it by the ridge.") +
+      Engine.contBtn());
+    Engine.wire(scene2);
+  };
+  document.getElementById('s2').onclick = ()=>{
+    player.saj = 'left';
+    Engine.refreshStatus();
+    Engine.log('Left Saj at the wreck.', 'l-info');
+    renderMain('<div class="story">You seal the cargo bay, split the suit air, and put his hand on the beacon toggle so he does not have to reach for it.</div>' +
+      '<div class="hereNote"><i>\u201cGood. Go on. And listen \u2014 if the signal you send is a clean one they come straight here. If it is a scrappy one they come in three days. I am telling you so that you choose properly up there, not so that you feel badly down here.\u201d</i></div>' +
+      thess("He is correct about the timings. I wish he were not.") +
+      Engine.contBtn());
+    Engine.wire(scene2);
+  };
+}
+
+/* ---------------- SCENE 2: THE GAP ---------------- */
 function scene2(){
   setBadge('SCENE 2');
-  renderMain(`
-    <div class="story">A chasm splits the trail — sixty meters down to jagged rock. A rusted service line spans it, groaning in the wind.</div>
-    <div class="choices">
-      <button class="choice" id="c2a"><span class="tag">CROSS THE LINE</span>Fast but risky. (REACTION SPEED check)</button>
-      <button class="choice" id="c2b"><span class="tag">CLIMB DOWN AND AROUND</span>Slower, safer, costs you daylight. (STRENGTH check, lower stakes)</button>
-    </div>
-  `);
+  const g = RUN.gap;
+  renderMain(
+    '<div class="story">The trail ends at ' + g.name + ' — ' + g.span + '.</div>' +
+    '<div class="story">' + RUN.site.hazard + '</div>' +
+    thess("I have that on the survey as passable. The survey is nineteen years old and was flown, not walked. Use your own eyes.") +
+    (carrying() ? '<div class="hereNote"><i>“Put me down for this part. I am not going to be useful and I would rather not be a surprise.”</i></div>' : '') +
+    '<div class="choices">' +
+      '<button class="choice" id="c2a"><span class="tag">' + g.fast + '</span>' + g.fastDesc + ' (REACTION SPEED check)</button>' +
+      '<button class="choice" id="c2b"><span class="tag">CLIMB DOWN AND AROUND</span>Slower, safer, costs you daylight. (STRENGTH check)</button>' +
+    '</div>'
+  );
+  const after = (text)=>{
+    sajDrain();
+    renderMain('<div class="story">' + text + '</div>' +
+      thess(carrying()
+        ? "Both of you still reading. I am going to keep saying that out loud because it is the only metric I have."
+        : "Still reading you. Keep north. There is a scrub belt next and I do not like what the thermal map does there.") +
+      Engine.contBtn());
+    Engine.wire(scene3);
+  };
   document.getElementById('c2a').onclick = ()=>{
-    const target = statTarget('RS', {gear:true});
+    const target = statTarget('RS', {gear:true}) - carryPenalty();
     runCheck(target, (success)=>{
       if(!success){
         const dmg = 5 + rollD10();
         player.curSTA -= dmg;
         refreshStatus();
         logLine('Fall damage: -' + dmg + ' STA', 'l-bad');
-        renderMain(`<div class="story">Your foot skids on rusted grating. You catch the line hard, wrenching your side against the cable — <span class="flavor">-${dmg} STA.</span></div>
-        <button class="smallbtn primary-go" id="n">CONTINUE →</button>`);
+        after('It goes wrong in the middle, where it always does. You catch yourself hard and something in your side gives — <span class="flavor">−' + dmg + ' STA.</span>');
       } else {
-        renderMain(`<div class="story">You cross hand-over-hand in under a minute, boots finding every solid link.</div>
-        <button class="smallbtn primary-go" id="n">CONTINUE →</button>`);
+        after('You are across in under a minute, boots finding every solid hold.');
       }
-      document.getElementById('n').onclick = ()=>go(scene3);
-    }, {label:'Cross the line (REACTION SPEED)'});
+    }, {label:'Cross (REACTION SPEED)'});
   };
   document.getElementById('c2b').onclick = ()=>{
-    const target = statTarget('STR', {full:true});
+    const target = statTarget('STR', {full:true}) - carryPenalty();
     runCheck(target, (success)=>{
       if(!success){
         const dmg = 3 + rollD10();
         player.curSTA -= dmg;
         refreshStatus();
         logLine('Scramble mishap: -' + dmg + ' STA', 'l-bad');
-        renderMain(`<div class="story">The descent is rougher than it looked. You slide the last few meters — <span class="flavor">-${dmg} STA.</span></div>
-        <button class="smallbtn primary-go" id="n">CONTINUE →</button>`);
+        after('The descent is rougher than it looked and you slide the last few metres — <span class="flavor">−' + dmg + ' STA.</span>');
       } else {
-        renderMain(`<div class="story">Slow going, but you make the far rim without a scratch. The sun's lower now.</div>
-        <button class="smallbtn primary-go" id="n">CONTINUE →</button>`);
+        after('Slow going, but you make the far rim without a scratch. The sun is lower now.');
       }
-      document.getElementById('n').onclick = ()=>go(scene3);
     }, {label:'Climb route (STRENGTH)'});
   };
 }
 
+/* ---------------- SCENE 3: WHAT LIVES HERE ---------------- */
 function scene3(){
   setBadge('SCENE 3');
-  renderMain(`
-    <div class="story">Something big shifts in the red scrub ahead — a low, six-limbed shape with a plated head, tasting the air with a forked tongue. A <span class="flavor">ravik</span>, territorial and fast. It hasn't spotted you yet.</div>
-    <div class="choices">
-      <button class="choice" id="c3a"><span class="tag">STAY LOW, SLIP PAST</span>Move quiet through the scrub. (REACTION SPEED check)</button>
-      <button class="choice" id="c3b"><span class="tag">STAND AND FIGHT</span>Draw whatever you have and engage.</button>
-    </div>
-  `);
+  const b = RUN.beast;
+  renderMain(
+    '<div class="story">Something shifts in the scrub ahead — ' + b.desc + '. A <span class="flavor">' + b.name.toLowerCase() + '</span>, ' + b.trait + '. It has not spotted you yet.</div>' +
+    thess("I see the mass on your suit return. I have nothing useful to tell you about it. Nobody has ever filed anything about this moon that was not a flight line.") +
+    (carrying() ? '<div class="hereNote"><i>“If it comes, put me down and do not think about it. I am not being brave, I am being arithmetic.”</i></div>' : '') +
+    '<div class="choices">' +
+      '<button class="choice" id="c3a"><span class="tag">STAY LOW, SLIP PAST</span>Move quiet through the scrub. (REACTION SPEED check)</button>' +
+      '<button class="choice" id="c3b"><span class="tag">STAND AND FIGHT</span>Draw whatever you have and engage.</button>' +
+    '</div>'
+  );
   document.getElementById('c3a').onclick = ()=>{
-    const target = statTarget('RS', {});
+    const target = statTarget('RS', {}) - carryPenalty();
     runCheck(target, (success)=>{
       if(success){
-        renderMain(`<div class="story">You thread between the rocks. The ravik's head swings toward a lizard skittering the other way, and you're past.</div>
-        <button class="smallbtn primary-go" id="n">CONTINUE →</button>`);
-        document.getElementById('n').onclick = ()=>go(scene4);
+        sajDrain();
+        renderMain('<div class="story">You thread between the rocks. The ' + b.name.toLowerCase() +
+          '’s head swings toward something skittering the other way, and you are past.</div>' +
+          thess("Mass return falling behind you. Whatever you just did, I would do that again next time.") +
+          Engine.contBtn());
+        Engine.wire(scene4);
       } else {
-        logLine('Stealth failed — the ravik has your scent.', 'l-bad');
-        renderMain(`<div class="story">A branch snaps under your boot. The ravik's head snaps around and it charges.</div>
-        <button class="smallbtn primary-go" id="n">BRACE FOR IMPACT →</button>`);
+        logLine('Stealth failed — it has your scent.', 'l-bad');
+        renderMain('<div class="story">Something gives under your boot. The ' + b.name.toLowerCase() + '’s head snaps around and it comes.</div>' +
+          (carrying() ? '<div class="hereNote"><i>“Down. Put me down. Now.”</i></div>' : '') +
+          '<button class="smallbtn primary-go" id="n">BRACE FOR IMPACT →</button>');
         document.getElementById('n').onclick = ()=>go(startCombat);
       }
     }, {label:'Stealth (REACTION SPEED)'});
@@ -286,13 +409,54 @@ function scene3(){
   document.getElementById('c3b').onclick = ()=>go(startCombat);
 }
 
+/* If the tower beats you, which ending you get depends on whether you
+   are merely stranded or actually falling over. */
+function failMode(){
+  return player.curSTA <= player.maxSTA * 0.3 ? 'wounded' : 'signal';
+}
+
+/* ---------------- SCENE 4: THE TOWER ---------------- */
+function scene4(){
+  setBadge('SCENE 4');
+  renderMain(
+    '<div class="story">The relay tower leans against the sky, ' + RUN.tower +
+    '. Its console still flickers with a thread of power — enough for one clean transmission, if you can route it correctly.</div>' +
+    thess("You are at the mast. I can hear your suit on the local loop now, which means you are close enough that I am going to stop pretending this is routine. " +
+          "Two ways to do this. Route it properly and it goes out clean and they come straight to you. Force it raw and it goes out as a smear and somebody picks it up in about three days.") +
+    (player.saj === 'left'
+      ? '<div class="hereNote"><span class="danger">Saj is in the cargo bay with half a suit of air. Clean signal, they reach him. Raw signal, they do not.</span></div>'
+      : '') +
+    '<div class="choices">' +
+      '<button class="choice" id="c4a"><span class="tag">RE-ROUTE THE CONSOLE</span>Careful, methodical repair work. (LOGIC check)</button>' +
+      '<button class="choice" id="c4b"><span class="tag">FORCE A RAW BROADCAST</span>Skip the repair. Blast it unrouted and hope. (LEADERSHIP check, harder)</button>' +
+    '</div>'
+  );
+  document.getElementById('c4a').onclick = ()=>{
+    const target = statTarget('LOG', {skillBonus:'technological', gear:true});
+    runCheck(target, (success)=>{
+      if(success) return go(()=>endGame(true, 'clean'));
+      renderMain('<div class="story">The panel sparks and the thread of power gutters.</div>' +
+        thess("Still there. Still there. You have one more in that console, I can hear it cycling. Breathe out first.") +
+        '<button class="smallbtn primary-go" id="retry">TRY AGAIN →</button>');
+      document.getElementById('retry').onclick = ()=>{
+        const t2 = statTarget('LOG', {skillBonus:'technological', gear:true}) - 10;
+        runCheck(t2, (s2)=>{ go(()=>endGame(s2, s2 ? 'clean' : failMode())); }, {label:'Re-route console (second attempt)'});
+      };
+    }, {label:'Re-route console (LOGIC)'});
+  };
+  document.getElementById('c4b').onclick = ()=>{
+    const target = statTarget('LDR', {skillBonus:'biosocial'});
+    runCheck(target, (success)=>{ go(()=>endGame(success, success ? 'raw' : failMode())); }, {label:'Force broadcast (LEADERSHIP)'});
+  };
+}
+
 /* ---------------- COMBAT ---------------- */
-let creature = {name:'RAVIK', hp:28, maxHp:28};
+let creature = {name:'RAVIK', hp:28, maxHp:28};   // replaced per run by RUN.beast
 
 function startCombat(){
   setBadge('COMBAT');
-  creature = {name:'RAVIK', hp:28, maxHp:28};
-  renderMain(`<div class="story">The ravik closes fast, claws scraping rock. <span class="flavor">Combat begins.</span></div>
+  creature = {name:RUN.beast.name, hp:RUN.beast.hp, maxHp:RUN.beast.hp};
+  renderMain(`<div class="story">The ${creature.name.toLowerCase()} closes fast. <span class="flavor">Combat begins.</span></div>
   <div id="combatBody"></div>`);
   combatRound();
 }
@@ -302,7 +466,7 @@ function combatRound(){
   if(creature.hp <= 0){ return go(scene4); }
   document.getElementById('combatBody').innerHTML = `
     <div class="gridPairs">
-      <div class="statPair"><div class="pname">RAVIK HP</div><div class="pval">${creature.hp} / ${creature.maxHp}</div></div>
+      <div class="statPair"><div class="pname">${creature.name} HP</div><div class="pval">${creature.hp} / ${creature.maxHp}</div></div>
       <div class="statPair"><div class="pname">YOUR STA</div><div class="pval">${player.curSTA} / ${player.maxSTA}</div></div>
     </div>
     <div class="choices">
@@ -315,7 +479,7 @@ function combatRound(){
       if(success){
         const dmg = 6 + rollD10() + (player.hasGear?4:0);
         creature.hp -= dmg;
-        logLine('You hit the ravik for ' + dmg + ' damage.', 'l-good');
+        logLine('You hit the ' + creature.name.toLowerCase() + ' for ' + dmg + ' damage.', 'l-good');
         afterPlayerAction();
       } else {
         logLine('Your attack goes wide.', 'l-bad');
@@ -328,7 +492,7 @@ function combatRound(){
 function afterPlayerAction(){
   setTimeout(()=>{
     if(creature.hp <= 0){
-      renderMain(`<div class="story">The ravik shudders, buckles, and stops moving. Its plated head cracks against the stone — dead still.</div>
+      renderMain(`<div class="story">The ${creature.name.toLowerCase()} shudders, buckles, and stops moving.</div>
       <button class="smallbtn primary-go" id="n">MOVE ON →</button>`);
       document.getElementById('n').onclick = ()=>go(scene4);
       return;
@@ -338,15 +502,15 @@ function afterPlayerAction(){
     const r = rollPercentile();
     const hit = r.value <= creatureTarget;
     if(hit){
-      const dmg = 4 + rollD10();
+      const dmg = (RUN.beast ? RUN.beast.hit : 4) + rollD10();
       player.curSTA -= dmg;
       refreshStatus();
       logLine('Ravik claws you for ' + dmg + ' damage.', 'l-bad');
     } else {
-      logLine('The ravik lunges and misses.', 'l-info');
+      logLine('The ' + creature.name.toLowerCase() + ' lunges and misses.', 'l-info');
     }
     if(player.curSTA <= 0){
-      renderMain(`<div class="story">Your legs give out. The last thing you see is the ravik's shadow falling over you...</div>
+      renderMain(`<div class="story">Your legs give out. The last thing you see is the ${creature.name.toLowerCase()}'s shadow falling over you\u2026</div>
       <button class="smallbtn primary-go" id="n">CONTINUE →</button>`);
       document.getElementById('n').onclick = ()=>go(()=>endGame(false,'wounded'));
       return;
@@ -355,66 +519,92 @@ function afterPlayerAction(){
   }, 1200);
 }
 
-/* ---------------- FINAL SCENE ---------------- */
-function scene4(){
-  setBadge('SCENE 4');
-  renderMain(`
-    <div class="story">The relay tower leans against the sky, half its housing sheared open by weather. Its console still flickers with a thread of power — enough for one clean transmission, if you can route it correctly.</div>
-    <div class="choices">
-      <button class="choice" id="c4a"><span class="tag">RE-ROUTE THE CONSOLE</span>Careful, methodical repair work. (LOGIC check)</button>
-      <button class="choice" id="c4b"><span class="tag">FORCE A RAW BROADCAST</span>Skip the repair, blast an unrouted signal and hope something hears it. (LEADERSHIP check, harder)</button>
-    </div>
-  `);
-  document.getElementById('c4a').onclick = ()=>{
-    const target = statTarget('LOG', {skillBonus:'technological', gear:true});
-    runCheck(target, (success)=>{
-      if(success) go(()=>endGame(true, 'clean'));
-      else {
-        renderMain(`<div class="story">The panel sparks and the thread of power gutters. One more try, if you're steady enough.</div>
-        <button class="smallbtn primary-go" id="retry">TRY AGAIN →</button>`);
-        document.getElementById('retry').onclick = ()=>{
-          const t2 = statTarget('LOG', {skillBonus:'technological', gear:true}) - 10;
-          runCheck(t2, (s2)=>{ go(()=>endGame(s2, s2 ? 'clean':'wounded')); }, {label:'Re-route console (second attempt)'});
-        };
-      }
-    }, {label:'Re-route console (LOGIC)'});
-  };
-  document.getElementById('c4b').onclick = ()=>{
-    const target = statTarget('LDR', {skillBonus:'biosocial'});
-    runCheck(target, (success)=>{ go(()=>endGame(success, success ? 'raw':'wounded')); }, {label:'Force broadcast (LEADERSHIP)'});
-  };
-}
-
+/* ---------------- ENDINGS ----------------
+   Six of them. Whether you reached the tower, how clean the signal
+   was, and whether there was anybody in the cargo bay waiting on it. */
 function endGame(won, mode){
-  setBadge(won ? 'RESCUED' : 'MISSION LOST');
-  let text;
-  if(won && mode==='clean'){
-    text = "The console locks onto a carrier band and holds. Somewhere in orbit, a relay satellite catches your signal and forwards it home. Twelve hours later, a rescue skiff's running lights cut through the dark. You made it — and in one piece.";
-  } else if(won && mode==='raw'){
-    text = "The raw broadcast is ugly, half-garbled — but it's enough. A passing salvage crew picks up the fragment three days later and backtracks your position. Rescue is slower and rougher than you'd like, but it comes.";
-  } else if(!won && mode==='clean'){
-    text = "The signal goes out thin and unrouted. Somewhere, someone might be listening. You wrap your jacket tighter, ration what's left, and wait to find out.";
-  } else {
-    text = "You're alive, but barely — STA critical, the tower's thread of power fading. You seal what you can and hunker down against the ridge, betting your beacon caught someone's attention before everything went dark.";
+  const withSaj = player.saj === 'carrying';
+  const leftSaj = player.saj === 'left';
+  let key, head, text, coda;
+
+  if(won && mode === 'clean'){
+    head = 'RESCUED';
+    text = "The console locks onto a carrier band and holds. Somewhere above, a relay satellite catches it and forwards it on, and twelve hours later a skiff’s running lights come up over the ridge.";
+    if(withSaj){
+      key = 'both-clean';
+      coda = thess("Two heat signatures on the pad. I counted them twice. I am aware that I did not need to count them twice.") +
+             '<div class="story">Saj is unloaded onto the deck swearing steadily in two languages, which the medic says is an excellent sign.</div>';
+    } else if(leftSaj){
+      key = 'alone-clean';
+      coda = thess("They have your position and I have given them the wreck coordinates. Clean signal. They will be at that cargo bay before the air is.") +
+             '<div class="story">They reach him with four hours of suit air to spare. He does not thank you for leaving him, exactly. He thanks you for sending a clean one.</div>';
+    } else {
+      key = 'alone-clean';
+      coda = '<div class="story">You made it, and in one piece, and there was nobody else aboard to make it with you.</div>';
+    }
   }
-  recordOutcome(won, mode);
+  else if(won && mode === 'raw'){
+    head = 'RESCUED';
+    text = "The raw broadcast is ugly, half-garbled, and entirely sufficient. A salvage crew backtracks the fragment and finds you three days later, cold and thinned out and alive.";
+    if(withSaj){
+      key = 'both-raw';
+      coda = thess("Three days. I stayed on the channel for all of them. You both stopped answering on the second one and I kept talking anyway, which I will be filing under equipment testing.") +
+             '<div class="story">Saj loses most of one side permanently. Dralasites regrow a great deal, but not everything, and not quickly.</div>';
+    } else if(leftSaj){
+      key = 'alone-raw';
+      coda = thess("The crew reached the wreck on the fourth day.", '<span class="danger">She does not say the rest of it and you do not make her.</span>') +
+             '<div class="story">Three days was the number. Saj told you the number himself, in the cargo bay, with his hand on the beacon toggle, so that you would choose properly at the tower.</div>';
+    } else {
+      key = 'alone-raw';
+      coda = '<div class="story">Rough, slow, and a long way from clean. It still counts.</div>';
+    }
+  }
+  else if(mode === 'wounded'){
+    key = 'lost-wounded';
+    head = 'MISSION LOST';
+    text = "You are alive, but barely — stamina critical, the tower’s thread of power fading under your hands. You seal what you can and put your back to the mast.";
+    coda = thess("I am still here. I am going to keep this channel open and keep talking, and you do not have to answer. That is not a procedure. I checked.") +
+           (leftSaj ? '<div class="story">Somewhere eleven kilometres south there is a cargo bay with a beacon toggle in it.</div>' : '');
+  }
+  else {
+    key = 'lost-signal';
+    head = 'MISSION LOST';
+    text = "The signal goes out thin and unrouted into a sky that may or may not be listening. You wrap the jacket tighter, ration what is left, and wait to find out.";
+    coda = thess("I have it. It is weak and it is not addressed to anyone, but I have it, and I am relaying it onward with my own callsign attached. That makes it mine as well as yours. Somebody will come. I do not know when.");
+  }
+
+  recordOutcome(key);
   const found = Engine.endingsFound();
-  renderMain(`<div class="story">${text}</div>
-  <div class="thought">Endings found: <b>${found} / 4</b>${found < 4 ? ' \u2014 a different race, a different specialization, or a different call at the chasm will take you somewhere else.' : ' \u2014 you have seen every way this ends.'}</div>
-  <button class="smallbtn primary-go" id="again">RUN A NEW SCOUT →</button>`);
+  setBadge(head);
+  renderMain(
+    '<div class="story"><span class="flavor">' + head + ' — ' + ENDING_NAMES[key] + '</span></div>' +
+    '<div class="story">' + text + '</div>' +
+    (coda || '') +
+    '<div class="thought">Endings found: <b>' + found + ' / 6</b>' +
+      (found < 6
+        ? ' — a different stock, a different specialization, and above all a different answer in the cargo bay will take you somewhere else.'
+        : ' — you have seen every way this ends.') +
+    '</div>' +
+    '<button class="smallbtn primary-go" id="again">RUN A NEW SCOUT →</button>'
+  );
   document.getElementById('again').onclick = restart;
 }
 
-/* ---------------- SAVES ----------------
-   Cross-run tracking, so the games page can show how many of the four
-   endings a scout has actually reached. */
-function recordOutcome(won, mode){
-  const key = won ? (mode === 'clean' ? 'rescued-clean' : 'rescued-raw')
-                  : (mode === 'clean' ? 'lost-signal'   : 'lost-wounded');
+const ENDING_NAMES = {
+  'both-clean':   'BOTH OF YOU, CLEAN',
+  'both-raw':     'BOTH OF YOU, THE LONG WAY',
+  'alone-clean':  'CLEAN SIGNAL',
+  'alone-raw':    'THREE DAYS',
+  'lost-signal':  'RELAYED ONWARD',
+  'lost-wounded': 'AT THE MAST'
+};
+
+function recordOutcome(key){
   Engine.recordEnding(key, {
-    race:  player.race ? RACES[player.race].name : '\u2014',
-    skill: player.skill || '\u2014',
-    sta:   player.curSTA + ' / ' + player.maxSTA
+    race:  player.race ? RACES[player.race].name : '—',
+    skill: player.skill || '—',
+    sta:   player.curSTA + ' / ' + player.maxSTA,
+    saj:   player.saj || 'alone'
   });
 }
 
@@ -429,7 +619,8 @@ Engine.init({
   lockBackOn: ['COMBAT', 'RESCUED', 'MISSION LOST'],
 
   state: () => {
-    player = {race:null, stats:{}, skill:null, maxSTA:0, curSTA:0, hasGear:false};
+    player = {race:null, stats:{}, skill:null, maxSTA:0, curSTA:0, hasGear:false, saj:null};
+    rollRun();
     return player;
   },
 
@@ -438,7 +629,9 @@ Engine.init({
     return [
       ['CHARACTER', player.race ? RACES[player.race].name : '\u2014'],
       ['STAMINA',   player.maxSTA ? (player.curSTA + ' / ' + player.maxSTA) : '\u2014', staCls],
-      ['SPEC',      player.skill ? player.skill.toUpperCase() : '\u2014']
+      ['SPEC',      player.skill ? player.skill.toUpperCase() : '\u2014'],
+      ['CO-PILOT',  player.saj === 'carrying' ? 'CARRYING' : player.saj === 'left' ? 'AT THE WRECK' : '\u2014',
+                    player.saj === 'carrying' ? 'int-low' : 'int-val']
     ];
   },
 
@@ -450,13 +643,15 @@ Engine.init({
       '<div class="sheetStat"><span>' + k + '</span><b>' + player.stats[k] + '</b></div>'
     ).join('');
     const runs = Engine.runCount();
+    const runNote = RUN.beast ? '<div class="sheetMeta" style="margin-top:10px;">This run: ' +
+        RUN.site.where + ' \u00b7 ' + RUN.gap.name + ' \u00b7 ' + RUN.beast.name.toLowerCase() + '</div>' : '';
     return '<div class="sheetMeta">' + r.name + ' \u00b7 ' +
              (player.skill ? player.skill.toUpperCase() : 'NO SPECIALIZATION') +
              (player.hasGear ? ' \u00b7 survival kit recovered' : '') +
            '</div>' +
-           '<div class="sheetGrid">' + stats + '</div>' +
+           '<div class="sheetGrid">' + stats + '</div>' + runNote +
            '<div class="sheetMeta" style="margin-top:10px;">' +
-             'Endings found: <b>' + Engine.endingsFound() + ' / 4</b>' +
+             'Endings found: <b>' + Engine.endingsFound() + ' / 6</b>' +
              (runs ? ' \u00b7 scouts run: <b>' + runs + '</b>' : '') +
            '</div>';
   },
