@@ -899,9 +899,10 @@ try:
         hrs = (a.get('duration', 0) or 0) / 3600
         dist = a.get('distance', 0) or 0
         # Snorkeling gets saved as a swim (Caribbean, Dec 2026: ~5,000 yd in
-        # 4.3 h). Training swims run well under 3:00/100 yd, so anything
-        # slower than 4:00/100 yd is a float, not training: leave it out.
-        if cat == 'swim' and dist > 0 and hrs * 3600 / (m_to_yd(dist) / 100) > 240:
+        # 4.3 h, and 2,447 yd in 1.1 h at about 2:40/100 yd). Training swims
+        # run under 2:00/100 yd, so anything slower than 2:30/100 yd is a
+        # float, not training: leave it out.
+        if cat == 'swim' and dist > 0 and hrs * 3600 / (m_to_yd(dist) / 100) > 150:
             continue
         if cat == 'strength':
             # Not a race leg, but part of the training: hours and sessions only.
