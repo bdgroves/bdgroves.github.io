@@ -794,8 +794,35 @@ function startTrip(){
     Engine.showPanel(true);
     Engine.log('Set out as: ' + K.name, 'l-info');
     Engine.refreshStatus();
-    Engine.go(arrive);
+    Engine.go(tripPrimer);
   };
+}
+
+/* Shown once per run, after the kit is chosen and before the valley.
+   Four dice, one clock made of water, and the one rule the title is
+   not going to repeat. */
+function tripPrimer(){
+  Engine.badge('BEFORE YOU GO');
+  Engine.render(`
+    <div class="story">Thirty seconds of housekeeping, and then the pavement ends.</div>
+    <div class="diePrimer">
+      <b>FOUR WAYS TO SOLVE A PROBLEM.</b> Each rolls its own die. The die is the spread, not the skill — a d20 can hand you a 2.<br><br>
+      <b>d12 — FIELDCRAFT.</b> Reading ground, weather, distance, sign.<br>
+      <b>d10 — MECHANICAL.</b> The truck, and anything with a fastener in it.<br>
+      <b>d20 — ENDURANCE.</b> How much your body will take. Widest spread out here, which is exactly the problem.<br>
+      <b>d8 — IMPROVISE.</b> Making a thing out of the wrong thing.
+    </div>
+    <div class="diePrimer">
+      <b>EVERY BUTTON SHOWS ITS ODDS.</b> Die, modifier, difficulty, percentage. Nothing is hidden. If a number looks bad, it is bad.<br><br>
+      <b>WATER IS THE CLOCK.</b> You start with nine litres and it only goes down. The status bar carries it, the day, the hour, and the temperature — heat is why the hour matters. At zero litres the bar stops counting water and starts counting hours.<br><br>
+      <b>TIME COSTS WATER.</b> Walking costs more than waiting. Walking at two in the afternoon costs more than walking at two in the morning. There is no action here that is free.<br><br>
+      <b>THE MAP IS REAL.</b> That panel is genuine USGS terrain for this part of Nye County. The elevations, the playa, the distances to the highway — none of it is invented, and none of it is kind.
+    </div>
+    <div class="thought">And the thing the ranger says every single time, which people hear and then do not do: a vehicle is a signal, a shade structure, and a water tank. You are none of those. Whatever you decide out there, decide it knowing that.</div>
+    <div class="story">Every run redraws the breakdown, the weather, who is expecting you, and what the desert has left lying around. Nothing you learned last time is a map.</div>
+    <button class="smallbtn primary-go" id="primerGo">PAVEMENT ENDS →</button>
+  `);
+  document.getElementById('primerGo').onclick = ()=>Engine.go(arrive);
 }
 function whoKnowsBlock(){
   return '<div class="whoknows">' +
