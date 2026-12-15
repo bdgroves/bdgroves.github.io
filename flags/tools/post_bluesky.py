@@ -14,8 +14,10 @@ Reads flags/data/daily.json (the hourly flag robot keeps it three weeks
 ahead) and remembers the last post in flags/data/bluesky-state.json so the
 next run knows what to reply to.
 
-Needs BLUESKY_HANDLE and BLUESKY_APP_PASSWORD in the environment. An app
-password, not the account password: Settings -> App Passwords on bsky.app.
+Needs BSKY_HANDLE and BSKY_APP_PASSWORD in the environment (BLUESKY_HANDLE
+and BLUESKY_APP_PASSWORD work too -- the other bots on this account use
+both spellings). An app password, not the account password: Settings ->
+App Passwords on bsky.app.
 
   python flags/tools/post_bluesky.py            # post for today
   python flags/tools/post_bluesky.py --dry-run  # render the card, post nothing
@@ -290,6 +292,14 @@ def build_puzzle_text(num, cat):
     return "\n\n".join([head, SITE])[:LIMIT]
 
 
+def first_env(*names):
+    for n in names:
+        v = os.environ.get(n)
+        if v:
+            return v.strip()
+    return None
+
+
 def clamp(text):
     """Last-resort trim so a long flag story can never bounce the post."""
     if len(text) <= LIMIT:
@@ -329,10 +339,13 @@ def main():
             print(f"--- would first reveal #{last['num']}: {last['name']}")
         return 0
 
-    handle = os.environ.get("BLUESKY_HANDLE")
-    app_pw = os.environ.get("BLUESKY_APP_PASSWORD")
+    # Accept either naming. The other bots in this account settled on
+    # BSKY_* with BLUESKY_* as the alias, so the same credentials work
+    # wherever they were first written down.
+    handle = first_env("BSKY_HANDLE", "BLUESKY_HANDLE")
+    app_pw = first_env("BSKY_APP_PASSWORD", "BLUESKY_APP_PASSWORD")
     if not handle or not app_pw:
-        sys.exit("Set BLUESKY_HANDLE and BLUESKY_APP_PASSWORD.")
+        sys.exit("Set BSKY_HANDLE and BSKY_APP_PASSWORD (BLUESKY_* also work).")
     sess = api("com.atproto.server.createSession", body={"identifier": handle, "password": app_pw})
     token, did = sess["accessJwt"], sess["did"]
 

@@ -5,13 +5,20 @@ name: Flag of the Day to Bluesky
 # The hourly flag robot keeps flags/data/daily.json three weeks ahead, so
 # this only has to read it.
 #
-# Needs two repository secrets:
-#   BLUESKY_HANDLE        e.g. brooksgroves.bsky.social
+# Same secret names as the 30DayMapChallenge repo and weather-report-bot
+# (BLUESKY_*, with BSKY_* also accepted), so the same handle and app
+# password work here verbatim. GitHub scopes secrets to one repository
+# though, so they do have to be added to THIS repo as well -- a secret set
+# on 30daymapchallenge is invisible here even on the same account.
+#
+#   BLUESKY_HANDLE        e.g. brooksgroves.bsky.social  (or the
+#                         BSKY_HANDLE repo variable, as the map challenge
+#                         does -- a handle is not really a secret)
 #   BLUESKY_APP_PASSWORD  from Settings -> App Passwords on bsky.app
 #                         (an app password, never the account password)
 #
-# Skips itself cleanly if the secrets are not set, so the workflow can land
-# before the account does.
+# Skips itself cleanly if neither is set, so the workflow can land before
+# the secrets do.
 
 on:
   schedule:
@@ -44,10 +51,10 @@ jobs:
       - name: Is this wired up yet?
         id: check
         env:
-          HANDLE: ${{ secrets.BLUESKY_HANDLE }}
+          HANDLE: ${{ vars.BSKY_HANDLE || secrets.BLUESKY_HANDLE || secrets.BSKY_HANDLE }}
         run: |
           if [ -z "$HANDLE" ] && [ "${{ inputs.dry_run }}" != "true" ]; then
-            echo "No BLUESKY_HANDLE secret set yet — nothing to do."
+            echo "No Bluesky handle set yet (BSKY_HANDLE var, or BLUESKY_HANDLE secret) — nothing to do."
             echo "ready=no" >> "$GITHUB_OUTPUT"
           else
             echo "ready=yes" >> "$GITHUB_OUTPUT"
@@ -68,8 +75,8 @@ jobs:
       - name: Post
         if: steps.check.outputs.ready == 'yes'
         env:
-          BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
-          BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
+          BSKY_HANDLE: ${{ vars.BSKY_HANDLE || secrets.BLUESKY_HANDLE || secrets.BSKY_HANDLE }}
+          BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD || secrets.BLUESKY_APP_PASSWORD }}
         run: |
           python flags/tools/post_bluesky.py \
             ${{ inputs.date && format('--date {0}', inputs.date) || '' }} \
