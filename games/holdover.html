@@ -286,24 +286,207 @@ function pickBackground(){
   };
 }
 
+/* ============================================================
+   THE LIGHTNING LOG
+   The game is named for this. A dry strike does not necessarily
+   start a fire you can see. It starts one that sits in a snag or a
+   duff pocket and smoulders -- for a day, for nine days -- and then
+   comes up as smoke on an afternoon when nobody is thinking about
+   the storm any more. That is a HOLDOVER, and the only thing that
+   catches it early is a lookout who wrote down where the lightning
+   went and kept looking there.
+
+   So the log is the game's memory. On a storm night you cannot
+   catch every strike; you choose. In the morning you read your
+   bearings against Duckwall's and the matched pairs become fixes.
+   Days later, when something comes up out of the timber, either you
+   have that ground written down in your own hand -- and you can call
+   it in ninety seconds with a cross you took a week ago -- or you are
+   starting from nothing, in a hurry, like it is June again.
+   ============================================================ */
+
+function logStrike(entry){ player.log.push(entry); }
+
+function loggedNear(pt, milesTol){
+  let best = null, bestD = Infinity;
+  player.log.forEach(e=>{
+    if(!e.fix || e.used) return;
+    const d = G.distance(e.fix, pt);
+    if(d < bestD){ bestD = d; best = e; }
+  });
+  return bestD <= (milesTol || 1.5) ? { entry: best, miss: bestD } : null;
+}
+
+/* ---- the storm ---- */
+function theStorm(i, S){
+  badge(S.day + ' · DRY LIGHTNING');
+  player.stormStrikes = [];
+  const n = 5;
+  for(let k = 0; k < n; k++) player.stormStrikes.push(randomFire(k % 2 ? { offBaseline: true } : {}));
+  player.stormIdx = 0;
+  render(
+    '<div class="story">It comes over at nine in the evening with no rain in it at all. The cloud base lights from the inside, and then again somewhere else, and the first thing you understand is that you are going to have to choose.</div>' +
+    '<div class="thought">You cannot log them all. Each one is a bearing off the ring and a line in the book, in the dark, by a kerosene lamp, and while you are writing one down the next two happen somewhere behind you.</div>' +
+    '<div class="diePrimer"><b>WHAT THE BOOK IS FOR.</b> A dry strike can sit in a snag and smoulder for a week before it shows. If it is in your book you will be looking at that ground when it comes up. If it is not, you will find out the way everyone else does — late.</div>' +
+    C()
+  );
+  W(()=>strike(i, S));
+}
+
+function strike(i, S){
+  if(player.stormIdx >= player.stormStrikes.length) return go(()=>stormOver(i, S));
+  const k = player.stormIdx, fire = player.stormStrikes[k];
+  badge(S.day + ' · STRIKE ' + (k + 1) + ' OF ' + player.stormStrikes.length);
+  render(
+    '<div class="story">' + ['A white stroke into the timber somewhere north-east, and the thunder a long nine seconds after it.',
+      'Two together, close, and the whole room goes the colour of a photograph.',
+      'One a long way off, almost gentle, down the canyon where you cannot see the bottom.',
+      'That one was close enough to feel in the floor.',
+      'A slow one, forked, and it stands there for most of a second before it goes.'][k % 5] + '</div>' +
+    '<div class="choices">' +
+      '<button class="choice" id="lg"><span class="tag">GET IT IN THE BOOK</span>Swing the ring, read it, write it down. ' + odds('INSTRUMENT', 7) + '</button>' +
+      '<button class="choice" id="sk"><span class="tag">LET IT GO AND WATCH</span>Keep your eyes up for the next one instead of your head down over the book.</button>' +
+    '</div>'
+  );
+  document.getElementById('lg').onclick = ()=>{
+    check('INSTRUMENT', 7, 'Log the strike', (ok, roll, total)=>{
+      const err = readError(total - 7);
+      logStrike({
+        truth: fire, myBearing: G.bearing(SMITH, fire) + (Math.random()*2 - 1) * err,
+        err: err, fix: null, used: false, night: S.day
+      });
+      log('Strike ' + (k+1) + ' logged at ±' + err.toFixed(2) + '°', ok ? 'l-good' : 'l-warn');
+      player.stormIdx++;
+      go(()=>strike(i, S));
+    });
+  };
+  document.getElementById('sk').onclick = ()=>{
+    player.stormIdx++;
+    go(()=>strike(i, S));
+  };
+}
+
+function stormOver(i, S){
+  badge(S.day + ' · AFTER');
+  const got = player.log.filter(e=> e.night === S.day).length;
+  render(
+    '<div class="story">It goes off east at about one in the morning and takes its noise with it. No rain. Not a drop, anywhere, all night.</div>' +
+    '<div class="story">You have <b>' + got + '</b> bearing' + (got === 1 ? '' : 's') + ' in the book and a kerosene headache.</div>' +
+    '<div class="thought">Nothing is burning. That is the thing about it — nothing is burning yet, and there is no way on this earth to know tonight which of those is going to be a fire on Thursday.</div>' +
+    (got ? '<div class="choices"><button class="choice" id="cmp"><span class="tag">RAISE DUCKWALL IN THE MORNING AND COMPARE BOOKS</span>Their bearings crossed with yours turn a column of numbers into places on the ground. ' + odds('RADIO', 6) + '</button>' +
+           '<button class="choice" id="skipc"><span class="tag">LEAVE IT</span>They have their own book and their own morning.</button></div>'
+         : C())
+  );
+  if(!got) return W(()=>sighting(i + 1));
+  document.getElementById('skipc').onclick = ()=> go(()=>sighting(i + 1));
+  document.getElementById('cmp').onclick = ()=>{
+    check('RADIO', 6, 'Compare books with Duckwall', (ok)=>{
+      if(!ok){
+        render('<div class="story">Duckwall is off the air until nine and by nine you are asleep sitting up with the book open on your knee.</div>' + C());
+        return W(()=>sighting(i + 1));
+      }
+      let fixed = 0, rows = '';
+      player.log.filter(e=> e.night === S.day).forEach((e, idx)=>{
+        const theirErr = 0.3 + Math.random() * 0.4;
+        const theirB = G.bearing(DUCK, e.truth) + (Math.random()*2 - 1) * theirErr;
+        const f = G.intersect(SMITH, e.myBearing, DUCK, theirB);
+        const cut = G.cutAngle(G.bearing(SMITH, e.truth), G.bearing(DUCK, e.truth));
+        if(f && cut >= 12){
+          e.fix = f; fixed++;
+          rows += '<tr><td>' + (idx+1) + '</td><td>' + e.myBearing.toFixed(1) + '°</td><td>' + theirB.toFixed(1) + '°</td><td>' + cut.toFixed(0) + '°</td><td>' + G.county(f) + '</td></tr>';
+        } else {
+          rows += '<tr><td>' + (idx+1) + '</td><td>' + e.myBearing.toFixed(1) + '°</td><td>' + theirB.toFixed(1) + '°</td><td>' + cut.toFixed(0) + '°</td><td><i>no cross</i></td></tr>';
+        }
+      });
+      player.credibility += 1;
+      Engine.refreshStatus();
+      render(
+        '<div class="story">He reads his out and you read yours out and between you the night turns into a list of places.</div>' +
+        '<table class="sheetTable"><tr><th>#</th><th>yours</th><th>theirs</th><th>cut</th><th>where</th></tr>' + rows + '</table>' +
+        '<div class="thought"><b>' + fixed + '</b> of them came down to ground you could point at. The rest were too far up the line between us — both towers looking down the same lane, the way they always are for anything in the canyon.</div>' +
+        C()
+      );
+      W(()=>sighting(i + 1));
+    });
+  };
+}
+
+/* ---- days later ---- */
+function holdover(i, S){
+  badge(S.day);
+  const fire = randomFire({});
+  // A holdover prefers to come up where lightning actually went.
+  const candidates = player.log.filter(e=> e.fix && !e.used);
+  const fromLog = candidates.length && Math.random() < 0.72;
+  const truth = fromLog
+    ? G.project(candidates[Math.floor(Math.random()*candidates.length)].fix,
+                Math.random()*360, Math.random()*0.6)
+    : fire;
+  player.pending = { fire: truth, identified: true };
+  const match = loggedNear(truth, 1.5);
+
+  render(
+    '<div class="story">' + S.lead + '</div>' +
+    '<div class="thought">Nine days since the storm. Everyone has stopped talking about the storm.</div>' +
+    '<div class="choices">' +
+      (match
+        ? '<button class="choice" id="bk"><span class="tag">GO TO THE BOOK FIRST</span>You wrote something down on that ground. If it is the same ground, you already have a cross from that night.</button>'
+        : '<button class="choice" id="bk"><span class="tag">GO TO THE BOOK FIRST</span>Check whether you have anything on that bearing at all.</button>') +
+      '<button class="choice" id="fresh"><span class="tag">WORK IT FRESH</span>Ring, bearing, call Duckwall, same as June.</button>' +
+    '</div>'
+  );
+
+  document.getElementById('fresh').onclick = ()=> go(()=>readBearing(i, S, true));
+  document.getElementById('bk').onclick = ()=>{
+    if(!match){
+      render('<div class="story">You run your finger down the column and there is nothing within miles of that bearing. Whatever this is, it did not come out of your storm — or it did and you were writing down a different one when it happened.</div>' + C());
+      return W(()=>readBearing(i, S, true));
+    }
+    match.entry.used = true;
+    player.holdoversCaught = (player.holdoversCaught || 0) + 1;
+    player.shot = {
+      myBearing: G.bearing(SMITH, truth) + (Math.random()*2-1)*match.entry.err,
+      err: match.entry.err, theirBearing: G.bearing(DUCK, truth), theirErr: 0.35,
+      fix: match.entry.fix, cut: G.cutAngle(G.bearing(SMITH, truth), G.bearing(DUCK, truth)),
+      unc: match.miss, truth: truth, revealed: false
+    };
+    Engine.updatePanel();
+    player.credibility += 2;
+    Engine.refreshStatus();
+    render(
+      '<div class="story">Second page, fourth line, in your own handwriting, nine days old. The bearing is within half a degree of the one you are looking at right now.</div>' +
+      '<div class="thought">You do not need to take a reading. You took it on the fourteenth, in the dark, with a lamp, and you and Duckwall crossed it over breakfast the next morning. It has been a place on the ground this whole time and it has been smouldering there for nine days waiting to be a fire.</div>' +
+      '<div class="story">You are on the radio inside ninety seconds with a township, a range and a section, and the words you use are <i>holdover from the storm on the fourteenth</i>, which is a sentence that makes a dispatcher sit up.</div>' +
+      C()
+    );
+    log('Holdover caught off the book. Credibility +2', 'l-good');
+    W(()=>{ player.shot.revealed = true; Engine.updatePanel(); go(()=>sighting(i + 1)); });
+  };
+}
+
 /* ---------------- THE SEASON'S SIGHTINGS ---------------- */
 const SEASON = [
-  { day: 'JUNE 29', opts: { offBaseline: true }, real: true,
+  { day: 'JUNE 29', kind: 'sighting', opts: { offBaseline: true }, real: true,
     lead: 'Ten past two in the afternoon, and there is a column over toward the east that was not there at one.',
     teach: true },
-  { day: 'JULY 8', opts: {}, real: false,
+  { day: 'JULY 8', kind: 'sighting', opts: {}, real: false,
     lead: 'Rain last night, and this morning the whole west slope is steaming in the first sun.' },
-  { day: 'JULY 24', opts: { alongBaseline: true }, real: true,
+  { day: 'JULY 14', kind: 'storm' },
+  { day: 'JULY 19', kind: 'holdover',
+    lead: 'Five days of nothing, and then at four in the afternoon a thin grey thread comes up out of country that has been quiet all week.' },
+  { day: 'JULY 24', kind: 'sighting', opts: { alongBaseline: true }, real: true,
     lead: 'Something down the canyon. Straight down the canyon, which is the direction you have been quietly dreading since the primer.' },
-  { day: 'AUGUST 11', opts: {}, real: true,
-    lead: 'A thin grey feather a long way out, in country you cannot name yet.' },
-  { day: 'AUGUST 19', opts: { offBaseline: true }, real: true,
+  { day: 'AUGUST 11', kind: 'holdover',
+    lead: 'A feather of smoke a long way out, in timber that has had four weeks to forget about weather.' },
+  { day: 'AUGUST 19', kind: 'sighting', opts: { offBaseline: true }, real: true,
     lead: 'Clean column, good light, no haze. The kind of smoke the manual has a photograph of.' }
 ];
 
 function sighting(i){
   if(i >= SEASON.length) return go(theSiege);
   const S = SEASON[i];
+  if(S.kind === 'storm')    return theStorm(i, S);
+  if(S.kind === 'holdover') return holdover(i, S);
   player.shot = null;
   drawPanel();
   badge(S.day);
@@ -514,13 +697,38 @@ function theSiege(){
   badge('29 AUGUST');
   player.shot = null;
   drawPanel();
+  const inBook = player.log.filter(e=> e.fix).length;
+  const caught = player.holdoversCaught || 0;
   render(
-    '<div class="story">It comes in dry from the southwest in the late afternoon and it does not rain. You count the strikes because counting is the only thing there is to do, and you lose count somewhere past forty.</div>' +
-    '<div class="story">By dark there are columns in four directions. The radio is a single unbroken voice with other voices under it. Nobody asks you for a fix on anything, because everybody can see everything.</div>' +
-    '<div class="thought">This becomes the Stanislaus Complex. There is nothing you could have done this afternoon that would have changed that, and there was nothing you could have done in June either. That was never the job.</div>' +
-    C()
+    '<div class="story">It comes in dry from the south-west in the late afternoon and it does not rain. You count the strikes because counting is the only thing there is to do, and you lose count somewhere past forty.</div>' +
+    '<div class="story">You do what you have done since July. You swing the ring, you read it, you write it down. Bearing, time, bearing, time, until your hand cramps and the lamp needs trimming and you are writing on the facing page because the ruled one is full.</div>' +
+    '<div class="thought">Nobody asks you for anything. Everyone can see everything. The radio is one unbroken voice with other voices underneath it, and not one of them is talking to Smith Peak.</div>' +
+    '<div class="choices">' +
+      '<button class="choice" id="keep"><span class="tag">KEEP WRITING ANYWAY</span>Nobody is going to read it tonight. Somebody is going to read it in September.</button>' +
+      '<button class="choice" id="stop"><span class="tag">PUT THE BOOK DOWN AND WATCH</span>There is a thing happening in front of you and you are seventeen and you are looking at the page.</button>' +
+    '</div>'
   );
-  W(theEnd);
+  document.getElementById('keep').onclick = ()=>{
+    player.credibility += 2;
+    player.wroteThrough = true;
+    Engine.refreshStatus();
+    render(
+      '<div class="story">You fill eleven pages. Most of them are wrong, or duplicated, or a bearing with no time against it because you forgot to look at the clock. Some of them are not.</div>' +
+      '<div class="thought">In the second week of September a man from the district comes up the road with a clipboard and asks whether anybody kept a strike log for the night of the twenty-ninth. You hand him the book. He reads four pages standing on the catwalk without saying anything and then asks if he can take it with him.</div>' +
+      '<div class="story">This becomes the Stanislaus Complex. There was nothing you could have done this afternoon that would have changed that, and nothing in June either. That was never the job. The job was the book.</div>' +
+      C()
+    );
+    W(theEnd);
+  };
+  document.getElementById('stop').onclick = ()=>{
+    render(
+      '<div class="story">You put the pencil down and you stand at the north window and you watch it come, because you are seventeen and because it is the largest thing you have ever seen.</div>' +
+      '<div class="thought">You will not be able to tell anyone afterwards what you saw, in any way that means anything. People will ask for years and you will say it was like weather, which is true and which explains nothing.</div>' +
+      '<div class="story">This becomes the Stanislaus Complex. Nothing you did tonight was going to change that. It is only that there is a difference between watching a thing and keeping a record of it, and the difference turns out to be most of what a lookout is for.</div>' +
+      C()
+    );
+    W(theEnd);
+  };
 }
 
 function theEnd(){
@@ -530,6 +738,9 @@ function theEnd(){
   const cred = player.credibility;
 
   let key, head, body;
+  const booked = player.log.filter(e=> e.fix).length;
+  const caught = player.holdoversCaught || 0;
+
   if(cred >= 9 && good >= 3){
     key = 'trusted'; head = 'THEY ASK FOR YOU BY NAME';
     body = '<div class="story">In September the FMO puts a note in your file that you will not read for eleven years, when you are the one doing the hiring. It says: <i>reads well, says what he does not know, send him back.</i></div>';
@@ -551,7 +762,9 @@ function theEnd(){
   Engine.recordEnding(key, { credibility: cred, tight: good, wide: bad });
   render(
     '<div class="endBox"><div class="endHead">' + head + '</div>' + body + tower + '</div>' +
-    '<div class="story"><b>' + good + '</b> fix' + (good === 1 ? '' : 'es') + ' inside a quarter mile. <b>' + bad + '</b> that sent people to the wrong drainage. Credibility ended at <b>' + cred + '</b>.</div>' +
+    '<div class="story"><b>' + good + '</b> fix' + (good === 1 ? '' : 'es') + ' inside a quarter mile. <b>' + bad + '</b> that sent people to the wrong drainage. ' +
+      '<b>' + booked + '</b> strike' + (booked === 1 ? '' : 's') + ' crossed and written down, and <b>' + caught + '</b> holdover' + (caught === 1 ? '' : 's') + ' caught off the book. Credibility ended at <b>' + cred + '</b>.</div>' +
+    (caught >= 2 ? '<div class="thought">Two fires got found days early because a seventeen-year-old wrote down where the lightning went and then kept looking there. That is the entire argument for staffing a lookout and you made it twice in one summer.</div>' : '') +
     '<button class="smallbtn primary-go" id="again">ANOTHER SEASON</button>'
   );
   document.getElementById('again').onclick = ()=> Engine.restart();
@@ -566,12 +779,16 @@ Engine.init({
   accent: '#b4532a',
   mode: 'over',
   lockBackOn: ['THE RADIO', '29 AUGUST', 'SEPTEMBER'],
-  state: ()=>{ player = { bg: null, credibility: 0, fixes: [], falseAlarms: 0, shot: null, pending: null }; },
+  state: ()=>{ player = { bg: null, credibility: 0, fixes: [], falseAlarms: 0, shot: null, pending: null,
+      log: [], stormStrikes: [], stormIdx: 0, holdoversCaught: 0 }; },
   status: ()=>[
     ['SEASON', '1987'],
     ['CREDIBILITY', player && player.bg ? String(player.credibility) : '—',
       player && player.credibility >= 6 ? 'int-val' : player && player.credibility <= 0 ? 'int-low' : ''],
-    ['FIXES', player && player.fixes ? String(player.fixes.length) : '—']
+    ['FIXES', player && player.fixes ? String(player.fixes.length) : '—'],
+    ['THE BOOK', player && player.log
+        ? (player.log.filter(e=>e.fix).length + ' / ' + player.log.length) : '—',
+      player && player.log && player.log.filter(e=>e.fix).length ? 'int-val' : '']
   ],
   sheet: ()=>{
     if(!player || !player.bg) return '<div class="flavor">Not posted yet.</div>';
