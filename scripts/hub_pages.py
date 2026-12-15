@@ -482,7 +482,7 @@ def build():
     changed += write(ROOT / "live" / "index.html", page(
         "/live/", "Live data · Brooks Groves",
         "Live dashboards by Brooks Groves: Kīlauea, earthquakes, Rainier snowpack, Lake Tahoe, Sierra rivers, tides, fog and more, updating on their own.",
-        "/images/features/pele.jpg", "Live data",
+        "/images/features/pele-2.jpg", "Live data",
         f"{n} dashboards and tools, from Kīlauea to Lake Tahoe. First, three live readings, as of each dashboard’s last update:",
         sec, LIVE_JS))
     changed += maps_cards(cfg)
