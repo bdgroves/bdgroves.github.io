@@ -6,12 +6,14 @@
 <title>HOLDOVER — Smith Peak Lookout, 1987</title>
 <meta name="description" content="A first season in a fire lookout on the Stanislaus. Your Osborne Firefinder gives you a line, not a point — you need the other tower to cross it. Real coordinates, real geometry.">
 <link rel="canonical" href="https://brooksgroves.com/games/holdover.html">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <link rel="stylesheet" href="/games/engine.css">
 <style>
   /* The firefinder panel: a plan view of the two towers, the shots, and
      the county line. Drawn as plain SVG so it works everywhere. */
   #ffWrap{ padding:0.6rem; }
-  #ffSvg{ width:100%; height:auto; display:block; border:1px solid var(--rule); background:var(--cream); }
+  .leaflet-container{ font-family:var(--mono,monospace); font-size:0.7rem; }
+  .leaflet-popup-content{ margin:10px 12px; font-size:0.68rem; line-height:1.5; }
   .ffKey{ font-size:0.68rem; color:var(--stone); margin-top:0.4rem; line-height:1.5; }
   .ffKey b{ color:var(--ink); }
   .swatch{ display:inline-block; width:0.7rem; height:0.15rem; vertical-align:middle; margin-right:0.25rem; }
@@ -25,6 +27,7 @@
 <body>
 <div id="game"></div>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="/games/holdover-geo.js"></script>
 <script src="/games/engine.js"></script>
 <script>
@@ -140,80 +143,136 @@ function qualityOf(cut){
   return ['THE LINES ARE LYING DOWN', 'q-bad'];
 }
 
-/* ---------------- THE PANEL ----------------
-   Plan view: both towers, the county line, your shot, Duckwall's shot,
-   the computed fix and where the fire actually was. */
+/* ---------------- THE MAP ----------------
+   Real USGS topographic tiles, the same National Map service Railroad
+   Valley uses, over the real Stanislaus. Both lookouts are plotted at
+   their true coordinates, and the shots are drawn as real great-circle
+   lines running out from them -- so the cut angle you are told about is
+   the cut angle you can see on actual terrain.
+
+   Drawn on the map, in order of how much they matter:
+     the two towers, where they really are
+     the Tuolumne-Mariposa county line through Smith Peak
+     your bearing from Smith Peak, and Duckwall's
+     the fix, and afterwards the fire
+     anything already written in the lightning book */
+let map = null, mapOK = false, mapLayers = [];
+
 function buildPanel(el){
-  el.innerHTML = '<div id="ffWrap">' +
-    '<svg id="ffSvg" viewBox="0 0 320 320" role="img" aria-label="Plan view of the two lookouts and the current shots"></svg>' +
-    '<div class="ffKey">' +
-      '<span class="swatch" style="background:var(--accent)"></span><b>Your shot</b> from Smith Peak &nbsp; ' +
-      '<span class="swatch" style="background:#4a6fa5"></span><b>Duckwall</b> &nbsp; ' +
-      '<span class="swatch" style="background:#999;height:1px"></span>county line' +
-    '</div>' +
-    '<div class="readout" id="ffRead">No smoke reported.</div>' +
-  '</div>';
+  el.innerHTML =
+    '<div id="ffWrap">' +
+      '<div id="map" style="height:330px;border:1px solid var(--rule);"></div>' +
+      '<div class="ffKey">' +
+        '<span class="swatch" style="background:#b4532a"></span><b>Your shot</b> &nbsp; ' +
+        '<span class="swatch" style="background:#4a6fa5"></span><b>Duckwall</b> &nbsp; ' +
+        '<span class="swatch" style="background:#8a8378;height:1px"></span>county line &nbsp; ' +
+        '<span class="swatch" style="background:#6b8f5e"></span>in the book' +
+      '</div>' +
+      '<div class="readout" id="ffRead">No smoke reported.</div>' +
+    '</div>';
+
+  if(typeof L === 'undefined'){
+    document.getElementById('map').innerHTML =
+      '<div style="padding:1rem;font-size:0.75rem;color:var(--stone);">' +
+      'The map could not load. Everything still works — the bearings and the fix are in the readout below.</div>';
+    drawPanel();
+    return;
+  }
+  mapOK = true;
+  map = L.map('map', { zoomControl:true, attributionControl:true })
+         .setView([37.885, -120.11], 11);
+  L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom:15, minZoom:9, attribution:'USGS The National Map'
+  }).addTo(map);
+
+  // The county line runs through the summit you are standing on.
+  L.polyline([[G.COUNTY_LINE_LAT, -120.45],[G.COUNTY_LINE_LAT, -119.75]],
+    { color:'#8a8378', weight:1.5, opacity:0.75, dashArray:'6,5' }).addTo(map)
+    .bindPopup('<b>Tuolumne ─ Mariposa</b><br>Smith Peak sits on it. A few hundred yards south of the stairs is a different county.');
+
+  [[SMITH,'#1c1a16'],[DUCK,'#1c1a16']].forEach(([t])=>{
+    L.circleMarker([t.lat, t.lon], { radius:6, color:'#1c1a16', weight:1.5,
+      fillColor:'#c8922a', fillOpacity:0.95 }).addTo(map)
+      .bindPopup('<b>' + t.name + '</b><br>' + t.elev.toLocaleString() + ' ft · ' + t.quad + ' quad<br>' + t.note);
+  });
+
+  // The baseline itself, because it explains every good and bad fix.
+  L.polyline([[SMITH.lat, SMITH.lon],[DUCK.lat, DUCK.lon]],
+    { color:'#1c1a16', weight:1, opacity:0.3, dashArray:'2,6' }).addTo(map)
+    .bindPopup('11.66 miles at 354.8°. Everything up or down this lane fixes badly.');
+
   drawPanel();
 }
 
-function xy(pt){
-  const x = (pt.lon - AREA.lonMin) / (AREA.lonMax - AREA.lonMin) * 300 + 10;
-  const y = 310 - (pt.lat - AREA.latMin) / (AREA.latMax - AREA.latMin) * 300;
-  return [x, y];
+function clearShots(){
+  mapLayers.forEach(l=>{ try{ map.removeLayer(l); }catch(e){} });
+  mapLayers = [];
 }
 
 function drawPanel(){
-  const svg = document.getElementById('ffSvg');
-  if(!svg) return;
   const S = player && player.shot;
-  let out = '';
-
-  // county line
-  const [, cy] = xy({ lat: G.COUNTY_LINE_LAT, lon: AREA.lonMin });
-  out += '<line x1="10" y1="'+cy.toFixed(1)+'" x2="310" y2="'+cy.toFixed(1)+'" stroke="#999" stroke-width="1" stroke-dasharray="4 3"/>';
-  out += '<text x="14" y="'+(cy-4).toFixed(1)+'" font-size="8" fill="#999">TUOLUMNE</text>';
-  out += '<text x="14" y="'+(cy+10).toFixed(1)+'" font-size="8" fill="#999">MARIPOSA</text>';
-
-  if(S){
-    const drawShot = (from, brg, colour) => {
-      const far = G.project(from, brg, 30);
-      const [x1,y1] = xy(from), [x2,y2] = xy(far);
-      out += '<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="'+colour+'" stroke-width="1.4" opacity="0.85"/>';
-    };
-    drawShot(SMITH, S.myBearing, 'var(--accent)');
-    if(S.theirBearing !== null) drawShot(DUCK, S.theirBearing, '#4a6fa5');
-    if(S.fix){
-      const [fx,fy] = xy(S.fix);
-      out += '<circle cx="'+fx.toFixed(1)+'" cy="'+fy.toFixed(1)+'" r="4.5" fill="none" stroke="var(--ink)" stroke-width="1.6"/>';
-      out += '<text x="'+(fx+7).toFixed(1)+'" y="'+(fy+3).toFixed(1)+'" font-size="8" fill="var(--ink)">your fix</text>';
-    }
-    if(S.revealed){
-      const [tx,ty] = xy(S.truth);
-      out += '<circle cx="'+tx.toFixed(1)+'" cy="'+ty.toFixed(1)+'" r="2.6" fill="#a33"/>';
-      out += '<text x="'+(tx+6).toFixed(1)+'" y="'+(ty-4).toFixed(1)+'" font-size="8" fill="#a33">the fire</text>';
-    }
-  }
-
-  [[SMITH,'Smith Peak'],[DUCK,'Duckwall']].forEach(([t,label])=>{
-    const [x,y] = xy(t);
-    out += '<rect x="'+(x-3)+'" y="'+(y-3)+'" width="6" height="6" fill="var(--ink)"/>';
-    out += '<text x="'+(x+6).toFixed(1)+'" y="'+(y+3).toFixed(1)+'" font-size="8.5" fill="var(--ink)">'+label+'</text>';
-  });
-
-  svg.innerHTML = out;
-
   const read = document.getElementById('ffRead');
-  if(read){
-    if(!S){ read.innerHTML = 'No smoke reported.'; return; }
-    const [qt, qc] = qualityOf(S.cut);
-    read.innerHTML =
-      'Smith Peak <b>' + S.myBearing.toFixed(2) + '°</b> &plusmn;' + S.err.toFixed(2) + '°' +
-      (S.theirBearing !== null
-        ? '<br>Duckwall &nbsp;&nbsp;<b>' + S.theirBearing.toFixed(2) + '°</b> &plusmn;' + S.theirErr.toFixed(2) + '°' +
-          '<br>cut angle <b>' + S.cut.toFixed(0) + '°</b> &middot; <span class="quality ' + qc + '">' + qt + '</span>' +
-          '<br>fix good to about <b>&plusmn;' + S.unc.toFixed(2) + ' mi</b>'
-        : '<br>Duckwall &nbsp;&nbsp;<i>no answer</i> — one line locates nothing');
+
+  if(mapOK && map){
+    clearShots();
+
+    // Everything already crossed and written in the book.
+    if(player && player.log){
+      player.log.filter(e=> e.fix).forEach((e, i)=>{
+        mapLayers.push(L.circleMarker([e.fix.lat, e.fix.lon], {
+          radius:4, color:'#3f5c36', weight:1, fillColor:'#6b8f5e',
+          fillOpacity: e.used ? 0.45 : 0.9
+        }).addTo(map).bindPopup('<b>Strike, ' + e.night + '</b><br>' +
+          (e.used ? 'Came up as a holdover. Caught off the book.' : 'Written down. Nothing has come up here yet.')));
+      });
+    }
+
+    if(S){
+      const shot = (from, brg, colour)=>{
+        const far = G.project(from, brg, 26);
+        mapLayers.push(L.polyline([[from.lat, from.lon],[far.lat, far.lon]],
+          { color:colour, weight:2, opacity:0.85 }).addTo(map));
+      };
+      shot(SMITH, S.myBearing, '#b4532a');
+      if(S.theirBearing !== null && S.theirBearing !== undefined) shot(DUCK, S.theirBearing, '#4a6fa5');
+
+      if(S.fix){
+        mapLayers.push(L.circleMarker([S.fix.lat, S.fix.lon],
+          { radius:8, color:'#1c1a16', weight:2, fill:false }).addTo(map)
+          .bindPopup('<b>Your fix</b><br>cut ' + S.cut.toFixed(0) + '° · good to about ±' + S.unc.toFixed(2) + ' mi<br>' + G.county(S.fix) + ' County'));
+        // the uncertainty, drawn at its real size on real ground
+        mapLayers.push(L.circle([S.fix.lat, S.fix.lon],
+          { radius: Math.max(120, S.unc * 1609.34), color:'#b4532a', weight:1,
+            opacity:0.5, fillColor:'#b4532a', fillOpacity:0.07 }).addTo(map));
+      }
+      if(S.revealed){
+        mapLayers.push(L.circleMarker([S.truth.lat, S.truth.lon],
+          { radius:5, color:'#7a2222', weight:1.5, fillColor:'#a33', fillOpacity:0.95 }).addTo(map)
+          .bindPopup('<b>The fire</b><br>' + G.county(S.truth) + ' County'));
+        if(S.fix){
+          mapLayers.push(L.polyline([[S.fix.lat, S.fix.lon],[S.truth.lat, S.truth.lon]],
+            { color:'#a33', weight:1, opacity:0.7, dashArray:'3,4' }).addTo(map));
+        }
+      }
+      try{
+        const pts = [[SMITH.lat,SMITH.lon],[DUCK.lat,DUCK.lon]];
+        if(S.fix) pts.push([S.fix.lat,S.fix.lon]);
+        if(S.revealed) pts.push([S.truth.lat,S.truth.lon]);
+        map.fitBounds(L.latLngBounds(pts).pad(0.25), { animate:false });
+      }catch(e){}
+    }
   }
+
+  if(!read) return;
+  if(!S){ read.innerHTML = 'No smoke reported.'; return; }
+  const [qt, qc] = qualityOf(S.cut);
+  read.innerHTML =
+    'Smith Peak <b>' + S.myBearing.toFixed(2) + '°</b> &plusmn;' + S.err.toFixed(2) + '°' +
+    ((S.theirBearing !== null && S.theirBearing !== undefined)
+      ? '<br>Duckwall &nbsp;&nbsp;<b>' + S.theirBearing.toFixed(2) + '°</b> &plusmn;' + (S.theirErr||0).toFixed(2) + '°' +
+        '<br>cut angle <b>' + S.cut.toFixed(0) + '°</b> &middot; <span class="quality ' + qc + '">' + qt + '</span>' +
+        '<br>fix good to about <b>&plusmn;' + S.unc.toFixed(2) + ' mi</b>'
+      : '<br>Duckwall &nbsp;&nbsp;<i>no answer</i> — one line locates nothing');
 }
 
 /* ---------------- OPENING ---------------- */
