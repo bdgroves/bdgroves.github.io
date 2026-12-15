@@ -54,7 +54,7 @@
    ============================================================ */
 
 const G = window.HoldoverGeo;
-const SMITH = G.TOWERS.smith, DUCK = G.TOWERS.duckwall;
+const SMITH = G.TOWERS.smith, DUCK = G.TOWERS.duckwall, NORTH = G.TOWERS.north;
 
 const go       = (fn)   => Engine.go(fn);
 const render   = (html) => Engine.render(html);
@@ -165,6 +165,7 @@ function buildPanel(el){
       '<div class="ffKey">' +
         '<span class="swatch" style="background:#b4532a"></span><b>Your shot</b> &nbsp; ' +
         '<span class="swatch" style="background:#4a6fa5"></span><b>Duckwall</b> &nbsp; ' +
+        '<span class="swatch" style="background:#5e7f4a"></span><b>North Mtn</b> &nbsp; ' +
         '<span class="swatch" style="background:#8a8378;height:1px"></span>county line &nbsp; ' +
         '<span class="swatch" style="background:#6b8f5e"></span>in the book' +
       '</div>' +
@@ -190,7 +191,7 @@ function buildPanel(el){
     { color:'#8a8378', weight:1.5, opacity:0.75, dashArray:'6,5' }).addTo(map)
     .bindPopup('<b>Tuolumne ─ Mariposa</b><br>Smith Peak sits on it. A few hundred yards south of the stairs is a different county.');
 
-  [[SMITH,'#1c1a16'],[DUCK,'#1c1a16']].forEach(([t])=>{
+  [[SMITH],[DUCK],[NORTH]].forEach(([t])=>{
     L.circleMarker([t.lat, t.lon], { radius:6, color:'#1c1a16', weight:1.5,
       fillColor:'#c8922a', fillOpacity:0.95 }).addTo(map)
       .bindPopup('<b>' + t.name + '</b><br>' + t.elev.toLocaleString() + ' ft · ' + t.quad + ' quad<br>' + t.note);
@@ -234,7 +235,8 @@ function drawPanel(){
           { color:colour, weight:2, opacity:0.85 }).addTo(map));
       };
       shot(SMITH, S.myBearing, '#b4532a');
-      if(S.theirBearing !== null && S.theirBearing !== undefined) shot(DUCK, S.theirBearing, '#4a6fa5');
+      if(S.theirBearing !== null && S.theirBearing !== undefined)
+        shot(S.from || DUCK, S.theirBearing, S.from ? '#5e7f4a' : '#4a6fa5');
 
       if(S.fix){
         mapLayers.push(L.circleMarker([S.fix.lat, S.fix.lon],
@@ -269,7 +271,7 @@ function drawPanel(){
   read.innerHTML =
     'Smith Peak <b>' + S.myBearing.toFixed(2) + '°</b> &plusmn;' + S.err.toFixed(2) + '°' +
     ((S.theirBearing !== null && S.theirBearing !== undefined)
-      ? '<br>Duckwall &nbsp;&nbsp;<b>' + S.theirBearing.toFixed(2) + '°</b> &plusmn;' + (S.theirErr||0).toFixed(2) + '°' +
+      ? '<br>' + (S.who || 'Duckwall').padEnd(9).replace(/ /g,'&nbsp;') + '<b>' + S.theirBearing.toFixed(2) + '°</b> &plusmn;' + (S.theirErr||0).toFixed(2) + '°' +
         '<br>cut angle <b>' + S.cut.toFixed(0) + '°</b> &middot; <span class="quality ' + qc + '">' + qt + '</span>' +
         '<br>fix good to about <b>&plusmn;' + S.unc.toFixed(2) + ' mi</b>'
       : '<br>Duckwall &nbsp;&nbsp;<i>no answer</i> — one line locates nothing');
@@ -644,21 +646,83 @@ function callDuckwall(i, S){
 
 function finishShot(i, S, theirBearing, theirErr){
   const P = player.pending;
-  const fix = theirBearing === null ? null
+  const fix = (theirBearing === null || theirBearing === undefined) ? null
             : G.intersect(SMITH, P.myBearing, DUCK, theirBearing);
-  const cut = theirBearing === null ? 0
+  const cut = (theirBearing === null || theirBearing === undefined) ? 0
             : G.cutAngle(G.bearing(SMITH, P.fire), G.bearing(DUCK, P.fire));
   const dist = G.distance(SMITH, P.fire);
   const unc = G.fixUncertainty(dist, Math.max(P.err, theirErr || P.err), cut);
 
   player.shot = {
     myBearing: P.myBearing, err: P.err,
-    theirBearing: theirBearing === undefined ? null : theirBearing,
-    theirErr: theirErr || 0,
+    theirBearing: (theirBearing === undefined ? null : theirBearing),
+    theirErr: theirErr || 0, who: 'Duckwall',
     fix: fix, cut: cut, unc: unc, truth: P.fire, revealed: false
   };
   Engine.updatePanel();
+
+  // The moment the game exists to teach: two towers on a north-south
+  // baseline cannot fix anything lying along it. You can SEE that on the
+  // map now -- the circle swallows a drainage -- and this is where you
+  // find out there is a third tower and what it costs to use it.
+  if(fix && cut < 20) return go(()=>linesLyingDown(i, S));
   go(()=>callIt(i, S, false));
+}
+
+function linesLyingDown(i, S){
+  badge(S.day + ' \u00b7 NO GOOD');
+  const Sh = player.shot;
+  const earned = player.credibility >= 5;
+  render(
+    '<div class="story">The two lines come down the map almost on top of each other. Where they cross is not a point, it is an argument.</div>' +
+    '<div class="thought">Cut angle <b>' + Sh.cut.toFixed(0) + '\u00b0</b>. That fix is good to about <b>\u00b1' + Sh.unc.toFixed(2) + ' miles</b>, which is not a fix, it is a direction with a decimal on it. You and Duckwall are looking down the same lane because you are standing at opposite ends of it.</div>' +
+    '<div class="story">There is a third tower. North Mountain, five thousand seven hundred feet, thirteen miles north-east and a long way off the line between you and Duckwall \u2014 which is exactly why it would cross this properly.</div>' +
+    (earned
+      ? '<div class="thought">It is nineteen road miles into the backcountry and whoever is up there has been doing this since before you were born. But they have heard your voice on this frequency all summer, and it has been saying sensible things.</div>'
+      : '<div class="thought">It is nineteen road miles into the backcountry and whoever is up there has no reason on this earth to drop what they are doing for a first-season kid at Smith Peak. Not yet.</div>') +
+    '<div class="choices">' +
+      '<button class="choice" id="nm"' + (earned ? '' : ' disabled') + '><span class="tag">RAISE NORTH MOUNTAIN</span>' +
+        (earned ? 'Ask for a third shot and cross it against yours. ' + odds('RADIO', 8)
+                : 'You need them to know who you are first. <span class="flavor">(needs credibility 5)</span>') + '</button>' +
+      '<button class="choice" id="asis"><span class="tag">CALL IT AS IT STANDS</span>Give them what you have and say honestly how wide it is.</button>' +
+    '</div>'
+  );
+  document.getElementById('asis').onclick = ()=> go(()=>callIt(i, S, false));
+  const nm = document.getElementById('nm');
+  if(nm && earned) nm.onclick = ()=>{
+    // Once is enough. Without this a second click while the dice are
+    // still rolling starts the call again underneath the first one.
+    nm.disabled = true;
+    const asis = document.getElementById('asis');
+    if(asis) asis.disabled = true;
+    check('RADIO', 8, 'Raise North Mountain', (ok)=>{
+      if(!ok){
+        log('North Mountain does not come back.', 'l-warn');
+        render('<div class="story">You call three times. Nothing comes back but the carrier. They are out on the catwalk, or down the road, or listening to something else burn.</div>' + C());
+        return W(()=>callIt(i, S, false));
+      }
+      const P = player.pending;
+      const theirErr = 0.25 + Math.random() * 0.3;
+      const theirB = G.bearing(NORTH, P.fire) + (Math.random()*2 - 1) * theirErr;
+      const cut = G.cutAngle(G.bearing(SMITH, P.fire), G.bearing(NORTH, P.fire));
+      const fix = G.intersect(SMITH, P.myBearing, NORTH, theirB);
+      const unc = G.fixUncertainty(G.distance(SMITH, P.fire), Math.max(P.err, theirErr), cut);
+      player.shot = {
+        myBearing: P.myBearing, err: P.err, theirBearing: theirB, theirErr: theirErr,
+        who: 'North Mountain', from: NORTH,
+        fix: fix || player.shot.fix, cut: cut, unc: unc, truth: P.fire, revealed: false
+      };
+      player.usedNorth = (player.usedNorth || 0) + 1;
+      Engine.updatePanel();
+      render(
+        '<div class="story">A woman\u2019s voice, unhurried, with a lot of air behind it. She has been on that mountain for eleven seasons and she reads you the bearing before you finish asking for it.</div>' +
+        '<div class="thought">Her line comes in across yours at <b>' + cut.toFixed(0) + '\u00b0</b> instead of ' + player.shot.cut.toFixed(0) + ', and the circle on the map stops being a drainage and starts being a clearing. <b>\u00b1' + unc.toFixed(2) + ' miles.</b></div>' +
+        '<div class="story">That is the whole lesson of the summer in one radio call: it was never about reading the ring better. It was about who else is looking, and from where.</div>' +
+        C()
+      );
+      W(()=>callIt(i, S, false));
+    });
+  };
 }
 
 function callIt(i, S, falseAlarm){
@@ -823,6 +887,7 @@ function theEnd(){
     '<div class="endBox"><div class="endHead">' + head + '</div>' + body + tower + '</div>' +
     '<div class="story"><b>' + good + '</b> fix' + (good === 1 ? '' : 'es') + ' inside a quarter mile. <b>' + bad + '</b> that sent people to the wrong drainage. ' +
       '<b>' + booked + '</b> strike' + (booked === 1 ? '' : 's') + ' crossed and written down, and <b>' + caught + '</b> holdover' + (caught === 1 ? '' : 's') + ' caught off the book. Credibility ended at <b>' + cred + '</b>.</div>' +
+    ((player.usedNorth || 0) ? '<div class="thought">North Mountain answered you ' + player.usedNorth + ' time' + (player.usedNorth === 1 ? '' : 's') + ' this season. Eleven seasons on that mountain and she read you her bearing before you finished asking, which is a thing that has to be earned and cannot be asked for.</div>' : '') +
     (caught >= 2 ? '<div class="thought">Two fires got found days early because a seventeen-year-old wrote down where the lightning went and then kept looking there. That is the entire argument for staffing a lookout and you made it twice in one summer.</div>' : '') +
     '<button class="smallbtn primary-go" id="again">ANOTHER SEASON</button>'
   );
@@ -838,7 +903,7 @@ Engine.init({
   accent: '#b4532a',
   mode: 'over',
   lockBackOn: ['THE RADIO', '29 AUGUST', 'SEPTEMBER'],
-  state: ()=>{ player = { bg: null, credibility: 0, fixes: [], falseAlarms: 0, shot: null, pending: null,
+  state: ()=>{ player = { bg: null, credibility: 0, usedNorth: 0, fixes: [], falseAlarms: 0, shot: null, pending: null,
       log: [], stormStrikes: [], stormIdx: 0, holdoversCaught: 0 }; },
   status: ()=>[
     ['SEASON', '1987'],
