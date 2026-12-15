@@ -89,7 +89,10 @@ function statTarget(statName, opts){
   base = opts.full ? base : Math.floor(base/2);
   let bonus = opts.skillBonus && player.skill === opts.skillBonus ? 15 : 0;
   let gearBonus = opts.gear && player.hasGear ? 10 : 0;
-  return Math.max(5, base + bonus + gearBonus);
+  // Somebody walked this nineteen years ago and left a note saying which
+  // crossing holds. Knowing that is worth as much as the gear.
+  let priorBonus = opts.prior ? 20 : 0;
+  return Math.max(5, base + bonus + gearBonus + priorBonus);
 }
 
 /* ---------------- CHARGEN FLOW ---------------- */
@@ -380,7 +383,7 @@ function sajChoice(){
       '<div class="hereNote"><i>\u201cRight. Well. Thank you, and also I think you are wrong, and I am going to hold both of those at once for about eleven kilometres.\u201d</i></div>' +
       thess("Noted. I will slow my estimates accordingly. For what it is worth \u2014 and it may be worth nothing \u2014 I would have done the same and I would also have regretted it by the ridge.") +
       Engine.contBtn());
-    Engine.wire(scene2);
+    Engine.wire(theOtherSkiff);
   };
   document.getElementById('s2').onclick = ()=>{
     player.saj = 'left';
@@ -390,11 +393,93 @@ function sajChoice(){
       '<div class="hereNote"><i>\u201cGood. Go on. And listen \u2014 if the signal you send is a clean one they come straight here. If it is a scrappy one they come in three days. I am telling you so that you choose properly up there, not so that you feel badly down here.\u201d</i></div>' +
       thess("He is correct about the timings. I wish he were not.") +
       Engine.contBtn());
-    Engine.wire(scene2);
+    Engine.wire(theOtherSkiff);
   };
 }
 
 /* ---------------- SCENE 2: THE GAP ---------------- */
+
+/* ---------------- THE OTHER SKIFF ----------------
+   Somebody came down here before you did. Railroad Valley learned this
+   the hard way: a buried thread is lore until it PAYS the system the
+   player is actually fighting. Ray's logbook is worth sixteen litres of
+   water, which is the only reason anyone reads it. This is worth knowing
+   which crossing holds, which is the roll the next scene turns on. */
+function theOtherSkiff(){
+  setBadge('OFF THE LINE');
+  const g = RUN.gap;
+  renderMain(
+    '<div class="story">Two kilometres north the ground tips into a shallow bowl, and there is something in it that is the wrong colour for this moon.</div>' +
+    '<div class="story">A skiff. Not yours. Older \u2014 the hull plating is a generation back and the burn pattern has had years of weather on it. It went down hard and a long time ago.</div>' +
+    thess("That is not on my manifest. Hold \u2014 I have a survey loss in this sector from before I was posted here. Nobody was recovered. I am not going to pretend that is a comfortable thing to tell you right now.") +
+    saj({
+      lucid:   'Somebody else had our afternoon. Go and look. I will wait here and be heavy somewhere else for a minute.',
+      thin:    'Go and look. I will be here.',
+      looping: 'Somebody else had our afternoon. Somebody else had our afternoon.',
+      gone:    ''
+    }) +
+    '<div class="choices">' +
+      '<button class="choice" id="w1"><span class="tag">GO DOWN AND LOOK</span>Off your line, and the bowl costs you climbing out again. <span class="flavor">(\u22125 STA)</span></button>' +
+      '<button class="choice" id="w2"><span class="tag">KEEP NORTH</span>You have eleven kilometres and a tower and no time for archaeology.</button>' +
+    '</div>'
+  );
+  document.getElementById('w2').onclick = ()=>{
+    renderMain('<div class="story">You keep north. It stays in the corner of your eye for about four hundred metres and then the ground takes it.</div>' +
+      Engine.contBtn());
+    Engine.wire(scene2);
+  };
+  document.getElementById('w1').onclick = ()=>{
+    player.curSTA -= 5;
+    Engine.log('Down into the bowl: -5 STA', 'l-bad');
+    Engine.refreshStatus();
+    if(player.curSTA <= 0) return go(()=>endGame(false, 'wounded'));
+    renderMain(
+      '<div class="story">The cargo bay is open to the sky and has been for a long time. There is nobody in it. There is nobody in the cockpit either, which is the part you keep thinking about afterwards.</div>' +
+      '<div class="story">What there is: two ration tubes in a crush-proof sleeve, still sealed. And a pilot\u2019s log slate, dead, with a hand-crank on the side because somebody in a procurement office twenty years ago was smarter than anyone has been since.</div>' +
+      '<div class="choices">' +
+        '<button class="choice" id="w3"><span class="tag">CRANK THE SLATE AND READ IT</span>' + tgt('LOG', {}) + '</button>' +
+        '<button class="choice" id="w4"><span class="tag">TAKE THE RATIONS AND GO</span>You are not here for somebody else\u2019s last afternoon.</button>' +
+      '</div>'
+    );
+    const rations = ()=>{
+      const back = 4 + Engine.die(6);
+      player.curSTA = Math.min(player.maxSTA, player.curSTA + back);
+      Engine.log('Rations: +' + back + ' STA', 'l-good');
+      Engine.refreshStatus();
+      return back;
+    };
+    document.getElementById('w4').onclick = ()=>{
+      const back = rations();
+      renderMain('<div class="story">You take the tubes and you climb back out of the bowl, and you eat one of them walking, and it is the best thing you have ever tasted and you do not enjoy it at all.</div>' +
+        '<div class="flavor">+' + back + ' STA.</div>' + Engine.contBtn());
+      Engine.wire(scene2);
+    };
+    document.getElementById('w3').onclick = ()=>{
+      const back = rations();
+      const target = statTarget('LOG', {});
+      runCheck(target, (ok)=>{
+        if(ok){
+          player.priorLog = true;
+          renderMain(
+            '<div class="story">The slate comes up amber and holds. Most of it is a cargo manifest. The last entry is four lines, and whoever wrote it wrote flat, the way people do when they have decided not to be frightened on the record.</div>' +
+            '<div class="hereNote" style="font-family:var(--mono,monospace);font-size:0.78rem;">' +
+              'DAY 3. WENT NORTH.<br>' +
+              'THE ' + g.name.toUpperCase() + ' WILL NOT HOLD. I PUT A FOOT THROUGH IT.<br>' +
+              'WENT DOWN AND AROUND INSTEAD. SIX HOURS. WORTH IT.<br>' +
+              'IF ANYONE READS THIS GO THE LONG WAY.' +
+            '</div>' +
+            thess("I am logging that. I am logging that twice. Somebody walked your route nineteen years ago and left you a note, and you are going to do the thing they said.") +
+            '<div class="flavor">+' + back + ' STA. You know which crossing holds.</div>' +
+            Engine.contBtn());
+        } else {
+          renderMain('<div class="story">You crank until your forearm burns and the slate flickers amber twice and gives you a corrupted index and nothing else. Whatever they wrote, they wrote it for somebody with a working reader.</div>' +
+            '<div class="flavor">+' + back + ' STA.</div>' + Engine.contBtn());
+        }
+        Engine.wire(scene2);
+      }, {label:'Read the slate (LOGIC)'});
+    };
+  };
+}
 function scene2(){
   setBadge('SCENE 2');
   const g = RUN.gap;
@@ -410,7 +495,9 @@ function scene2(){
     }) +
     '<div class="choices">' +
       '<button class="choice" id="c2a"><span class="tag">' + g.fast + '</span>' + g.fastDesc + tgt('RS',{gear:true},true) + '</button>' +
-      '<button class="choice" id="c2b"><span class="tag">CLIMB DOWN AND AROUND</span>Slower, safer, costs you daylight.' + tgt('STR',{full:true},true) + '</button>' +
+      '<button class="choice" id="c2b"><span class="tag">CLIMB DOWN AND AROUND</span>Slower, safer, costs you daylight.' +
+        (player.priorLog ? ' <span class="flavor">They went this way. They said go the long way.</span>' : '') +
+        tgt('STR',{full:true, prior:player.priorLog},true) + '</button>' +
     '</div>'
   );
   const after = (text)=>{
@@ -437,7 +524,7 @@ function scene2(){
     }, {label:'Cross (REACTION SPEED)'});
   };
   document.getElementById('c2b').onclick = ()=>{
-    const target = statTarget('STR', {full:true}) - carryPenalty();
+    const target = statTarget('STR', {full:true, prior:player.priorLog}) - carryPenalty();
     runCheck(target, (success)=>{
       if(!success){
         const dmg = 3 + rollD10();
@@ -728,7 +815,7 @@ Engine.init({
   lockBackOn: ['COMBAT', 'RESCUED', 'MISSION LOST'],
 
   state: () => {
-    player = {race:null, stats:{}, skill:null, maxSTA:0, curSTA:0, hasGear:false, saj:null, sajSTA:undefined};
+    player = {race:null, stats:{}, skill:null, maxSTA:0, curSTA:0, hasGear:false, saj:null, sajSTA:undefined, priorLog:false};
     rollRun();
     return player;
   },
