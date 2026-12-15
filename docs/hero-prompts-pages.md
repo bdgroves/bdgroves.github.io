@@ -656,3 +656,248 @@ IMPORTANT CONSTRAINTS:
 - Make the result visually related to a polished series of environmental and geoscience project heroes, while giving this project its own distinctive identity.
 - Generate the finished image directly without asking follow-up questions unless a truly essential detail is missing.
 ```
+
+---
+
+# Hero refresh: five older images (Dec 14, 2026)
+These replace the poster-style heroes with the house style. New filenames so browsers drop the old pictures.
+
+## PELE
+
+Save as `images/features/pele-2.jpg`
+
+```
+Create a wide, cinematic website hero image for my project.
+
+PROJECT TITLE: "PELE"
+
+SOURCE MATERIAL:
+Read the attached README, webpage, or article before designing the image (https://brooksgroves.com/PELE/). Identify the project's central scientific story, geographic setting, data pipeline, and most visually meaningful process.
+
+PROJECT SUMMARY:
+A live dashboard for the volcanoes of Hawaiʻi, updated every hour from USGS Hawaiian Volcano Observatory data. Its heart is Kīlauea's summit eruption in Halemaʻumaʻu crater, which since December 2024 has come in episodes: the summit slowly inflates, then lava fountains for several hours and the ground deflates, again and again. The dashboard logs every fountaining episode, maps summit earthquakes, follows the alert level, and shows the HVO webcams.
+
+KEY VISUAL IDEAS:
+- A night view across the rim of Kaluapele, Kīlauea's summit caldera, down into Halemaʻumaʻu crater, where a single tall lava fountain rises from the crater floor
+- Faint seismic waveform traces and small glowing earthquake points embedded in the caldera floor and walls
+- A thin tilt record, the inflate-deflate sawtooth of the episodes, drawn softly along the crater rim like a contour
+- A small HVO-style monitoring station with a solar panel on the rim in the foreground, its instruments catching the lava glow
+- Mauna Loa's broad dark shield on the horizon under a starry sky, with a volcanic plume drifting
+
+DESIRED HOUSE STYLE:
+Create a sophisticated scientific-editorial illustration that blends cinematic landscape photography, realistic natural textures, geospatial visualization, and restrained data art. It should feel technically credible and atmospheric—appropriate for a GeoAI, environmental science, natural-history, or research project.
+
+Use a panoramic 16:9 composition designed for a website hero and social sharing. Build the scene around the actual process the project studies rather than showing a generic dashboard screenshot. Integrate maps, grids, contours, sensor points, waveforms, scientific traces, or other data elements naturally into the landscape. They should feel embedded in the world, not pasted on as a user interface.
+
+Keep the composition visually rich but readable. Use strong depth, a clear visual path, realistic terrain or environmental detail, and one memorable scientific idea. Leave some breathing room around the title.
+
+TITLE:
+Add only the exact title "PELE" in the upper-left. Use large, restrained uppercase lettering with generous tracking. Select a typography treatment appropriate to the project—geometric scientific, technical monospaced, engraved field-guide, or refined editorial. Add one short, thin accent rule beneath it.
+
+COLOR AND MOOD:
+Deep navy, charcoal and basalt black, with the lava in molten amber, orange and copper, and a thin teal for the data traces. Watchful and awe-filled, not apocalyptic.
+
+IMPORTANT CONSTRAINTS:
+- Spell the title exactly.
+- Add no other words, taglines, labels, numbers, logos, agency or software icons, or watermarks.
+- Do not create a dashboard, screenshot, infographic panel, or fake chart interface.
+- Avoid generic stock-photo composition.
+- Avoid neon cyberpunk styling.
+- Avoid sensational disaster imagery unless it is genuinely central to the project.
+- Keep scientific subjects plausible rather than cartoonish.
+- Do not invent major factual elements that are absent from the supplied source.
+- Make the result visually related to a polished series of environmental and geoscience project heroes, while giving this project its own distinctive identity.
+- Generate the finished image directly without asking follow-up questions unless a truly essential detail is missing.
+```
+
+## RAINIER SNOWPACK
+
+Save as `images/features/rainier-2.jpg`
+
+```
+Create a wide, cinematic website hero image for my project.
+
+PROJECT TITLE: "RAINIER SNOWPACK"
+
+SOURCE MATERIAL:
+Read the attached README, webpage, or article before designing the image (https://brooksgroves.com/rainier-snowpack). Identify the project's central scientific story, geographic setting, data pipeline, and most visually meaningful process.
+
+PROJECT SUMMARY:
+A live snowpack monitor for Mount Rainier and the Washington Cascades, updated every hour. Ten NRCS SNOTEL stations, from Corral Pass, Morse Lake, Cayuse Pass and Paradise around Rainier out to the surrounding Cascades, report snow depth and snow-water equivalent, each read against its own normal for the date. NASA MODIS satellite snow cover adds the view from space.
+
+KEY VISUAL IDEAS:
+- Mount Rainier in winter at first light, glaciers and deep snow on its flanks, seen across forested ridges
+- A real SNOTEL station in the snow in the foreground: snow pillow, depth sensor mast and solar panel, half buried, with a faint marker of the snow line against its own normal
+- Thin glowing lines linking a few sensor points scattered across the snowy ridges toward the mountain
+- A soft satellite snow-cover layer, like MODIS pixels, fading across the high country
+- Clean blue winter light, fresh snow texture, a little spindrift off the summit
+
+DESIRED HOUSE STYLE:
+Create a sophisticated scientific-editorial illustration that blends cinematic landscape photography, realistic natural textures, geospatial visualization, and restrained data art. It should feel technically credible and atmospheric—appropriate for a GeoAI, environmental science, natural-history, or research project.
+
+Use a panoramic 16:9 composition designed for a website hero and social sharing. Build the scene around the actual process the project studies rather than showing a generic dashboard screenshot. Integrate maps, grids, contours, sensor points, waveforms, scientific traces, or other data elements naturally into the landscape. They should feel embedded in the world, not pasted on as a user interface.
+
+Keep the composition visually rich but readable. Use strong depth, a clear visual path, realistic terrain or environmental detail, and one memorable scientific idea. Leave some breathing room around the title.
+
+TITLE:
+Add only the exact title "RAINIER SNOWPACK" in the upper-left. Use large, restrained uppercase lettering with generous tracking. Select a typography treatment appropriate to the project—geometric scientific, technical monospaced, engraved field-guide, or refined editorial. Add one short, thin accent rule beneath it.
+
+COLOR AND MOOD:
+Deep navy and slate with snow whites and pale ice blue, and a restrained cyan or amber accent for the data. Crisp, quiet and clear-headed, not stormy drama.
+
+IMPORTANT CONSTRAINTS:
+- Spell the title exactly.
+- Add no other words, taglines, labels, numbers, logos, agency or software icons, or watermarks.
+- Do not create a dashboard, screenshot, infographic panel, or fake chart interface.
+- Avoid generic stock-photo composition.
+- Avoid neon cyberpunk styling.
+- Avoid sensational disaster imagery unless it is genuinely central to the project.
+- Keep scientific subjects plausible rather than cartoonish.
+- Do not invent major factual elements that are absent from the supplied source.
+- Make the result visually related to a polished series of environmental and geoscience project heroes, while giving this project its own distinctive identity.
+- Generate the finished image directly without asking follow-up questions unless a truly essential detail is missing.
+```
+
+## SECCHI
+
+Save as `images/features/secchi-2.jpg`
+
+```
+Create a wide, cinematic website hero image for my project.
+
+PROJECT TITLE: "SECCHI"
+
+SOURCE MATERIAL:
+Read the attached README, webpage, or article before designing the image (https://brooksgroves.com/secchi/). Identify the project's central scientific story, geographic setting, data pipeline, and most visually meaningful process.
+
+PROJECT SUMMARY:
+A modern Secchi disk for Lake Tahoe. In 1865 the astronomer Angelo Secchi lowered a white plate into the sea and noted the depth where it disappeared, still the world standard for lake clarity. This project reads the new Tahoe Environmental Observatory Network (TEON), switched on by the University of Nevada, Reno in September 2026, which has instruments in and around the lake reporting every few minutes, and checks the data hourly, including the effect of the lake's high elevation (1,898 m) on oxygen readings.
+
+KEY VISUAL IDEAS:
+- Lake Tahoe from just above the water on a calm morning, the granite shoreline and snow-dusted Sierra peaks behind
+- Seen through the famously clear water: a classic black-and-white quartered Secchi disk on a line, sinking and fading into the blue depths
+- A depth scale of faint rings or contour lines descending with it through the water column
+- A small instrument buoy on the surface, with thin glowing traces linking it to a few sensor points along the shore
+- Sunlight shafts reaching down into the clear water
+
+DESIRED HOUSE STYLE:
+Create a sophisticated scientific-editorial illustration that blends cinematic landscape photography, realistic natural textures, geospatial visualization, and restrained data art. It should feel technically credible and atmospheric—appropriate for a GeoAI, environmental science, natural-history, or research project.
+
+Use a panoramic 16:9 composition designed for a website hero and social sharing. Build the scene around the actual process the project studies rather than showing a generic dashboard screenshot. Integrate maps, grids, contours, sensor points, waveforms, scientific traces, or other data elements naturally into the landscape. They should feel embedded in the world, not pasted on as a user interface.
+
+Keep the composition visually rich but readable. Use strong depth, a clear visual path, realistic terrain or environmental detail, and one memorable scientific idea. Leave some breathing room around the title.
+
+TITLE:
+Add only the exact title "SECCHI" in the upper-left. Use large, restrained uppercase lettering with generous tracking. Select a typography treatment appropriate to the project—geometric scientific, technical monospaced, engraved field-guide, or refined editorial. Add one short, thin accent rule beneath it.
+
+COLOR AND MOOD:
+Deep navy and Tahoe's cobalt and turquoise water, granite greys, with a restrained teal or amber accent. Clear, calm and precise.
+
+IMPORTANT CONSTRAINTS:
+- Spell the title exactly.
+- Add no other words, taglines, labels, numbers, logos, agency or software icons, or watermarks.
+- Do not create a dashboard, screenshot, infographic panel, or fake chart interface.
+- Avoid generic stock-photo composition.
+- Avoid neon cyberpunk styling.
+- Avoid sensational disaster imagery unless it is genuinely central to the project.
+- Keep scientific subjects plausible rather than cartoonish.
+- Do not invent major factual elements that are absent from the supplied source.
+- Make the result visually related to a polished series of environmental and geoscience project heroes, while giving this project its own distinctive identity.
+- Generate the finished image directly without asking follow-up questions unless a truly essential detail is missing.
+```
+
+## PROJECT KIVA
+
+Save as `images/features/project-kiva-2.jpg`
+
+```
+Create a wide, cinematic website hero image for my project.
+
+PROJECT TITLE: "PROJECT KIVA"
+
+SOURCE MATERIAL:
+Read the attached README, webpage, or article before designing the image (https://brooksgroves.com/project-kiva). Identify the project's central scientific story, geographic setting, data pipeline, and most visually meaningful process.
+
+PROJECT SUMMARY:
+Bare-earth lidar of twelve archaeological places in North America, from Chaco Canyon to Cahokia, including two Wisconsin effigy mounds, streamed from the USGS lidar point-cloud archive, turned into relief views and rendered in 3D. Peel away the trees and buildings and the ground underneath shows the old shapes people built into it.
+
+KEY VISUAL IDEAS:
+- A Chaco Canyon great house like Pueblo Bonito at golden hour, its round kivas and D-shaped walls seen from a low aerial angle against the canyon wall
+- Half the scene peeling away into a glowing bare-earth lidar relief: the same walls, kivas and ground rendered as a fine point cloud and hillshade
+- A clean line where the aerial view meets the lidar view, as if a slider were dragged across the land
+- Faint survey grid and elevation contours over the mesa
+- Desert light, long shadows, a deep sky
+
+DESIRED HOUSE STYLE:
+Create a sophisticated scientific-editorial illustration that blends cinematic landscape photography, realistic natural textures, geospatial visualization, and restrained data art. It should feel technically credible and atmospheric—appropriate for a GeoAI, environmental science, natural-history, or research project.
+
+Use a panoramic 16:9 composition designed for a website hero and social sharing. Build the scene around the actual process the project studies rather than showing a generic dashboard screenshot. Integrate maps, grids, contours, sensor points, waveforms, scientific traces, or other data elements naturally into the landscape. They should feel embedded in the world, not pasted on as a user interface.
+
+Keep the composition visually rich but readable. Use strong depth, a clear visual path, realistic terrain or environmental detail, and one memorable scientific idea. Leave some breathing room around the title.
+
+TITLE:
+Add only the exact title "PROJECT KIVA" in the upper-left. Use large, restrained uppercase lettering with generous tracking. Select a typography treatment appropriate to the project—geometric scientific, technical monospaced, engraved field-guide, or refined editorial. Add one short, thin accent rule beneath it.
+
+COLOR AND MOOD:
+Deep navy and charcoal with sandstone, ochre and sage earth tones, and a restrained teal or amber for the lidar. Respectful, quiet and intelligent.
+
+IMPORTANT CONSTRAINTS:
+- Spell the title exactly.
+- Add no other words, taglines, labels, numbers, logos, agency or software icons, or watermarks.
+- Do not create a dashboard, screenshot, infographic panel, or fake chart interface.
+- Avoid generic stock-photo composition.
+- Avoid neon cyberpunk styling.
+- Avoid sensational disaster imagery unless it is genuinely central to the project.
+- Keep scientific subjects plausible rather than cartoonish.
+- Do not invent major factual elements that are absent from the supplied source.
+- Make the result visually related to a polished series of environmental and geoscience project heroes, while giving this project its own distinctive identity.
+- Generate the finished image directly without asking follow-up questions unless a truly essential detail is missing.
+```
+
+## LIDAR EXPLORE
+
+Save as `images/features/lidar-explore-2.jpg`
+
+```
+Create a wide, cinematic website hero image for my project.
+
+PROJECT TITLE: "LIDAR EXPLORE"
+
+SOURCE MATERIAL:
+Read the attached README, webpage, or article before designing the image (https://brooksgroves.com/lidar-explore/). Identify the project's central scientific story, geographic setting, data pipeline, and most visually meaningful process.
+
+PROJECT SUMMARY:
+A lidar forestry pipeline. It starts with a synthetic Finnish forest built point by point, then measures 1,840 real forest stands from airborne lidar and checks them against Finland's national forest inventory: tree heights, canopy cover and volume.
+
+KEY VISUAL IDEAS:
+- A Finnish boreal forest of spruce, pine and birch at dawn, mist over a lake, seen from a low drone angle
+- Part of the forest dissolving into an airborne lidar point cloud: individual tree crowns as fine points, coloured softly by height
+- Faint stand boundaries drawn across the canopy like a forest inventory map, with a few ground plot markers on the forest floor
+- A distant survey aircraft high over the lake, a thin scan swath below it
+- Cool Nordic light, soft fog, realistic needles and bark
+
+DESIRED HOUSE STYLE:
+Create a sophisticated scientific-editorial illustration that blends cinematic landscape photography, realistic natural textures, geospatial visualization, and restrained data art. It should feel technically credible and atmospheric—appropriate for a GeoAI, environmental science, natural-history, or research project.
+
+Use a panoramic 16:9 composition designed for a website hero and social sharing. Build the scene around the actual process the project studies rather than showing a generic dashboard screenshot. Integrate maps, grids, contours, sensor points, waveforms, scientific traces, or other data elements naturally into the landscape. They should feel embedded in the world, not pasted on as a user interface.
+
+Keep the composition visually rich but readable. Use strong depth, a clear visual path, realistic terrain or environmental detail, and one memorable scientific idea. Leave some breathing room around the title.
+
+TITLE:
+Add only the exact title "LIDAR EXPLORE" in the upper-left. Use large, restrained uppercase lettering with generous tracking. Select a typography treatment appropriate to the project—geometric scientific, technical monospaced, engraved field-guide, or refined editorial. Add one short, thin accent rule beneath it.
+
+COLOR AND MOOD:
+Deep navy and forest greens with birch whites and slate, and a restrained teal-to-amber ramp for canopy height. Calm, northern and precise.
+
+IMPORTANT CONSTRAINTS:
+- Spell the title exactly.
+- Add no other words, taglines, labels, numbers, logos, agency or software icons, or watermarks.
+- Do not create a dashboard, screenshot, infographic panel, or fake chart interface.
+- Avoid generic stock-photo composition.
+- Avoid neon cyberpunk styling.
+- Avoid sensational disaster imagery unless it is genuinely central to the project.
+- Keep scientific subjects plausible rather than cartoonish.
+- Do not invent major factual elements that are absent from the supplied source.
+- Make the result visually related to a polished series of environmental and geoscience project heroes, while giving this project its own distinctive identity.
+- Generate the finished image directly without asking follow-up questions unless a truly essential detail is missing.
+```
