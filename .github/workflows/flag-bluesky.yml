@@ -1,0 +1,84 @@
+name: Flag of the Day to Bluesky
+
+# Posts Flag of the Day once a day: first a reply to yesterday's puzzle
+# with the answer, then today's puzzle as a new post with a rendered card.
+# The hourly flag robot keeps flags/data/daily.json three weeks ahead, so
+# this only has to read it.
+#
+# Needs two repository secrets:
+#   BLUESKY_HANDLE        e.g. brooksgroves.bsky.social
+#   BLUESKY_APP_PASSWORD  from Settings -> App Passwords on bsky.app
+#                         (an app password, never the account password)
+#
+# Skips itself cleanly if the secrets are not set, so the workflow can land
+# before the account does.
+
+on:
+  schedule:
+    - cron: "5 16 * * *"        # 08:05 Pacific in winter, 09:05 in summer
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Post a specific day (YYYY-MM-DD). Blank means today."
+        type: string
+        default: ""
+      dry_run:
+        description: "Render the card and print the post, send nothing"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: flag-bluesky
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Is this wired up yet?
+        id: check
+        env:
+          HANDLE: ${{ secrets.BLUESKY_HANDLE }}
+        run: |
+          if [ -z "$HANDLE" ] && [ "${{ inputs.dry_run }}" != "true" ]; then
+            echo "No BLUESKY_HANDLE secret set yet — nothing to do."
+            echo "ready=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=yes" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-python@v5
+        if: steps.check.outputs.ready == 'yes'
+        with:
+          python-version: "3.12"
+
+      - name: Fonts and Pillow
+        if: steps.check.outputs.ready == 'yes'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-dejavu-core >/dev/null
+          pip install -q pillow
+
+      - name: Post
+        if: steps.check.outputs.ready == 'yes'
+        env:
+          BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
+          BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
+        run: |
+          python flags/tools/post_bluesky.py \
+            ${{ inputs.date && format('--date {0}', inputs.date) || '' }} \
+            ${{ inputs.dry_run == true && '--dry-run' || '' }}
+
+      - name: Remember what we posted
+        if: steps.check.outputs.ready == 'yes' && inputs.dry_run != true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add flags/data/bluesky-state.json
+          git diff --cached --quiet || (git commit -q -m "chore: flag of the day posted" && git pull --rebase -q && git push)
