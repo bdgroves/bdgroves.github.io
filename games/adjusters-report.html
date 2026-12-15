@@ -308,7 +308,33 @@ function applyMethod(){
   Object.keys(mods).forEach(k=> player.stats[k] += mods[k]);
   Engine.refreshStatus();
   Engine.log('Method: ' + METHODS[player.method].name, 'l-info');
-  theAnnex();
+  Engine.go(casePrimer);
+}
+
+/* A short, in-voice primer. Shown once per run, before the annex, so that
+   nobody has to work out the system from the first forensics roll. */
+function casePrimer(){
+  B('BRIEF');
+  R(`
+    <div class="thought">Checklist, before the lock cycles. I have done this ninety times and I still do the checklist.</div>
+    <div class="diePrimer">
+      <b>FIVE WAYS TO LOOK AT A ROOM.</b> Each one rolls a different die, and the die is the honest part — a big die is a wide spread, not a better skill.<br><br>
+      <b>d12 — OBSERVATION.</b> What is in front of you, including the thing nobody mentioned.<br>
+      <b>d10 — FORENSICS.</b> Metal, pressure, burn pattern, timing.<br>
+      <b>d10 — PROCEDURE.</b> Logs, maintenance records, the policy itself.<br>
+      <b>d8 — INTERVIEW.</b> Asking a person a question they would rather not answer.<br>
+      <b>d20 — COMPOSURE.</b> Holding your face still. Widest spread on the sheet, for a reason.
+    </div>
+    <div class="diePrimer">
+      <b>HOW A CHECK WORKS.</b> Roll the die, add the modifier, meet or beat the number. Every button tells you the die and the odds before you press it — nothing here is hidden from you.<br><br>
+      <b>WHAT YOU ARE ACTUALLY COLLECTING.</b> Facts. Seven of them are findable; you will not find all seven. The report at the end is built from what you carry, not from what happened.<br><br>
+      <b>THE CLOCK.</b> Nine hours to the return shuttle, and nearly everything costs some of it. Running out does not kill you. It files the report for you, which is worse.<br><br>
+      <b>WHAT WINS.</b> One contradiction, named out loud to the right person, and one clause of the policy that actually covers it. Guessing who did it is not the same as proving it.
+    </div>
+    <div class="story">The culprit is drawn fresh every run. So is the weather, and what the station is willing to admit. Nothing you learned last time is evidence this time.</div>
+    <button class="smallbtn primary-go" id="primerGo">CYCLE THE LOCK →</button>
+  `);
+  document.getElementById('primerGo').onclick = ()=>Engine.go(theAnnex);
 }
 
 
