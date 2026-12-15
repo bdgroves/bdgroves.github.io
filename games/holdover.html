@@ -14,7 +14,8 @@
   #ffWrap{ padding:0.6rem; }
   .leaflet-container{ font-family:var(--mono,monospace); font-size:0.7rem; }
   .leaflet-popup-content{ margin:10px 12px; font-size:0.68rem; line-height:1.5; }
-  .ffKey{ font-size:0.68rem; color:var(--stone); margin-top:0.4rem; line-height:1.5; }
+  .ffKey{ font-size:0.66rem; color:var(--stone); margin-top:0.4rem; line-height:1.7;
+          display:flex; flex-wrap:wrap; gap:0.15rem 0.85rem; }
   .ffKey b{ color:var(--ink); }
   .swatch{ display:inline-block; width:0.7rem; height:0.15rem; vertical-align:middle; margin-right:0.25rem; }
   .readout{ font-family:var(--mono,monospace); font-size:0.74rem; color:var(--stone);
@@ -78,6 +79,10 @@
    decided.
    ============================================================ */
 
+/* ==========================================================
+   SETUP  — the towers, the engine, who you are
+   ========================================================== */
+
 const G = window.HoldoverGeo;
 const SMITH = G.TOWERS.smith, DUCK = G.TOWERS.duckwall, NORTH = G.TOWERS.north;
 
@@ -121,6 +126,10 @@ function odds(stat, dc){ return Engine.odds({ die: DICE[stat], mod: mod(stat), d
 function check(stat, dc, label, done){
   Engine.check({ die: DICE[stat], mod: mod(stat), dc: dc, label: label }, done);
 }
+
+/* ==========================================================
+   THE COUNTRY  — where a fire can be, and how well you saw it
+   ========================================================== */
 
 /* ---------------- THE SEASON ----------------
    Each sighting puts a real fire at a real coordinate inside the
@@ -167,6 +176,242 @@ function qualityOf(cut){
   if(cut >= 20) return ['USABLE', 'q-fair'];
   return ['THE LINES ARE LYING DOWN', 'q-bad'];
 }
+
+/* ==========================================================
+   ARRIVING  — the opening, the primers, and picking a kid
+   ========================================================== */
+
+/* ---------------- OPENING ---------------- */
+function start(){
+  badge('JUNE');
+  render(
+    '<div class="story">The road in is eleven miles of Forest Service dirt with shelf sections above the canyon, and then a locked gate, and then the last of it on foot with your duffel. Nobody comes up here by accident.</div>' +
+    '<div class="story">The tower is a fourteen-by-fourteen box on the brink of the Tuolumne drop-off, three thousand eight hundred and fifty-five feet, three hundred and sixty degrees of country, and in the middle of the floor on its own stand is an Osborne Firefinder: a brass ring, a map, and two sights. It is the entire reason you are here.</div>' +
+    '<div class="thought">The district FMO showed you how to use it in about four minutes, said “you will get the hang of it,” and drove back down. That was Tuesday.</div>' +
+    '<div class="diePrimer">' +
+      '<b>WHAT THE JOB ACTUALLY IS.</b> You do not put fires out. You say where one is, precisely, to somebody who has never met you.<br><br>' +
+      '<b>THE FIREFINDER GIVES YOU A LINE.</b> Not a point. You sight the smoke through the ring and read a bearing — the direction, and nothing about how far. A fire two miles out and a fire twenty miles out on the same bearing read identically.<br><br>' +
+      '<b>SO YOU NEED THE OTHER TOWER.</b> Duckwall Mountain is eleven and a half miles due north, across the Tuolumne canyon, on a hundred feet of 1935 steel. Their line crossed with your line is a fix. <b>You cannot do this job alone, and that is not a story beat, it is geometry.</b>' +
+    '</div>' +
+    C()
+  );
+  W(primer2);
+}
+
+function primer2(){
+  badge('THE THREE THINGS');
+  render(
+    '<div class="diePrimer">' +
+      '<b>d12 · EYES.</b> Is that smoke, or is it a water dog — the mist that comes off a wet slope after rain and fools every first-season lookout alive?<br><br>' +
+      '<b>d10 · INSTRUMENT.</b> How tight your bearing is. A good read is a quarter of a degree. A bad one is two degrees, and two degrees at twelve miles is a quarter mile of empty timber.<br><br>' +
+      '<b>d8 · RADIO.</b> Whether dispatch believes you. It is a number, it moves, and you start near the bottom of it because you are seventeen.' +
+    '</div>' +
+    '<div class="diePrimer">' +
+      '<b>THE THING NOBODY TELLS YOU.</b> How good a fix is depends on where the fire is. Two shots crossing square give you a point you could walk to. Two shots crossing shallow give you a smear miles long.<br><br>' +
+      'Smith Peak and Duckwall sit almost dead north and south of each other. So a fire <b>east or west</b> of that line fixes beautifully — and a fire <b>north or south along it</b> barely fixes at all, because both towers are looking down nearly the same line.<br><br>' +
+      'That weak axis runs straight down the Tuolumne River canyon. Which is where fires are.' +
+    '</div>' +
+    '<div class="story">You will not be told which kind you are looking at. The panel will show you the cut angle and you will have to decide what it is worth.</div>' +
+    C()
+  );
+  W(pickBackground);
+}
+
+function pickBackground(){
+  badge('WHO YOU ARE');
+  const keys = Object.keys(BACKGROUNDS);
+  render(
+    '<div class="story">Seventeen, first season, and there are three reasons a kid ends up in a lookout. Yours is one of them.</div>' +
+    '<div class="loadoutGrid" id="bgGrid"></div>' +
+    '<button class="smallbtn primary-go" id="bgGo" disabled>CLIMB THE STAIRS →</button>'
+  );
+  const grid = document.getElementById('bgGrid');
+  keys.forEach(k=>{
+    const b = BACKGROUNDS[k];
+    const card = document.createElement('div');
+    card.className = 'loadoutCard';
+    card.innerHTML = '<div class="lname">' + b.name + '</div>' +
+      '<div class="ldesc">' + b.desc +
+        '<div class="mods">' + Object.entries(b.mods).map(([s,v])=>s + ' ' + signed(v,0)).join(' · ') + '</div>' +
+        '<div class="rcost"><b>' + b.cost[0] + '</b>' + b.cost[1] + '</div>' +
+      '</div>';
+    card.onclick = ()=>{
+      document.querySelectorAll('.loadoutCard').forEach(c=>c.classList.remove('selected'));
+      card.classList.add('selected');
+      player.bg = k;
+      document.getElementById('bgGo').disabled = false;
+    };
+    grid.appendChild(card);
+  });
+  document.getElementById('bgGo').onclick = ()=>{
+    player.credibility = 3 + mod('RADIO');
+    Engine.refreshStatus();
+    log('First season: ' + BACKGROUNDS[player.bg].name, 'l-info');
+    go(()=>morningRitual(()=>sighting(0)));
+  };
+}
+
+/* ==========================================================
+   THE INSTRUMENT  — the Osborne, levelled, oriented and read
+   ========================================================== */
+
+/* ============================================================
+   THE INSTRUMENT
+   Everything here comes out of the Forest Service's own 1955
+   operating guide for the Osborne Firefinder, because the texture
+   of the thing is most of why anybody wants to stand in a tower
+   in 1987 in the first place.
+
+   What the real instrument gives you, which the game previously
+   threw away in a single dice roll:
+
+     DEGREES AND MINUTES. The rim is graduated in degrees; a
+     vernier reads the minutes. 21 degrees 30 minutes plus a
+     vernier reading of 15 is 21 degrees 45. Dispatch wants the
+     nearest half degree. You want better than that for yourself.
+
+     LEVELLING AND ORIENTING, every morning. Level at 45, 135,
+     225 and 315. Then set the vernier to the recorded bearing of
+     the orientation point and rotate THE PLATE -- not the sights
+     -- until the sights are on it. Get that wrong and every
+     bearing you take all day is wrong by the same amount, in the
+     same direction, and nothing in the tower will tell you.
+
+     THE VERTICAL ANGLE AND THE STEEL TAPE. The sliding peep on
+     the rear sight reads a vertical angle, minus for anything
+     below you, which is nearly everything. Lay the tape from the
+     centre pin and you have a distance in map inches. Which
+     means one lookout CAN produce a position by itself -- worse
+     than a cross-shot, but not nothing, and only if you can
+     actually see where the fire starts.
+
+   The systematic error is the good part. A bad morning gives you
+   a bias you cannot see from inside the tower; you find it the
+   way a real lookout does, by noticing that Duckwall keeps
+   disagreeing with you the same way.
+   ============================================================ */
+
+/* An error of 135 minutes is really 2 degrees 15, and a lookout would
+   say it that way. Under a degree, minutes alone. */
+function errStr(deg){
+  const m = Math.round(deg * 60);
+  if(m < 60) return "\u00b1" + m + "'";
+  return "\u00b1" + Math.floor(m / 60) + '\u00b0 ' + String(m % 60).padStart(2,'0') + "'";
+}
+
+/* 21.75 degrees -> "21° 45'" */
+function dm(deg){
+  let d = Math.floor(deg);
+  let m = Math.round((deg - d) * 60);
+  if(m === 60){ d += 1; m = 0; }
+  return d + '° ' + String(m).padStart(2, '0') + "'";
+}
+
+/* The orientation point: a real one would be a named peak on a
+   recorded bearing. Duckwall is the obvious choice here, and it is
+   the one the plate gets set against. */
+function orientationPoint(){
+  return { name: 'Duckwall Mountain', bearing: G.bearing(SMITH, DUCK) };
+}
+
+function morningRitual(next){
+  badge('FIRST LIGHT');
+  const op = orientationPoint();
+  render(
+    '<div class="story">Before anything else, every morning, the instrument.</div>' +
+    '<div class="diePrimer">' +
+      '<b>LEVEL IT.</b> Set the level on the rim at 45, 135, 225 and 315 and bring the bubble in at each one with the screws. The guide lugs sit below the track centre so there is no side play, because side play puts every horizontal reading out and nothing will tell you it has.<br><br>' +
+      '<b>CHECK THE HAIR.</b> A weighted string off the nail in the window frame. The horsehair in the front sight should lie along it. If it does not, loosen the screw, pull it tight, retighten.<br><br>' +
+      '<b>ORIENT IT.</b> Set the vernier to <b>' + dm(op.bearing) + '</b>, the recorded bearing of ' + op.name + ', then rotate <i>the plate</i> until the sights are on it. Not the sights. The plate. Everyone gets that wrong once.' +
+    '</div>' +
+    '<div class="choices">' +
+      '<button class="choice" id="orA"><span class="tag">DO ALL OF IT, PROPERLY</span>Twenty minutes before the coffee. ' + odds('INSTRUMENT', 6) + '</button>' +
+      '<button class="choice" id="orB"><span class="tag">LEVEL IT AND CALL IT GOOD</span>It was oriented yesterday and nobody touched it overnight. Probably.</button>' +
+    '</div>'
+  );
+
+  const settle = (bias, note, cls)=>{
+    player.bias = bias;
+    player.oriented = true;
+    render('<div class="story">' + note + '</div>' +
+      (Math.abs(bias) > 0.001
+        ? '<div class="thought">Nothing about the instrument looks wrong. That is the entire problem with an instrument that is wrong.</div>'
+        : '<div class="thought">Levelled, plumb, and oriented on ' + op.name + ' to the minute. Whatever is wrong today, it will not be this.</div>') +
+      C());
+    log(Math.abs(bias) > 0.001 ? 'Instrument oriented — imperfectly.' : 'Instrument levelled and oriented.',
+        Math.abs(bias) > 0.001 ? 'l-warn' : 'l-good');
+    W(next);
+  };
+
+  document.getElementById('orA').onclick = ()=>{
+    check('INSTRUMENT', 6, 'Level and orient', (ok, roll, total)=>{
+      if(ok) return settle(0, 'The bubble comes in at all four marks. The hair lies along the plumb string. You set the vernier on ' + dm(op.bearing) + ', rotate the plate, and the sights come onto the far tower like they were poured there.');
+      const bias = (Math.random() < 0.5 ? -1 : 1) * (0.4 + Math.random() * 0.8);
+      return settle(bias, 'The bubble will not quite come in at 225 and you chase it for ten minutes and then decide it is close enough, because it is nearly eight and the coffee is going cold. You orient on ' + op.name + ' anyway.');
+    });
+  };
+  document.getElementById('orB').onclick = ()=>{
+    const bias = (Math.random() < 0.45) ? 0 : (Math.random() < 0.5 ? -1 : 1) * (0.5 + Math.random() * 1.4);
+    settle(bias, 'You level it, which takes four minutes, and you leave the orientation where yesterday left it. The plate has a clamp. The clamp has been holding fine all summer.');
+  };
+}
+
+/* ---- the vertical angle and the steel tape ----
+   Real procedure: read the vertical angle off the sliding peep --
+   the minus scale and bottom crosshair for anything below you,
+   which is almost everything -- then lay the tape from the centre
+   pin and read the distance in map inches. The guide is explicit
+   that you do not take a vertical reading if you cannot see where
+   the fire starts, and that is the interesting constraint: drift
+   is not origin. */
+function tapeDistance(i, S, onDone){
+  const P = player.pending;
+  const trueDist = G.distance(SMITH, P.fire);
+  const trueVert = -Math.atan2(SMITH.elev - 2200, trueDist * 5280) * 180 / Math.PI;
+
+  badge(S.day + ' · THE TAPE');
+  render(
+    '<div class="story">One line is a direction. The instrument will give you a distance too, if the country lets it: the vertical angle off the sliding peep, and then the steel tape laid out from the centre pin across the map.</div>' +
+    '<div class="thought">The guide is firm about one thing. <i>Do not take a vertical reading if you cannot see the fire’s origin.</i> Smoke drifts. Drift is not origin. A vertical angle taken on the top of a column is a number about the wind.</div>' +
+    '<div class="choices">' +
+      '<button class="choice" id="tp1"><span class="tag">READ THE VERTICAL ANGLE AND LAY THE TAPE</span>' +
+        'Minus scale, bottom crosshair, nearest ten minutes. ' + odds('EYES', 8) + '</button>' +
+      '<button class="choice" id="tp2"><span class="tag">YOU CANNOT SEE THE BASE</span>' +
+        'All you have is column. Take the bearing and leave the distance alone.</button>' +
+    '</div>'
+  );
+
+  document.getElementById('tp1').onclick = ()=>{
+    document.getElementById('tp1').disabled = true;
+    document.getElementById('tp2').disabled = true;
+    check('EYES', 8, 'Vertical angle and tape', (ok, roll, total)=>{
+      const slop = ok ? 0.08 + Math.random() * 0.12 : 0.25 + Math.random() * 0.35;
+      const est = trueDist * (1 + (Math.random() * 2 - 1) * slop);
+      player.pending.tape = est;
+      if(player.shot){ player.shot.tape = est; Engine.updatePanel(); }
+      const inches = est * 0.5;
+      render(
+        '<div class="story">You bring the bottom crosshair onto the base of the column and read the minus scale: <b>' +
+          dm(Math.abs(trueVert)) + ' below</b>. Then the tape, from the centre pin out along the bearing: <b>' +
+          inches.toFixed(1) + ' map inches</b> on a half-inch-to-the-mile sheet.</div>' +
+        '<div class="thought">Which is <b>' + est.toFixed(1) + ' miles</b>, call it ' + (Math.round(est * 2) / 2).toFixed(1) +
+          ' for the form. ' + (ok ? 'That is a number I would say out loud.' : 'That is a number I would say out loud with my voice doing something I do not like.') + '</div>' +
+        C());
+      log('Tape distance: ' + est.toFixed(1) + ' mi (' + (ok ? 'good read' : 'rough') + ')', ok ? 'l-good' : 'l-warn');
+      W(()=> onDone());
+    });
+  };
+  document.getElementById('tp2').onclick = ()=>{
+    player.pending.tape = null;
+    render('<div class="story">The base is behind a shoulder of ridge and what you can see is the part the wind has already moved. You leave the vertical scale alone.</div>' +
+      '<div class="thought">A vertical angle on drifting smoke is a measurement of the wind with a fire’s name on it. The guide says do not. I am going to not.</div>' + C());
+    W(()=> onDone());
+  };
+}
+
+/* ==========================================================
+   THE MAP  — real terrain, real shots, real uncertainty
+   ========================================================== */
 
 /* ---------------- THE MAP ----------------
    Real USGS topographic tiles, the same National Map service Railroad
@@ -329,75 +574,9 @@ function drawPanel(){
           : '<br><i>no cross yet</i> &mdash; the shaded wedge is everywhere it could be'));
 }
 
-/* ---------------- OPENING ---------------- */
-function start(){
-  badge('JUNE');
-  render(
-    '<div class="story">The road in is eleven miles of Forest Service dirt with shelf sections above the canyon, and then a locked gate, and then the last of it on foot with your duffel. Nobody comes up here by accident.</div>' +
-    '<div class="story">The tower is a fourteen-by-fourteen box on the brink of the Tuolumne drop-off, three thousand eight hundred and fifty-five feet, three hundred and sixty degrees of country, and in the middle of the floor on its own stand is an Osborne Firefinder: a brass ring, a map, and two sights. It is the entire reason you are here.</div>' +
-    '<div class="thought">The district FMO showed you how to use it in about four minutes, said “you will get the hang of it,” and drove back down. That was Tuesday.</div>' +
-    '<div class="diePrimer">' +
-      '<b>WHAT THE JOB ACTUALLY IS.</b> You do not put fires out. You say where one is, precisely, to somebody who has never met you.<br><br>' +
-      '<b>THE FIREFINDER GIVES YOU A LINE.</b> Not a point. You sight the smoke through the ring and read a bearing — the direction, and nothing about how far. A fire two miles out and a fire twenty miles out on the same bearing read identically.<br><br>' +
-      '<b>SO YOU NEED THE OTHER TOWER.</b> Duckwall Mountain is eleven and a half miles due north, across the Tuolumne canyon, on a hundred feet of 1935 steel. Their line crossed with your line is a fix. <b>You cannot do this job alone, and that is not a story beat, it is geometry.</b>' +
-    '</div>' +
-    C()
-  );
-  W(primer2);
-}
-
-function primer2(){
-  badge('THE THREE THINGS');
-  render(
-    '<div class="diePrimer">' +
-      '<b>d12 · EYES.</b> Is that smoke, or is it a water dog — the mist that comes off a wet slope after rain and fools every first-season lookout alive?<br><br>' +
-      '<b>d10 · INSTRUMENT.</b> How tight your bearing is. A good read is a quarter of a degree. A bad one is two degrees, and two degrees at twelve miles is a quarter mile of empty timber.<br><br>' +
-      '<b>d8 · RADIO.</b> Whether dispatch believes you. It is a number, it moves, and you start near the bottom of it because you are seventeen.' +
-    '</div>' +
-    '<div class="diePrimer">' +
-      '<b>THE THING NOBODY TELLS YOU.</b> How good a fix is depends on where the fire is. Two shots crossing square give you a point you could walk to. Two shots crossing shallow give you a smear miles long.<br><br>' +
-      'Smith Peak and Duckwall sit almost dead north and south of each other. So a fire <b>east or west</b> of that line fixes beautifully — and a fire <b>north or south along it</b> barely fixes at all, because both towers are looking down nearly the same line.<br><br>' +
-      'That weak axis runs straight down the Tuolumne River canyon. Which is where fires are.' +
-    '</div>' +
-    '<div class="story">You will not be told which kind you are looking at. The panel will show you the cut angle and you will have to decide what it is worth.</div>' +
-    C()
-  );
-  W(pickBackground);
-}
-
-function pickBackground(){
-  badge('WHO YOU ARE');
-  const keys = Object.keys(BACKGROUNDS);
-  render(
-    '<div class="story">Seventeen, first season, and there are three reasons a kid ends up in a lookout. Yours is one of them.</div>' +
-    '<div class="loadoutGrid" id="bgGrid"></div>' +
-    '<button class="smallbtn primary-go" id="bgGo" disabled>CLIMB THE STAIRS →</button>'
-  );
-  const grid = document.getElementById('bgGrid');
-  keys.forEach(k=>{
-    const b = BACKGROUNDS[k];
-    const card = document.createElement('div');
-    card.className = 'loadoutCard';
-    card.innerHTML = '<div class="lname">' + b.name + '</div>' +
-      '<div class="ldesc">' + b.desc +
-        '<div class="mods">' + Object.entries(b.mods).map(([s,v])=>s + ' ' + signed(v,0)).join(' · ') + '</div>' +
-        '<div class="rcost"><b>' + b.cost[0] + '</b>' + b.cost[1] + '</div>' +
-      '</div>';
-    card.onclick = ()=>{
-      document.querySelectorAll('.loadoutCard').forEach(c=>c.classList.remove('selected'));
-      card.classList.add('selected');
-      player.bg = k;
-      document.getElementById('bgGo').disabled = false;
-    };
-    grid.appendChild(card);
-  });
-  document.getElementById('bgGo').onclick = ()=>{
-    player.credibility = 3 + mod('RADIO');
-    Engine.refreshStatus();
-    log('First season: ' + BACKGROUNDS[player.bg].name, 'l-info');
-    go(()=>morningRitual(()=>sighting(0)));
-  };
-}
+/* ==========================================================
+   THE LIGHTNING BOOK  — strikes written down, holdovers caught
+   ========================================================== */
 
 /* ============================================================
    THE LIGHTNING LOG
@@ -610,159 +789,122 @@ function holdover(i, S){
   };
 }
 
-/* ============================================================
-   THE INSTRUMENT
-   Everything here comes out of the Forest Service's own 1955
-   operating guide for the Osborne Firefinder, because the texture
-   of the thing is most of why anybody wants to stand in a tower
-   in 1987 in the first place.
+/* ==========================================================
+   FORM 265-R5  — the report, and the size arithmetic behind it
+   ========================================================== */
 
-   What the real instrument gives you, which the game previously
-   threw away in a single dice roll:
+/* ---------------- FORM 265-R5 ----------------
+   The Region 5 fire report. Everything on it is a field the 1955 guide
+   actually specifies, filled with what you actually measured this
+   afternoon -- azimuth to the nearest half degree, vertical angle to the
+   nearest ten minutes, distance to the nearest half mile, size in acres
+   and to the nearest quarter under one. Wind direction is the direction
+   it blows FROM, which catches everybody once.
 
-     DEGREES AND MINUTES. The rim is graduated in degrees; a
-     vernier reads the minutes. 21 degrees 30 minutes plus a
-     vernier reading of 15 is 21 degrees 45. Dispatch wants the
-     nearest half degree. You want better than that for yourself.
+   A blank field is not a failure. The guide is unambiguous that you
+   report what you have and clear the line, and that a false alarm beats
+   missing a large fire. The form just makes you look at what you left
+   empty before you say it out loud. */
 
-     LEVELLING AND ORIENTING, every morning. Level at 45, 135,
-     225 and 315. Then set the vernier to the recorded bearing of
-     the orientation point and rotate THE PLATE -- not the sights
-     -- until the sights are on it. Get that wrong and every
-     bearing you take all day is wrong by the same amount, in the
-     same direction, and nothing in the tower will tell you.
+function halfDeg(d){ return (Math.round(d * 2) / 2).toFixed(1) + '°'; }
+function tenMin(deg){
+  const a = Math.abs(deg), d = Math.floor(a);
+  const m = Math.round((a - d) * 60 / 10) * 10;
+  return (deg < 0 ? '−' : '+') + d + '° ' + String(m).padStart(2,'0') + "'";
+}
+function halfMile(mi){ return (Math.round(mi * 2) / 2).toFixed(1); }
+/* The guide wants acres, and quarter acres under one, and a lookout
+   writing on a pad in 1987 writes a fraction, not a decimal. */
+function acres(a){
+  if(a < 0.125) return 'under 1/4 ac';
+  if(a < 1){
+    const q = Math.round(a * 4);
+    return (q === 4 ? '1' : ['', '1/4', '1/2', '3/4'][q]) + ' ac';
+  }
+  if(a < 10) return (Math.round(a * 2) / 2).toFixed(1).replace(/\.0$/,'') + ' ac';
+  return Math.round(a) + ' ac';
+}
+const WINDS = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
 
-     THE VERTICAL ANGLE AND THE STEEL TAPE. The sliding peep on
-     the rear sight reads a vertical angle, minus for anything
-     below you, which is nearly everything. Lay the tape from the
-     centre pin and you have a distance in map inches. Which
-     means one lookout CAN produce a position by itself -- worse
-     than a cross-shot, but not nothing, and only if you can
-     actually see where the fire starts.
-
-   The systematic error is the good part. A bad morning gives you
-   a bias you cannot see from inside the tower; you find it the
-   way a real lookout does, by noticing that Duckwall keeps
-   disagreeing with you the same way.
-   ============================================================ */
-
-/* 21.75 degrees -> "21° 45'" */
-/* An error of 135 minutes is really 2 degrees 15, and a lookout would
-   say it that way. Under a degree, minutes alone. */
-function errStr(deg){
-  const m = Math.round(deg * 60);
-  if(m < 60) return "\u00b1" + m + "'";
-  return "\u00b1" + Math.floor(m / 60) + '\u00b0 ' + String(m % 60).padStart(2,'0') + "'";
+function cell(label, value, wide){
+  return '<div class="f-cell' + (wide ? ' f-wide' : '') + '">' +
+         '<div class="f-label">' + label + '</div>' +
+         '<div class="f-val' + (value ? '' : ' blank') + '">' + (value || '— — —') + '</div></div>';
 }
 
-function dm(deg){
-  let d = Math.floor(deg);
-  let m = Math.round((deg - d) * 60);
-  if(m === 60){ d += 1; m = 0; }
-  return d + '° ' + String(m).padStart(2, '0') + "'";
-}
-
-/* The orientation point: a real one would be a named peak on a
-   recorded bearing. Duckwall is the obvious choice here, and it is
-   the one the plate gets set against. */
-function orientationPoint(){
-  return { name: 'Duckwall Mountain', bearing: G.bearing(SMITH, DUCK) };
-}
-
-function morningRitual(next){
-  badge('FIRST LIGHT');
-  const op = orientationPoint();
-  render(
-    '<div class="story">Before anything else, every morning, the instrument.</div>' +
-    '<div class="diePrimer">' +
-      '<b>LEVEL IT.</b> Set the level on the rim at 45, 135, 225 and 315 and bring the bubble in at each one with the screws. The guide lugs sit below the track centre so there is no side play, because side play puts every horizontal reading out and nothing will tell you it has.<br><br>' +
-      '<b>CHECK THE HAIR.</b> A weighted string off the nail in the window frame. The horsehair in the front sight should lie along it. If it does not, loosen the screw, pull it tight, retighten.<br><br>' +
-      '<b>ORIENT IT.</b> Set the vernier to <b>' + dm(op.bearing) + '</b>, the recorded bearing of ' + op.name + ', then rotate <i>the plate</i> until the sights are on it. Not the sights. The plate. Everyone gets that wrong once.' +
+function renderForm(S, Sh, extra){
+  extra = extra || {};
+  const t = S.time || '1410';
+  const fix = Sh && Sh.fix;
+  return '<div class="form265">' +
+    '<div class="f-head">' +
+      '<div class="f-agency">U.S. Department of Agriculture<br>Forest Service &middot; Region 5<br>Stanislaus National Forest</div>' +
+      '<div class="f-no">FORM 265-R5<br>FIRE REPORT<br>GROVELAND R.D.</div>' +
     '</div>' +
-    '<div class="choices">' +
-      '<button class="choice" id="orA"><span class="tag">DO ALL OF IT, PROPERLY</span>Twenty minutes before the coffee. ' + odds('INSTRUMENT', 6) + '</button>' +
-      '<button class="choice" id="orB"><span class="tag">LEVEL IT AND CALL IT GOOD</span>It was oriented yesterday and nobody touched it overnight. Probably.</button>' +
-    '</div>'
-  );
-
-  const settle = (bias, note, cls)=>{
-    player.bias = bias;
-    player.oriented = true;
-    render('<div class="story">' + note + '</div>' +
-      (Math.abs(bias) > 0.001
-        ? '<div class="thought">Nothing about the instrument looks wrong. That is the entire problem with an instrument that is wrong.</div>'
-        : '<div class="thought">Levelled, plumb, and oriented on ' + op.name + ' to the minute. Whatever is wrong today, it will not be this.</div>') +
-      C());
-    log(Math.abs(bias) > 0.001 ? 'Instrument oriented — imperfectly.' : 'Instrument levelled and oriented.',
-        Math.abs(bias) > 0.001 ? 'l-warn' : 'l-good');
-    W(next);
-  };
-
-  document.getElementById('orA').onclick = ()=>{
-    check('INSTRUMENT', 6, 'Level and orient', (ok, roll, total)=>{
-      if(ok) return settle(0, 'The bubble comes in at all four marks. The hair lies along the plumb string. You set the vernier on ' + dm(op.bearing) + ', rotate the plate, and the sights come onto the far tower like they were poured there.');
-      const bias = (Math.random() < 0.5 ? -1 : 1) * (0.4 + Math.random() * 0.8);
-      return settle(bias, 'The bubble will not quite come in at 225 and you chase it for ten minutes and then decide it is close enough, because it is nearly eight and the coffee is going cold. You orient on ' + op.name + ' anyway.');
-    });
-  };
-  document.getElementById('orB').onclick = ()=>{
-    const bias = (Math.random() < 0.45) ? 0 : (Math.random() < 0.5 ? -1 : 1) * (0.5 + Math.random() * 1.4);
-    settle(bias, 'You level it, which takes four minutes, and you leave the orientation where yesterday left it. The plate has a clamp. The clamp has been holding fine all summer.');
-  };
+    '<div class="f-title">Report of Smoke or Fire</div>' +
+    '<div class="f-grid">' +
+      cell('1. Lookout', 'SMITH PEAK') +
+      cell('2. Time sighted (24 hr)', t) +
+      cell('3. Azimuth (nearest 1/2&deg;)', Sh ? halfDeg(((Sh.myBearing % 360) + 360) % 360) : '') +
+      cell('4. Vertical angle (nearest 10\')', extra.vert || '') +
+      cell('5. Distance (nearest 1/2 mi)', extra.dist ? extra.dist + ' mi' : '') +
+      cell('6. Size', extra.size || '') +
+      cell('7. Wind direction (from)', extra.wind || '') +
+      cell('8. Cross-shot', Sh && Sh.theirBearing != null
+            ? (Sh.who || 'Duckwall') + ' ' + halfDeg(((Sh.theirBearing % 360) + 360) % 360) : '') +
+      cell('9. Location', fix
+            ? G.county(fix) + ' Co. &middot; ' + fix.lat.toFixed(3) + ' / ' + fix.lon.toFixed(3) : '', true) +
+      cell('10. Remarks', extra.remarks || '', true) +
+    '</div>' +
+    '<div class="f-foot">Report items 1&ndash;5 immediately and clear the line. ' +
+      'If in doubt, report. A false alarm is preferable to a large fire.</div>' +
+  '</div>';
 }
 
-/* ---- the vertical angle and the steel tape ----
-   Real procedure: read the vertical angle off the sliding peep --
-   the minus scale and bottom crosshair for anything below you,
-   which is almost everything -- then lay the tape from the centre
-   pin and read the distance in map inches. The guide is explicit
-   that you do not take a vertical reading if you cannot see where
-   the fire starts, and that is the interesting constraint: drift
-   is not origin. */
-function tapeDistance(i, S, onDone){
-  const P = player.pending;
-  const trueDist = G.distance(SMITH, P.fire);
-  const trueVert = -Math.atan2(SMITH.elev - 2200, trueDist * 5280) * 180 / Math.PI;
-
-  badge(S.day + ' · THE TAPE');
+/* The size estimate, by the guide's own arithmetic: azimuth to both
+   edges, the difference in minutes, times 1.5, times the distance in
+   miles, gives the width in feet across your line of sight. */
+function sizeUp(i, S, Sh, onDone){
+  badge(S.day + ' · SIZE');
+  const dist = player.pending && player.pending.tape ? player.pending.tape : G.distance(SMITH, player.pending.fire);
   render(
-    '<div class="story">One line is a direction. The instrument will give you a distance too, if the country lets it: the vertical angle off the sliding peep, and then the steel tape laid out from the centre pin across the map.</div>' +
-    '<div class="thought">The guide is firm about one thing. <i>Do not take a vertical reading if you cannot see the fire’s origin.</i> Smoke drifts. Drift is not origin. A vertical angle taken on the top of a column is a number about the wind.</div>' +
+    '<div class="story">Before the mic: the size. The guide gives you a way to do it with the instrument you already have in front of you.</div>' +
+    '<div class="diePrimer"><b>READ BOTH EDGES.</b> Azimuth to one side of the fire, azimuth to the other, with the vernier. Take the difference and turn it into minutes. Multiply by 1.5, then by the distance in miles, and that is the width in feet across your line of sight. Guess the other dimension, multiply, divide by 43,560.<br><br>It requires seeing both edges. Estimating from one side is the mistake the guide names by name.</div>' +
     '<div class="choices">' +
-      '<button class="choice" id="tp1"><span class="tag">READ THE VERTICAL ANGLE AND LAY THE TAPE</span>' +
-        'Minus scale, bottom crosshair, nearest ten minutes. ' + odds('EYES', 8) + '</button>' +
-      '<button class="choice" id="tp2"><span class="tag">YOU CANNOT SEE THE BASE</span>' +
-        'All you have is column. Take the bearing and leave the distance alone.</button>' +
+      '<button class="choice" id="sz1"><span class="tag">READ BOTH EDGES AND WORK IT</span>' +
+        'Two more azimuths and some arithmetic on the windowsill. ' + odds('INSTRUMENT', 7) + '</button>' +
+      '<button class="choice" id="sz2"><span class="tag">LEAVE ITEM 6 BLANK</span>' +
+        'You cannot see both edges, or you are not going to pretend you can.</button>' +
     '</div>'
   );
-
-  document.getElementById('tp1').onclick = ()=>{
-    document.getElementById('tp1').disabled = true;
-    document.getElementById('tp2').disabled = true;
-    check('EYES', 8, 'Vertical angle and tape', (ok, roll, total)=>{
-      const slop = ok ? 0.08 + Math.random() * 0.12 : 0.25 + Math.random() * 0.35;
-      const est = trueDist * (1 + (Math.random() * 2 - 1) * slop);
-      player.pending.tape = est;
-      if(player.shot){ player.shot.tape = est; Engine.updatePanel(); }
-      const inches = est * 0.5;
-      render(
-        '<div class="story">You bring the bottom crosshair onto the base of the column and read the minus scale: <b>' +
-          dm(Math.abs(trueVert)) + ' below</b>. Then the tape, from the centre pin out along the bearing: <b>' +
-          inches.toFixed(1) + ' map inches</b> on a half-inch-to-the-mile sheet.</div>' +
-        '<div class="thought">Which is <b>' + est.toFixed(1) + ' miles</b>, call it ' + (Math.round(est * 2) / 2).toFixed(1) +
-          ' for the form. ' + (ok ? 'That is a number I would say out loud.' : 'That is a number I would say out loud with my voice doing something I do not like.') + '</div>' +
-        C());
-      log('Tape distance: ' + est.toFixed(1) + ' mi (' + (ok ? 'good read' : 'rough') + ')', ok ? 'l-good' : 'l-warn');
+  document.getElementById('sz1').onclick = ()=>{
+    document.getElementById('sz1').disabled = true;
+    document.getElementById('sz2').disabled = true;
+    check('INSTRUMENT', 7, 'Size it up', (ok)=>{
+      const spread = 6 + Math.random() * 26;                 // minutes of arc
+      const widthFt = spread * 1.5 * dist;
+      const other = widthFt * (0.5 + Math.random() * 0.8);
+      let a = (widthFt * other) / 43560;
+      if(!ok) a *= (Math.random() < 0.5 ? 0.4 : 2.4);        // one edge guessed
+      player.pending.size = acres(a);
+      render('<div class="story">Left edge, right edge, difference of about <b>' + Math.round(spread) + "'</b>. Times one and a half, times " +
+        dist.toFixed(1) + ' miles, gives you <b>' + Math.round(widthFt) + ' feet</b> across. Guess the depth, multiply, divide by forty-three thousand five hundred and sixty.</div>' +
+        '<div class="thought">' + (ok ? 'Call it ' + player.pending.size + '. I would put that on the form.'
+                                      : 'Call it ' + player.pending.size + '. I could only really see one edge and I have written it down as though I could see two.') + '</div>' + C());
       W(()=> onDone());
     });
   };
-  document.getElementById('tp2').onclick = ()=>{
-    player.pending.tape = null;
-    render('<div class="story">The base is behind a shoulder of ridge and what you can see is the part the wind has already moved. You leave the vertical scale alone.</div>' +
-      '<div class="thought">A vertical angle on drifting smoke is a measurement of the wind with a fire’s name on it. The guide says do not. I am going to not.</div>' + C());
+  document.getElementById('sz2').onclick = ()=>{
+    player.pending.size = null;
+    render('<div class="story">You can see smoke and you cannot see where it stops. Item 6 stays empty.</div>' +
+      '<div class="thought">An empty box is a true statement. A full one that is wrong goes into a file and gets added to other numbers later.</div>' + C());
     W(()=> onDone());
   };
 }
+
+/* ==========================================================
+   THE SEASON  — the days, and working a smoke from ring to radio
+   ========================================================== */
 
 /* ---------------- THE SEASON'S SIGHTINGS ---------------- */
 const SEASON = [
@@ -980,107 +1122,9 @@ function linesLyingDown(i, S){
   };
 }
 
-/* ---------------- FORM 265-R5 ----------------
-   The Region 5 fire report. Everything on it is a field the 1955 guide
-   actually specifies, filled with what you actually measured this
-   afternoon -- azimuth to the nearest half degree, vertical angle to the
-   nearest ten minutes, distance to the nearest half mile, size in acres
-   and to the nearest quarter under one. Wind direction is the direction
-   it blows FROM, which catches everybody once.
-
-   A blank field is not a failure. The guide is unambiguous that you
-   report what you have and clear the line, and that a false alarm beats
-   missing a large fire. The form just makes you look at what you left
-   empty before you say it out loud. */
-
-function halfDeg(d){ return (Math.round(d * 2) / 2).toFixed(1) + '°'; }
-function tenMin(deg){
-  const a = Math.abs(deg), d = Math.floor(a);
-  const m = Math.round((a - d) * 60 / 10) * 10;
-  return (deg < 0 ? '−' : '+') + d + '° ' + String(m).padStart(2,'0') + "'";
-}
-function halfMile(mi){ return (Math.round(mi * 2) / 2).toFixed(1); }
-function acres(a){
-  if(a < 1) return (Math.round(a * 4) / 4).toFixed(2).replace(/0$/,'') + ' ac';
-  return Math.round(a) + ' ac';
-}
-const WINDS = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
-
-function cell(label, value, wide){
-  return '<div class="f-cell' + (wide ? ' f-wide' : '') + '">' +
-         '<div class="f-label">' + label + '</div>' +
-         '<div class="f-val' + (value ? '' : ' blank') + '">' + (value || '— — —') + '</div></div>';
-}
-
-function renderForm(S, Sh, extra){
-  extra = extra || {};
-  const t = S.time || '1410';
-  const fix = Sh && Sh.fix;
-  return '<div class="form265">' +
-    '<div class="f-head">' +
-      '<div class="f-agency">U.S. Department of Agriculture<br>Forest Service &middot; Region 5<br>Stanislaus National Forest</div>' +
-      '<div class="f-no">FORM 265-R5<br>FIRE REPORT<br>GROVELAND R.D.</div>' +
-    '</div>' +
-    '<div class="f-title">Report of Smoke or Fire</div>' +
-    '<div class="f-grid">' +
-      cell('1. Lookout', 'SMITH PEAK') +
-      cell('2. Time sighted (24 hr)', t) +
-      cell('3. Azimuth (nearest 1/2&deg;)', Sh ? halfDeg(((Sh.myBearing % 360) + 360) % 360) : '') +
-      cell('4. Vertical angle (nearest 10\')', extra.vert || '') +
-      cell('5. Distance (nearest 1/2 mi)', extra.dist ? extra.dist + ' mi' : '') +
-      cell('6. Size', extra.size || '') +
-      cell('7. Wind direction (from)', extra.wind || '') +
-      cell('8. Cross-shot', Sh && Sh.theirBearing != null
-            ? (Sh.who || 'Duckwall') + ' ' + halfDeg(((Sh.theirBearing % 360) + 360) % 360) : '') +
-      cell('9. Location', fix
-            ? G.county(fix) + ' Co. &middot; ' + fix.lat.toFixed(3) + ' / ' + fix.lon.toFixed(3) : '', true) +
-      cell('10. Remarks', extra.remarks || '', true) +
-    '</div>' +
-    '<div class="f-foot">Report items 1&ndash;5 immediately and clear the line. ' +
-      'If in doubt, report. A false alarm is preferable to a large fire.</div>' +
-  '</div>';
-}
-
-/* The size estimate, by the guide's own arithmetic: azimuth to both
-   edges, the difference in minutes, times 1.5, times the distance in
-   miles, gives the width in feet across your line of sight. */
-function sizeUp(i, S, Sh, onDone){
-  badge(S.day + ' · SIZE');
-  const dist = player.pending && player.pending.tape ? player.pending.tape : G.distance(SMITH, player.pending.fire);
-  render(
-    '<div class="story">Before the mic: the size. The guide gives you a way to do it with the instrument you already have in front of you.</div>' +
-    '<div class="diePrimer"><b>READ BOTH EDGES.</b> Azimuth to one side of the fire, azimuth to the other, with the vernier. Take the difference and turn it into minutes. Multiply by 1.5, then by the distance in miles, and that is the width in feet across your line of sight. Guess the other dimension, multiply, divide by 43,560.<br><br>It requires seeing both edges. Estimating from one side is the mistake the guide names by name.</div>' +
-    '<div class="choices">' +
-      '<button class="choice" id="sz1"><span class="tag">READ BOTH EDGES AND WORK IT</span>' +
-        'Two more azimuths and some arithmetic on the windowsill. ' + odds('INSTRUMENT', 7) + '</button>' +
-      '<button class="choice" id="sz2"><span class="tag">LEAVE ITEM 6 BLANK</span>' +
-        'You cannot see both edges, or you are not going to pretend you can.</button>' +
-    '</div>'
-  );
-  document.getElementById('sz1').onclick = ()=>{
-    document.getElementById('sz1').disabled = true;
-    document.getElementById('sz2').disabled = true;
-    check('INSTRUMENT', 7, 'Size it up', (ok)=>{
-      const spread = 6 + Math.random() * 26;                 // minutes of arc
-      const widthFt = spread * 1.5 * dist;
-      const other = widthFt * (0.5 + Math.random() * 0.8);
-      let a = (widthFt * other) / 43560;
-      if(!ok) a *= (Math.random() < 0.5 ? 0.4 : 2.4);        // one edge guessed
-      player.pending.size = acres(a);
-      render('<div class="story">Left edge, right edge, difference of about <b>' + Math.round(spread) + "'</b>. Times one and a half, times " +
-        dist.toFixed(1) + ' miles, gives you <b>' + Math.round(widthFt) + ' feet</b> across. Guess the depth, multiply, divide by forty-three thousand five hundred and sixty.</div>' +
-        '<div class="thought">' + (ok ? 'Call it ' + player.pending.size + '. I would put that on the form.'
-                                      : 'Call it ' + player.pending.size + '. I could only really see one edge and I have written it down as though I could see two.') + '</div>' + C());
-      W(()=> onDone());
-    });
-  };
-  document.getElementById('sz2').onclick = ()=>{
-    player.pending.size = null;
-    render('<div class="story">You can see smoke and you cannot see where it stops. Item 6 stays empty.</div>' +
-      '<div class="thought">An empty box is a true statement. A full one that is wrong goes into a file and gets added to other numbers later.</div>' + C());
-    W(()=> onDone());
-  };
-}
+/* ==========================================================
+   THE RADIO  — what you tell Groveland, and what it costs
+   ========================================================== */
 
 function callIt(i, S, falseAlarm){
   badge(S.day + ' · THE RADIO');
@@ -1185,6 +1229,10 @@ function callIt(i, S, falseAlarm){
   const w = document.getElementById('wait');
   if(w) w.onclick = ()=> resolve('wait');
 }
+
+/* ==========================================================
+   29 AUGUST  — the siege, and the end of the season
+   ========================================================== */
 
 /* ---------------- 29 AUGUST ---------------- */
 function theSiege(){
