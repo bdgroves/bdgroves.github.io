@@ -92,6 +92,14 @@ function findChecks(src) {
     out.push({ die: +m[1], stat: m[2], dcExpr: m[3], label: m[4] || '(unlabelled)' });
   }
 
+  // runCheck(10, statMod('ANALYSIS'), 16, ...) — positional form.
+  // Offline Protocol used this and shipped an impossible DC 16 on a d10
+  // for two years because the object-form matcher below never saw it.
+  const re3 = /runCheck\(\s*(\d+)\s*,\s*statMod\(\s*'(\w+)'\s*\)\s*,\s*(\d+)/g;
+  while ((m = re3.exec(src))) {
+    out.push({ die: +m[1], stat: m[2], dcExpr: m[3], label: 'runCheck ' + m[2] });
+  }
+
   // odds(12,'FIELDCRAFT',DC.x)  /  dcTag(8,'SOCIAL',DC.y) — button previews
   const re2 = /(?:odds|dcTag)\(\s*(\d+)\s*,\s*'(\w+)'\s*,\s*([\w.]+)\s*\)/g;
   while ((m = re2.exec(src))) {
