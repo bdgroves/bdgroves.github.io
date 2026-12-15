@@ -496,9 +496,9 @@
     /* SEASON — Race card, YTD trisport/xt grids, Garmin badge */
     .race-card .event-days { font-family:'DM Mono',monospace; font-size:0.6rem; color:var(--rust); font-weight:700; letter-spacing:0.08em; text-transform:uppercase; }
     /* Road to Victoria (stack order bike, swim, run: validated light + dark) */
-    :root { --rtv-ride:#c8922a; --rtv-swim:#2f6f9f; --rtv-run:#a3402e; }
-    [data-theme="dark"] { --rtv-ride:#b8892c; --rtv-swim:#4a8fd0; --rtv-run:#d4604a; }
-    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --rtv-ride:#b8892c; --rtv-swim:#4a8fd0; --rtv-run:#d4604a; } }
+    :root { --rtv-ride:#c8922a; --rtv-swim:#2f6f9f; --rtv-run:#a3402e; --rtv-str:#7a5aa6; }
+    [data-theme="dark"] { --rtv-ride:#b8892c; --rtv-swim:#4a8fd0; --rtv-run:#d4604a; --rtv-str:#a385d4; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --rtv-ride:#b8892c; --rtv-swim:#4a8fd0; --rtv-run:#d4604a; --rtv-str:#a385d4; } }
     .rtv { background:var(--cream); border:1px solid var(--mist); border-left:3px solid var(--rtv-swim); padding:1.1rem 1.4rem 1.2rem; margin:0 0 2rem; }
     .rtv-top { display:flex; justify-content:space-between; align-items:baseline; gap:1rem; }
     .rtv-title { font-family:'Playfair Display',serif; font-size:1.15rem; font-weight:700; color:var(--ink); }
@@ -816,7 +816,7 @@
           </div>
           <div class="rtv-sub">Weekly hours, the last four months</div>
           <div class="rtv-chart" id="rtv-chart"></div>
-          <div class="rtv-legend"><span><i style="background:var(--rtv-ride)"></i>Bike</span><span><i style="background:var(--rtv-swim)"></i>Swim</span><span><i style="background:var(--rtv-run)"></i>Run</span></div>
+          <div class="rtv-legend"><span><i style="background:var(--rtv-ride)"></i>Bike</span><span><i style="background:var(--rtv-swim)"></i>Swim</span><span><i style="background:var(--rtv-run)"></i>Run</span><span><i style="background:var(--rtv-str)"></i>Strength</span></div>
           <div class="rtv-week" id="rtv-week"></div>
           <div class="rtv-sub" style="margin-top:0.9rem;">Longest in the last 8 weeks, against race distance</div>
           <div id="rtv-long"></div>
@@ -2565,20 +2565,20 @@ document.getElementById('current-year').textContent=new Date().getFullYear();
   document.getElementById('rtv-count').textContent =
     days > 13 ? `${Math.floor(days/7)} weeks to go` : days > 0 ? `${days} days to go` : days === 0 ? 'Race day' : 'Race done';
   const W = 320, H = 96, n = v.weeks.length, gap = 3, bw = (W - gap*(n-1)) / n;
-  const tot = w => w.ride_h + w.swim_h + w.run_h;
+  const tot = w => w.ride_h + w.swim_h + w.run_h + (w.strength_h || 0);
   const max = Math.max(1, ...v.weeks.map(tot));
   const y = h => h / max * (H - 14);
   const fmtW = iso => { const [,m,d] = iso.split('-'); return ['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m] + ' ' + (+d); };
-  let svg = `<svg viewBox="0 0 ${W} ${H+12}" role="img" aria-label="Weekly training hours for the last ${n} weeks, bike, swim and run stacked">`;
+  let svg = `<svg viewBox="0 0 ${W} ${H+12}" role="img" aria-label="Weekly training hours for the last ${n} weeks, bike, swim, run and strength stacked">`;
   svg += `<line x1="0" x2="${W}" y1="${H}" y2="${H}" stroke="var(--mist)" stroke-width="1"/>`;
   v.weeks.forEach((w, i) => {
     const x = i * (bw + gap); let base = H; let parts = '';
-    for (const [k, c] of [['ride_h','--rtv-ride'],['swim_h','--rtv-swim'],['run_h','--rtv-run']]) {
-      const h = y(w[k]); if (h <= 0) continue;
+    for (const [k, c] of [['ride_h','--rtv-ride'],['swim_h','--rtv-swim'],['run_h','--rtv-run'],['strength_h','--rtv-str']]) {
+      const h = y(w[k] || 0); if (h <= 0) continue;
       base -= h;
       parts += `<rect x="${x.toFixed(1)}" y="${base.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0, h - (base < H - h ? 1 : 0)).toFixed(1)}" fill="var(${c})" rx="1"/>`;
     }
-    svg += `<g class="wk"><title>Week of ${fmtW(w.week)}: ${tot(w).toFixed(1)} h · bike ${w.ride_h} h (${w.ride_mi} mi) · swim ${w.swim_h} h (${w.swim_yd.toLocaleString()} yd) · run ${w.run_h} h (${w.run_mi} mi)</title>`
+    svg += `<g class="wk"><title>Week of ${fmtW(w.week)}: ${tot(w).toFixed(1)} h · bike ${w.ride_h} h (${w.ride_mi} mi) · swim ${w.swim_h} h (${w.swim_yd.toLocaleString()} yd) · run ${w.run_h} h (${w.run_mi} mi) · strength ${w.strength_h || 0} h (${w.strength_n || 0} sessions)</title>`
          + `<rect x="${x.toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${H}" fill="transparent"/>${parts}</g>`;
   });
   const first = v.weeks[0], last = v.weeks[n-1];
@@ -2587,7 +2587,7 @@ document.getElementById('current-year').textContent=new Date().getFullYear();
   svg += `<text x="0" y="8" font-size="7" fill="var(--stone)" font-family="DM Mono, monospace">${max.toFixed(1)} h</text></svg>`;
   document.getElementById('rtv-chart').innerHTML = svg;
   document.getElementById('rtv-week').innerHTML =
-    `This week: <b>${tot(last).toFixed(1)} h</b> · bike ${last.ride_mi} mi · swim ${last.swim_yd.toLocaleString()} yd · run ${last.run_mi} mi`;
+    `This week: <b>${tot(last).toFixed(1)} h</b> · bike ${last.ride_mi} mi · swim ${last.swim_yd.toLocaleString()} yd · run ${last.run_mi} mi · strength ${last.strength_n || 0} session${(last.strength_n || 0) === 1 ? '' : 's'}`;
   const L = v.longest_8wk || {}, R = v.race_distances || {};
   const rows = [['Swim', L.swim_yd, R.swim_yd, 'yd', '--rtv-swim'], ['Bike', L.ride_mi, R.ride_mi, 'mi', '--rtv-ride'], ['Run', L.run_mi, R.run_mi, 'mi', '--rtv-run']];
   document.getElementById('rtv-long').innerHTML = rows.map(([lab, got, need, u, c]) => {
