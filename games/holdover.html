@@ -20,6 +20,31 @@
   .readout{ font-family:var(--mono,monospace); font-size:0.74rem; color:var(--stone);
             border-top:1px solid var(--rule); margin-top:0.5rem; padding-top:0.4rem; }
   .readout b{ color:var(--ink); }
+
+  /* ---- FORM 265-R5 ----
+     A Region 5 fire report, the way it looked coming out of a pad of
+     them in a tower in 1987: buff stock, boxed cells, the form number
+     in the corner, and everything filled in by hand in a typeface that
+     is not quite straight on the line. */
+  .form265{
+    background:#efe7d2; border:2px solid #6b6253; color:#2a261d;
+    padding:0; margin:0.9rem 0; font-family:var(--mono,'Courier New',monospace);
+    box-shadow:2px 2px 0 rgba(43,38,29,0.18);
+  }
+  .f-head{ border-bottom:2px solid #6b6253; padding:0.5rem 0.7rem; display:flex;
+           justify-content:space-between; align-items:flex-start; gap:0.6rem; }
+  .f-agency{ font-size:0.6rem; letter-spacing:0.09em; line-height:1.55; text-transform:uppercase; }
+  .f-no{ font-size:0.6rem; letter-spacing:0.06em; text-align:right; white-space:nowrap; opacity:0.85; }
+  .f-title{ text-align:center; font-size:0.78rem; letter-spacing:0.17em;
+            padding:0.4rem 0; border-bottom:1px solid #9a9080; text-transform:uppercase; }
+  .f-grid{ display:grid; grid-template-columns:repeat(2,1fr); }
+  .f-cell{ border-right:1px solid #9a9080; border-bottom:1px solid #9a9080; padding:0.38rem 0.55rem; min-height:2.5rem; }
+  .f-cell:nth-child(2n){ border-right:none; }
+  .f-wide{ grid-column:1 / -1; border-right:none; }
+  .f-label{ font-size:0.54rem; letter-spacing:0.08em; text-transform:uppercase; opacity:0.68; }
+  .f-val{ font-size:0.84rem; margin-top:0.16rem; letter-spacing:0.02em; }
+  .f-val.blank{ opacity:0.3; }
+  .f-foot{ padding:0.42rem 0.7rem; font-size:0.56rem; letter-spacing:0.05em; opacity:0.7; line-height:1.6; }
   .quality{ font-weight:700; letter-spacing:0.06em; }
   .q-good{ color:#2f7d4f; } .q-fair{ color:var(--accent); } .q-bad{ color:#a33; }
 </style>
@@ -516,7 +541,7 @@ function holdover(i, S){
     ? G.project(candidates[Math.floor(Math.random()*candidates.length)].fix,
                 Math.random()*360, Math.random()*0.6)
     : fire;
-  player.pending = { fire: truth, identified: true };
+  player.pending = { fire: truth, identified: true, size: undefined };
   const match = loggedNear(truth, 1.5);
 
   render(
@@ -705,19 +730,19 @@ function tapeDistance(i, S, onDone){
 
 /* ---------------- THE SEASON'S SIGHTINGS ---------------- */
 const SEASON = [
-  { day: 'JUNE 29', kind: 'sighting', opts: { offBaseline: true }, real: true,
+  { day: 'JUNE 29', time: '1410', kind: 'sighting', opts: { offBaseline: true }, real: true,
     lead: 'Ten past two in the afternoon, and there is a column over toward the east that was not there at one.',
     teach: true },
-  { day: 'JULY 8', kind: 'sighting', opts: {}, real: false,
+  { day: 'JULY 8', time: '0825', kind: 'sighting', opts: {}, real: false,
     lead: 'Rain last night, and this morning the whole west slope is steaming in the first sun.' },
   { day: 'JULY 14', kind: 'storm' },
-  { day: 'JULY 19', kind: 'holdover',
+  { day: 'JULY 19', time: '1605', kind: 'holdover',
     lead: 'Five days of nothing, and then at four in the afternoon a thin grey thread comes up out of country that has been quiet all week.' },
-  { day: 'JULY 24', kind: 'sighting', opts: { alongBaseline: true }, real: true,
+  { day: 'JULY 24', time: '1150', kind: 'sighting', opts: { alongBaseline: true }, real: true,
     lead: 'Something down the canyon. Straight down the canyon, which is the direction you have been quietly dreading since the primer.' },
-  { day: 'AUGUST 11', kind: 'holdover',
+  { day: 'AUGUST 11', time: '1515', kind: 'holdover',
     lead: 'A feather of smoke a long way out, in timber that has had four weeks to forget about weather.' },
-  { day: 'AUGUST 19', kind: 'sighting', opts: { offBaseline: true }, real: true,
+  { day: 'AUGUST 19', time: '1340', kind: 'sighting', opts: { offBaseline: true }, real: true,
     lead: 'Clean column, good light, no haze. The kind of smoke the manual has a photograph of.' }
 ];
 
@@ -777,7 +802,7 @@ function sighting(i){
 function readBearing(i, S, identified){
   badge(S.day + ' · THE FIREFINDER');
   const fire = randomFire(S.opts);
-  player.pending = { fire: fire, identified: identified };
+  player.pending = { fire: fire, identified: identified, size: undefined };
 
   render(
     '<div class="story">You swing the ring. The near sight has a vertical hair and the far sight has a slot, and the whole art of it is getting both onto the base of the column — the base, not the drift, because the drift lies to you about where the fire is.</div>' +
@@ -914,6 +939,108 @@ function linesLyingDown(i, S){
   };
 }
 
+/* ---------------- FORM 265-R5 ----------------
+   The Region 5 fire report. Everything on it is a field the 1955 guide
+   actually specifies, filled with what you actually measured this
+   afternoon -- azimuth to the nearest half degree, vertical angle to the
+   nearest ten minutes, distance to the nearest half mile, size in acres
+   and to the nearest quarter under one. Wind direction is the direction
+   it blows FROM, which catches everybody once.
+
+   A blank field is not a failure. The guide is unambiguous that you
+   report what you have and clear the line, and that a false alarm beats
+   missing a large fire. The form just makes you look at what you left
+   empty before you say it out loud. */
+
+function halfDeg(d){ return (Math.round(d * 2) / 2).toFixed(1) + '°'; }
+function tenMin(deg){
+  const a = Math.abs(deg), d = Math.floor(a);
+  const m = Math.round((a - d) * 60 / 10) * 10;
+  return (deg < 0 ? '−' : '+') + d + '° ' + String(m).padStart(2,'0') + "'";
+}
+function halfMile(mi){ return (Math.round(mi * 2) / 2).toFixed(1); }
+function acres(a){
+  if(a < 1) return (Math.round(a * 4) / 4).toFixed(2).replace(/0$/,'') + ' ac';
+  return Math.round(a) + ' ac';
+}
+const WINDS = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+
+function cell(label, value, wide){
+  return '<div class="f-cell' + (wide ? ' f-wide' : '') + '">' +
+         '<div class="f-label">' + label + '</div>' +
+         '<div class="f-val' + (value ? '' : ' blank') + '">' + (value || '— — —') + '</div></div>';
+}
+
+function renderForm(S, Sh, extra){
+  extra = extra || {};
+  const t = S.time || '1410';
+  const fix = Sh && Sh.fix;
+  return '<div class="form265">' +
+    '<div class="f-head">' +
+      '<div class="f-agency">U.S. Department of Agriculture<br>Forest Service &middot; Region 5<br>Stanislaus National Forest</div>' +
+      '<div class="f-no">FORM 265-R5<br>FIRE REPORT<br>GROVELAND R.D.</div>' +
+    '</div>' +
+    '<div class="f-title">Report of Smoke or Fire</div>' +
+    '<div class="f-grid">' +
+      cell('1. Lookout', 'SMITH PEAK') +
+      cell('2. Time sighted (24 hr)', t) +
+      cell('3. Azimuth (nearest 1/2&deg;)', Sh ? halfDeg(((Sh.myBearing % 360) + 360) % 360) : '') +
+      cell('4. Vertical angle (nearest 10\')', extra.vert || '') +
+      cell('5. Distance (nearest 1/2 mi)', extra.dist ? extra.dist + ' mi' : '') +
+      cell('6. Size', extra.size || '') +
+      cell('7. Wind direction (from)', extra.wind || '') +
+      cell('8. Cross-shot', Sh && Sh.theirBearing != null
+            ? (Sh.who || 'Duckwall') + ' ' + halfDeg(((Sh.theirBearing % 360) + 360) % 360) : '') +
+      cell('9. Location', fix
+            ? G.county(fix) + ' Co. &middot; ' + fix.lat.toFixed(3) + ' / ' + fix.lon.toFixed(3) : '', true) +
+      cell('10. Remarks', extra.remarks || '', true) +
+    '</div>' +
+    '<div class="f-foot">Report items 1&ndash;5 immediately and clear the line. ' +
+      'If in doubt, report. A false alarm is preferable to a large fire.</div>' +
+  '</div>';
+}
+
+/* The size estimate, by the guide's own arithmetic: azimuth to both
+   edges, the difference in minutes, times 1.5, times the distance in
+   miles, gives the width in feet across your line of sight. */
+function sizeUp(i, S, Sh, onDone){
+  badge(S.day + ' · SIZE');
+  const dist = player.pending && player.pending.tape ? player.pending.tape : G.distance(SMITH, player.pending.fire);
+  render(
+    '<div class="story">Before the mic: the size. The guide gives you a way to do it with the instrument you already have in front of you.</div>' +
+    '<div class="diePrimer"><b>READ BOTH EDGES.</b> Azimuth to one side of the fire, azimuth to the other, with the vernier. Take the difference and turn it into minutes. Multiply by 1.5, then by the distance in miles, and that is the width in feet across your line of sight. Guess the other dimension, multiply, divide by 43,560.<br><br>It requires seeing both edges. Estimating from one side is the mistake the guide names by name.</div>' +
+    '<div class="choices">' +
+      '<button class="choice" id="sz1"><span class="tag">READ BOTH EDGES AND WORK IT</span>' +
+        'Two more azimuths and some arithmetic on the windowsill. ' + odds('INSTRUMENT', 7) + '</button>' +
+      '<button class="choice" id="sz2"><span class="tag">LEAVE ITEM 6 BLANK</span>' +
+        'You cannot see both edges, or you are not going to pretend you can.</button>' +
+    '</div>'
+  );
+  document.getElementById('sz1').onclick = ()=>{
+    document.getElementById('sz1').disabled = true;
+    document.getElementById('sz2').disabled = true;
+    check('INSTRUMENT', 7, 'Size it up', (ok)=>{
+      const spread = 6 + Math.random() * 26;                 // minutes of arc
+      const widthFt = spread * 1.5 * dist;
+      const other = widthFt * (0.5 + Math.random() * 0.8);
+      let a = (widthFt * other) / 43560;
+      if(!ok) a *= (Math.random() < 0.5 ? 0.4 : 2.4);        // one edge guessed
+      player.pending.size = acres(a);
+      render('<div class="story">Left edge, right edge, difference of about <b>' + Math.round(spread) + "'</b>. Times one and a half, times " +
+        dist.toFixed(1) + ' miles, gives you <b>' + Math.round(widthFt) + ' feet</b> across. Guess the depth, multiply, divide by forty-three thousand five hundred and sixty.</div>' +
+        '<div class="thought">' + (ok ? 'Call it ' + player.pending.size + '. I would put that on the form.'
+                                      : 'Call it ' + player.pending.size + '. I could only really see one edge and I have written it down as though I could see two.') + '</div>' + C());
+      W(()=> onDone());
+    });
+  };
+  document.getElementById('sz2').onclick = ()=>{
+    player.pending.size = null;
+    render('<div class="story">You can see smoke and you cannot see where it stops. Item 6 stays empty.</div>' +
+      '<div class="thought">An empty box is a true statement. A full one that is wrong goes into a file and gets added to other numbers later.</div>' + C());
+    W(()=> onDone());
+  };
+}
+
 function callIt(i, S, falseAlarm){
   badge(S.day + ' · THE RADIO');
   if(falseAlarm){
@@ -930,13 +1057,27 @@ function callIt(i, S, falseAlarm){
   }
 
   const Sh = player.shot;
+  // The size goes on the form, so it gets worked out before the mic.
+  if(player.pending && player.pending.size === undefined){
+    return go(()=> sizeUp(i, S, Sh, ()=> callIt(i, S, false)));
+  }
   const [qt, qc] = qualityOf(Sh.cut);
   const haveFix = !!Sh.fix;
   const fixCounty = haveFix ? G.county(Sh.fix) : null;
   const trueCounty = G.county(Sh.truth);
 
   render(
-    '<div class="story">The panel has what you have. Now you decide what to tell a man in Groveland who is going to send people into the brush on the strength of it.</div>' +
+    '<div class="story">You pull a 265 off the pad. Carbon behind it, because the yellow copy goes in the tower file and the white one goes down the hill with whoever next drives it.</div>' +
+    renderForm(S, Sh, {
+      vert: (player.pending && player.pending.tape) ? tenMin(-2.4 - Math.random()*3) : '',
+      dist: (player.pending && player.pending.tape) ? halfMile(player.pending.tape) : '',
+      size: (player.pending && player.pending.size) || '',
+      wind: WINDS[Math.floor(Math.random()*WINDS.length)],
+      remarks: (Sh.theirBearing == null)
+        ? 'No cross-shot. Bearing only.'
+        : (Sh.cut < 20 ? 'Cross poor. Lines nearly parallel.' : '')
+    }) +
+    '<div class="story">Now you decide what to say over the top of it, to a man in Groveland who is going to send people into the brush on the strength of it.</div>' +
     (haveFix
       ? '<div class="thought">Two lines, crossing at <b>' + Sh.cut.toFixed(0) + '°</b>. <span class="quality ' + qc + '">' + qt + '</span>. On this cross your fix is good to about <b>±' + Sh.unc.toFixed(2) + ' miles</b>.</div>'
       : '<div class="thought">One line. No cross. You can give them a direction and an opinion.</div>') +
