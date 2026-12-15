@@ -979,6 +979,12 @@ function theReview(){
   );
   const resolve = (dc, label)=>{
     if(player.thinAccess) dc += 2;
+    // Two penalties can stack here — thin proof on 14.3 and the thin route
+    // into the partition — and PROCEDURE sits at +0 for two of the three
+    // methods. Unclamped, that put the defence at 14 on a d10: a button that
+    // could never be pressed successfully. Needing a natural 10 is brutal and
+    // deserved; needing an 11 is a bug, so the die's ceiling is the ceiling.
+    dc = Math.min(dc, 10 + mod('PROCEDURE'));
     Engine.check({die:10, mod:mod('PROCEDURE'), dc:dc, label:label}, (ok)=>{
       player.reviewed = ok ? 'held' : 'fell';
       Engine.go(()=>endGame(right, proof, broke));
