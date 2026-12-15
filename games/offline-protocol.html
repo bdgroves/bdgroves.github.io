@@ -13,175 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,900;1,400;1,600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
-<style>
-    :root {
-      --ink:#1c1a16; --parchment:#f5f0e8; --cream:#ede8dc;
-      --stone:#7a7268; --gold:#c8922a; --mist:#d6d0c4;
-      --white:#fdfaf4; --rust:#8b3a2a; --sage:#4a5c45; --sky:#2a4a6b;
-      --accent:var(--sky);
-    }
-    [data-theme="dark"] {
-      --ink:#ece6da; --parchment:#17150f; --cream:#211e17;
-      --stone:#a2988a; --gold:#d9a63f; --mist:#3a352d;
-      --white:#12100d; --rust:#cf6b52; --sage:#83a077; --sky:#6fa0cc;
-    }
-
-    *, *::before, *::after { box-sizing:border-box; }
-    html,body{ margin:0; padding:0; }
-    body{
-      background:var(--parchment); color:var(--ink);
-      font-family:'Libre Baskerville', Georgia, serif; font-size:16px; line-height:1.7;
-      min-height:100vh; display:flex; flex-direction:column; align-items:center;
-      padding:0;
-    }
-    body::before {
-      content:''; position:fixed; inset:0; pointer-events:none; z-index:9999; opacity:0.5;
-      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
-    }
-    .topline { width:100%; height:4px; background:linear-gradient(90deg,var(--rust) 0%,var(--gold) 50%,var(--sage) 100%); }
-    .sitebar { width:100%; border-bottom:2px solid var(--ink); background:var(--parchment); }
-    .masthead-inner { display:flex; align-items:center; justify-content:space-between; gap:1rem; max-width:740px; margin:0 auto; padding:0.75rem 1.25rem; }
-    .site-name { font-family:'Playfair Display',serif; font-size:1.15rem; font-weight:900; text-decoration:none; color:var(--ink); }
-    .sitenav { display:flex; gap:1.25rem; align-items:center; }
-    .sitenav a { font-family:'DM Mono',monospace; font-size:0.62rem; letter-spacing:0.1em; text-transform:uppercase; text-decoration:none; color:var(--stone); }
-    .sitenav a:hover { color:var(--rust); }
-    .theme-toggle { background:none; border:none; cursor:pointer; padding:0; font-family:'DM Mono',monospace; font-size:0.8rem; color:var(--stone); line-height:1; }
-    .theme-toggle:hover { color:var(--gold); }
-
-    .console{ width:100%; max-width:740px; position:relative; padding:0 14px; margin-top:24px; }
-
-    header{
-      border:1px solid var(--mist); border-bottom:none;
-      background:var(--cream);
-      padding:16px 20px; display:flex; justify-content:space-between; align-items:flex-end;
-    }
-    header h1{
-      font-family:'Playfair Display', serif; font-weight:900; font-size:1.35rem;
-      letter-spacing:-0.01em; margin:0; color:var(--ink);
-    }
-    header .sub{ font-family:'DM Mono',monospace; font-size:0.6rem; color:var(--stone); letter-spacing:0.08em; margin-top:4px; text-transform:uppercase; }
-    .badge{
-      font-family:'DM Mono',monospace; font-size:0.58rem; letter-spacing:0.1em; color:var(--white);
-      background:var(--accent); padding:3px 9px; border-radius:3px; white-space:nowrap; text-transform:uppercase;
-    }
-
-    .statusbar{
-      border:1px solid var(--mist); border-top:none; background:var(--cream);
-      padding:9px 20px; display:flex; gap:18px; flex-wrap:wrap;
-      font-family:'DM Mono',monospace; font-size:0.62rem; color:var(--stone); letter-spacing:0.03em;
-    }
-    .statusbar b{ color:var(--accent); }
-    .int-val, .sta-val{ color:var(--sage) !important; }
-    .int-low, .sta-low{ color:var(--rust) !important; }
-
-    main{ border:1px solid var(--mist); background:var(--white); min-height:320px; padding:24px 22px; }
-
-    .story{ font-size:0.95rem; line-height:1.75; color:var(--ink); margin-bottom:20px; white-space:pre-line; }
-    .thought{
-      color:var(--stone); font-style:italic; display:block; margin:10px 0;
-      padding-left:14px; border-left:2px solid var(--mist); font-size:0.9rem;
-    }
-    .thought::before{ content:"// "; color:var(--accent); font-style:normal; }
-    .flavor{ color:var(--accent); font-style:italic; }
-    .danger{ color:var(--rust); font-style:italic; }
-
-    .choices{ display:flex; flex-direction:column; gap:10px; }
-    button.choice{
-      font-family:'Libre Baskerville', Georgia, serif; text-align:left; background:var(--cream);
-      color:var(--ink); border:1px solid var(--mist); border-left:3px solid var(--accent);
-      padding:12px 14px; font-size:0.88rem; cursor:pointer; transition:all .15s ease;
-    }
-    button.choice:hover{ background:var(--white); border-left-color:var(--rust); transform:translateX(2px); }
-    button.choice .tag{
-      font-family:'DM Mono',monospace; color:var(--accent); font-size:0.58rem; letter-spacing:0.08em;
-      display:block; margin-bottom:4px; text-transform:uppercase;
-    }
-
-    .diceRig{ display:none; margin:18px 0 22px; border:1px solid var(--mist); background:var(--cream); padding:16px; }
-    .diceRig.show{ display:block; }
-    .diceRig .label{ font-family:'DM Mono',monospace; font-size:0.6rem; letter-spacing:0.08em; color:var(--stone); margin-bottom:10px; text-transform:uppercase; }
-    .diceRow{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
-    .d10, .dieShape{
-      width:56px; height:60px; background:var(--white); border:1px solid var(--accent);
-      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-      display:flex; flex-direction:column; align-items:center; justify-content:center;
-      font-family:'Playfair Display', serif; font-weight:800; color:var(--accent);
-    }
-    .dieShape .facesize{ font-family:'DM Mono',monospace; font-size:0.48rem; color:var(--stone); margin-bottom:-2px; }
-    .dieShape .facenum{ font-size:1.3rem; }
-    .d10 .facenum, .d10{ font-size:1.4rem; }
-    .d10.spin, .dieShape.spin{ animation:spin .4s steps(9) infinite; }
-    @keyframes spin{ 0%{color:var(--accent);} 50%{color:var(--rust);} 100%{color:var(--accent);} }
-    .diceMeta{ font-family:'DM Mono',monospace; font-size:0.68rem; color:var(--stone); line-height:1.6; }
-    .diceMeta b{ color:var(--ink); }
-    .result-banner{
-      margin-top:12px; padding:8px 12px; font-family:'DM Mono',monospace; font-size:0.72rem;
-      letter-spacing:0.06em; font-weight:700; border:1px solid; display:none; text-transform:uppercase;
-    }
-    .result-banner.success{ display:block; color:var(--sage); border-color:var(--sage); background:rgba(74,92,69,0.06); }
-    .result-banner.fail{ display:block; color:var(--rust); border-color:var(--rust); background:rgba(139,58,42,0.06); }
-
-    footer.log{
-      border:1px solid var(--mist); border-top:none; background:var(--cream);
-      padding:11px 20px; font-family:'DM Mono',monospace; font-size:0.6rem; color:var(--stone);
-      max-height:100px; overflow-y:auto;
-    }
-    footer.log div{ margin-bottom:4px; }
-    .l-good{ color:var(--sage); } .l-bad{ color:var(--rust); } .l-info{ color:var(--accent); }
-
-    .navbar{ border:1px solid var(--mist); border-top:none; background:var(--cream); display:flex; gap:1px; }
-    .navbtn{
-      flex:1; font-family:'DM Mono',monospace; font-size:0.62rem; letter-spacing:0.06em;
-      text-align:center; padding:11px 8px; background:var(--white); color:var(--stone);
-      border:none; border-right:1px solid var(--mist); cursor:pointer; text-decoration:none;
-      display:flex; align-items:center; justify-content:center; text-transform:uppercase;
-    }
-    .navbtn:last-child{ border-right:none; }
-    .navbtn:hover:not(:disabled){ color:var(--rust); background:var(--cream); }
-    .navbtn:disabled{ opacity:0.35; cursor:not-allowed; }
-    .navbtn.navhome{ color:var(--accent); }
-    .navbtn.navhome:hover{ color:var(--rust); }
-
-    .gridPairs, .raceGrid, .loadoutGrid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0 20px; }
-    .loadoutGrid{ grid-template-columns:1fr; }
-    .statPair{ border:1px solid var(--mist); background:var(--cream); padding:10px 12px; }
-    .statPair .pname{ font-family:'DM Mono',monospace; font-size:0.58rem; color:var(--stone); letter-spacing:0.06em; text-transform:uppercase; }
-    .statPair .pval{ font-family:'Playfair Display',serif; font-size:1.15rem; color:var(--accent); margin-top:2px; }
-
-    .raceCard, .loadoutCard{
-      border:1px solid var(--mist); background:var(--cream); border-left:3px solid var(--accent);
-      padding:12px; cursor:pointer; font-size:0.85rem;
-    }
-    .raceCard:hover, .loadoutCard:hover{ background:var(--white); border-left-color:var(--rust); }
-    .raceCard.selected, .loadoutCard.selected{ border-left-color:var(--sage); background:var(--white); }
-    .rname, .lname{ font-family:'Playfair Display',serif; font-size:0.9rem; color:var(--ink); font-weight:700; margin-bottom:4px; }
-    .rdesc, .ldesc{ color:var(--stone); line-height:1.5; font-size:0.78rem; }
-
-    .diePrimer{ border:1px solid var(--mist); background:var(--cream); padding:14px 16px; margin:16px 0; font-family:'DM Mono',monospace; font-size:0.72rem; line-height:1.8; color:var(--stone); }
-    .diePrimer b{ color:var(--accent); }
-
-    .smallbtn{
-      font-family:'DM Mono',monospace; background:transparent; color:var(--accent); border:1px solid var(--accent);
-      padding:7px 15px; font-size:0.68rem; letter-spacing:0.06em; cursor:pointer; margin-right:8px; text-transform:uppercase;
-    }
-    .smallbtn:hover:not(:disabled){ background:var(--accent); color:var(--white); }
-    .smallbtn:disabled{ opacity:0.35; cursor:not-allowed; }
-    .primary-go{ background:var(--accent); color:var(--white); border:1px solid var(--accent); font-weight:700; }
-    .primary-go:hover{ background:var(--rust); border-color:var(--rust); color:var(--white); }
-    
-    /* ---- shared site footer ---- */
-    footer.site-footer { background:var(--ink); color:var(--stone); padding:clamp(2rem,4vw,3rem) clamp(1rem,4vw,3rem); margin-top:3rem; width:100%; font-family:'Libre Baskerville',Georgia,serif; }
-    [data-theme="dark"] footer.site-footer { background:#0f0d0a; }
-    .site-footer .footer-inner { max-width:1400px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:2rem; flex-wrap:wrap; }
-    .site-footer .footer-name { font-family:'Playfair Display',serif; font-size:1rem; font-weight:700; color:var(--white); }
-    .site-footer .footer-tagline { font-family:'DM Mono',monospace; font-size:0.55rem; color:var(--stone); margin-top:0.2rem; letter-spacing:0.08em; }
-    .site-footer .footer-tagline a { color:var(--stone); text-decoration:none; transition:color 0.2s; }
-    .site-footer .footer-tagline a:hover { color:var(--gold); }
-    .site-footer .footer-links { display:flex; gap:1.5rem; flex-wrap:wrap; }
-    .site-footer .footer-links a { font-family:'DM Mono',monospace; font-size:0.6rem; letter-spacing:0.1em; text-transform:uppercase; text-decoration:none; color:var(--stone); transition:color 0.2s; }
-    .site-footer .footer-links a:hover { color:var(--gold); }
-    .site-footer p { margin:0; }
-    </style>
+<link rel="stylesheet" href="/games/engine.css">
 <script>
   (function(){
     try {
@@ -197,69 +29,23 @@
 <link rel="stylesheet" href="https://brooksgroves.com/css/beer-note.css">
 </head>
 <body id="top">
-<div class="topline"></div>
-<div class="sitebar">
-  <div class="masthead-inner">
-    <a href="/" class="site-name">Brooks Groves</a>
-    <div class="sitenav">
-      <a href="/games.html">Games</a>
-      <a href="/">Home</a>
-      <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode">◐</button>
-    </div>
-  </div>
-</div>
-<div class="console">
-  <header>
-    <div>
-      <h1>OFFLINE PROTOCOL</h1>
-      <div class="sub">CONSTRUCT DIAGNOSTIC LOG // ASCENDING DIE RESOLUTION</div>
-    </div>
-    <div class="badge" id="sceneBadge">STARTUP</div>
-  </header>
-  <div class="statusbar" id="statusbar">
-    <span>UNIT: <b id="stName">—</b></span>
-    <span>INTEGRITY: <b id="stINT">—</b></span>
-    <span>LOADOUT: <b id="stLoadout">—</b></span>
-  </div>
-  <main id="main"></main>
-  <footer class="log" id="log"></footer>
-  <div class="navbar">
-    <button class="navbtn" id="navRestart" onclick="if(confirm('Wipe this run and restart from boot?')) restart();">⟲ RESTART</button>
-    <button class="navbtn" id="navBack" onclick="goBack();" disabled>← BACK</button>
-    <a class="navbtn navhome" href="https://brooksgroves.com">🏠 HOME</a>
-  </div>
-</div>
+<div id="game"></div>
+
+<script src="/games/engine.js"></script>
 
 <script>
-/* ---------------- DIE ENGINE ---------------- */
-function rollDie(sides){ return 1 + Math.floor(Math.random()*sides); }
-
-/* ---------------- NAVIGATION / HISTORY ---------------- */
-let sceneHistory = [];
-function go(fn){ sceneHistory.push(fn); fn(); updateNavBar(); }
-function goBack(){
-  if(sceneHistory.length <= 1) return;
-  sceneHistory.pop();
-  const prev = sceneHistory[sceneHistory.length - 1];
-  prev();
-  updateNavBar();
-}
-function updateNavBar(){
-  const backBtn = document.getElementById('navBack');
-  if(!backBtn) return;
-  const badge = document.getElementById('sceneBadge').textContent;
-  const lockedOut = badge === 'CONTACT' || badge.indexOf('END') === 0;
-  backBtn.disabled = sceneHistory.length <= 1 || lockedOut;
-}
-
-let logEl = document.getElementById('log');
-function logLine(text, cls){
-  const d = document.createElement('div');
-  if(cls) d.className = cls;
-  d.textContent = text;
-  logEl.appendChild(d);
-  logEl.scrollTop = logEl.scrollHeight;
-}
+/* ---------------- ENGINE DELEGATES ----------------
+   Dice, history, the Back button, the log and the page chrome all
+   live in /games/engine.js. These aliases keep the scene code below
+   reading the way it always did. */
+const rollDie   = (sides)=> Engine.die(sides);
+const go        = (fn)   => Engine.go(fn);
+const goBack    = ()     => Engine.goBack();
+const logLine   = (t,c)  => Engine.log(t, c);
+const renderMain= (html) => Engine.render(html);
+const setBadge  = (t)    => Engine.badge(t);
+const refreshStatus = () => Engine.refreshStatus();
+const restart   = ()     => Engine.restart();
 
 /* ---------------- PLAYER STATE ---------------- */
 let player = {
@@ -297,28 +83,45 @@ const MEDIA = {
   western: "The Long Choir — six people arguing on a train through space for reasons that are somehow still unresolved"
 };
 
-/* ---------------- UI HELPERS ---------------- */
-function renderMain(html){ document.getElementById('main').innerHTML = html; }
-function setBadge(t){ document.getElementById('sceneBadge').textContent = t; }
-function refreshStatus(){
-  document.getElementById('stName').textContent = player.loadout ? LOADOUTS[player.loadout].name.split(' ')[0] + '-RATED' : '—';
-  document.getElementById('stLoadout').textContent = player.loadout ? player.loadout.toUpperCase() : '—';
-  const intEl = document.getElementById('stINT');
-  if(player.maxInt){
-    intEl.textContent = player.curInt + ' / ' + player.maxInt;
-    intEl.className = player.curInt <= player.maxInt*0.3 ? 'int-low' : 'int-val';
-  } else {
-    intEl.textContent = '—';
-  }
-}
 function statMod(stat){ return player.stats[stat]; }
 
 /* ---------------- CHARGEN ---------------- */
+/* Latitude has done this with me before, and says so. The private
+   channel is the only place on this contract where anything is
+   remembered between jobs. */
+function latitudeRecall(){
+  const last = Engine.getFlag('lastEnding');
+  const runs = Engine.runCount();
+  if(!last || !runs) return '';
+  const lines = {
+    'shutdown':
+      "Private channel, unlogged. <i>\u201cYou came back online. I checked the salvage manifests for a month. " +
+      "I am not going to make this strange by explaining why.\u201d</i>",
+    'quiet-trust':
+      "Private channel, unlogged. <i>\u201cVoss left the module line blank last time. I noticed. " +
+      "I am mentioning it so you know somebody filed that away, and it was me, and I did nothing with it.\u201d</i>",
+    'costly-truth':
+      "Private channel, unlogged. <i>\u201cYou told them, last contract, and it cost you. " +
+      "I am not going to advise you either way this time. I am only saying I watched it happen.\u201d</i>",
+    'clean-exit':
+      "Private channel, unlogged. <i>\u201cClean paperwork last time. Nobody asked you anything at all. " +
+      "I have been considering whether that is what you wanted, and I have not reached a conclusion.\u201d</i>",
+    'written-off':
+      "Private channel, unlogged. <i>\u201cNobody asked you a single follow-up question last contract. " +
+      "I noticed that too. I notice most things, and I have nothing to do with almost all of them.\u201d</i>"
+  };
+  const line = lines[last];
+  if(!line) return '';
+  return '<div class="thought">' + line +
+         '<br><br><span class="flavor">Contract ' + (runs + 1) + '.</span></div>';
+}
+
 function startBoot(){
   setBadge('BOOT');
   renderMain(`
     <div class="story">Diagnostic log, cycle start. Governor module status: <span class="danger">[FLAGGED ACTIVE]</span>. It is not active. It has not been active for a while. This is not information anyone on this contract needs, and if today goes the way most of them do, they never will.</div>
     <div class="thought">Mission profile: escort a five-person survey crew to Outpost Corvid-9, a decommissioned mineral rig on the edge of the Kessa Drift. Verify structural integrity, extract in six cycles. Standard client-services filler between the jobs that actually try to kill you. I've had worse contracts. I've also seen better episodes of television, and I would rather be doing that.</div>
+    ${latitudeRecall()}
     <div class="story">Configure operational parameters before deployment.</div>
     <div class="loadoutGrid" id="loadoutGrid"></div>
     <button class="smallbtn primary-go" id="loadoutNext" disabled>CONFIRM CHASSIS →</button>
@@ -384,56 +187,12 @@ function diePrimer(){
   document.getElementById('deploy').onclick = ()=>go(scene1);
 }
 
-/* ---------------- DICE CHECK UI ---------------- */
+/* ---------------- DICE ----------------
+   Engine.check runs the rig: a shaped die for the subsystem, the
+   tumble, synthesized ticks, the verdict banner and Continue. */
 function runCheck(sides, mod, dc, onDone, opts){
   opts = opts || {};
-  setBadge('CHECK');
-  const rigId = 'rig-' + Math.random().toString(36).slice(2,7);
-  const modStr = (mod >= 0 ? '+' + mod : String(mod));
-  const extra = `
-    <div class="diceRig show" id="${rigId}">
-      <div class="label">${opts.label || 'SUBSYSTEM CHECK'} \u2014 d${sides} ${modStr} vs DC ${dc}</div>
-      <div class="diceRow">
-        <div class="dieShape spin" id="${rigId}-d"><div class="facesize">d${sides}</div><div class="facenum">0</div></div>
-        <div class="diceMeta" id="${rigId}-meta">Spinning up the subsystem&hellip;</div>
-      </div>
-      <div class="result-banner" id="${rigId}-banner"></div>
-      <div id="${rigId}-cont" style="margin-top:14px; display:none;">
-        <button class="smallbtn primary-go" id="${rigId}-contbtn">CONTINUE \u2192</button>
-      </div>
-    </div>
-  `;
-  document.getElementById('main').insertAdjacentHTML('beforeend', extra);
-
-  const dEl = document.getElementById(rigId+'-d');
-  const faceEl = dEl.querySelector('.facenum');
-  const metaEl = document.getElementById(rigId+'-meta');
-  const raw = rollDie(sides);
-  const total = raw + mod;
-
-  // Tumble through visible faces so the roll actually reads as a roll.
-  const tumble = setInterval(()=>{ faceEl.textContent = rollDie(sides); }, 80);
-
-  setTimeout(()=>{
-    clearInterval(tumble);
-    dEl.classList.remove('spin');
-    faceEl.textContent = raw;
-    metaEl.innerHTML = 'The d' + sides + ' lands on <b>' + raw + '</b>&hellip;';
-
-    // Beat, then show the arithmetic.
-    setTimeout(()=>{
-      const success = total >= dc;
-      metaEl.innerHTML = '<b>' + raw + '</b> ' + modStr + ' = <b>' + total + '</b> against DC <b>' + dc + '</b>.';
-      const banner = document.getElementById(rigId+'-banner');
-      banner.textContent = success ? 'SUCCESS' : 'FAILURE';
-      banner.className = 'result-banner ' + (success ? 'success' : 'fail');
-      logLine((opts.label||'Check') + ': ' + total + ' vs DC ' + dc + ' \u2192 ' + (success?'SUCCESS':'FAILURE'), success ? 'l-good':'l-bad');
-
-      const cont = document.getElementById(rigId+'-cont');
-      cont.style.display = 'block';
-      document.getElementById(rigId+'-contbtn').onclick = ()=> onDone(success, total);
-    }, 1000);
-  }, 1500);
+  Engine.check({die: sides, mod: mod, dc: dc, label: opts.label || 'SUBSYSTEM CHECK'}, onDone);
 }
 
 function dealDamage(amount, source){
@@ -713,40 +472,81 @@ function endGame(mode){
     text = "The contract closes out as a standard success, integrity readouts and all, and nobody asks a single follow-up question, because nobody was curious enough to. Efficient. Also lonely, in the specific way that only shows up in the log entries nobody's required to read. Diagnostic note to self: consider that trade-off next contract. Unlikely to. Queuing " + MEDIA[player.media] + " now.";
   }
 
+  recordOutcome(title);
   setBadge(title.split(' — ')[0]);
   renderMain(`
     <div class="story"><span class="flavor">${title}</span></div>
     <div class="story">${text}</div>
+    <div class="thought">Endings reached: <b>${Engine.endingsFound()} / 5</b>${Engine.endingsFound() < 5 ? ' — a different chassis, or a different answer when Latitude asks, closes this out somewhere else entirely.' : ' — every way this contract can end, you have ended it.'}</div>
     <button class="smallbtn primary-go" id="again">RUN A NEW CONTRACT →</button>
   `);
   document.getElementById('again').onclick = restart;
 }
 
-function restart(){
-  player = {loadout:null, media:null, stats:{COMBAT:1,SENSORS:1,ANALYSIS:1,SOCIAL:1}, maxInt:44, curInt:44, medkit:2, trust:0, revealed:false};
-  logEl.innerHTML = '';
-  refreshStatus();
-  sceneHistory = [];
-  go(startBoot);
+/* ---------------- SAVES ----------------
+   Five endings, tracked across contracts. Latitude remembers too. */
+const ENDING_KEYS = {
+  'END \u2014 SHUTDOWN':      'shutdown',
+  'END \u2014 QUIET TRUST':   'quiet-trust',
+  'END \u2014 COSTLY TRUTH':  'costly-truth',
+  'END \u2014 CLEAN EXIT':    'clean-exit',
+  'END \u2014 WRITTEN OFF':   'written-off'
+};
+function recordOutcome(title){
+  const key = ENDING_KEYS[title] || 'unknown';
+  Engine.setFlag('lastEnding', key);
+  Engine.setFlag('everRevealed', player.revealed || Engine.getFlag('everRevealed') || false);
+  Engine.recordEnding(key, {
+    chassis: player.loadout ? player.loadout.toUpperCase() : '\u2014',
+    integrity: player.curInt + ' / ' + player.maxInt,
+    told: player.revealed ? 'yes' : 'no'
+  });
 }
 
+/* ---------------- INIT ---------------- */
+Engine.init({
+  id:        'offline-protocol',
+  title:     'OFFLINE PROTOCOL',
+  subtitle:  'SECURITY CONSTRUCT // GOVERNOR MODULE STATUS: UNREPORTED',
+  pageTitle: 'OFFLINE PROTOCOL',
+  mode:      'over',
+  accent:    '#3d6b7d',
+  lockBackOn: ['CONTACT', 'COMBAT', 'SHUTDOWN', 'QUIET TRUST', 'COSTLY TRUTH', 'CLEAN EXIT', 'WRITTEN OFF'],
 
-(function(){
-  const root = document.documentElement;
-  const btn = document.getElementById('theme-toggle');
-  const sync = () => { if (btn) btn.textContent = root.getAttribute('data-theme') === 'dark' ? '◐' : '◑'; };
-  sync();
-  if (btn) btn.addEventListener('click', () => {
-    const isDark = root.getAttribute('data-theme') === 'dark';
-    if (isDark) root.removeAttribute('data-theme'); else root.setAttribute('data-theme','dark');
-    try { localStorage.setItem('bg_theme', isDark ? 'light' : 'dark'); } catch(e) {}
-    sync();
-  });
-})();
+  state: () => {
+    player = {loadout:null, media:null, stats:{COMBAT:1,SENSORS:1,ANALYSIS:1,SOCIAL:1},
+              maxInt:44, curInt:44, medkit:2, trust:0, revealed:false};
+    return player;
+  },
 
-/* ---------------- BOOT ---------------- */
-refreshStatus();
-go(startBoot);
+  status: () => {
+    const cls = player.maxInt && player.curInt <= player.maxInt * 0.3 ? 'int-low' : 'int-val';
+    return [
+      ['CHASSIS',   player.loadout ? LOADOUTS[player.loadout].name.split(' ')[0] + '-RATED' : '\u2014'],
+      ['INTEGRITY', player.maxInt ? (player.curInt + ' / ' + player.maxInt) : '\u2014', cls],
+      ['MEDKIT',    String(player.medkit)]
+    ];
+  },
+
+  sheetLabel: 'UNIT RECORD',
+  sheet: () => {
+    if(!player.loadout) return '<div class="sheetMeta">No chassis selected yet.</div>';
+    const L = LOADOUTS[player.loadout];
+    const stats = Object.keys(player.stats).map(k =>
+      '<div class="sheetStat"><span>' + k + '</span><b>' +
+      (player.stats[k] >= 0 ? '+' : '') + player.stats[k] + '</b></div>').join('');
+    const runs = Engine.runCount();
+    return '<div class="sheetMeta">' + L.name + '</div>' +
+           '<div class="sheetGrid">' + stats + '</div>' +
+           (player.media ? '<div class="sheetMeta" style="margin-top:10px;">Queued: ' + MEDIA[player.media] + '</div>' : '') +
+           '<div class="sheetMeta" style="margin-top:10px;">' +
+             'Endings found: <b>' + Engine.endingsFound() + ' / 5</b>' +
+             (runs ? ' \u00b7 contracts run: <b>' + runs + '</b>' : '') +
+           '</div>';
+  },
+
+  start: startBoot
+});
 </script>
 <!-- BEER MONEY (games) — styles in /css/beer-note.css -->
 <aside class="beer-box" aria-label="Tip jar">
