@@ -974,38 +974,207 @@ function sighting(i){
   };
 }
 
+/* ============================================================
+   SIGHTING — the ring you actually turn
+
+   Up to now the Osborne was described beautifully and then
+   resolved by a dice roll, which is roleplay with good
+   vocabulary rather than an instrument. This is the instrument.
+
+   You look through the sights at a strip of country that pans as
+   you turn the ring, you put the vertical hair on the base of
+   the column, and the number under the index is your bearing.
+   Degrees off the rim, minutes off the vernier, exactly as the
+   1955 guide has it.
+
+   What the dice still decide is the air: heat shimmer, haze, and
+   a seventeen-year-old's hands. That is the wobble added when
+   you commit. What YOU decide is where the hair went, and if the
+   plate is out from a hurried morning, the ring hands you a
+   number that is wrong no matter how perfectly you sighted --
+   which is the whole point of the bias and could never be felt
+   while a die was doing the sighting for you.
+   ============================================================ */
+
+const FOV = 22;          // degrees of country visible through the sights
+const SPREAD_DRAG = 1.3; // arc-degrees of rim per degree of bearing
+
+function wobbleFor(margin){            // how much the air costs you
+  if(margin >= 6) return 0.10;
+  if(margin >= 3) return 0.22;
+  if(margin >= 0) return 0.5;
+  return 1.3;
+}
+
+/* A believable skyline that pans with the ring. Deterministic in the
+   bearing, so the country stays put while you swing across it. */
+function ridgeAt(deg){
+  const a = deg * Math.PI / 180;
+  return 0.52 + 0.14*Math.sin(a*3.1 + 1.2) + 0.09*Math.sin(a*7.3 + 0.4)
+              + 0.05*Math.sin(a*13.7 + 2.9) + 0.03*Math.sin(a*23.1);
+}
+
 function readBearing(i, S, identified){
   badge(S.day + ' · THE FIREFINDER');
   const fire = randomFire(S.opts);
+  const trueBrg = G.bearing(SMITH, fire);
   player.pending = { fire: fire, identified: identified, size: undefined };
 
+  // Start the ring somewhere near, not on it: you have to find the smoke.
+  let setting = (trueBrg + (Math.random() < 0.5 ? -1 : 1) * (5 + Math.random() * 6) + 360) % 360;
+
   render(
-    '<div class="story">You swing the ring. The near sight has a vertical hair and the far sight has a slot, and the whole art of it is getting both onto the base of the column — the base, not the drift, because the drift lies to you about where the fire is.</div>' +
+    '<div class="story">You swing the ring. The near sight carries a vertical horsehair and the far sight is a slot, and the whole art of it is getting both onto the <b>base</b> of the column — the base, not the drift, because the drift lies to you about where the fire is.</div>' +
     (identified ? '' : '<div class="thought">You still are not certain what you are looking at. You are about to put a number on it anyway.</div>') +
+    '<div class="ffRig">' +
+      '<svg id="ffView" viewBox="0 0 520 150" role="img" aria-label="The view through the firefinder sights"></svg>' +
+      '<div class="ffReadout"><span id="ffNum">—</span><small id="ffHint">drag the ring, or the view, to swing the sights</small></div>' +
+      '<svg id="ffRing" viewBox="0 0 320 128" role="img" aria-label="The azimuth ring"></svg>' +
+      '<div class="ffFine">' +
+        '<button class="smallbtn" data-adj="-1">‹‹ 1°</button>' +
+        '<button class="smallbtn" data-adj="-0.1667">‹ 10′</button>' +
+        '<button class="smallbtn" data-adj="0.1667">10′ ›</button>' +
+        '<button class="smallbtn" data-adj="1">1° ››</button>' +
+      '</div>' +
+    '</div>' +
     '<div class="choices">' +
-      '<button class="choice" id="fast"><span class="tag">TAKE THE SHOT NOW</span>While the column is still distinct. ' + odds('INSTRUMENT', 6) + '</button>' +
-      '<button class="choice" id="slow"><span class="tag">BOX IT — THREE READINGS, AVERAGE THEM</span>Slower, and the smoke may drift, but the manual is emphatic. ' + odds('INSTRUMENT', 9) + '</button>' +
+      '<button class="choice" id="fast"><span class="tag">TAKE THIS READING</span>One sight, while the column is still distinct. ' + odds('INSTRUMENT', 6) + '</button>' +
+      '<button class="choice" id="slow"><span class="tag">BOX IT — THREE READINGS, AVERAGE THEM</span>Slower, and the smoke may drift, but the manual is emphatic. Steadier hands. ' + odds('INSTRUMENT', 9) + '</button>' +
     '</div>'
   );
 
-  const resolve = (dc)=> check('INSTRUMENT', dc, 'Read the bearing', (ok, roll, total)=>{
-    const margin = total - dc;
-    const err = readError(margin);
-    const trueBrg = G.bearing(SMITH, fire);
-    // The reading error is yours and random. The bias is the morning's,
-    // and it is the same on every bearing you take all day.
-    const myBrg = trueBrg + (Math.random()*2 - 1) * err + (player.bias || 0);
+  const view = document.getElementById('ffView');
+  const ring = document.getElementById('ffRing');
+  const num  = document.getElementById('ffNum');
+
+  function drawView(){
+    const half = FOV / 2;
+    let sky = '', ridge = '', out = '';
+    // the country
+    let pts = [];
+    for(let x = 0; x <= 520; x += 4){
+      const d = setting - half + (x / 520) * FOV;
+      pts.push(x + ',' + (150 - ridgeAt(d) * 95).toFixed(1));
+    }
+    out += '<defs><linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1">' +
+           '<stop offset="0%" stop-color="#d9c6a8"/><stop offset="100%" stop-color="#b9bcc0"/></linearGradient></defs>';
+    out += '<rect width="520" height="150" fill="url(#skyg)"/>';
+    let far = [];
+    for(let x = 0; x <= 520; x += 6){
+      const d = setting - half + (x / 520) * FOV;
+      far.push(x + ',' + (150 - (ridgeAt(d * 0.55 + 40) * 0.55 + 0.30) * 95).toFixed(1));
+    }
+    out += '<polygon points="0,150 ' + far.join(' ') + ' 520,150" fill="#8d9089" opacity="0.65"/>';
+    out += '<polygon points="0,150 ' + pts.join(' ') + ' 520,150" fill="#5d6456" opacity="0.94"/>';
+    // the smoke, where it really is
+    const off = ((trueBrg - setting + 540) % 360) - 180;
+    if(Math.abs(off) <= half + 2){
+      const x = 260 + (off / half) * 260;
+      const base = 150 - ridgeAt(trueBrg) * 95;
+      out += '<path d="M' + x.toFixed(1) + ' ' + base.toFixed(1) +
+             ' C' + (x-5).toFixed(1) + ' ' + (base-26) + ', ' + (x+9).toFixed(1) + ' ' + (base-44) + ', ' +
+             (x+3).toFixed(1) + ' ' + (base-66) + '" stroke="#f3eee6" stroke-width="8" fill="none" opacity="0.82" stroke-linecap="round"/>';
+      out += '<path d="M' + x.toFixed(1) + ' ' + base.toFixed(1) +
+             ' C' + (x-5).toFixed(1) + ' ' + (base-26) + ', ' + (x+9).toFixed(1) + ' ' + (base-44) + ', ' +
+             (x+3).toFixed(1) + ' ' + (base-66) + '" stroke="#9a9388" stroke-width="2" fill="none" opacity="0.45" stroke-linecap="round"/>';
+      out += '<circle cx="' + x.toFixed(1) + '" cy="' + base.toFixed(1) + '" r="2.4" fill="#3a3028" opacity="0.8"/>';
+    }
+    // the sight picture
+    out += '<line x1="260" y1="0" x2="260" y2="150" stroke="#2a241c" stroke-width="1.4" opacity="0.95"/>';
+    out += '<line x1="248" y1="75" x2="256" y2="75" stroke="#2a241c" stroke-width="1"/>';
+    out += '<line x1="264" y1="75" x2="272" y2="75" stroke="#2a241c" stroke-width="1"/>';
+    out += '<rect x="0" y="0" width="520" height="150" fill="none" stroke="var(--rule)" stroke-width="1"/>';
+    view.innerHTML = out;
+  }
+
+  function drawRing(){
+    const cx = 160, cy = 170, R = 132, SPREAD = 1.3;
+    let out = '';
+    out += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="none" stroke="#b08d4e" stroke-width="13" opacity="0.55"/>';
+    out += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (R-7) + '" fill="none" stroke="#8a6d2f" stroke-width="0.8"/>';
+    // ticks, drawn only across the visible arc so the rim reads like brass
+    for(let d = -40; d <= 40; d += 1){
+      const deg = setting + d;
+      const a = (-90 + d * SPREAD) * Math.PI / 180;
+      const major = Math.round(deg) % 10 === 0, mid = Math.round(deg) % 5 === 0;
+      if(!major && !mid && Math.abs(d) > 26) continue;
+      const len = major ? 13 : mid ? 8 : 4.5;
+      const x1 = cx + Math.cos(a) * (R - 6), y1 = cy + Math.sin(a) * (R - 6);
+      const x2 = cx + Math.cos(a) * (R - 6 - len), y2 = cy + Math.sin(a) * (R - 6 - len);
+      out += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) +
+             '" stroke="#3a2f1c" stroke-width="' + (major ? 1.5 : 0.8) + '" opacity="' + (major ? 0.95 : 0.6) + '"/>';
+      if(major && Math.abs(d) <= 40){
+        const lx = cx + Math.cos(a) * (R - 32), ly = cy + Math.sin(a) * (R - 32);
+        out += '<text x="' + lx.toFixed(1) + '" y="' + (ly + 3.5).toFixed(1) + '" font-size="11" text-anchor="middle" fill="#3a2f1c">' +
+               ((Math.round(deg) % 360 + 360) % 360) + '</text>';
+      }
+    }
+    // the index, and the vernier plate riding above the rim
+    for(let v = -5; v <= 5; v++){
+      const x = cx + v * 8;
+      out += '<line x1="' + x + '" y1="20" x2="' + x + '" y2="' + (v === 0 ? 31 : 27) + '" stroke="#3a2f1c" stroke-width="' + (v === 0 ? 1.3 : 0.7) + '" opacity="0.7"/>';
+    }
+    out += '<polygon points="' + cx + ',2 ' + (cx-6) + ',17 ' + (cx+6) + ',17" fill="#b4532a"/>';
+    out += '<line x1="' + cx + '" y1="17" x2="' + cx + '" y2="' + (cy - R - 7) + '" stroke="#b4532a" stroke-width="1.6"/>';
+    ring.innerHTML = out;
+    num.textContent = dm(((setting % 360) + 360) % 360);
+  }
+
+  function nudge(by){ setting = ((setting + by) % 360 + 360) % 360; drawView(); drawRing(); }
+
+  // Dragging: on the ring it is rotation, on the view it is a pan.
+  let dragging = null, lastX = 0, lastAng = 0;
+  const angOf = (e)=>{
+    const r = ring.getBoundingClientRect();
+    return Math.atan2((e.clientY - (r.top + r.height * (170/128))), (e.clientX - (r.left + r.width / 2))) * 180 / Math.PI;
+  };
+  ring.addEventListener('pointerdown', e=>{ dragging = 'ring'; lastAng = angOf(e); ring.setPointerCapture(e.pointerId); });
+  view.addEventListener('pointerdown', e=>{ dragging = 'view'; lastX = e.clientX; view.setPointerCapture(e.pointerId); });
+  const move = (e)=>{
+    if(!dragging) return;
+    if(dragging === 'ring'){
+      const a = angOf(e); let d = a - lastAng;
+      if(d > 180) d -= 360; if(d < -180) d += 360;
+      lastAng = a; nudge(d / SPREAD_DRAG);
+    } else {
+      const r = view.getBoundingClientRect();
+      nudge(-(e.clientX - lastX) / r.width * FOV);
+      lastX = e.clientX;
+    }
+  };
+  ring.addEventListener('pointermove', move);
+  view.addEventListener('pointermove', move);
+  const stop = ()=>{ dragging = null; };
+  ring.addEventListener('pointerup', stop); ring.addEventListener('pointercancel', stop);
+  view.addEventListener('pointerup', stop); view.addEventListener('pointercancel', stop);
+
+  document.querySelectorAll('.ffFine [data-adj]').forEach(b=>{
+    b.onclick = ()=> nudge(parseFloat(b.getAttribute('data-adj')));
+  });
+
+  drawView(); drawRing();
+
+  const commit = (dc, boxed)=> check('INSTRUMENT', dc, boxed ? 'Box the reading' : 'Take the reading', (ok, roll, total)=>{
+    const w = wobbleFor(total - dc) / (boxed ? 2.2 : 1);
+    // Where you put the hair IS the bearing. The air adds a little, and the
+    // morning's bias adds whatever it adds, whether or not you sighted true.
+    const sighted = setting + (Math.random()*2 - 1) * w;
+    const myBrg = ((sighted + (player.bias || 0)) % 360 + 360) % 360;
+    const offBy = Math.abs(((setting - trueBrg + 540) % 360) - 180);
+    const err = Math.max(0.08, w + offBy * 0.6);
     player.pending.err = err;
     player.pending.myBearing = myBrg;
     player.shot = { myBearing: myBrg, err: err, theirBearing: null, theirErr: 0,
                     fix: null, cut: 0, unc: 0, truth: fire, revealed: false };
     Engine.updatePanel();
-    log('Bearing ' + dm(myBrg) + ', good to about ' + errStr(err), ok ? 'l-good' : 'l-warn');
+    log('Bearing ' + dm(myBrg) + ', good to about ' + errStr(err) +
+        (offBy > 0.5 ? ' — the hair was ' + errStr(offBy) + ' off the base' : ''),
+        offBy > 0.5 ? 'l-warn' : ok ? 'l-good' : 'l-warn');
     go(()=> tapeDistance(i, S, ()=> callDuckwall(i, S)));
   });
 
-  document.getElementById('fast').onclick = ()=> resolve(6);
-  document.getElementById('slow').onclick = ()=> resolve(9);
+  document.getElementById('fast').onclick = ()=> commit(6, false);
+  document.getElementById('slow').onclick = ()=> commit(9, true);
 }
 
 function callDuckwall(i, S){
