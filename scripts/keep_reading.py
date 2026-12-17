@@ -105,7 +105,7 @@ IMAGE_OVERRIDES = {
     "/blog/plate-hunter-post.html": "/images/features/game-plate-hunter-2.jpg",
     "/blog/flag-atlas-post.html": "/images/features/game-flag-atlas-2.jpg",
     "/blog/flag-atlas.html": "/images/features/game-flag-atlas-2.jpg",
-    "/blog/four-maps-post.html": "/blog/img/four-maps/cover.jpg",
+    "/blog/four-maps-post.html": "/blog/img/four-maps/hero-2.jpg",
     # Ecology card heroes (Oct 21)
     "/blog/alpine-watch-revisited-post.html": "/images/features/alpine-watch.jpg",
     "/blog/cypress-domes-post.html": "/images/features/cypress-domes.jpg",
