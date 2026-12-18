@@ -41,7 +41,7 @@ SKIP_DIRS = {".git", "node_modules", "_site", ".pixi", "tools", "games", "highti
 WORK = {"meteorology.html", "hydrology.html", "geospatial.html", "volcanology.html", "paleontology.html",
         "ecology.html", "geology.html", "archaeology.html", "fuelcast.html", "gisp-cheat-sheet.html"}
 OUTSIDE = {"outside.html", "concerts.html", "sports.html", "games.html", "dakar-2027.html", "giro-2026.html",
-           "tdf-2026.html", "vuelta-2026.html", "giro-2027.html", "tdf-2027.html", "quotes.html"}
+           "tdf-2026.html", "vuelta-2026.html", "giro-2027.html", "tdf-2027.html"}
 
 
 def door_for(rel: str) -> str | None:
@@ -54,7 +54,7 @@ def door_for(rel: str) -> str | None:
         return "Outside"
     if name in WORK and "/" not in rel:
         return "Work"
-    if rel.startswith(("blog/", "writing/", "learning/", "recipes")) or rel in ("tags.html", "recipes.html"):
+    if rel.startswith(("blog/", "writing/", "learning/", "recipes")) or rel in ("tags.html", "recipes.html", "quotes.html"):
         return "Writing"
     if rel.startswith("topics/"):
         return "Writing"
