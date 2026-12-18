@@ -133,6 +133,7 @@ def main():
  .tl-pad {{ height:2.6rem; }}
  .race-cards {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(15rem,1fr)); gap:1rem; }}
  .rc {{ background:var(--cream); border:1px solid var(--mist); border-top:4px solid var(--c); display:flex; flex-direction:column; }}
+ .rc-img {{ display:block; line-height:0; }} .rc-img:hover img {{ opacity:.9; }} .rc h3 a {{ color:inherit; text-decoration:none; }} .rc h3 a:hover {{ text-decoration:underline; }}
  .rc img {{ display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; background:#0e1519; }}
  .rc-body {{ padding:.85rem .95rem 1rem; display:flex; flex-direction:column; gap:.45rem; flex:1; }}
  .rc-k {{ font-family:'DM Mono',monospace; font-size:.58rem; letter-spacing:.12em; text-transform:uppercase; color:var(--stone); }}
@@ -181,10 +182,10 @@ def main():
     cards = f"""
 <div class="race-cards">
  <article class="rc" style="--c:#b8722c">
-  <img src="/dakar/clips/posters/00-The-route.jpg" alt="The Dakar 2027 route on a relief map, Portimão to Marrakech" loading="lazy" width="640" height="360">
+  <a class="rc-img" href="/dakar-2027.html" aria-label="Open the tracker"><img src="/dakar/clips/posters/00-The-route.jpg" alt="The Dakar 2027 route on a relief map, Portimão to Marrakech" loading="lazy" width="640" height="360"></a>
   <div class="rc-body">
    <div class="rc-k">49th edition · 9–23 January</div>
-   <h3>Dakar Rally</h3>
+   <h3><a href="/dakar-2027.html">Dakar Rally</a></h3>
    <div class="rc-stats"><span><b>{d_timed:,}</b> km timed</span><span><b>12</b> stages</span><span><b>1</b> marathon</span></div>
    <p>Portimão to Marrakech: a ferry to Africa, the Merzouga dunes and a night at the refuge with no mechanics.</p>
    <div class="rc-count" data-start="2027-01-09" data-end="2027-01-23"></div>
@@ -192,10 +193,10 @@ def main():
   </div>
  </article>
  <article class="rc" style="--c:{GIRO_L}">
-  <img src="/giro/clips/posters/00-The-route.jpg" alt="The Giro d'Italia 2027 route on a relief map, Trieste to Rome" loading="lazy" width="640" height="360">
+  <a class="rc-img" href="/giro-2027.html" aria-label="Open the tracker"><img src="/giro/clips/posters/00-The-route.jpg" alt="The Giro d'Italia 2027 route on a relief map, Trieste to Rome" loading="lazy" width="640" height="360"></a>
   <div class="rc-body">
    <div class="rc-k">110th edition · 8–30 May</div>
-   <h3>Giro d'Italia</h3>
+   <h3><a href="/giro-2027.html">Giro d'Italia</a></h3>
    <div class="rc-stats"><span><b>{g_km:,.0f}</b> km</span><span><b>{g_up:,}</b> m up</span><span><b>21</b> stages</span></div>
    <p>Trieste to Rome, with a day in Slovenia, the Mortirolo twice in one day and the Zoncolan the day before Rome.</p>
    <div class="rc-count" data-start="2027-05-08" data-end="2027-05-30"></div>
@@ -203,10 +204,10 @@ def main():
   </div>
  </article>
  <article class="rc" style="--c:{TOUR_L}">
-  <img src="/tdf/clips/posters/00-The-route.jpg" alt="The Tour de France 2027 route on a relief map, Edinburgh to Paris" loading="lazy" width="640" height="360">
+  <a class="rc-img" href="/tdf-2027.html" aria-label="Open the tracker"><img src="/tdf/clips/posters/00-The-route.jpg" alt="The Tour de France 2027 route on a relief map, Edinburgh to Paris" loading="lazy" width="640" height="360"></a>
   <div class="rc-body">
    <div class="rc-k">114th edition · 2–25 July</div>
-   <h3>Tour de France</h3>
+   <h3><a href="/tdf-2027.html">Tour de France</a></h3>
    <div class="rc-stats"><span><b>{t_km:,.0f}</b> km</span><span><b>{t_up:,}</b> m up</span><span><b>21</b> stages</span></div>
    <p>Edinburgh to Paris: three days in Britain, two time trials, the Alps, then the Tourmalet and the Col du Portet.</p>
    <div class="rc-count" data-start="2027-07-02" data-end="2027-07-25"></div>
