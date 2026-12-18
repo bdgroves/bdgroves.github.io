@@ -22,11 +22,29 @@ jobs:
           pixi-version: v0.66.0
           cache: true
 
+      # Garmin's refresh token changes on every use, so the newest one is kept
+      # between runs in the Actions cache (private to this repo), sealed with
+      # FUELCAST_KEY. Without this, each renewal of the secret survived one run.
+      - name: Restore the newest Garmin token
+        uses: actions/cache/restore@v4
+        with:
+          path: .garmin-state
+          key: garmin-token-${{ github.run_id }}
+          restore-keys: garmin-token-
+
       - name: Fetch Garmin data
         env:
           GARMIN_TOKENS_JSON: ${{ secrets.GARMIN_TOKENS_JSON }}
           FUELCAST_KEY: ${{ secrets.FUELCAST_KEY }}
+          GARMIN_STATE_FILE: ${{ github.workspace }}/.garmin-state/token.sealed
         run: pixi run fetch-garmin
+
+      - name: Keep the newest Garmin token
+        if: always() && hashFiles('.garmin-state/token.sealed') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .garmin-state
+          key: garmin-token-${{ github.run_id }}
 
       - name: Commit data
         run: |

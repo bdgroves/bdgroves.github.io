@@ -119,6 +119,34 @@ def describe_token(blob):
     return None
 
 
+# ─── Keep the newest token between runs ───
+# Garmin's DI refresh token rotates: each refresh returns a new one and the old
+# one stops working. The library writes the new token into tokendir, but a
+# GitHub secret can't be updated from a run, so the next run used to start from
+# the stale secret and fail ("Failed to retrieve social profile"), one good run
+# after every renewal. Now the workflow keeps the newest token in the Actions
+# cache (private to the repo), sealed with FUELCAST_KEY, at GARMIN_STATE_FILE.
+# The sealed state remembers which secret it grew from: when the secret is
+# renewed by hand, the new secret wins.
+import atexit, hashlib  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from sealbox import seal as _seal, unseal as _unseal  # noqa: E402
+
+STATE_FILE = os.environ.get('GARMIN_STATE_FILE', '')
+STATE_KEY = os.environ.get('FUELCAST_KEY', '')
+STATE_SECRET = STATE_KEY + '|garmin-token-state' if STATE_KEY else ''
+secret_tag = hashlib.sha256(token_json.encode()).hexdigest()[:16]
+if STATE_FILE and STATE_SECRET and os.path.exists(STATE_FILE):
+    try:
+        state = _unseal(open(STATE_FILE, encoding='utf-8').read().strip(), STATE_SECRET)
+        if state.get('from') == secret_tag and state.get('token'):
+            token_json = state['token']
+            print(f"Token: using the newest token kept from the run of {state.get('saved', '?')}")
+        else:
+            print("Token: the secret has been renewed since the last run, so using the secret")
+    except Exception as e:
+        print(f"NOTE: couldn't read the kept token ({e}); using the secret")
+
 days_left = describe_token(token_json)
 
 try:
@@ -151,6 +179,23 @@ try:
 
     client.login(tokendir)
     print("Token login OK")
+
+    def _keep_token():
+        """Seal whatever token the library holds now (it may have refreshed it) for the next run."""
+        if not (STATE_FILE and STATE_SECRET):
+            return
+        try:
+            newest = client.client.dumps()
+            os.makedirs(os.path.dirname(STATE_FILE) or '.', exist_ok=True)
+            with open(STATE_FILE, 'w', encoding='utf-8') as fh:
+                fh.write(_seal({'from': secret_tag, 'token': newest,
+                                'saved': datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}, STATE_SECRET))
+            print("Token: kept the newest token for the next run")
+        except Exception as e:
+            print(f"WARN: couldn't keep the newest token ({e})")
+
+    _keep_token()
+    atexit.register(_keep_token)
     if days_left is not None and days_left <= 21:
         print(f"NOTICE: token refresh window has {days_left} days left — "
               f"re-run garmin_login_setup.py soon.")
