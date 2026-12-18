@@ -132,6 +132,15 @@
 .stage-item.rest.has-more{opacity:.75;cursor:pointer}
 .stage-item.rest.has-more:hover{background:var(--cream);margin:0 -0.5rem;padding:1rem .5rem}
 @media(max-width:640px){.stage-media{grid-template-columns:1fr}}
+.stage-place{background:var(--cream);border-top:1px solid var(--mist);padding:.6rem .75rem .2rem;margin:.2rem 0 .7rem}
+#race-about .stage-place{margin:0 0 1rem}
+.stage-place .place-label{font-family:'DM Mono',monospace;font-size:.55rem;letter-spacing:.12em;text-transform:uppercase;color:var(--pink);margin-bottom:.35rem}
+.stage-place ul{margin:0;padding-left:1.05rem}
+.stage-place li{font-size:.84rem;line-height:1.6;margin:0 0 .45rem}
+.fact-src{font-family:'DM Mono',monospace;font-size:.62rem;color:var(--stone);text-decoration:none}
+.stage-item.today{box-shadow:inset 4px 0 0 var(--pink)}
+.stage-item.today .stage-num::after{content:' · today';color:var(--pink)}
+#race-status{color:var(--pink-light,#ff6b95)}
 </style>
   <link rel="stylesheet" href="/css/site-footer.css">
 <script>
@@ -273,7 +282,7 @@
  <div class="hero-inner">
  <div class="hero-eyebrow">110th Edition · May 8–30, 2027</div>
  <h1 class="hero-title">Giro d'Italia <span>2027</span></h1>
- <p class="hero-sub">Trieste → Rome · a day in Slovenia · 21 stages · 2 rest days</p>
+ <p class="hero-sub">Trieste → Rome · a day in Slovenia · 21 stages · 2 rest days<span id="race-status"></span></p>
  <div class="hero-stats">
  <div class="hero-stat">
  <div class="hero-stat-val">3,419</div>
@@ -389,6 +398,10 @@
 
  <!-- GRANDE PARTENZA NOTE -->
  <div class="sidebar-card">
+ <div class="section-head">The 2027 season</div>
+ <p style="font-size:0.82rem;color:var(--stone);line-height:1.65;">Dakar, the Giro and the Tour on one page: the year on a timeline, every stage in your calendar, and the Giro and Tour compared climb by climb. <a href="/races-2027.html" style="color:var(--pink);">The Big Races 2027 &rarr;</a></p>
+ </div>
+ <div class="sidebar-card">
  <div class="section-head">Grande Partenza</div>
  <p style="font-size:0.82rem;color:var(--stone);line-height:1.65;">Starts in <strong>Trieste</strong> on May 8, with stage 2 in Slovenia from Ljubljana to Koper. The route was presented on 3 November 2026; climbing figures per stage are <a href="https://www.bdc-mag.com/i-percorsi-del-giro-ditalia-2027/" target="_blank" rel="noopener">BDC Mag&rsquo;s</a>, 50,250&nbsp;m in all.</p>
  </div>
@@ -492,6 +505,10 @@ function profSvg(pts, km) {
  const line = xy.map((p,i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' ');
  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Relative stage profile"><path d="${line} L${W} ${H} L0 ${H} Z" fill="rgba(233,30,140,.18)"/><path d="${line}" fill="none" stroke="var(--pink)" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;
 }
+function placeBlock(x) {
+ if (!x || !x.facts || !x.facts.length) return '';
+ return `<div class="stage-place"><div class="place-label">Where they are${x.place ? ' &middot; ' + esc(x.place) : ''}</div><ul>${x.facts.map(f => `<li>${esc(f.t)}${f.s ? ` <a class="fact-src" href="${esc(f.s)}" target="_blank" rel="noopener" aria-label="Source">&#8599;</a>` : ''}</li>`).join('')}</ul></div>`;
+}
 function extraBlock(key, x, km, climb) {
  if (!x || !x.clip) return '';
  const src = key === '16' ? '/giro/Giro-2027-Stage-16.mp4' : '/giro/clips/' + x.clip + '.mp4';
@@ -500,11 +517,56 @@ function extraBlock(key, x, km, climb) {
  return `<div class="stage-media">${film}${prof}</div>
  ${x.headline ? `<p class="stage-kit-head">${esc(x.headline)}</p>` : ''}
  ${x.note ? `<p class="stage-kit-note">${esc(x.note)}</p>` : ''}
+ ${placeBlock(x)}
  <a class="map-jump stage-maplink" href="Giro-2027-Stage-Guide.html#${key}" data-day="${key}">Map &uarr;</a>`;
+}
+
+
+// Arrivals and race days. ?stage=16 (from a share link) opens that stage under the map.
+// During the race the hero counts the days, today's stage is marked, and it opens by itself.
+// Calendar days are compared as strings in race-local time, never via new Date('YYYY-MM-DD').
+function raceDay(cfg) {
+ function dayIn(tz){ try { return new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()); } catch(e){ return ''; } }
+ const today = cfg.zone(dayIn);
+ const rows = [...document.querySelectorAll('#stage-list .stage-item')];
+ const byDate = {};
+ rows.forEach((el, i) => { const d = cfg.dates[i]; if (d) byDate[d] = el; });
+ function open(el) {
+  if (!el) return;
+  const exp = el.querySelector('.stage-expand'); if (!exp) return;
+  exp.style.display = 'block'; el.style.background = 'var(--cream)';
+ }
+ const st = document.getElementById('race-status');
+ if (st && today) {
+  const p = today.split('-'), s = cfg.start.split('-');
+  const n = Math.round((Date.UTC(+p[0],+p[1]-1,+p[2]) - Date.UTC(+s[0],+s[1]-1,+s[2])) / 864e5);
+  if (n < 0) st.textContent = ' · starts in ' + (-n) + (n === -1 ? ' day' : ' days');
+  else if (n < cfg.dates.length) {
+   const el = byDate[today];
+   const label = el ? el.querySelector('.stage-num').textContent.replace(/^S/, 'Stage ').replace(/^R(\d)/, 'Rest day $1') : '';
+   st.textContent = ' · day ' + (n + 1) + ' of ' + cfg.dates.length + (label ? ': ' + label : '');
+  }
+ }
+ if (byDate[today]) byDate[today].classList.add('today');
+ const want = new URLSearchParams(location.search).get('stage');
+ let target = null;
+ if (want && /^R\d$/i.test(want)) target = rows.filter(r => r.classList.contains('rest'))[+want.slice(1) - 1];
+ else if (want && /^\d{1,2}$/.test(want)) target = (document.getElementById('expand-' + (+want)) || {}).parentElement;
+ else if (!want) target = byDate[today];
+ open(target);
+ if (want && target) {
+  const map = document.getElementById('stage-maps');
+  if (map) setTimeout(() => map.scrollIntoView({block:'start'}), 50);
+ }
 }
 
 function renderStages(data, X) {
  X = X || {};
+ if (X.all && X.all.facts && !document.getElementById('race-about')) {
+  const about = document.createElement('div');
+  about.id = 'race-about'; about.innerHTML = placeBlock(X.all).replace('Where they are &middot; ', '');
+  const list0 = document.getElementById('stage-list'); list0.parentNode.insertBefore(about, document.getElementById('stage-counter'));
+ }
  const list = document.getElementById('stage-list');
  const counter = document.getElementById('stage-counter');
  const today = new Date().toISOString().slice(0,10);
@@ -649,6 +711,8 @@ function renderJerseys(data) {
  const [data, X] = await Promise.all([loadData(), loadExtras()]);
  if (!data) return;
  renderStages(data, X);
+ const DAY_DATES = []; for (let i = 0, s = '2027-05-08'.split('-'); ; i++) { const d = new Date(Date.UTC(+s[0], +s[1]-1, +s[2] + i)).toISOString().slice(0,10); if (d > '2027-05-30') break; DAY_DATES.push(d); }
+ raceDay({ start:'2027-05-08', zone: d => d('Europe/Rome'), dates: DAY_DATES });
  renderGC(data);
  renderJerseys(data);
 })();
