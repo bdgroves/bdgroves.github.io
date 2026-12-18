@@ -901,3 +901,53 @@ IMPORTANT CONSTRAINTS:
 - Make the result visually related to a polished series of environmental and geoscience project heroes, while giving this project its own distinctive identity.
 - Generate the finished image directly without asking follow-up questions unless a truly essential detail is missing.
 ```
+
+---
+
+## MATCHALOVE
+
+Save as `images/features/matchalove-2.jpg` (homepage card, carousel, Work and Live hubs, and `docs/og.png` in the matchalove repo)
+
+```
+Create a wide, cinematic website hero image for my project.
+
+PROJECT TITLE: "MATCHALOVE"
+
+SOURCE MATERIAL:
+Read the attached README, webpage, or article before designing the image. Identify the project's central scientific story, geographic setting, data pipeline, and most visually meaningful process.
+
+PROJECT SUMMARY:
+An open field guide to matcha: 231 teas from four shops, each traced to its cultivar (Okumidori, Samidori, Asahi, Gokou and more) and to the hillside it grew on, on a map of Japan's tea country from Uji and Wazuka in Kyoto to Nishio, Shizuoka, Yame and Kagoshima. Every fact is cited to the shop or source that published it, and where sources disagree both answers stay. A sibling of HopLove, the open hop database.
+
+KEY VISUAL IDEAS:
+- Terraced tea rows on the misty hills of Wazuka at dawn, some rows under black shade cloth the way tencha is grown before harvest
+- In the foreground, on a weathered wooden ledge: a bowl of freshly whisked matcha with fine bright-green foam, a bamboo whisk (chasen) and a bamboo scoop
+- A granite stone mill slowly grinding dried tencha leaf into a soft drift of green powder
+- Faint contour lines and the outline of Japan's tea prefectures drawn softly into the morning haze over the valley, with a few small glowing points where the tea towns sit
+- Light steam rising from the bowl, catching the low sun
+
+DESIRED HOUSE STYLE:
+Create a sophisticated scientific-editorial illustration that blends cinematic landscape photography, realistic natural textures, geospatial visualization, and restrained data art. It should feel technically credible and atmospheric—appropriate for a GeoAI, environmental science, natural-history, or research project.
+
+Use a panoramic 16:9 composition designed for a website hero and social sharing. Build the scene around the actual process the project studies rather than showing a generic dashboard screenshot. Integrate maps, grids, contours, sensor points, waveforms, scientific traces, or other data elements naturally into the landscape. They should feel embedded in the world, not pasted on as a user interface.
+
+Keep the composition visually rich but readable. Use strong depth, a clear visual path, realistic terrain or environmental detail, and one memorable scientific idea. Leave some breathing room around the title.
+
+TITLE:
+Add only the exact title "MATCHALOVE" in the upper-left. Use large, restrained uppercase lettering with generous tracking. Select a typography treatment appropriate to the project—geometric scientific, technical monospaced, engraved field-guide, or refined editorial. Add one short, thin accent rule beneath it.
+
+COLOR AND MOOD:
+Use deep forest green, charcoal, slate and warm natural wood tones as the foundation, with a vivid matcha green and a touch of soft morning gold as accents. The image should feel calm, intelligent, exploratory, and grounded in real craft and science—not a lifestyle advertisement.
+
+IMPORTANT CONSTRAINTS:
+- Spell the title exactly.
+- Add no other words, labels, numbers, logos, or watermarks.
+- Do not create a dashboard, screenshot, infographic panel, or fake chart interface.
+- Avoid generic stock-photo composition.
+- Avoid neon cyberpunk styling.
+- Avoid sensational disaster imagery unless it is genuinely central to the project.
+- Keep scientific subjects plausible rather than cartoonish.
+- Do not invent major factual elements that are absent from the supplied source.
+- Make the result visually related to a polished series of environmental and geoscience project heroes, while giving this project its own distinctive identity.
+- Generate the finished image directly without asking follow-up questions unless a truly essential detail is missing.
+```
