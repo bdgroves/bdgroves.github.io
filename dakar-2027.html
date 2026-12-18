@@ -193,6 +193,14 @@
 .stage-film{margin:1.5rem 0 .5rem;border:1px solid var(--mist);border-top:3px solid var(--dune);background:#0a1115}
 .stage-film video{display:block;width:100%;height:auto}
 .stage-film figcaption{font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.02em;color:var(--stone);background:var(--cream);padding:.6rem .9rem;line-height:1.6}
+#stages-table tbody tr.has-detail{cursor:pointer}
+#stages-table tbody tr.has-detail:hover td{background:rgba(255,206,53,.12)}
+#stages-table tr.open td{background:rgba(255,206,53,.18);border-bottom-color:transparent}
+.stg-more{all:unset;cursor:pointer;font-family:'DM Mono',monospace;font-size:.56rem;letter-spacing:.08em;text-transform:uppercase;color:var(--rust);margin-left:.35rem;white-space:nowrap}
+.stg-more:focus-visible{outline:2px solid var(--dune)}
+#stages-table tr.stg-detail td{padding:.2rem 0 1rem;white-space:normal;font-style:normal;background:none;cursor:auto;font-family:'Libre Baskerville',Georgia,serif;font-size:16px;line-height:1.7}
+#stages-table tr.stg-detail .day-card{margin:0;font-family:inherit}
+#stages-table tr.stg-detail .day-card .film-meta{font-size:.58rem}
 @media(max-width:750px){.stage-table td,.stage-table th{padding-left:.24rem;padding-right:.24rem}}
 .film-card{all:unset;box-sizing:border-box;display:flex;flex-direction:column;cursor:pointer;background:var(--cream);border:1px solid var(--mist);border-top:3px solid var(--dune);position:relative}
 .film-card img,.film-card video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:#0a1115}
@@ -504,9 +512,9 @@
 
     <!-- ============ STAGES ============ -->
     <div class="section-head">All Stages</div>
-    <p class="table-note">Tap a stage number to see its map.</p>
+    <p class="table-note">Tap a day to open everything about it: the film, the preview and where the rally is. Tap the stage number to see that day on the map.</p>
 
-    <table class="stage-table">
+    <table class="stage-table" id="stages-table">
       <thead>
         <tr><th>#</th><th>Date</th><th>Route</th><th>Special</th><th>Total</th></tr>
       </thead>
@@ -1108,16 +1116,51 @@
     if (n < 0) st.textContent = ' \u00b7 starts in ' + (-n) + (n === -1 ? ' day' : ' days');
     else if (n < 15 && card) st.textContent = ' \u00b7 day ' + (n + 1) + ' of 15: ' + card.querySelector('.film-tag').textContent;
   }
-  document.querySelectorAll('.film-card').forEach(function(c){
-    var day = c.closest('.day-card');
-    if (today && day && day.dataset.date === today) day.classList.add('today');
-    c.addEventListener('click', function(){
-      if (c.classList.contains('playing')) return;
-      var v = document.createElement('video');
-      v.src = c.dataset.src; v.controls = true; v.muted = true; v.playsInline = true; v.autoplay = true;
-      v.setAttribute('playsinline',''); v.poster = c.querySelector('img').src;
-      c.replaceChild(v, c.querySelector('img')); c.classList.add('playing');
-      var p = v.play(); if (p && p.catch) p.catch(function(){});
+  document.querySelectorAll('.day-card').forEach(function(day){
+    if (today && day.dataset.date === today) day.classList.add('today');
+  });
+  function play(c){
+    if (c.classList.contains('playing')) return;
+    var v = document.createElement('video');
+    v.src = c.dataset.src; v.controls = true; v.muted = true; v.playsInline = true; v.autoplay = true;
+    v.setAttribute('playsinline',''); v.poster = c.querySelector('img').src;
+    c.replaceChild(v, c.querySelector('img')); c.classList.add('playing');
+    var p = v.play(); if (p && p.catch) p.catch(function(){});
+  }
+  document.addEventListener('click', function(ev){
+    var c = ev.target.closest('.film-card'); if (c) play(c);
+  });
+
+  // All Stages: a tap on a row opens that day's full card (a copy of the Stage by Stage
+  // card) underneath it. The stage number still moves the map.
+  var table = document.getElementById('stages-table');
+  if (table) table.querySelectorAll('tbody tr').forEach(function(tr){
+    var jump = tr.querySelector('.map-jump');
+    var src = jump && document.getElementById('day-' + jump.dataset.day);
+    if (!src) return;
+    tr.classList.add('has-detail');
+    var cell = tr.children[2];
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'stg-more'; btn.textContent = 'More \u25BE';
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-label', 'More about ' + (jump.getAttribute('aria-label') || '').replace(/^Map for /, ''));
+    cell.appendChild(btn);
+    function toggle(){
+      var open = tr.nextElementSibling && tr.nextElementSibling.classList.contains('stg-detail');
+      if (open) { tr.nextElementSibling.remove(); tr.classList.remove('open'); btn.textContent = 'More \u25BE'; btn.setAttribute('aria-expanded','false'); return; }
+      var row = document.createElement('tr'); row.className = 'stg-detail';
+      var td = document.createElement('td'); td.colSpan = tr.children.length;
+      var card = src.cloneNode(true); card.removeAttribute('id');
+      card.querySelectorAll('.playing').forEach(function(f){
+        var v = f.querySelector('video'); var img = document.createElement('img');
+        img.src = v.poster; img.alt = ''; f.replaceChild(img, v); f.classList.remove('playing');
+      });
+      td.appendChild(card); row.appendChild(td); tr.after(row);
+      tr.classList.add('open'); btn.textContent = 'Less \u25B4'; btn.setAttribute('aria-expanded','true');
+    }
+    tr.addEventListener('click', function(ev){
+      if (ev.target.closest('a') || ev.target.closest('.stg-detail')) return;
+      toggle();
     });
   });
 })();
