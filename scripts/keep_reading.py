@@ -106,6 +106,7 @@ IMAGE_OVERRIDES = {
     "/blog/flag-atlas-post.html": "/images/features/game-flag-atlas-2.jpg",
     "/blog/flag-atlas.html": "/images/features/game-flag-atlas-2.jpg",
     "/blog/four-maps-post.html": "/blog/img/four-maps/hero-2.jpg",
+    "/blog/cliff-house-post.html": "/blog/img/cliff-house/cover.jpg",
     # Ecology card heroes (Oct 21)
     "/blog/alpine-watch-revisited-post.html": "/images/features/alpine-watch.jpg",
     "/blog/cypress-domes-post.html": "/images/features/cypress-domes.jpg",
