@@ -21,9 +21,11 @@ jobs:
           python-version: '3.11'
       - name: Parse the 2026 article
         run: |
-          curl -sf -A "BrooksGrovesSiteBot/1.0 (https://brooksgroves.com)" \
-            "https://en.wikipedia.org/w/api.php?action=parse&page=2026_Dakar_Rally&prop=wikitext&format=json&formatversion=2&redirects=1" -o /tmp/dk26.json
-          python3 - <<'PY' > data/checks/dakar-2026-parse.txt 2>&1
+          mkdir -p data/checks
+          code=$(curl -s -w '%{http_code}' -A "BrooksGrovesSiteBot/1.0 (https://brooksgroves.com)" \
+            "https://en.wikipedia.org/w/api.php?action=parse&page=2026_Dakar_Rally&prop=wikitext&format=json&formatversion=2&redirects=1" -o /tmp/dk26.json || true)
+          echo "HTTP $code" > data/checks/dakar-2026-parse.txt
+          python3 - <<'PY' >> data/checks/dakar-2026-parse.txt 2>&1 || true
           import json, sys
           sys.path.insert(0, "scripts")
           import fetch_dakar
