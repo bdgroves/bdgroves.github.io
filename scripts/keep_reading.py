@@ -54,7 +54,7 @@ IMAGE_OVERRIDES = {
     "/blog/yosemite-diorama-post.html": "/blog/img/yosemite-diorama/og.jpg",
     "/blog/seattle-diorama-post.html": "/blog/img/seattle-diorama/og.jpg",
     "/hoplove/": "/images/features/hoplove-2.jpg",
-    "/matchalove/": "/images/features/matchalove.jpg",
+    "/matchalove/": "/images/features/matchalove-2.jpg",
     "/blog/hoplove-post.html": "/images/features/hoplove-2.jpg",
     "/blog/finding-the-trees.html": "/images/features/lidar-explore.jpg",
     "/blog/project-kiva-post.html": "/images/features/project-kiva.jpg",
