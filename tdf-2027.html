@@ -138,6 +138,11 @@
 .stage-place ul{margin:0;padding-left:1.05rem}
 .stage-place li{font-size:.84rem;line-height:1.6;margin:0 0 .45rem}
 .fact-src{font-family:'DM Mono',monospace;font-size:.62rem;color:var(--stone);text-decoration:none}
+.share-row{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:.7rem 0 .2rem}
+.share-k{font-family:'DM Mono',monospace;font-size:.55rem;letter-spacing:.12em;text-transform:uppercase;color:var(--stone);margin-right:.2rem}
+.share-btn{all:unset;cursor:pointer;font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.06em;padding:.3rem .65rem;border:1px solid var(--ink);color:var(--ink);text-decoration:none}
+.share-btn:hover,.share-btn:focus-visible{background:var(--ink);color:var(--parchment)}
+.share-btn.done{background:var(--ink);color:var(--parchment)}
 .stage-item.today{box-shadow:inset 4px 0 0 var(--pink)}
 .stage-item.today .stage-num::after{content:' · today';color:var(--pink)}
 #race-status{color:var(--pink-light,#ff6b95)}
@@ -509,7 +514,14 @@ function placeBlock(x) {
  if (!x || !x.facts || !x.facts.length) return '';
  return `<div class="stage-place"><div class="place-label">Where they are${x.place ? ' &middot; ' + esc(x.place) : ''}</div><ul>${x.facts.map(f => `<li>${esc(f.t)}${f.s ? ` <a class="fact-src" href="${esc(f.s)}" target="_blank" rel="noopener" aria-label="Source">&#8599;</a>` : ''}</li>`).join('')}</ul></div>`;
 }
-function extraBlock(key, x, km, climb) {
+function shareRow(url, text) {
+ const t = encodeURIComponent(text), u = encodeURIComponent(url);
+ return `<div class="share-row"><span class="share-k">Share this day</span>
+ <a class="share-btn" href="https://x.com/intent/post?text=${t}&url=${u}" target="_blank" rel="noopener">X</a>
+ <a class="share-btn" href="https://bsky.app/intent/compose?text=${encodeURIComponent(text + ' ' + url)}" target="_blank" rel="noopener">Bluesky</a>
+ <button type="button" class="share-btn share-copy" data-url="${esc(url)}">Copy link</button></div>`;
+}
+function extraBlock(key, x, km, climb, title) {
  if (!x || !x.clip) return '';
  const src = key === '18' ? '/tdf/Tour-2027-Stage-18.mp4' : '/tdf/clips/' + x.clip + '.mp4';
  const film = `<button type="button" class="stage-film" data-src="${src}" aria-label="Play the film"><img src="/tdf/clips/posters/${x.clip}.jpg" alt="" loading="lazy" width="640" height="360"></button>`;
@@ -518,6 +530,7 @@ function extraBlock(key, x, km, climb) {
  ${x.headline ? `<p class="stage-kit-head">${esc(x.headline)}</p>` : ''}
  ${x.note ? `<p class="stage-kit-note">${esc(x.note)}</p>` : ''}
  ${placeBlock(x)}
+ ${shareRow('https://brooksgroves.com/tdf/s/' + key + '.html', 'Tour 2027 ' + (title ? title + ': ' : '') + (x.headline ? x.headline + '.' : '') + ' #TDF2027')}
  <a class="map-jump stage-maplink" href="Tour-2027-Stage-Guide.html#${key}" data-day="${key}">Map &uarr;</a>`;
 }
 
@@ -597,7 +610,7 @@ function renderStages(data, X) {
  <div class="stage-num">R${item.n}</div>
  <div class="stage-date">${fmtDate(item.date)}</div>
  <div class="stage-body"><div class="stage-route">Rest Day</div>
- ${rx ? `<div class="stage-expand" style="display:none;margin-top:0.75rem;padding-top:0.75rem;border-top:1px solid var(--mist);">${extraBlock('R' + item.n, rx)}</div>` : ''}</div>
+ ${rx ? `<div class="stage-expand" style="display:none;margin-top:0.75rem;padding-top:0.75rem;border-top:1px solid var(--mist);">${extraBlock('R' + item.n, rx, null, null, 'Rest day ' + item.n)}</div>` : ''}</div>
  <div class="stage-right">${rx ? `<div style="font-family:'DM Mono',monospace;font-size:0.52rem;color:var(--stone);">tap to expand</div>` : ''}</div>`;
  if (rx) { const e2 = el.querySelector('.stage-expand'); el.appendChild(e2); }
  if (rx) el.addEventListener('click', (ev) => {
@@ -629,7 +642,7 @@ function renderStages(data, X) {
  ${climbTags}
  ${winnerLine}
  <div class="stage-expand" id="expand-${s.num}" style="display:none;margin-top:0.75rem;padding-top:0.75rem;border-top:1px solid var(--mist);">
- ${extraBlock(String(s.num), x, s.km, climb)}
+ ${extraBlock(String(s.num), x, s.km, climb, `Stage ${s.num}, ${s.from} → ${s.to}`)}
  <div style="font-family:'DM Mono',monospace;font-size:0.58rem;color:var(--stone);margin:0.9rem 0 0.3rem;">STAGE DETAILS</div>
  <div style="font-size:0.82rem;line-height:1.7;">${s.desc}</div>
  ${s.key_climbs.length ? `<div style="margin-top:0.5rem;font-family:'DM Mono',monospace;font-size:0.55rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--pink);margin-bottom:0.3rem;">Key Climbs</div><ul style="font-size:0.8rem;padding-left:1.2rem;color:var(--stone);">${s.key_climbs.map(c=>`<li>${c}</li>`).join('')}</ul>` : ''}
@@ -716,6 +729,13 @@ function renderJerseys(data) {
  renderGC(data);
  renderJerseys(data);
 })();
+
+// Copy-link buttons on the share rows
+document.addEventListener('click', (ev) => {
+ const b = ev.target.closest('.share-copy'); if (!b) return;
+ const done = () => { b.textContent = 'Copied'; b.classList.add('done'); setTimeout(() => { b.textContent = 'Copy link'; b.classList.remove('done'); }, 1600); };
+ try { navigator.clipboard.writeText(b.dataset.url).then(done, () => prompt('Copy this link', b.dataset.url)); } catch (e) { prompt('Copy this link', b.dataset.url); }
+});
 
 // Films inside the stage rows: tap the poster to play the clip in place.
 document.addEventListener('click', (ev) => {
