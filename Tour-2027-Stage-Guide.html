@@ -38,7 +38,8 @@ footer{justify-content:space-between;margin:20px 0 0;border-top:1px solid var(--
 <div class="tools">
 <button type="button" id="play"><svg viewBox="0 0 22 22" id="playIcon"><path d="M5 3L19 11L5 19Z" fill="currentColor"/></svg><span id="action">Replay</span></button>
 <div id="status">← &nbsp; → &nbsp; Change day</div>
-<button type="button" class="end" id="saveWide" aria-label="Save widescreen map at 1920 by 1080"><svg viewBox="0 0 22 22"><path d="M11 2V15M5 9L11 15L17 9M2 16V20H20V16"/></svg>Save 16:9</button>
+<button type="button" class="end" id="shareX" aria-label="Share this day on X"><svg viewBox="0 0 22 22"><path d="M4 4L18 18M18 4L4 18"/></svg><span class="long">Share on </span>X</button><button type="button" id="shareB" aria-label="Share this day on Bluesky"><svg viewBox="0 0 22 22"><path d="M5 5C8 7 10 10 11 12C12 10 14 7 17 5C19 4 20 5 20 7C20 9 19 12 17 13C19 14 18 17 15 17C13 17 12 15 11 13C10 15 9 17 7 17C4 17 3 14 5 13C3 12 2 9 2 7C2 5 3 4 5 5Z"/></svg>Bluesky</button><button type="button" id="shareL" aria-label="Copy a link to this day"><svg viewBox="0 0 22 22"><path d="M9 13L13 9M7.5 11L5 13.5A3.5 3.5 0 0 0 10 18.5L12.5 16M14.5 11L17 8.5A3.5 3.5 0 0 0 12 3.5L9.5 6"/></svg><span id="shareLt">Copy link</span></button>
+<button type="button" id="saveWide" aria-label="Save widescreen map at 1920 by 1080"><svg viewBox="0 0 22 22"><path d="M11 2V15M5 9L11 15L17 9M2 16V20H20V16"/></svg>Save 16:9</button>
 <button type="button" id="saveTall" aria-label="Save portrait map at 1080 by 1350"><svg viewBox="0 0 22 22"><path d="M11 2V15M5 9L11 15L17 9M2 16V20H20V16"/></svg>Save 4:5</button>
 <button type="button" id="expand" aria-label="View fullscreen"><svg viewBox="0 0 22 22"><path d="M2 8V2H8 M14 2H20V8M20 14V20H14M8 20H2V14"/></svg><span class="long">Fullscreen</span></button>
 </div>
@@ -766,4 +767,41 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
+<script>
+/* Share this day (added by Brooks Groves' site): X, Bluesky and a copyable link for
+   whichever day is on screen. Links go to the day's share page, whose preview card is
+   this day's map and which opens the tracker on this day. */
+(function(){
+ var RACE="tdf", NAME="Tour 2027", TAG="#TDF2027";
+ function cur(){
+  var list=(typeof DATA!=='undefined'&&DATA.days)||[];
+  var d=null;
+  try{ if(typeof days!=='undefined'&&typeof selected!=='undefined') d=days[selected]; }catch(e){}
+  if(!d){ var k=(location.hash.slice(1)||'all').toLowerCase(); d=list.find(function(x){return String(x.key).toLowerCase()===k;})||list[0]; }
+  return d||{key:'all'};
+ }
+ function info(){
+  var d=cur(), key=String(d.key||'all');
+  var url='https://brooksgroves.com/'+RACE+'/s/'+key+'.html';
+  var label;
+  if(key==='all') label='the whole route, '+(d.start||'')+' to '+(d.end||'');
+  else{
+   var t=String(d.title||'').replace(/\b0(\d)/,'$1');
+   var rest=/rest/i.test(t)||key==='R';
+   label=t+(rest||!d.start?'':', '+d.start+(d.start===d.end?' loop':' \u2192 '+d.end));
+  }
+  var text=NAME+' '+label+(d.headline?': '+d.headline+'.':'')+' '+TAG;
+  return {url:url,text:text};
+ }
+ function open(u){ window.open(u,'_blank','noopener'); }
+ var x=document.getElementById('shareX'), b=document.getElementById('shareB'), l=document.getElementById('shareL');
+ if(x) x.addEventListener('click',function(){ var i=info(); open('https://x.com/intent/post?text='+encodeURIComponent(i.text)+'&url='+encodeURIComponent(i.url)); });
+ if(b) b.addEventListener('click',function(){ var i=info(); open('https://bsky.app/intent/compose?text='+encodeURIComponent(i.text+' '+i.url)); });
+ if(l) l.addEventListener('click',function(){
+  var i=info(), s=document.getElementById('shareLt');
+  function done(){ if(s){ s.textContent='Copied'; setTimeout(function(){ s.textContent='Copy link'; },1600); } }
+  try{ navigator.clipboard.writeText(i.url).then(done,function(){ prompt('Copy this link',i.url); }); }catch(e){ prompt('Copy this link',i.url); }
+ });
+})();
+</script>
 </body></html>
