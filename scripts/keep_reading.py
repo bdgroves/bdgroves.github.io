@@ -42,7 +42,7 @@ END = "<!-- KEEP-READING:END -->"
 BLOCK_RE = re.compile(r"\n\n<!-- KEEP-READING:START.*?<!-- KEEP-READING:END -->\n", re.S)
 SITE = "https://brooksgroves.com"
 # Paths served on brooksgroves.com by other repos' Pages sites, so not in this checkout.
-SIBLING_REPOS = ("hoplove/", "secchi/", "PELE/", "aftershock/", "solstice/", "project-kiva/",
+SIBLING_REPOS = ("hoplove/", "matchalove/", "secchi/", "PELE/", "aftershock/", "solstice/", "project-kiva/",
                  "mother-lode/", "fog-watch/", "rainier-snowpack/", "ridgeline/")
 # Hand-picked card images, by site path; these win over og:image.
 IMAGE_OVERRIDES = {
@@ -54,6 +54,7 @@ IMAGE_OVERRIDES = {
     "/blog/yosemite-diorama-post.html": "/blog/img/yosemite-diorama/og.jpg",
     "/blog/seattle-diorama-post.html": "/blog/img/seattle-diorama/og.jpg",
     "/hoplove/": "/images/features/hoplove-2.jpg",
+    "/matchalove/": "/images/features/matchalove.jpg",
     "/blog/hoplove-post.html": "/images/features/hoplove-2.jpg",
     "/blog/finding-the-trees.html": "/images/features/lidar-explore.jpg",
     "/blog/project-kiva-post.html": "/images/features/project-kiva.jpg",
