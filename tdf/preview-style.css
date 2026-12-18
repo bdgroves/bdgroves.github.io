@@ -1,0 +1,600 @@
+/* ──────────────────────────────────────────────────────────────
+   site-footer.css — the shared footer for brooksgroves.com
+
+   Every page on the site carries its own inline <style> block, which
+   means a change to a common element used to mean editing dozens of
+   files. This file exists so the footer is edited once.
+
+   Selectors are scoped under `footer` and use `html footer` where a
+   page's inline rules would otherwise win on source order — the inline
+   <style> usually loads after this <link>, so bare `.footer-name`
+   would lose. `html footer .footer-name` is specificity (0,2,2)
+   against an inline `.footer-name` at (0,1,0), so this wins cleanly.
+   ────────────────────────────────────────────────────────────── */
+
+/* The footer bar itself.
+   This lives here rather than in each page's inline CSS because pages that
+   never had a site footer — the games pages, for instance — have no
+   `footer { background: ... }` rule of their own. Without it the footer
+   renders on the page background while its text colours assume a dark bar,
+   which is light-on-light and unreadable.
+
+   `html footer` is (0,1,1) so it also wins over any inline `footer` rule at
+   (0,0,1), regardless of which loads first. Pages that already style their
+   footer end up with the same result they had. */
+html footer {
+  background: var(--ink);
+  color: var(--stone);
+  padding: 2rem clamp(1.5rem, 5vw, 4rem);
+  margin-top: 4rem;
+}
+
+html footer .footer-inner {
+  max-width: 860px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+html footer .footer-name {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--white, #fdfaf4);
+  margin: 0 0 .35rem;
+}
+
+html footer .footer-tagline {
+  font-family: 'DM Mono', monospace;
+  font-size: .58rem;
+  letter-spacing: .06em;
+  color: var(--stone, #7a7268);
+  margin: 0;
+  line-height: 1.7;
+}
+html footer .footer-tagline a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+html footer .footer-tagline a:hover { color: var(--gold, #c8922a); }
+
+/* ── Labelled fields ── */
+html footer .fc-label {
+  font-family: 'DM Mono', monospace;
+  font-size: .5rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: #9a9183;  /* was #3a3a36: 1.5:1 on the footer, now 5.6:1 */
+  margin-bottom: .35rem;
+}
+html footer .fc-value,
+html footer .footer-contact a {
+  font-family: 'DM Mono', monospace;
+  font-size: .62rem;
+  line-height: 1.6;
+  color: var(--stone, #7a7268);
+  text-decoration: none;
+}
+html footer .footer-contact a { border-bottom: 1px solid transparent; }
+html footer .footer-contact a:hover { color: var(--gold, #c8922a); border-bottom-color: var(--gold, #c8922a); }
+
+html footer .footer-contact {
+  width: 100%;
+  display: grid;
+  gap: 1.75rem 2.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  padding-top: 1.75rem;
+  margin-top: .5rem;
+  border-top: 1px solid #2a2a26;
+}
+
+/* ── Social icons ──
+   Official brand marks from Simple Icons (CC0). LinkedIn's mark was
+   withdrawn from that set at LinkedIn's request, so it gets a neutral
+   "in" wordmark instead of a trademark we can't licence cleanly.
+   Icons use currentColor so they follow any theme change for free. */
+html footer .social-row { display: flex; flex-wrap: wrap; gap: .55rem; }
+html footer .social-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 4px;
+  border: 1px solid #2a2a26;
+  color: var(--stone, #7a7268);
+  text-decoration: none;
+  transition: color .15s, border-color .15s, background .15s;
+}
+html footer .social-btn svg { width: .95rem; height: .95rem; fill: currentColor; display: block; }
+html footer .social-word {
+  font-family: 'DM Mono', monospace;
+  font-size: .72rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -.02em;
+}
+html footer .social-btn:hover {
+  color: var(--gold, #c8922a);
+  border-color: var(--gold, #c8922a);
+  background: rgba(200, 146, 42, .08);
+}
+html footer .social-btn:focus-visible { outline: 2px solid var(--gold, #c8922a); outline-offset: 2px; }
+
+/* ── Bottom bar ── */
+html footer .footer-bottom {
+  font-family: 'DM Mono', monospace;
+  font-size: .52rem;
+  color: var(--stone, #7a7268);
+  width: 100%;
+  padding-top: 1.5rem;
+  border-top: 1px solid #2a2a26;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+}
+html footer .footer-bottom a { color: var(--stone, #7a7268); text-decoration: none; }
+html footer .footer-bottom a:hover { color: var(--gold, #c8922a); }
+
+@media (max-width: 560px) {
+  html footer .footer-inner { gap: 1.5rem; }
+  html footer .footer-contact { gap: 1.25rem 1.5rem; }
+}
+
+/* ── Page-specific links ──
+   Contextual navigation the original per-page footers carried (back to
+   Blog, the topic page, the project). Kept rather than flattened away —
+   a blog post with no route back to the blog is a regression. */
+html footer .footer-connect,
+html footer .footer-pagelinks { display: flex; flex-direction: column; gap: .4rem; }
+html footer .pagelink-row { display: flex; flex-wrap: wrap; gap: .9rem; }
+html footer .pagelink-row a {
+  font-family: 'DM Mono', monospace;
+  font-size: .62rem;
+  color: var(--stone, #7a7268);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+html footer .pagelink-row a:hover { color: var(--gold, #c8922a); border-bottom-color: var(--gold, #c8922a); }
+
+/* ──────────────────────────────────────────────────────────────
+   PRIVATE ARCHIVE VARIANT — memoir / westin / journal / y2k
+
+   These sit behind a Cloudflare Access email allowlist and are read by
+   people who were specifically invited. A public-facing contact block
+   ("Replies: usually within a few days") and a row of social buttons
+   read oddly there, so the private footer keeps only what's useful in
+   that context: which archive you're in, that it's private, a route
+   back to the main site, and a way to the top of a long page.
+   ────────────────────────────────────────────────────────────── */
+html footer .footer-private {
+  max-width: 860px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem 2rem;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+html footer .footer-private .fp-where {
+  font-family: 'DM Mono', monospace;
+  font-size: .55rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #9a9183;  /* was #3a3a36: 1.5:1 on the footer, now 5.6:1 */
+  margin-top: .5rem;
+}
+html footer .footer-private .fp-links { display: flex; flex-wrap: wrap; gap: 1.1rem; align-items: baseline; }
+html footer .footer-private .fp-links a {
+  font-family: 'DM Mono', monospace;
+  font-size: .62rem;
+  color: var(--stone, #7a7268);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+html footer .footer-private .fp-links a:hover { color: var(--gold, #c8922a); border-bottom-color: var(--gold, #c8922a); }
+
+/* ──────────────────────────────────────────────────────────────
+   READABILITY — site-wide (redesign step 1, October 2026)
+
+   The light palette's secondary text failed WCAG AA: --stone #7a7268
+   was 4.2:1 on parchment and 3.9:1 on cream, and --gold #c8922a was
+   2.4:1. A Playwright audit of all 116 pages found ~12,300 text
+   elements under the bar, most of them --stone. These two values
+   keep the same hues, just darker:
+     --stone #6b645a  5.2:1 on parchment, 4.8:1 on cream
+     --gold  #8a6418  4.7:1 on parchment
+
+   `html:root` is (0,1,1) against the inline `:root` (0,1,0), so it
+   wins regardless of load order. It sits ABOVE the dark block, which
+   has the same specificity and so wins in dark mode by coming later.
+
+   Dark surfaces inside the light theme (the footer, nav dropdowns,
+   the mobile menu, the weather bar) want the brighter values back,
+   so they get the dark-theme pair locally. Custom properties inherit,
+   so setting them on the surface covers everything inside it.
+   ────────────────────────────────────────────────────────────── */
+html:root {
+  --stone: #6b645a;
+  --gold: #8a6418;
+}
+html footer,
+html .dropdown,
+html .mobile-nav,
+html .weather-bar,
+html pre {
+  --stone: #a2988a;  /* 6.3:1 on --ink */
+  --gold: #d9a63f;
+}
+/* Dates on the tags page were set in --mist, a border colour (1.35:1). */
+html .post-item-date { color: var(--stone); }
+
+/* ──────────────────────────────────────────────────────────────
+   SITE MENU — the six doors in every page header (redesign step 4)
+
+   Written into each page by scripts/site_nav.py as <nav class="site-nav">.
+   Pages already style a bare `nav` in their own ways; these rules make the
+   menu look the same everywhere. `html header nav.site-nav` is (0,1,3), so
+   it beats a page's `nav` (0,0,1) and `header nav a` (0,0,3).
+   ────────────────────────────────────────────────────────────── */
+html header nav.site-nav {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end;
+  gap: .35rem 1.35rem; margin: 0; padding: 0; position: static; transform: none;
+  background: none; border: 0; width: auto;
+}
+html header nav.site-nav a {
+  font-family: 'DM Mono', monospace; font-size: .68rem; letter-spacing: .12em;
+  text-transform: uppercase; text-decoration: none; color: var(--ink);
+  padding: .2rem 0; border: 0; border-bottom: 2px solid transparent; background: none;
+  white-space: nowrap; display: inline-block;
+}
+html header nav.site-nav a:hover { color: var(--rust); border-bottom-color: var(--rust); background: none; }
+html header nav.site-nav a[aria-current="page"] { color: var(--rust); border-bottom-color: var(--rust); }
+html header nav.site-nav a:focus-visible { outline: 2px solid var(--rust); outline-offset: 3px; }
+html header nav.site-nav .theme-toggle { margin-left: .25rem; padding: 0; }
+@media (max-width: 720px) {
+  html header .masthead-inner, html header.top .wrap, html header .masthead-top { flex-wrap: wrap; row-gap: .5rem; }
+  html header nav.site-nav { width: 100%; justify-content: flex-start; gap: .3rem 1rem; }
+}
+
+/* Dropdowns under each door, the same lists as the homepage menu (written in
+   by scripts/site_nav.py). They open on hover or keyboard focus, only where
+   there is a mouse and room; on phones the doors are plain links. */
+html header nav.site-nav .sn-item { position: relative; display: inline-block; }
+html header nav.site-nav .sn-drop { display: none; }
+@media (hover: hover) and (min-width: 721px) {
+  html header nav.site-nav .sn-item:hover > .sn-drop,
+  html header nav.site-nav .sn-item:focus-within > .sn-drop {
+    display: block; position: absolute; top: 100%; left: 0; z-index: 1100;   /* above Leaflet maps (controls are 1000) */
+    min-width: 240px; max-height: min(75vh, 640px); overflow-y: auto;
+    background: #1c1a16; border-top: 2px solid var(--rust); padding: .25rem 0;
+    box-shadow: 0 14px 30px -12px rgba(0,0,0,.45); text-align: left;
+  }
+  html header nav.site-nav .sn-item.sn-end:hover > .sn-drop,
+  html header nav.site-nav .sn-item.sn-end:focus-within > .sn-drop { left: auto; right: 0; }
+  /* a small bridge so the pointer can travel from the door into the list */
+  html header nav.site-nav .sn-item:hover::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 6px; }
+}
+html header nav.site-nav .sn-drop a {
+  display: block; font-size: .64rem; letter-spacing: .1em; color: #b8b0a4;
+  padding: .62rem 1.15rem; border: 0; border-bottom: 1px solid #2a2a26; white-space: nowrap;
+}
+html header nav.site-nav .sn-drop a:hover,
+html header nav.site-nav .sn-drop a:focus-visible { color: var(--gold); background: #24221d; border-bottom-color: #2a2a26; outline: none; }
+html header nav.site-nav .sn-drop a.sn-contact { text-transform: none; letter-spacing: .03em; color: var(--gold); }
+html header nav.site-nav .sn-drop a.sn-dim { opacity: .45; }
+html header nav.site-nav .sn-drop .sn-label {
+  display: block; font-family: 'DM Mono', monospace; font-size: .5rem; letter-spacing: .2em;
+  text-transform: uppercase; color: #9a9183; padding: .75rem 1.15rem .25rem;
+}
+html[data-theme="dark"] header nav.site-nav .sn-drop { background: #211e17; }
+
+/* ──────────────────────────────────────────────────────────────
+   POSTS — cover picture, reading type, progress bar, contents
+   (redesign, October 2026)
+
+   For posts on the usual template (.article-wrap > .article-body). The
+   cover is written in by scripts/post_polish.py; the progress bar and the
+   Contents list come from js/post.js. Scoped `html body .article-wrap`
+   (0,1,3) so it beats each post's own `.article-body p` (0,1,1).
+   ────────────────────────────────────────────────────────────── */
+html body .article-wrap .article-title {
+  font-size: clamp(2.1rem, 4.6vw, 3.1rem);
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+html body .article-wrap .article-body {
+  font-size: 1.125rem;
+  line-height: 1.8;
+  color: var(--ink);
+}
+html body .article-wrap .article-body p { text-wrap: pretty; }
+html body .article-wrap .article-body a { text-underline-offset: 3px; text-decoration-thickness: 1px; }
+html body .article-wrap .article-body h2 { scroll-margin-top: 1.5rem; text-wrap: balance; }
+html body .article-wrap .article-body h3 { scroll-margin-top: 1.5rem; }
+html body .article-wrap .article-body img { height: auto; }
+
+/* Cover: wider than the text column, centred on the page. */
+html body .article-wrap .post-cover {
+  margin: 2rem 0 2.5rem;
+  width: min(1100px, calc(100vw - 2rem));
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+}
+html body .article-wrap .post-cover img {
+  display: block; width: 100%; height: auto;
+  max-height: min(70vh, 640px); object-fit: cover;
+  object-position: center top;  /* the pictures carry their title top-left */
+  border: 1px solid var(--mist); background: var(--cream);
+}
+
+/* Reading progress */
+.post-progress {
+  position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 1000;
+  background: linear-gradient(90deg, var(--rust), var(--gold));
+  transform: scaleX(0); transform-origin: 0 50%;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) { .post-progress { transition: transform .08s linear; } }
+
+/* Contents */
+html body .article-wrap .post-toc {
+  margin: 0 0 2.25rem; padding: .9rem 1.2rem;
+  border: 1px solid var(--mist); border-left: 3px solid var(--rust);
+  background: var(--white);
+  font-family: 'DM Mono', monospace;
+}
+html body .article-wrap .post-toc summary {
+  cursor: pointer; font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; color: var(--ink);
+}
+html body .article-wrap .post-toc ol {
+  margin: .7rem 0 .1rem; padding-left: 1.3rem;
+  font-family: 'Libre Baskerville', Georgia, serif; font-size: .9rem; line-height: 1.5;
+}
+html body .article-wrap .post-toc li { margin: .3rem 0; color: var(--stone); }
+html body .article-wrap .post-toc a { color: var(--ink); text-decoration: none; }
+html body .article-wrap .post-toc a:hover { color: var(--rust); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ──────────────────────────────────────────────────────────────
+   KEEP READING — three related posts above the footer (redesign step 2)
+
+   Generated into every post by scripts/keep_reading.py, between
+   KEEP-READING markers. Everything is scoped `html .keep-reading ...`
+   so a post's own inline rules for a, h2, img and so on can't reach in.
+   Colours are the shared variables, so dark mode needs nothing extra.
+   ────────────────────────────────────────────────────────────── */
+html .keep-reading {
+  display: block;
+  margin: 4rem 0 0;
+  padding: 2.25rem clamp(1rem, 4vw, 3rem) 2.5rem;
+  border-top: 2px solid var(--ink);
+  background: var(--parchment);
+  font-family: 'Libre Baskerville', Georgia, serif;
+  text-align: left;
+}
+/* Posts style bare section, nav, h2, a and img in their own ways; reset
+   the inherited bits so the cards look the same on every post. */
+html .keep-reading, html .keep-reading * {
+  text-transform: none; letter-spacing: normal; text-align: left;
+  font-style: normal; box-sizing: border-box;
+}
+html .keep-reading .kr-inner { max-width: 1100px; margin: 0 auto; display: block; }
+html .keep-reading .kr-head {
+  display: flex; flex-wrap: wrap; align-items: baseline;
+  justify-content: space-between; gap: .5rem 1.5rem; margin: 0 0 1.25rem;
+}
+html .keep-reading .kr-label {
+  margin: 0; padding: 0; border: 0;
+  font-family: 'DM Mono', monospace; font-weight: 400;
+  font-size: .75rem; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--ink);
+}
+html .keep-reading .kr-more {
+  font-family: 'DM Mono', monospace; font-size: .75rem; letter-spacing: .06em;
+  color: var(--rust); text-decoration: none; border-bottom: 1px solid transparent;
+}
+html .keep-reading .kr-more:hover { border-bottom-color: var(--rust); }
+html .keep-reading .kr-grid {
+  display: grid; gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+html .keep-reading .kr-card {
+  display: flex; flex-direction: column; gap: .45rem;
+  padding: 0 0 1.1rem; overflow: hidden;
+  background: var(--white); border: 1px solid var(--mist);
+  color: var(--ink); text-decoration: none;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+html .keep-reading .kr-card:hover {
+  transform: translateY(-2px); border-color: var(--stone);
+  box-shadow: 0 10px 24px -14px rgba(28, 26, 22, .45);
+}
+html .keep-reading .kr-card:focus-visible { outline: 2px solid var(--rust); outline-offset: 3px; }
+html .keep-reading .kr-img {
+  display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover;
+  margin: 0 0 .35rem; border: 0; border-bottom: 1px solid var(--mist);
+  background: var(--cream); max-width: none; height: auto;
+}
+html .keep-reading .kr-noimg {
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2.6rem; line-height: 1;
+  background: var(--cream);
+  border-bottom: 3px solid var(--kr-c, var(--gold));
+}
+html .keep-reading .kr-meta {
+  padding: 0 1.1rem;
+  font-family: 'DM Mono', monospace; font-size: .68rem; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--stone);
+}
+html .keep-reading .kr-title {
+  padding: 0 1.1rem;
+  font-family: 'Playfair Display', Georgia, serif; font-weight: 700;
+  font-size: 1.12rem; line-height: 1.3; color: var(--ink);
+}
+html .keep-reading .kr-card:hover .kr-title { color: var(--rust); }
+html .keep-reading .kr-dek {
+  padding: 0 1.1rem;
+  font-size: .85rem; line-height: 1.6; color: var(--stone);
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  html .keep-reading .kr-card { transition: none; }
+  html .keep-reading .kr-card:hover { transform: none; }
+}
+
+/* ──────────────────────────────────────────────────────────────
+   DARK MODE — site-wide
+
+   Note on the filename: this started as footer-only and is now the
+   shared stylesheet for the whole site. Kept the name rather than
+   rename it, because five separate repos link to it and they deploy
+   at different times — a rename would need every one of them live
+   before the old file could go.
+
+   HOW IT WORKS
+   Every page defines its palette in an inline `:root { --ink: ... }`.
+   This block overrides those variables when <html data-theme="dark">
+   is set. `html[data-theme="dark"]` is specificity (0,1,1) against
+   `:root` at (0,1,0), so it wins even though the inline <style>
+   usually loads AFTER this <link>. That's what makes one shared file
+   able to re-theme 188 pages that each carry their own palette.
+
+   The nine core variables below are present on every page. Some pages
+   add their own (--fire, --sierra, --sky, --westin, --foothills);
+   those keep their light values, which is fine — they're accents used
+   on small elements, and they stay legible against the dark surfaces.
+   ────────────────────────────────────────────────────────────── */
+
+html[data-theme="dark"] {
+  --ink: #ece6da;        /* body text — and the background of inverted surfaces */
+  --parchment: #17150f;  /* page background */
+  --cream: #211e17;      /* raised cards */
+  --stone: #a2988a;      /* secondary text */
+  --gold: #d9a63f;
+  --mist: #3a352d;       /* rules and borders */
+  --white: #12100d;      /* pairs with --ink; see the override block below */
+  --rust: #cf6b52;
+  --sage: #83a077;
+}
+
+/* --ink and --white are a light/dark PAIR in these stylesheets: --ink is
+   body text but ALSO the background of the footer and any inverted card,
+   while --white is the text sitting on those dark surfaces. Flipping the
+   variables alone would invert exactly those elements backwards, so the
+   places that use them as a surface are pinned here. */
+html[data-theme="dark"] footer { background: #0f0d0a; }
+html[data-theme="dark"] footer .footer-name { color: #ece6da; }
+html[data-theme="dark"] .dropdown,
+html[data-theme="dark"] .mobile-nav,
+html[data-theme="dark"] .masthead { background: #17150f; }
+/* The weather bar is var(--ink) too, which turns light in dark mode. */
+html[data-theme="dark"] .weather-bar { background: #0f0d0a; }
+html[data-theme="dark"] .weather-bar .wx-hi { color: #d6d0c4; }
+html[data-theme="dark"] .weather-bar .wx-rain { color: #8fb4cf; }
+
+/* Page accents. Many pages add their own colour variables (--lava, --storm,
+   --deep, --forest …) tuned for parchment; on the dark background they
+   were too dark to read. Brighter versions of the same hues, used only in
+   dark mode. Same (0,1,1) specificity as above, so they beat a page's
+   :root. Pages that use one of these as a badge background get dark text
+   on it in dark mode (--white flips), so the brighter fill helps there too. */
+html[data-theme="dark"] {
+  --lava: #e0705c; --fire: #e0705c; --seismic: #e0705c;
+  --music: #d97aa6; --pink: #ff7aa3;
+  --deep: #9db8db; --storm: #86aedb; --sky: #8fb4cf; --study: #8fb4cf; --river: #8fb4cf; --water: #78bad8;
+  --green: #74c79b; --forest: #94c780; --accent-deep: #a6c987; --contained: #a6c987; --contain: #a6c987;
+  --petroglyph: #c99b72; --char: #cfa98d; --dune: #e2a565;
+  --data: #dbb557; --mesa: #dbb557; --savanna: #dbb557;
+  --ink-soft: #b9ae9e;
+}
+/* A few pages use those accents as a dark panel behind light text; keep
+   those panels dark. */
+html[data-theme="dark"] .validation-banner,
+html[data-theme="dark"] .validation-block,
+html[data-theme="dark"] .project-badge.pleistocene { background: #1e2d44; }
+html[data-theme="dark"] .progress-box,
+html[data-theme="dark"] .stat-cell.contained { background: #2f4a22; color: #ece6da; }
+html[data-theme="dark"] .route-pin { background: #a8652a; }
+html[data-theme="dark"] img:not([src*=".svg"]) { filter: brightness(.92); }
+
+/* Code and pre blocks read as "inverted" in light mode; leave them dark. */
+html[data-theme="dark"] pre,
+html[data-theme="dark"] code { background: #211e17; color: #ece6da; }
+
+/* ── The toggle button ── */
+.theme-toggle {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0 0 0 .9rem;
+  font-family: 'DM Mono', monospace;
+  font-size: .8rem;
+  line-height: 1;
+  color: var(--stone, #7a7268);
+}
+.theme-toggle:hover { color: var(--gold, #c8922a); }
+.theme-toggle:focus-visible { outline: 2px solid var(--gold, #c8922a); outline-offset: 3px; }
+
+/* ──────────────────────────────────────────────────────────────
+   PAGE COVER — a wide picture at the foot of a hub page's header
+   (the ologies, About, Learning...). Cropped from the bottom so a
+   title baked into the top of the picture stays out of view.
+   ────────────────────────────────────────────────────────────── */
+html body .page-header .page-cover {
+  display: block; width: 100%; height: auto; aspect-ratio: 21 / 9;
+  object-fit: cover; object-position: 50% 75%;
+  margin-top: 1.75rem; border: 1px solid var(--mist);
+}
+
+/* ──────────────────────────────────────────────────────────────
+   SEARCH BOX in the menu (scripts/site_nav.py, topic_pages.py and the
+   homepage). Submits ?q= to the search page, which runs it at once.
+   ────────────────────────────────────────────────────────────── */
+html header form.nav-search, html form.nav-search-home {
+  display: inline-flex; align-items: center; margin: 0; padding: 0;
+  border: 1px solid var(--mist); background: var(--white, #fdfaf4);
+}
+html header form.nav-search input, html form.nav-search-home input {
+  font-family: 'DM Mono', monospace; font-size: .64rem; letter-spacing: .08em;
+  width: 7.5rem; padding: .32rem .5rem; border: 0; background: transparent; color: var(--ink);
+  outline: none; transition: width .2s ease; -webkit-appearance: none; appearance: none;
+}
+html header form.nav-search input::placeholder, html form.nav-search-home input::placeholder {
+  color: var(--stone); text-transform: uppercase; letter-spacing: .12em;
+}
+html header form.nav-search input:focus, html form.nav-search-home input:focus { width: 12rem; }
+html header form.nav-search:focus-within, html form.nav-search-home:focus-within { border-color: var(--rust); }
+html header form.nav-search button, html form.nav-search-home button {
+  border: 0; background: none; color: var(--stone); cursor: pointer; padding: .25rem .5rem;
+  font-size: .8rem; line-height: 1;
+}
+html header form.nav-search button:hover, html form.nav-search-home button:hover { color: var(--rust); }
+html form.nav-search-home { margin-left: .75rem; }
+@media (prefers-reduced-motion: reduce) { html header form.nav-search input { transition: none; } }
+@media (max-width: 720px) {
+  html header form.nav-search input:focus { width: 9rem; }
+}
+
+/* Picture strip at the top of the field pages' project and related cards
+   (hydrology, geospatial, volcanology, archaeology, ecology). Bleeds to the
+   card's edges; the cards keep their own padding for the text. */
+html body .project-card > .card-media,
+html body .related-card > .card-media {
+  display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--cream, #ede8dc);
+  margin: -1.5rem -1.5rem 1rem; border-bottom: 1px solid var(--mist, #d6d0c4);
+}
+html body .related-card > .card-media { margin: -1.25rem -1.25rem 0.9rem; }
+html body .project-card > .card-media img,
+html body .related-card > .card-media img {
+  display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 30%;
+  transition: transform .4s ease;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html body .project-card:hover > .card-media img,
+  html body .related-card:hover > .card-media img { transform: scale(1.03); }
+}
