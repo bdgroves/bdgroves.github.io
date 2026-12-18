@@ -36,7 +36,6 @@ jobs:
               ('VeloNews',     'https://www.velonews.com/feed/'),
               ('road.cc',      'https://road.cc/rss'),
               ('Inner Ring',   'https://inrng.com/feed/'),
-              ('BikePortland', 'https://bikeportland.org/feed'),
           ]
 
           headers = {
@@ -48,7 +47,16 @@ jobs:
               'Accept': 'application/rss+xml, application/xml, text/xml, */*',
           }
 
-          PER_FEED_LIMIT = 5     # cap entries pulled per feed
+          PER_FEED_LIMIT = 8     # cap entries kept per feed (after the filter below)
+
+          # The Pro Cycling card is for racing and riding, not the police blotter:
+          # skip crime, court and crash-injury stories (Dec 2026: an assault
+          # story and an insurance lawsuit landed on the page). BikePortland
+          # was dropped the same day: local events, not pro racing.
+          import re
+          SKIP = re.compile(r'\b(punch\w*|assault\w*|police|arrest\w*|court|sues?|sued|lawsuit|'
+                            r'killed|kills?|dies|died|death|fatal\w*|brain damage|injur\w*|'
+                            r'jail\w*|prison|charged|convicted|murder\w*|hit[- ]and[- ]run|hit by|dangers? of)\b', re.I)
           TOTAL_LIMIT    = 12    # final cap on articles written
 
           def fetch_feed(url, retries=3, backoff=5):
@@ -76,10 +84,10 @@ jobs:
                       continue
                   feeds_succeeded += 1
                   bucket = []
-                  for entry in feed.entries[:PER_FEED_LIMIT]:
+                  for entry in feed.entries[:PER_FEED_LIMIT * 3]:
                       title = entry.get('title', '').strip()
                       link  = entry.get('link', '').strip()
-                      if not title:
+                      if not title or SKIP.search(title):
                           continue
                       pub = entry.get('published_parsed') or entry.get('updated_parsed')
                       date_str = datetime(*pub[:6], tzinfo=timezone.utc).strftime('%b %d') if pub else ''
@@ -89,7 +97,7 @@ jobs:
                           'date':   date_str,
                           'source': source,
                       })
-                  per_feed[source] = bucket
+                  per_feed[source] = bucket[:PER_FEED_LIMIT]
                   print(f"OK: {source} — {len(feed.entries)} entries (kept {len(bucket)})")
               except Exception as e:
                   print(f"FAIL: {source} — {e}")
