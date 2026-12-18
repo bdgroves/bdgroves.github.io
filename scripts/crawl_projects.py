@@ -27,7 +27,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://brooksgroves.com"
-EXTRA = ["30DayMapChallenge/2026", "hoplove", "secchi"]
+EXTRA = ["30DayMapChallenge/2026", "hoplove", "matchalove", "secchi"]
 NOT_PROJECTS = {"search", "tags", "blog", "work", "live", "writing", "learning", "topics", "images", "img",
                 "img-opt", "css", "js", "games", "recipes", "about", "maps", "outside"}
 MAX_PAGES = 40           # per project
