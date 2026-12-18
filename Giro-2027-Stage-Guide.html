@@ -813,29 +813,45 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 })();
 </script>
 <script>
-/* Share video: the day's clip as a real video post. Phones get the share sheet with the
-   file attached (pick X or Bluesky); elsewhere the clip downloads to attach by hand. */
+/* Share video: the day's clip as a real video post. Where the browser can share files
+   (phones, some computers) the share sheet opens with the clip attached; otherwise the clip
+   downloads and a panel offers Post on X / Post on Bluesky to attach it to. */
 (function(){
  var CLIPS={"all": "/giro/clips/00-The-route.mp4", "1": "/giro/clips/01-Stage-01.mp4", "2": "/giro/clips/02-Stage-02.mp4", "3": "/giro/clips/03-Stage-03.mp4", "4": "/giro/clips/04-Stage-04.mp4", "5": "/giro/clips/05-Stage-05.mp4", "6": "/giro/clips/06-Stage-06.mp4", "7": "/giro/clips/07-Stage-07.mp4", "8": "/giro/clips/08-Stage-08.mp4", "9": "/giro/clips/09-Stage-09.mp4", "R1": "/giro/clips/10-Rest-day-1.mp4", "10": "/giro/clips/11-Stage-10.mp4", "11": "/giro/clips/12-Stage-11.mp4", "12": "/giro/clips/13-Stage-12.mp4", "13": "/giro/clips/14-Stage-13.mp4", "14": "/giro/clips/15-Stage-14.mp4", "15": "/giro/clips/16-Stage-15.mp4", "R2": "/giro/clips/17-Rest-day-2.mp4", "16": "/giro/Giro-2027-Stage-16.mp4", "17": "/giro/clips/19-Stage-17.mp4", "18": "/giro/clips/20-Stage-18.mp4", "19": "/giro/clips/21-Stage-19.mp4", "20": "/giro/clips/22-Stage-20.mp4", "21": "/giro/clips/23-Stage-21.mp4"}, RACE="giro";
  var btn=document.getElementById('shareV'), lab=document.getElementById('shareVt'); if(!btn) return;
  function key(){ var d=null; try{ if(typeof days!=='undefined'&&typeof selected!=='undefined') d=days[selected]; }catch(e){}
   return String(d&&d.key!=null?d.key:(location.hash.slice(1)||'all')); }
- function say(s){ if(lab){ lab.textContent=s; setTimeout(function(){ lab.textContent='Share video'; },2200); } }
- var mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
- if(!mobile && lab) lab.textContent='Video';
- function download(src){ var a=document.createElement('a'); a.href=src; a.download=src.split('/').pop(); document.body.appendChild(a); a.click(); a.remove(); say(mobile?'Downloaded':'Downloading'); }
+ function say(s,ms){ if(lab){ lab.textContent=s; if(ms) setTimeout(function(){ lab.textContent='Share video'; },ms); } }
+ function info(k){ var text='', url='https://brooksgroves.com/'+RACE+'/s/'+k+'.html';
+  try{ if(window.__shareInfo){ var i=window.__shareInfo(); text=i.text; url=i.url; } }catch(e){} return {text:text,url:url}; }
+ function download(src){ var a=document.createElement('a'); a.href=src; a.download=src.split('/').pop(); document.body.appendChild(a); a.click(); a.remove(); }
+ // Panel for computers: the clip is saved; post it with one more click.
+ var panel=document.createElement('div');
+ panel.setAttribute('role','dialog'); panel.setAttribute('aria-label','Post the video');
+ panel.style.cssText='display:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;max-width:min(560px,94vw);background:#0e1519;color:#f4efe6;border:1px solid #34434b;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.5);padding:14px 16px;font:14px/1.45 Bold,sans-serif';
+ panel.innerHTML='<div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div><b id="svpTitle">Video saved</b><div id="svpText" style="opacity:.8;margin-top:3px">The clip is in your Downloads. Open a post below, then attach the video before you send it.</div></div><button type="button" id="svpClose" aria-label="Close" style="min-height:30px;padding:0 10px">\u00d7</button></div>'+
+  '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"><button type="button" id="svpX" style="min-height:38px">Post on X</button><button type="button" id="svpB" style="min-height:38px">Post on Bluesky</button><button type="button" id="svpAgain" style="min-height:38px">Download again</button></div>';
+ document.body.appendChild(panel);
+ var cur=null;
+ panel.querySelector('#svpClose').onclick=function(){ panel.style.display='none'; };
+ panel.querySelector('#svpX').onclick=function(){ var i=info(cur.k); window.open('https://x.com/intent/post?text='+encodeURIComponent(i.text)+'&url='+encodeURIComponent(i.url),'_blank','noopener'); };
+ panel.querySelector('#svpB').onclick=function(){ var i=info(cur.k); window.open('https://bsky.app/intent/compose?text='+encodeURIComponent(i.text+' '+i.url),'_blank','noopener'); };
+ panel.querySelector('#svpAgain').onclick=function(){ download(cur.src); };
+ function fallback(k,src){ download(src); cur={k:k,src:src}; panel.style.display='block'; say('Share video'); }
  btn.addEventListener('click',function(){
   var k=key(), src=CLIPS[k]||CLIPS.all; if(!src) return;
-  var text='', url='https://brooksgroves.com/'+RACE+'/s/'+k+'.html';
-  try{ var x=document.getElementById('shareX'); if(window.__shareInfo) { var i=window.__shareInfo(); text=i.text; url=i.url; } }catch(e){}
-  if(!mobile || !navigator.canShare){ download(src); return; }
-  lab&&(lab.textContent='Getting video…');
+  var i=info(k);
+  if(!navigator.canShare){ fallback(k,src); return; }
+  say('Getting video\u2026');
   fetch(src).then(function(r){ return r.blob(); }).then(function(b){
    var file=new File([b], src.split('/').pop(), {type:'video/mp4'});
-   var data={files:[file], text:(text?text+' ':'')+url};
-   if(navigator.canShare(data)) return navigator.share(data).then(function(){ say('Shared'); }, function(){ say('Share video'); });
-   download(src);
-  }).catch(function(){ download(src); });
+   var data={files:[file], text:(i.text?i.text+' ':'')+i.url};
+   if(!navigator.canShare(data)) { fallback(k,src); return; }
+   return navigator.share(data).then(function(){ say('Shared',2000); }, function(err){
+    // user cancelled the share sheet: leave it; anything else: offer the download route
+    if(err && err.name==='AbortError') say('Share video'); else fallback(k,src);
+   });
+  }).catch(function(){ fallback(k,src); });
  });
 })();
 </script>
