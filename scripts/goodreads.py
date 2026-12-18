@@ -271,6 +271,16 @@ def main() -> None:
     reading = {b["title"].lower() for b in out["currently_reading"]}
     out["recently_read"] = [b for b in out["recently_read"] if b["title"].lower() not in reading]
     out["recently_read"] = [b for b in out["recently_read"] if b["title"].strip()]
+    # One copy of each book per shelf: the updates feed can list the same
+    # start twice (Dec 2026: To Have and Have Not showed up two times).
+    for shelf in ("currently_reading", "recently_read"):
+        seen, keep = set(), []
+        for b in out.get(shelf, []):
+            k = b.get("link") or (b.get("title", "").lower(), b.get("author", "").lower())
+            if k in seen:
+                continue
+            seen.add(k); keep.append(b)
+        out[shelf] = keep
     OUT.write_text(json.dumps(out, indent=2))
 
 

@@ -209,10 +209,41 @@ SPORT_ICONS = {
 # ─── Fetch recent activities (last 10) ───
 recent_raw = []
 try:
-    recent_raw = client.get_activities(0, 10) or []
+    recent_raw = client.get_activities(0, 16) or []
     print(f"Recent activities: {len(recent_raw)} fetched")
 except Exception as e:
     print(f"WARN: recent activities fetch failed: {e}")
+
+# ─── One ride, one row ───
+# A trainer ride gets saved twice: once by TrainingPeaks Virtual (virtual_ride,
+# with the trainer's power-based distance) and once by the fenix as "Indoor
+# Cycling" running alongside it. Keep the trainer app's copy and drop any
+# watch indoor_cycling that overlaps one in time. Outdoor rides are untouched,
+# and an indoor ride with no app copy stays.
+def _span(a):
+    try:
+        s = datetime.strptime((a.get('startTimeLocal') or '')[:19], '%Y-%m-%d %H:%M:%S')
+    except ValueError:
+        return None
+    return s, s + timedelta(seconds=a.get('duration') or 0)
+
+def dedupe_rides(raw):
+    virt = [_span(a) for a in raw
+            if ((a.get('activityType') or {}).get('typeKey') or '') == 'virtual_ride']
+    virt = [v for v in virt if v]
+    out, dropped = [], 0
+    for a in raw:
+        if ((a.get('activityType') or {}).get('typeKey') or '') == 'indoor_cycling':
+            sp = _span(a)
+            if sp and any(sp[0] < v[1] and v[0] < sp[1] for v in virt):
+                dropped += 1
+                continue
+        out.append(a)
+    return out, dropped
+
+recent_raw, _d = dedupe_rides(recent_raw)
+recent_raw = recent_raw[:10]   # fetched a few extra so the list still holds 10
+if _d: print(f"  Dropped {_d} watch copies of trainer rides from recent")
 
 # ─── Fetch YTD activities (Jan 1 -> today) for aggregation ───
 ytd_raw = []
@@ -220,6 +251,8 @@ try:
     jan1 = date(datetime.now().year, 1, 1).isoformat()
     today_str = date.today().isoformat()
     ytd_raw = client.get_activities_by_date(jan1, today_str) or []
+    ytd_raw, _d = dedupe_rides(ytd_raw)
+    if _d: print(f"  Dropped {_d} watch copies of trainer rides from YTD")
     print(f"YTD activities: {len(ytd_raw)} fetched")
 except Exception as e:
     print(f"WARN: YTD activities fetch failed: {e}")
@@ -876,6 +909,7 @@ try:
     vic_from = date.today() - timedelta(weeks=VIC_WEEKS)
     vic_from -= timedelta(days=vic_from.weekday())                  # back to a Monday
     vic_raw = client.get_activities_by_date(vic_from.isoformat(), date.today().isoformat()) or []
+    vic_raw, _ = dedupe_rides(vic_raw)
     weeks = {}
     w = vic_from
     while w <= date.today():
