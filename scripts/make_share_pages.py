@@ -48,7 +48,8 @@ def clips(race):
     return out
 
 
-def page(race_name, page_url, key, img, title, desc):
+def page(race_name, page_url, key, img, title, desc, clip=None):
+    video = (f'<meta property="og:video" content="{SITE}{clip}">\n<meta property="og:video:secure_url" content="{SITE}{clip}">\n<meta property="og:video:type" content="video/mp4">\n<meta property="og:video:width" content="1280">\n<meta property="og:video:height" content="720">\n') if clip else ''
     e = html.escape
     target = f"{page_url}?stage={key}" if key != 'all' else page_url
     return f"""<!DOCTYPE html>
@@ -69,7 +70,7 @@ def page(race_name, page_url, key, img, title, desc):
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{e(title)}: the stage on a relief map">
-<meta name="twitter:card" content="summary_large_image">
+{video}<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{e(title)}">
 <meta name="twitter:description" content="{e(desc)}">
 <meta name="twitter:image" content="{SITE}{img}">
@@ -106,11 +107,12 @@ def dakar():
         title = f"Dakar 2027 · {tag}: {route}"
         km = f" {int(r['timed_km']):,} km against the clock, {int(r['total_km']):,} km in all." if r['timed_km'] else ''
         desc = f"{nice_date(r['date'])}. {r['headline']}. {r['preview']}{km}"
-        write('dakar', k, page('Dakar 2027', '/dakar-2027.html', k, f"/dakar/share/{c[k]}.jpg", title, desc))
+        write('dakar', k, page('Dakar 2027', '/dakar-2027.html', k, f"/dakar/share/{c[k]}.jpg", title, desc, f"/dakar/clips/{c[k]}.mp4"))
         n += 1
     write('dakar', 'all', page('Dakar 2027', '/dakar-2027.html', 'all', f"/dakar/share/{c['all']}.jpg",
                                "Dakar 2027: every stage on a relief map",
-                               "Portimão to Marrakech, 9–23 January 2027: a relief map and a 12-second film for every day of the rally."))
+                               "Portimão to Marrakech, 9–23 January 2027: a relief map and a 12-second film for every day of the rally.",
+                               f"/dakar/clips/{c['all']}.mp4"))
     return n + 1
 
 
@@ -131,9 +133,9 @@ def grand_tour(race, name, page_url, intro):
             title = f"{name} · Stage {k}: {s['from']} → {s['to']}"
             climb = f", {x['ascent_m']:,} m of climbing" if x.get('ascent_m') else ''
             desc = f"{nice_date(s['date'])}. {s['km']} km{climb}. {x['headline']}. {x['note']}"
-        write(race, k, page(name, page_url, k, f"/{race}/share/{c[k]}.jpg", title, desc))
+        write(race, k, page(name, page_url, k, f"/{race}/share/{c[k]}.jpg", title, desc, f"/{race}/clips/{c[k]}.mp4"))
         n += 1
-    write(race, 'all', page(name, page_url, 'all', f"/{race}/share/{c['all']}.jpg", intro[0], intro[1]))
+    write(race, 'all', page(name, page_url, 'all', f"/{race}/share/{c['all']}.jpg", intro[0], intro[1], f"/{race}/clips/{c['all']}.mp4"))
     return n + 1
 
 
