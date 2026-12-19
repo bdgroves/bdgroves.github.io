@@ -1,4 +1,4 @@
-Railroad Valley • Stage 1
+Railroad Valley • Stage 2 • Free walk
 Extract this folder and publish its contents together in a GitHub Pages directory.
 Open that directory's HTTPS address. There is no build, API key, or runtime GIS service.
 Opening index.html from Files with file:// will block browser module and raster requests.
@@ -18,7 +18,7 @@ The renderer varies mesh density. Regional meshes simplify the horizon.
 NAIP coverage spans 1.6, 8 and 72 km. Area exports were resampled for size.
 Ground detail uses illustrative material masks. Tire marks and the original
 vehicle model are artistic additions and do not establish a surveyed route.
-This version has no survival simulation, encounters, audio or night sky.
+This version has no survival simulation, encounters or night sky.
 Quality adjusts render resolution and local mesh density. Device performance varies.
 
 Data and code
@@ -33,3 +33,5 @@ https://polyhaven.com/a/brown_mud_dry
 https://polyhaven.com/a/rocks_ground_01
 Three.js r187 and addons, MIT, see vendor/THREE-LICENSE.txt
 Double tap or double click the landscape to restore hidden controls.
+
+Sound enables synthesized wind and footsteps. The sun slider controls an afternoon dust devil. Brush types, stones and weathering are procedural artistic interpretations.
