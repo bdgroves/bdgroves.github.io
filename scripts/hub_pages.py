@@ -165,7 +165,7 @@ FILMS = [  # flyovers, newest first
      "Migration arcs rising out of Sonora over a 3D California."),
 ]
 MINIATURES = [  # tabletop dioramas
-    ("/blog/little-reno-post.html", "/blog/img/little-reno/og.jpg", "🐺 Little Reno",
+    ("/blog/little-reno-post.html", "/blog/img/little-reno/og-hero.jpg", "🐺 Little Reno",
      "The University of Nevada, Reno as a living miniature you can fly."),
     ("/blog/seattle-diorama-post.html", "/blog/img/seattle-diorama/og.jpg", "🏙️ Seattle in Miniature",
      "The Needle, the Monorail and the Westin, from OpenStreetMap."),

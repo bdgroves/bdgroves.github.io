@@ -50,7 +50,7 @@ IMAGE_OVERRIDES = {
     "/blog/torres-del-paine-post.html": "/blog/img/torres-del-paine/og.jpg",
     "/blog/zermatt-diorama-post.html": "/blog/img/zermatt-diorama/og.jpg",
     "/blog/dakar-diorama-post.html": "/blog/img/dakar-diorama/og.jpg",
-    "/blog/little-reno-post.html": "/blog/img/little-reno/og.jpg",
+    "/blog/little-reno-post.html": "/images/features/little-reno-hero.jpg",
     "/blog/amalfi-diorama-post.html": "/blog/img/amalfi-diorama/og.jpg",
     "/blog/yosemite-diorama-post.html": "/blog/img/yosemite-diorama/og.jpg",
     "/blog/seattle-diorama-post.html": "/blog/img/seattle-diorama/og.jpg",
