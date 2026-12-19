@@ -165,6 +165,8 @@ FILMS = [  # flyovers, newest first
      "Migration arcs rising out of Sonora over a 3D California."),
 ]
 MINIATURES = [  # tabletop dioramas
+    ("/blog/little-reno-post.html", "/blog/img/little-reno/og.jpg", "🐺 Little Reno",
+     "The University of Nevada, Reno as a living miniature you can fly."),
     ("/blog/seattle-diorama-post.html", "/blog/img/seattle-diorama/og.jpg", "🏙️ Seattle in Miniature",
      "The Needle, the Monorail and the Westin, from OpenStreetMap."),
     ("/blog/zermatt-diorama-post.html", "/blog/img/zermatt-diorama/og.jpg", "🐄 Zermatt in Miniature",
@@ -179,6 +181,7 @@ MINIATURES = [  # tabletop dioramas
 # /films/: a short silent preview (films/previews/<slug>.mp4, about 6 s at 480 px,
 # cut from the post's film with ffmpeg) and the running time, by post url.
 PREVIEWS = {
+    "/blog/little-reno-post.html": ("little-reno", "0:32"),
     "/blog/to-have-and-have-not-post.html": ("harry", "2:28"),
     "/blog/pitons-flyover-post.html": ("pitons", "1:51"),
     "/blog/torres-del-paine-post.html": ("torres", "1:51 + 1:07"),
