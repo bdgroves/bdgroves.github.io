@@ -131,6 +131,26 @@ export function jeep(scene,data,csm){
  }
  cyl(rub,0,1.04,-2.067,.406,.306,2);cyl(rim,0,1.04,-2.23,.213,.026,2);
  box(glass,0,1.445,-1.887,1.502,.508,.025);
+ // Roof basket, tied-down field case and auxiliary lamps.
+ for(let s of [-1,1]){
+ for(let j of [-1.53,.12])box(trim,s*.682,1.92,j,.109,.118,.148,0,0,0,.019);
+ for(let y of [1.979,2.091])rod(trim,[s*.746,y,-1.68],[s*.746,y,.28],.018);
+ for(let j=-1.68;j<=.28;j+=.32)rod(trim,[s*.746,1.979,j],[s*.746,2.091,j],.012);
+ cyl(trim,s*.414,.751,2.064,.092,.103,2);cyl(lamp,s*.414,.751,2.12,.078,.013,2);
+ for(let i=-1;i<=1;i++)box(trim,s*.414,.751+i*.041,2.131,.148,.007,.009);
+ box(rub,s*.92,.398,-1.71,.288,.37,.029,-.097);
+ }
+ for(let j of [-1.68,.28])rod(trim,[-.746,2.091,j],[.746,2.091,j],.018);
+ for(let i=0;i<11;i++)rod(trim,[-.75,1.977,-1.68+i*.196],[.75,1.977,-1.68+i*.196],.017);
+ box(mat(0x77715a),.136,2.14,-.985,1.015,.293,.638,0,0,0,.042);
+ box(roof,.136,2.286,-.985,1.04,.053,.651,0,0,0,.023);
+ for(let x of [-.17,.441]){
+ box(tan,x,2.321,-.985,.041,.011,.671);
+ for(let z of [-1.314,-.657])box(tan,x,2.154,z,.041,.337,.013);
+ }
+ const plate=document.createElement('canvas');plate.width=384;plate.height=172;const pc=plate.getContext('2d');
+ pc.fillStyle='#e1ddcd';pc.fillRect(0,0,384,172);pc.fillStyle='#314a64';pc.textAlign='center';pc.font='bold 33px serif';pc.fillText('NEVADA',192,36);pc.font='bold 84px monospace';pc.fillText('784 RVL',192,126);pc.font='19px sans-serif';pc.fillText('THE SILVER STATE',192,157);
+ const pt=new T.CanvasTexture(plate);pt.colorSpace=T.SRGBColorSpace;const pm=mat(0xffffff);pm.map=pt;box(pm,0,.55,2.154,.35,.145,.004);
  for(const [m,geos] of batches){if(csm)csm.setupMaterial(m);const o=new T.Mesh(mergeGeometries(geos),m);o.castShadow=o.receiveShadow=true;g.add(o)}
  const canvas=document.createElement('canvas');canvas.width=canvas.height=128;let ctx=canvas.getContext('2d'),gr=ctx.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'#140e0aca');gr.addColorStop(.55,'#25160674');gr.addColorStop(1,'#26150700');ctx.fillStyle=gr;ctx.fillRect(0,0,128,128);
  const shade=new T.MeshBasicMaterial({transparent:true,map:new T.CanvasTexture(canvas),depthWrite:false});

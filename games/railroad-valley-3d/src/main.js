@@ -1,7 +1,8 @@
-import {desert,ambience} from './desert.js';
+import {desert,ambience} from './desert.js?v=3';
+import {landmarks,stops} from './landmarks.js';
 import * as T from 'three';
-import {loadTerrainData,createTerrain} from './terrain.js';
-import {jeep} from './jeep.js?v=2';
+import {loadTerrainData,createTerrain} from './terrain.js?v=3';
+import {jeep} from './jeep.js?v=3';
 const $=id=>document.getElementById(id),touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>1;
 const clamp=T.MathUtils.clamp,rad=Math.PI/180;
 function solar(minutes){
@@ -44,10 +45,18 @@ async function boot(gpu){
  $('time').oninput=light;light();
  const data=await loadTerrainData(p=>$('progress').style.width=10+75*p+'%');
  $('loadingText').textContent='Building the valley…';
- const ground=await createTerrain(scene,data,gpu,csm);jeep(scene,data,csm);const update=desert(scene,data,csm),sound=ambience($("sound"));
+ const ground=await createTerrain(scene,data,gpu,csm);jeep(scene,data,csm);const sites=landmarks(scene,data,csm);const update=desert(scene,data,csm),sound=ambience($("sound"));
  let x,z,yaw,pitch,quality=1,auto=true,stick=[0,0],drag,jid,frames=0,elapsed=0;
  const keys=new Set(),ui=$('interface');
- function reset(){x=-5.2;z=4.9;yaw=-1.09;pitch=-.084}
+ const menu=$('places');
+ stops.forEach(([title],i)=>menu.add(new Option(title,i)));
+ function visit(i){
+  const [,a,b,dx,dz,angle,look]=stops[i];
+  x=a+dx;z=b+dz;yaw=angle;pitch=Math.atan(Math.tan(look)+(data.height(a,b)-data.height(x,z))/Math.hypot(dx,dz));keys.clear();stick=[0,0];menu.value=String(i);
+  $('stats').textContent='Free walk · '+Math.round(Math.hypot(x,z))+' m from Jeep';
+ }
+ menu.onchange=()=>visit(+menu.value);
+ function reset(){visit(0)}
  reset();$('reset').onclick=reset;
  $('hide').onclick=$('restore').onclick=()=>ui.classList.toggle('hidden');
  function resize(){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();csm?.updateFrustums();renderer.setPixelRatio(Math.min(devicePixelRatio,[.79,1.12,1.65][quality],Math.sqrt([1100000,1850000,3150000][quality]/(innerWidth*innerHeight))));renderer.setSize(innerWidth,innerHeight)}
@@ -73,10 +82,11 @@ async function boot(gpu){
  let delta=(now-last)/1000;last=now;let dt=clamp(delta,0,.1);
  let f=stick[1]+Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown')),r=stick[0]+Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'));
  let speed=dt*(keys.has('ShiftLeft')?5.5:1.76)/Math.max(1,Math.hypot(f,r));
- const oldX=x,oldZ=z;let nx=clamp(x+speed*(r*Math.cos(yaw)-f*Math.sin(yaw)),-3999,3999),nz=clamp(z-speed*(f*Math.cos(yaw)+r*Math.sin(yaw)),-3999,3999);
- if(Math.abs(nx)>1.26||Math.abs(z)>2.46)x=nx;if(Math.abs(x)>1.26||Math.abs(nz)>2.46)z=nz;
- const key=[x,z,yaw,pitch,quality,innerWidth,innerHeight,$("time").value].join(",");if(key===stamp&&now-(frame.draw||0)<100)return;stamp=key;frame.draw=now;
- update(now*.001,x,z,+$("time").value,quality);sound(Math.hypot(x-oldX,z-oldZ),ground.height(x,z));
+ const oldX=x,oldZ=z;let nx=clamp(x+speed*(r*Math.cos(yaw)-f*Math.sin(yaw)),-14990,14990),nz=clamp(z-speed*(f*Math.cos(yaw)+r*Math.sin(yaw)),-14990,14990);
+ if((Math.abs(nx)>1.26||Math.abs(z)>2.46)&&!sites.blocked(nx,z))x=nx;
+ if((Math.abs(x)>1.26||Math.abs(nz)>2.46)&&!sites.blocked(x,nz))z=nz;
+ const key=[x,z,yaw,pitch,quality,innerWidth,innerHeight,$("time").value].join(",");if(key===stamp&&now-(frame.draw||0)<55)return;stamp=key;frame.draw=now;
+ update(now*.001,x,z,+$("time").value,quality);sound(Math.hypot(x-oldX,z-oldZ),ground.height(x,z),sites.update(now*.001,x,z));
  ground.update(x,z,quality);cam.position.set(x,ground.height(x,z)+1.66,z);cam.rotation.set(pitch,yaw,0,'YXZ');cam.updateMatrixWorld();sky.position.copy(cam.position);csm?.update();renderer.render(scene,cam);
  if(!f&&!r&&!drag){elapsed=frames=0;return}frames++;elapsed+=Math.min(.5,delta);
  if(elapsed>2){let fps=frames/elapsed;frames=elapsed=0;

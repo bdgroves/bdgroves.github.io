@@ -1,4 +1,4 @@
-Railroad Valley • Stage 2 • Free walk
+Railroad Valley • Stage 3 • Free walk
 Extract this folder and publish its contents together in a GitHub Pages directory.
 Open that directory's HTTPS address. There is no build, API key, or runtime GIS service.
 Opening index.html from Files with file:// will block browser module and raster requests.
@@ -11,7 +11,7 @@ Add ?gl to the URL to select WebGL 2 explicitly.
 
 The Jeep origin is 38.3180 N, 115.7450 W. World units are metres, east is +X,
 north is -Z in WGS84 UTM zone 11N. Ground heights are relative to 1452.8 m.
-The walkable square is 8 km wide. More distant terrain is for the skyline.
+The walkable square is nearly 30 km wide, with an 8 km central high-detail area. More distant terrain is for the skyline.
 DEM grids are sampled at 7.8125, 31.25 and 62.5 m, quantized to 5 cm, gzipped
 as little-endian uint16. Grid spacing does not imply source survey accuracy.
 The renderer varies mesh density. Regional meshes simplify the horizon.
@@ -35,3 +35,12 @@ Three.js r187 and addons, MIT, see vendor/THREE-LICENSE.txt
 Double tap or double click the landscape to restore hidden controls.
 
 Sound enables synthesized wind and footsteps. The sun slider controls an afternoon dust devil. Brush types, stones and weathering are procedural artistic interpretations.
+
+Stage 3 location preview
+Use the location selector at top left to jump to the original story coordinates.
+Reset returns to the Jeep. There are no survival costs in this walk-through.
+Ground around the outer sites uses the regional 31.25 m elevation data.
+Positions are fictional narrative placements, not verified structures or water sources.
+The south mill falls on steep ground and the cairn falls on the flat in this DEM.
+The two windmills turn at different speeds. Enable sound to hear them nearby.
+The headframe, fences and vegetation are scenery. Collisions are approximate.

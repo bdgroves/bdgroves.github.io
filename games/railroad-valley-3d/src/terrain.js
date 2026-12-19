@@ -38,7 +38,13 @@ export async function loadTerrainData(progress){
    const d=Math.max(Math.abs(x),Math.abs(z));
    if(d<3600)return read('core',x,z);
    if(d<4000)return lerp(read('core',x,z),read('mid',x,z),smooth(3600,4000,d));
-   if(d<15000)return read('mid',x,z);
+   if(d<15000){
+     // Interpolate on the same triangles as the nearby 31.25 m meshes.
+     const step=31.25,a=Math.floor(x/step)*step,b=Math.floor(z/step)*step,u=(x-a)/step,v=(z-b)/step;
+     const base=read('mid',a+step,b)*u+read('mid',a,b+step)*v;
+     if(u+v<=1)return base+read('mid',a,b)*(1-u-v);
+     return read('mid',a+step,b)*(1-v)+read('mid',a,b+step)*(1-u)+read('mid',a+step,b+step)*(u+v-1)
+   }
    if(d<16000)return lerp(read('mid',x,z),read('far',x,z),smooth(15000,16000,d));
    return read('far',x,z);
  }
@@ -166,7 +172,7 @@ export async function terrainMaterial(data, gpu, csm, detailed){
 export async function createTerrain(scene,data,gpu,csm){
  const detailMat=await terrainMaterial(data,gpu,csm,true),farMat=await terrainMaterial(data,gpu,csm,false);
  const group=new T.Group();scene.add(group);
- const core=[];
+ const regional=[],core=[];
  for(let j=-4;j<4;j++)for(let i=-4;i<4;i++){
    const x=i*1000,z=j*1000;
    const low=makePatch(data,x,z,1000,1000,32,4);
@@ -175,7 +181,7 @@ export async function createTerrain(scene,data,gpu,csm){
  }
  for(let j=-4;j<4;j++)for(let i=-4;i<4;i++){
    if(i>=-1&&i<1&&j>=-1&&j<1)continue;
-   let m=new T.Mesh(makePatch(data,i*4000,j*4000,4000,4000,32,25),farMat);group.add(m);
+   let m=new T.Mesh(makePatch(data,i*4000,j*4000,4000,4000,32,25),farMat);group.add(m);regional.push({m,x:i*4000,z:j*4000,low:m.geometry});
  }
  for(let j=-9;j<9;j+=2)for(let i=-9;i<9;i+=2){
    // The outer ring aligns with the mid crop; split the boundary cells into 4 km sections.
@@ -189,6 +195,12 @@ export async function createTerrain(scene,data,gpu,csm){
  function update(x,z,quality=1){
    if(Math.hypot(x-lastX,z-lastZ)<80&&quality===lastQuality)return;
    lastX=x;lastZ=z;lastQuality=quality;
+   for(let t of regional){
+     const d=Math.max(t.x-x,x-t.x-4000,t.z-z,z-t.z-4000);
+     if(d<460&&!t.high){
+       t.high=makePatch(data,t.x,t.z,4000,4000,128,25);t.m.geometry=t.high;t.m.material=detailMat;t.m.receiveShadow=true;
+     }else if(d>650&&t.high){t.m.geometry=t.low;t.high.dispose();t.high=null;t.m.material=farMat;t.m.receiveShadow=false}
+   }
    for(let t of core){
      const dx=Math.max(t.x-x,0,x-t.x-1000),dz=Math.max(t.z-z,0,z-t.z-1000);
      if(Math.hypot(dx,dz)<(quality===2?1200:quality===1?600:250)){
