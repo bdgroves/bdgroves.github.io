@@ -89,10 +89,12 @@ export function ambience(button){
  }else if(ctx.state==='running')await ctx.suspend();else await ctx.resume();
  button.textContent=ctx.state==='running'?'Mute':'Sound'
  };
- return (moved,h,mill)=>{
+ let insect=0;return (moved,h,mill,m)=>{
  if(!ctx||ctx.state!=='running')return;
  let t=ctx.currentTime;dist+=moved;
  if(t-last>.18){wind.frequency.setTargetAtTime(410+150*Math.sin(.6*t)+60*Math.sin(t*2),t,.17);last=t}
+ if((m>1080||m<315)&&t>insect){insect=t+.8+Math.random()*2;
+ for(let i=0;i<4;i++){let o=ctx.createOscillator(),a=ctx.createGain(),at=t+i*.093;o.frequency.value=3700+Math.random()*140;a.gain.setValueAtTime(0,at);a.gain.linearRampToValueAtTime(.025,at+.017);a.gain.linearRampToValueAtTime(0,at+.061);o.connect(a).connect(gain);o.start(at);o.stop(at+.065)}}
  if(mill<85&&t>creak){
  creak=t+3.4+Math.random()*1.5;
  const osc=ctx.createOscillator(),level=ctx.createGain();osc.type='triangle';osc.frequency.setValueAtTime(422,t);osc.frequency.exponentialRampToValueAtTime(716,t+.19);osc.frequency.exponentialRampToValueAtTime(382,t+.57);

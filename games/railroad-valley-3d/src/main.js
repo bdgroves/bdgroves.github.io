@@ -1,4 +1,6 @@
-import {desert,ambience} from './desert.js?v=3';
+import {nightSky} from './night.js';
+import {story} from './story.js';
+import {desert,ambience} from './desert.js?v=4';
 import {landmarks,stops} from './landmarks.js';
 import * as T from 'three';
 import {loadTerrainData,createTerrain} from './terrain.js?v=3';
@@ -34,11 +36,13 @@ async function boot(gpu){
  sky.scale.setScalar(20000);sky.material.fog=false;scene.add(sky);
  skyU.cloudCoverage.value=.27;skyU.cloudDensity.value=.24;skyU.turbidity.value=2.2;skyU.rayleigh.value=2.6;skyU.mieCoefficient.value=.004;
  scene.fog=new T.FogExp2(0xc4d2dd,.000035);
+ const night=nightSky(scene,cam,sky,fill);
  function light(){
  let m=+$('time').value,v=solar(m),e=Math.asin(v.y)/rad,day=clamp((e+5)/28,0,1);
- $('timeText').textContent=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');$('sunText').textContent='Sun '+Math.round(e)+'°';
+ $('timeText').textContent=String(Math.floor(m/60)).padStart(2,'0')+':'+String(Math.floor(m%60)).padStart(2,'0');$('sunText').textContent='Sun '+Math.round(e)+'°';
  skyU.sunPosition.value.copy(v);fill.intensity=.22+day*1.06;renderer.toneMappingExposure=.78+.15*(1-day);
  scene.fog.color.set(0xe6b493).lerp(new T.Color(0xb4c8dd),day);scene.fog.density=.000031+(1-day)*.000011;
+ night.set(e,m);
  if(csm)csm.lightDirection.copy(v).negate();else sun.position.copy(v).multiplyScalar(100);
  for(let l of csm?csm.lights:[sun]){l.intensity=clamp((e+1)/6,0,1)*(2.45+day*.57);l.color.set(0xff9d54).lerp(new T.Color(0xfff1dd),day)}
  }
@@ -51,18 +55,20 @@ async function boot(gpu){
  const menu=$('places');
  stops.forEach(([title],i)=>menu.add(new Option(title,i)));
  function visit(i){
-  const [,a,b,dx,dz,angle,look]=stops[i];
+  const [,a,b,dx,dz,angle,look]=Array.isArray(i)?i:stops[i];
   x=a+dx;z=b+dz;yaw=angle;pitch=Math.atan(Math.tan(look)+(data.height(a,b)-data.height(x,z))/Math.hypot(dx,dz));keys.clear();stick=[0,0];menu.value=String(i);
   $('stats').textContent='Free walk · '+Math.round(Math.hypot(x,z))+' m from Jeep';
  }
  menu.onchange=()=>visit(+menu.value);
  function reset(){visit(0)}
- reset();$('reset').onclick=reset;
+ reset();
+ const game=story(visit,stops,light,()=>{keys.clear();stick=[0,0];drag=null;document.exitPointerLock?.()});
+ $('reset').onclick=()=>{if(!game.active())reset()};
  $('hide').onclick=$('restore').onclick=()=>ui.classList.toggle('hidden');
  function resize(){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();csm?.updateFrustums();renderer.setPixelRatio(Math.min(devicePixelRatio,[.79,1.12,1.65][quality],Math.sqrt([1100000,1850000,3150000][quality]/(innerWidth*innerHeight))));renderer.setSize(innerWidth,innerHeight)}
  addEventListener('resize',resize);resize();
  $('quality').onclick=()=>{if(auto){auto=false;quality=2}else if(quality===0){auto=true;quality=1}else quality--;$('quality').textContent=auto?'Auto quality':['Low','Medium','High'][quality];resize()};
- addEventListener('keydown',e=>{if(e.code==='KeyH'&&!e.repeat)$('hide').click();if(e.code==='KeyR')reset();keys.add(e.code)});
+ addEventListener('keydown',e=>{if($('folio').open)return;if(e.code==='KeyH'&&!e.repeat)$('hide').click();if(e.code==='KeyR'&&!game.active())reset();if(e.code==='KeyE'&&!e.repeat)$('action').click();keys.add(e.code)});
  addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();stick=[0,0];jid=drag=null});
  const joy=$('joy');
  function moveStick(e){const r=joy.getBoundingClientRect(),a=e.clientX-r.left-r.width/2,b=e.clientY-r.top-r.height/2,l=Math.max(38,Math.hypot(a,b));stick=[a/l,-b/l];$('knob').style.transform='translate('+stick[0]*36+'px,'+(-stick[1]*36)+'px)'}
@@ -81,19 +87,20 @@ async function boot(gpu){
  function frame(now){
  let delta=(now-last)/1000;last=now;let dt=clamp(delta,0,.1);
  let f=stick[1]+Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown')),r=stick[0]+Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'));
- let speed=dt*(keys.has('ShiftLeft')?5.5:1.76)/Math.max(1,Math.hypot(f,r));
+ let speed=($("folio").open?0:dt)*(keys.has('ShiftLeft')?5.5:1.76)/Math.max(1,Math.hypot(f,r));
  const oldX=x,oldZ=z;let nx=clamp(x+speed*(r*Math.cos(yaw)-f*Math.sin(yaw)),-14990,14990),nz=clamp(z-speed*(f*Math.cos(yaw)+r*Math.sin(yaw)),-14990,14990);
+ if(game.outside(nx,nz)){nx=x;nz=z}
  if((Math.abs(nx)>1.26||Math.abs(z)>2.46)&&!sites.blocked(nx,z))x=nx;
  if((Math.abs(x)>1.26||Math.abs(nz)>2.46)&&!sites.blocked(x,nz))z=nz;
  const key=[x,z,yaw,pitch,quality,innerWidth,innerHeight,$("time").value].join(",");if(key===stamp&&now-(frame.draw||0)<55)return;stamp=key;frame.draw=now;
- update(now*.001,x,z,+$("time").value,quality);sound(Math.hypot(x-oldX,z-oldZ),ground.height(x,z),sites.update(now*.001,x,z));
- ground.update(x,z,quality);cam.position.set(x,ground.height(x,z)+1.66,z);cam.rotation.set(pitch,yaw,0,'YXZ');cam.updateMatrixWorld();sky.position.copy(cam.position);csm?.update();renderer.render(scene,cam);
+ update(now*.001,x,z,+$("time").value,quality);sound(Math.hypot(x-oldX,z-oldZ),ground.height(x,z),sites.update(now*.001,x,z),+$('time').value);
+ ground.update(x,z,quality);cam.position.set(x,ground.height(x,z)+1.66,z);cam.rotation.set(pitch,yaw,0,'YXZ');cam.updateMatrixWorld();sky.position.copy(cam.position);night.move();csm?.update();renderer.render(scene,cam);
  if(!f&&!r&&!drag){elapsed=frames=0;return}frames++;elapsed+=Math.min(.5,delta);
  if(elapsed>2){let fps=frames/elapsed;frames=elapsed=0;
  $('stats').textContent=(gpu?'WebGPU':'WebGL 2')+' · '+Math.round(fps)+' fps · '+Math.round(Math.hypot(x,z))+' m from Jeep';
  if(auto&&(f||r||drag)){let next=clamp(quality+(fps<(touch?28:48)?-1:fps>(touch?47:58)?1:0),0,2);if(next!==quality){quality=next;resize()}}}
  }
- $('stats').textContent=(gpu?'WebGPU':'WebGL 2')+' · Drag to look';frame(performance.now());$('loading').style.display='none';renderer.setAnimationLoop(frame);
+ $('stats').textContent=(gpu?'WebGPU':'WebGL 2')+' · Drag to look';frame(performance.now());game.ready();$('loading').style.display='none';renderer.setAnimationLoop(frame);
 }
 const gl=new URLSearchParams(location.search).has('gl');
 boot(!!navigator.gpu&&!gl).catch(e=>{console.error(e);if(navigator.gpu&&!gl){location.replace('?gl');return}$('loadingText').textContent='Could not load the landscape';$('err').textContent=e.message+' — Open the hosted folder in a current WebGL 2 browser.'});

@@ -1,4 +1,4 @@
-Railroad Valley • Stage 3 • Free walk
+Railroad Valley • Stage 4 • Nine Litres
 Extract this folder and publish its contents together in a GitHub Pages directory.
 Open that directory's HTTPS address. There is no build, API key, or runtime GIS service.
 Opening index.html from Files with file:// will block browser module and raster requests.
@@ -6,7 +6,7 @@ Opening index.html from Files with file:// will block browser module and raster 
 Walk with WASD or arrows. Drag to look or capture the mouse and press Escape to release.
 Shift speeds up inspection. R resets the view. H hides the interface.
 On touchscreens walk with the left stick and drag elsewhere to look.
-Local time is a lighting control only. The scene starts at 14:30 PDT on August 30, 2026.
+In free walk, local time controls the lighting. The scene starts at 14:30 PDT on August 30, 2026.
 Add ?gl to the URL to select WebGL 2 explicitly.
 
 The Jeep origin is 38.3180 N, 115.7450 W. World units are metres, east is +X,
@@ -18,7 +18,7 @@ The renderer varies mesh density. Regional meshes simplify the horizon.
 NAIP coverage spans 1.6, 8 and 72 km. Area exports were resampled for size.
 Ground detail uses illustrative material masks. Tire marks and the original
 vehicle model are artistic additions and do not establish a surveyed route.
-This version has no survival simulation, encounters or night sky.
+The Milky Way and stars are illustrative. F toggles the flashlight.
 Quality adjusts render resolution and local mesh density. Device performance varies.
 
 Data and code
@@ -36,7 +36,7 @@ Double tap or double click the landscape to restore hidden controls.
 
 Sound enables synthesized wind and footsteps. The sun slider controls an afternoon dust devil. Brush types, stones and weathering are procedural artistic interpretations.
 
-Stage 3 location preview
+Free walk
 Use the location selector at top left to jump to the original story coordinates.
 Reset returns to the Jeep. There are no survival costs in this walk-through.
 Ground around the outer sites uses the regional 31.25 m elevation data.
@@ -44,3 +44,19 @@ Positions are fictional narrative placements, not verified structures or water s
 The south mill falls on steep ground and the cairn falls on the flat in this DEM.
 The two windmills turn at different speeds. Enable sound to hear them nearby.
 The headframe, fences and vegetation are scenery. Collisions are approximate.
+
+Story mode
+Select Play story, choose a traveller and read who expects you back.
+Open Jeep actions and select AM radio. Wait until 20:00 for all six stations.
+The radio uses text plus synthesized static and carrier tones. Sound adds
+environmental audio, including insects at dusk. Notes stores recent discoveries.
+Actions > Travel advances the simulation by a full leg. Local exploration is
+free within 45 metres. Each timed choice previews its cost and checks death
+before awarding anything. Time left assumes repeated half-hour resting turns
+in available shade or the open, without rescue. Re-evaluate it after each move.
+The story autosaves locally when browser storage is available. Trip options
+lets you resume, start over or return to free walk.
+
+This is a partial adaptation with direct routes. Some discoveries, including
+the vehicle and buried box, use written scenes over terrain. The original's
+full route network, underground chapter and random encounters are not included.
