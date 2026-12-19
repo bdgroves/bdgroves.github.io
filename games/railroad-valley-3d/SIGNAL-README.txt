@@ -52,3 +52,8 @@ Existing Stage 5 source and GIS attribution: README.txt.
 
 Stage 6.1: Starts at modest resolution, freezes rendering behind dialogs,
 reduces stationary repaint frequency and improves the physical water can models.
+
+Development checkpoint (19 December 2026)
+See DEVELOPMENT-NOTES.md for the feature inventory, verification status,
+prioritized roadmap, playtest checklist and technical resource decisions.
+See THE-SIGNAL.md for the narrative development retrospective.
