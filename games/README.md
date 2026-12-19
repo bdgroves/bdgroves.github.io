@@ -24,6 +24,9 @@ Real USGS terrain in Nye County, Nevada. Your Jeep stops on a two-track with nin
 
 Somewhere out there is a geocache nobody has signed since 2004.
 
+### 📻 [Railroad Valley in 3D — Stage 6.1, The Signal](https://brooksgroves.com/games/railroad-valley-3d/signal.html?v=6.1)
+A walkable Three.js version on real USGS 3DEP elevation and NAIP imagery: nine litres, Ray's cairn, a tunable AM radio and the corridor under the playa. Work in progress. Code, tests and docs live in [`railroad-valley-3d/`](railroad-valley-3d/): start with the [development notes and roadmap](railroad-valley-3d/DEVELOPMENT-NOTES.md); the story of the build is [The Signal](https://brooksgroves.com/blog/railroad-valley-signal-post.html). The Stage 5 build stays at [`railroad-valley-3d/`](https://brooksgroves.com/games/railroad-valley-3d/).
+
 ### 📖 The stories
 
 Two of the four have stories worth telling outside the game. Both are complete spoilers — play first.

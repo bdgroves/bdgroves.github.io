@@ -7,7 +7,7 @@ Not a particularly unusual occurrence in a game, I suppose, except ours was in R
 
 And then there was the radio.
 
-The original game was largely a thing of words, maps, decisions and arithmetic. We had built a geographic story around a lineman from Ely named Raymond Hollis, or R.H. He had gone into Railroad Valley to follow a loose end, a trench that wasn't on the prints, and had spent a considerable amount of time out there doing something that becomes more interesting the more you find out about it. He left water in places he used. He left a logbook in a cairn. His daughter Dana kept coming back to the valley after he stopped coming home.
+The original game was largely a thing of words, maps, decisions and arithmetic. We had built a geographic story around a lineman from Ely named Raymond Hollis, or R.H. He had come to Railroad Valley digging for old bottles, found a trench that wasn't on any print, and spent a considerable amount of time out there doing something that becomes more interesting the more you find out about it. He left water in places he used. He kept writing in the logbook of a geocache tucked under a cairn. His daughter Dana kept coming back to the valley after he stopped coming home.
 
 That was the part of the game I wanted to get right. The landscape and all the weirdness might be the things that draw you in, but there is a human being in the middle of the story.
 
@@ -79,4 +79,4 @@ Let's see where we go.
 
 ---
 
-[Play Railroad Valley — Nine Litres: The Signal](https://brooksgroves.com/games/railroad-valley-3d/signal.html?v=6.1) · [Development notes and roadmap](DEVELOPMENT-NOTES.md)
+[Play Railroad Valley — Nine Litres: The Signal](https://brooksgroves.com/games/railroad-valley-3d/signal.html?v=6.1) · [Development notes and roadmap](DEVELOPMENT-NOTES.md) · [On the blog](https://brooksgroves.com/blog/railroad-valley-signal-post.html)
