@@ -1,6 +1,6 @@
 import {nightSky} from './night.js';
-import {story} from './signal-story.js?v=6';
-import {signalProps,undergroundScene} from './signal-props.js?v=6';
+import {story} from './signal-story.js?v=6.1';
+import {signalProps,undergroundScene} from './signal-props.js?v=6.1';
 import {desert,ambience} from './desert.js?v=5';
 import {landmarks,stops} from './landmarks.js?v=5';
 import * as T from 'three';
@@ -51,7 +51,7 @@ async function boot(gpu){
  const data=await loadTerrainData(p=>$('progress').style.width=10+75*p+'%');
  $('loadingText').textContent='Building the valley…';
  const ground=await createTerrain(scene,data,gpu,csm);carLight=jeep(scene,data,csm);light();const sites=landmarks(scene,data,csm);const props=signalProps(scene,data,csm,cam),below=undergroundScene();const update=await desert(scene,data,csm),sound=ambience($("sound"));
- let x,z,yaw,pitch,quality=2,auto=true,stick=[0,0],drag,jid,frames=0,elapsed=0;
+ let x,z,yaw,pitch,quality=touch?0:1,auto=true,stick=[0,0],drag,jid,frames=0,elapsed=0;
  const keys=new Set(),ui=$('interface');
  const menu=$('places');
  stops.forEach(([title],i)=>menu.add(new Option(title,i)));
@@ -78,7 +78,7 @@ async function boot(gpu){
  joy.onpointerup=joy.onpointercancel=e=>{if(e.pointerId===jid){stick=[0,0];jid=null;$('knob').style.transform='none'}};
  joy.onlostpointercapture=()=>{stick=[0,0];jid=null;$('knob').style.transform='none'};
  canvas.ondblclick=()=>ui.classList.remove('hidden');
- if(touch){$('hide').title='Double tap the landscape to restore controls';$('joy').style.display='';}
+ if(touch){$('hide').title='Double tap the landscape to restore controls';document.body.classList.add('touch-controls');}
  const turn=(dx,dy)=>{yaw-=dx*.0032;pitch=clamp(pitch-dy*.0032,-1.51,1.51)};
  canvas.onpointerdown=e=>{if(!drag){drag=[e.pointerId,e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)}};
  canvas.onpointermove=e=>{if(document.pointerLockElement===canvas)return;if(drag&&drag[0]===e.pointerId){turn(e.clientX-drag[1],e.clientY-drag[2]);drag=[e.pointerId,e.clientX,e.clientY]}};
@@ -88,6 +88,8 @@ async function boot(gpu){
  let last=performance.now(),stamp="";
  function frame(now){
  let delta=(now-last)/1000;last=now;let dt=clamp(delta,0,.1);
+ // Freeze the expensive renderer behind modal story pages; leave the last image in view.
+ if($('folio').open){stamp='';return}
  let f=stick[1]+Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown')),r=stick[0]+Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'));
  const inside=game.underground();
  let speed=($("folio").open||game.stopped()?0:dt)*(keys.has('ShiftLeft')?(game.active()?2.65:5.5):1.76)*game.pace()/Math.max(1,Math.hypot(f,r));
@@ -102,7 +104,7 @@ async function boot(gpu){
  const dist=Math.hypot(x-oldX,z-oldZ);
  if(dist>0)game.walked({x,z,yaw,pitch},{x:oldX,z:oldZ},inside?0:data.height(x,z)-data.height(oldX,oldZ),now);
  const key=[x,z,yaw,pitch,quality,innerWidth,innerHeight,$("time").value,inside].join(",");
- if(key===stamp&&now-(frame.draw||0)<55)return;stamp=key;frame.draw=now;
+ if(key===stamp&&now-(frame.draw||0)<180)return;stamp=key;frame.draw=now;
  props.update(x,z,game,now);
  if(inside){
    if(cam.parent!==below.scene)below.scene.add(cam);

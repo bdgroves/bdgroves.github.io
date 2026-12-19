@@ -49,3 +49,6 @@ are original procedural interpretations. Ground locations remain fictional
 story placements, not verified real facilities or water sources.
 
 Existing Stage 5 source and GIS attribution: README.txt.
+
+Stage 6.1: Starts at modest resolution, freezes rendering behind dialogs,
+reduces stationary repaint frequency and improves the physical water can models.
