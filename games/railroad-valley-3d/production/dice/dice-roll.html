@@ -8,12 +8,13 @@
 <body>
 <script type="module">
 import * as THREE from '../../vendor/three.module.js';
+import {buildDie,skyEnvironment} from '../../src/dice3d.js';
 const P=new URLSearchParams(location.search), DIE=(P.get('die')||'d10').toLowerCase(), W=+(P.get('w')||1080), H=+(P.get('h')||1920);
 const SPEC={
- d10:{name:'The Prospector',sides:10,face:2,  font:.37,dy:.06,look:'copper'},   // 2 = the real failed Diagnose roll (2 +5 = 7 vs DC 8)
- d12:{name:'The Basin',     sides:12,face:11, font:.34,dy:0,  look:'sandstone',r:.62},
- d20:{name:'The Obsidian',  sides:20,face:17, font:.30,dy:.07,look:'obsidian', r:.66},
- d8: {name:'The Signal',    sides:8, face:8,  font:.36,dy:.08,look:'amber',    r:.66}}[DIE];
+ d10:{name:'The Prospector',sides:10,face:2, look:'copper'},   // 2 = the real failed Diagnose roll (2 +5 = 7 vs DC 8)
+ d12:{name:'The Basin',     sides:12,face:11,look:'sandstone'},
+ d20:{name:'The Obsidian',  sides:20,face:17,look:'obsidian'},
+ d8: {name:'The Signal',    sides:8, face:8, look:'amber'}}[DIE];
 if(!SPEC)throw new Error('die must be d8, d10, d12 or d20');
 const FACE=+(P.get('face')||SPEC.face), NIGHT=SPEC.look==='amber';
 document.title=`Railroad Valley · ${SPEC.name} ${DIE}`;
@@ -25,13 +26,7 @@ const BG=NIGHT?0x05070c:0x0d0b09;
 const scene=new THREE.Scene();scene.background=new THREE.Color(BG);scene.fog=new THREE.Fog(BG,NIGHT?5:7,NIGHT?14:17);
 
 // --- environment to reflect: warm late-afternoon sky with a sun, or a moonlit night for The Signal
-const envScene=new THREE.Scene();
-{const g=new THREE.SphereGeometry(50,64,32);const c=[];const pos=g.attributes.position;
- const horizon=new THREE.Color(NIGHT?0x1c2638:0xffc98e),zen=new THREE.Color(NIGHT?0x070a14:0xb9c4d6),ground=new THREE.Color(NIGHT?0x0c0b0a:0x7a6248);
- for(let i=0;i<pos.count;i++){const y=pos.getY(i)/50;const col=y>0?horizon.clone().lerp(zen,Math.pow(Math.max(0,y),0.6)):ground;c.push(col.r,col.g,col.b)}
- g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));envScene.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide})));
- const sun=new THREE.Mesh(new THREE.SphereGeometry(5,16,8),new THREE.MeshBasicMaterial({color:NIGHT?new THREE.Color(3,3.4,4.2):new THREE.Color(22,15,9)}));sun.position.set(-30,12,-25);envScene.add(sun);}
-const pmrem=new THREE.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(envScene,0.02).texture;
+scene.environment=skyEnvironment(renderer,NIGHT);
 
 // --- the map: contours of the real valley (USGS 3DEP, assets/dem-far)
 const tex=new THREE.TextureLoader().load('topo-railroad-valley.jpg');tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
@@ -39,110 +34,10 @@ const noiseTex=(rep,lo,hi)=>{const c=document.createElement('canvas');c.width=c.
 const map=new THREE.Mesh(new THREE.PlaneGeometry(18,18),new THREE.MeshStandardMaterial({map:tex,roughness:0.92,metalness:0,bumpMap:noiseTex(6,200,255),bumpScale:0.6,envMapIntensity:0.35,color:NIGHT?0x8a8f9c:0xffffff}));
 map.rotation.x=-Math.PI/2;map.rotation.z=0.35;map.position.set(-2.6,0,-1.2);map.receiveShadow=true;scene.add(map);
 
-// --- geometry: a list of planar faces (polygons), then numbers so opposite faces sum to sides+1
-function polysFromGeometry(geo){const g=geo.toNonIndexed(),p=g.attributes.position,groups=[];
- for(let i=0;i<p.count;i+=3){const a=new THREE.Vector3().fromBufferAttribute(p,i),b=new THREE.Vector3().fromBufferAttribute(p,i+1),c=new THREE.Vector3().fromBufferAttribute(p,i+2);
-  const n=new THREE.Vector3().subVectors(b,a).cross(new THREE.Vector3().subVectors(c,a)).normalize();
-  let grp=groups.find(G=>G.n.dot(n)>0.999);if(!grp){grp={n,pts:[]};groups.push(grp)}
-  for(const v of [a,b,c])if(!grp.pts.some(q=>q.distanceTo(v)<1e-4))grp.pts.push(v)}
- return groups.map(G=>{const ctr=G.pts.reduce((s,v)=>s.add(v),new THREE.Vector3()).multiplyScalar(1/G.pts.length);
-  const e1=G.pts[0].clone().sub(ctr).normalize(),e2=new THREE.Vector3().crossVectors(G.n,e1);
-  return {v:G.pts.slice().sort((u,w)=>Math.atan2(u.clone().sub(ctr).dot(e2),u.clone().sub(ctr).dot(e1))-Math.atan2(w.clone().sub(ctr).dot(e2),w.clone().sub(ctr).dot(e1)))}})}
-let faces=[];
-if(DIE==='d10'){ // pentagonal trapezohedron: apex height 1, ring radius .9, ring height .10557 (planar kites); scale .55
- const HT=1,R=0.9,C=0.10557280900008414,T=new THREE.Vector3(0,HT,0),B=new THREE.Vector3(0,-HT,0),U=[],L=[];
- for(let k=0;k<5;k++){const a=2*Math.PI*k/5,b=2*Math.PI*(k+.5)/5;U.push(new THREE.Vector3(R*Math.cos(a),C,R*Math.sin(a)));L.push(new THREE.Vector3(R*Math.cos(b),-C,R*Math.sin(b)))}
- for(let k=0;k<5;k++)faces.push({v:[T,U[k],L[k],U[(k+1)%5]].map(v=>v.clone().multiplyScalar(.55)),apex:T.clone().multiplyScalar(.55),n:2*k+1});            // 1 3 5 7 9
- for(let j=0;j<5;j++)faces.push({v:[B,L[j],U[(j+1)%5],L[(j+1)%5]].map(v=>v.clone().multiplyScalar(.55)),apex:B.clone().multiplyScalar(.55),n:10-2*((j+3)%5)});
-}else{
- const geo={d8:()=>new THREE.OctahedronGeometry(SPEC.r),d12:()=>new THREE.DodecahedronGeometry(SPEC.r),d20:()=>new THREE.IcosahedronGeometry(SPEC.r)}[DIE]();
- faces=polysFromGeometry(geo);
- // spread the numbers like a real die: walk faces by angle from a pole, pair each with its opposite
- const pole=new THREE.Vector3(0.15,1,0.32).normalize();
- faces.forEach(f=>{f.c=f.v.reduce((s,v)=>s.add(v),new THREE.Vector3()).multiplyScalar(1/f.v.length);f.nn=f.c.clone().normalize()});
- const order=faces.slice().sort((a,b)=>b.nn.dot(pole)-a.nn.dot(pole));let next=1;const N=SPEC.sides;
- for(const f of order){if(f.n)continue;const opp=faces.reduce((m,g)=>g.nn.dot(f.nn)<m.nn.dot(f.nn)?g:m);
-  const k=(next%2)?next:N+1-next; // alternate high and low numbers down the pole so neighbours differ
-  f.n=Math.ceil(next/2)%2?Math.ceil(next/2):N+1-Math.ceil(next/2);opp.n=N+1-f.n;next+=2}
-}
-// sanity: every number once, opposite pairs
-{const seen=faces.map(f=>f.n).sort((a,b)=>a-b);if(seen.join()!==Array.from({length:SPEC.sides},(_,i)=>i+1).join())throw new Error('numbering '+seen)}
-
-// --- the four looks
-const rnd=Math.random;
-function look(n,poly,kind){const s=512,col=document.createElement('canvas'),met=document.createElement('canvas'),bmp=document.createElement('canvas'),emi=document.createElement('canvas');
- for(const c of [col,met,bmp,emi]){c.width=c.height=s}
- const x=col.getContext('2d'),m=met.getContext('2d'),b=bmp.getContext('2d'),e=emi.getContext('2d');
- const path=ctx=>{ctx.beginPath();poly.forEach(([u,v],i)=>{const px=u*s,py=(1-v)*s;i?ctx.lineTo(px,py):ctx.moveTo(px,py)});ctx.closePath()};
- const rim=(ctx,strokes)=>{ctx.save();path(ctx);ctx.clip();ctx.lineJoin='round';ctx.filter='blur(16px)';for(const [w,c] of strokes){ctx.lineWidth=w;ctx.strokeStyle=c;path(ctx);ctx.stroke()}ctx.filter='none';ctx.restore()};
- const label=String(n),fs=Math.round(s*SPEC.font*(label.length>1?0.78:1)),cy=s*(0.5+SPEC.dy);
- const numeral=(ctx,fill,dx=0,dy=0)=>{ctx.font=`700 ${fs}px Georgia, "Times New Roman", serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=fill;ctx.fillText(label,s/2+dx,cy+dy);
-  if(n===6||n===9)ctx.fillRect(s/2-fs*0.2+dx,cy+fs*0.48+dy,fs*0.4,fs*0.065)};
- m.fillStyle='#000';m.fillRect(0,0,s,s);e.fillStyle='#000';e.fillRect(0,0,s,s);
- b.fillStyle='#fff';b.fillRect(0,0,s,s);for(let i=0;i<1500;i++){b.fillStyle=`rgba(0,0,0,${rnd()*0.06})`;b.fillRect(rnd()*s,rnd()*s,2,2)}
- if(kind==='copper'){
-  const g=x.createRadialGradient(s/2,s*0.55,s*0.05,s/2,s*0.55,s*0.62);g.addColorStop(0,'#c98a5a');g.addColorStop(0.6,'#b0703f');g.addColorStop(1,'#6e4a32');x.fillStyle=g;x.fillRect(0,0,s,s);
-  for(let i=0;i<260;i++){const r=rnd()*18+4,px=rnd()*s,py=rnd()*s,edge=Math.min(px,py,s-px,s-py)/s;x.fillStyle=`rgba(${60+rnd()*30},${120+rnd()*40},${105+rnd()*30},${0.22*(1-Math.min(1,edge*3.2))})`;x.beginPath();x.arc(px,py,r,0,7);x.fill()}
-  for(let i=0;i<900;i++){x.fillStyle=`rgba(40,22,12,${rnd()*0.18})`;x.fillRect(rnd()*s,rnd()*s,1+rnd()*2,1)}
-  rim(x,[[90,'rgba(70,40,22,.22)'],[46,'rgba(60,118,100,.18)'],[16,'rgba(35,22,14,.5)']]);
-  x.save();path(x);x.clip();for(let i=0;i<120;i++){const k=Math.floor(rnd()*poly.length),[u1,v1]=poly[k],[u2,v2]=poly[(k+1)%poly.length],f=rnd();x.fillStyle=`rgba(${70+rnd()*30},${130+rnd()*40},${110+rnd()*30},${0.05+rnd()*0.12})`;x.beginPath();x.arc((u1+(u2-u1)*f)*s,(1-(v1+(v2-v1)*f))*s,4+rnd()*16,0,7);x.fill()}x.restore();
-  numeral(x,'rgba(255,214,170,.35)',3,3);numeral(x,'#2a160c');m.fillStyle='#fff';m.fillRect(0,0,s,s);numeral(b,'#000');
- }else if(kind==='sandstone'){
-  // Navajo-style cross-bedded sandstone: warm bands at a slant, grit, darker desert varnish at the edges
-  x.fillStyle='#c4835a';x.fillRect(0,0,s,s);
-  x.filter='blur(22px)';for(let i=0;i<14;i++){const c=[[208,150,104],[176,98,64],[220,176,132],[160,84,56]][Math.floor(rnd()*4)];x.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},${0.35+rnd()*0.35})`;x.beginPath();x.ellipse(rnd()*s,rnd()*s,60+rnd()*140,40+rnd()*90,rnd()*3,0,7);x.fill()}
-  const tilt=(rnd()-.5)*0.6;x.save();x.translate(s/2,s/2);x.rotate(tilt);x.filter='blur(5px)';
-  for(let yb=-s;yb<s;yb+=26+rnd()*40){x.fillStyle=`rgba(${rnd()<.5?'232,190,140':'140,72,44'},${0.12+rnd()*0.12})`;x.fillRect(-s,yb,2*s,6+rnd()*16)}x.restore();x.filter='none';
-  const d=x.getImageData(0,0,s,s);for(let i=0;i<d.data.length;i+=4){const g=(rnd()-.5)*46;d.data[i]+=g;d.data[i+1]+=g*.85;d.data[i+2]+=g*.7}x.putImageData(d,0,0);
-  for(let i=0;i<260;i++){x.fillStyle=`rgba(70,36,20,${0.25+rnd()*0.4})`;x.beginPath();x.arc(rnd()*s,rnd()*s,0.8+rnd()*2.4,0,7);x.fill()}   // pits
-  rim(x,[[80,'rgba(110,60,34,.25)'],[22,'rgba(70,38,24,.45)']]);
-  numeral(x,'rgba(255,230,190,.45)',2,3);numeral(x,'#4a2414');                 // carved, the cut filled with dark umber
-  {const d=b.getImageData(0,0,s,s);for(let i=0;i<d.data.length;i+=4){const v=200+rnd()*55;d.data[i]=d.data[i+1]=d.data[i+2]=v}b.putImageData(d,0,0)}numeral(b,'#000');
- }else if(kind==='obsidian'){
-  // black glass with conchoidal ripples catching the light, brass numerals inlaid
-  x.fillStyle='#0b0a0c';x.fillRect(0,0,s,s);x.save();x.translate(s*(0.3+rnd()*0.4),s*(0.3+rnd()*0.4));
-  for(let r=20;r<s*1.2;r+=10+rnd()*14){x.strokeStyle=`rgba(${60+rnd()*30},${55+rnd()*25},${70+rnd()*30},${0.05+rnd()*0.07})`;x.lineWidth=2+rnd()*4;x.beginPath();x.ellipse(0,0,r,r*0.7,0.4,0,7);x.stroke()}x.restore();
-  for(let i=0;i<40;i++){x.fillStyle=`rgba(120,110,140,${rnd()*0.05})`;x.beginPath();x.arc(rnd()*s,rnd()*s,rnd()*40,0,7);x.fill()}
-  numeral(x,'#3a2a10',2,2);numeral(x,'#c9a14a');numeral(m,'#fff');numeral(b,'#000');
- }else if(kind==='amber'){
-  // smoky translucent amber: darker smoke drifting through, numerals lit from inside
-  const g=x.createRadialGradient(s/2,cy,s*0.05,s/2,s/2,s*0.7);g.addColorStop(0,'#e0a040');g.addColorStop(0.7,'#a2621c');g.addColorStop(1,'#5a3410');x.fillStyle=g;x.fillRect(0,0,s,s);
-  x.filter='blur(18px)';for(let i=0;i<16;i++){x.fillStyle=`rgba(40,22,10,${0.10+rnd()*0.18})`;x.beginPath();x.ellipse(rnd()*s,rnd()*s,40+rnd()*120,14+rnd()*40,rnd()*3,0,7);x.fill()}x.filter='none';
-  rim(x,[[60,'rgba(50,28,10,.35)']]);
-  numeral(x,'#ffe2a0');const ge=e.createRadialGradient(s/2,cy,0,s/2,cy,s*0.5);ge.addColorStop(0,'#7a4512');ge.addColorStop(0.65,'#3c1f08');ge.addColorStop(1,'#140803');e.fillStyle=ge;e.fillRect(0,0,s,s);
-  e.filter='blur(6px)';numeral(e,'#ffb040');e.filter='none';numeral(e,'#ffd890');numeral(b,'#000');
- }
- const T=c=>{const t=new THREE.CanvasTexture(c);return t};const ct=T(col);ct.colorSpace=THREE.SRGBColorSpace;const et=T(emi);et.colorSpace=THREE.SRGBColorSpace;
- return {map:ct,metal:T(met),bump:T(bmp),emi:et}}
-function material(L){
- switch(SPEC.look){
-  case 'copper':return new THREE.MeshPhysicalMaterial({map:L.map,metalness:1,roughness:.26,envMapIntensity:2,clearcoat:.25,clearcoatRoughness:.35,bumpMap:L.bump,bumpScale:2.2});
-  case 'sandstone':return new THREE.MeshStandardMaterial({map:L.map,metalness:0,roughness:.9,envMapIntensity:.8,bumpMap:L.bump,bumpScale:3.5});
-  case 'obsidian':return new THREE.MeshPhysicalMaterial({map:L.map,metalness:1,metalnessMap:L.metal,roughness:.05,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:1.0,bumpMap:L.bump,bumpScale:1.2,ior:1.49});
-  case 'amber':return new THREE.MeshPhysicalMaterial({map:L.map,metalness:0,roughness:.18,clearcoat:.8,clearcoatRoughness:.1,transmission:.25,thickness:.8,ior:1.54,attenuationColor:new THREE.Color(0x8a4a10),attenuationDistance:.6,
-   emissive:new THREE.Color(0xffffff),emissiveMap:L.emi,emissiveIntensity:2.2,envMapIntensity:1.2,bumpMap:L.bump,bumpScale:.8,transparent:false});
- }}
-
-// --- build the die
-const die=new THREE.Group();scene.add(die);const faceNormals={},faceUps={};
-for(const f of faces){const vs=f.v,ctr=vs.reduce((s,v)=>s.add(v),new THREE.Vector3()).multiplyScalar(1/vs.length);
- const n=new THREE.Vector3().subVectors(vs[1],vs[0]).cross(new THREE.Vector3().subVectors(vs[2],vs[0])).normalize();if(n.dot(ctr)<0)n.negate();
- // "up" on the face: toward the kite's apex for the d10; toward a vertex for the others (a corner points up, like printed dice)
- const toward=f.apex||vs[0];const up=new THREE.Vector3().subVectors(toward,ctr);up.sub(n.clone().multiplyScalar(up.dot(n))).normalize();const right=new THREE.Vector3().crossVectors(up,n).normalize();
- const pts=vs.map(p=>{const q=p.clone().sub(ctr);return [q.dot(right),q.dot(up)]});const ext=Math.max(...pts.map(p=>Math.max(Math.abs(p[0]),Math.abs(p[1]))))*1.02;
- const tri=[];for(let i=1;i<vs.length-1;i++)tri.push(vs[0],vs[i],vs[i+1]);
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(tri.flatMap(p=>[p.x,p.y,p.z]),3));
- g.setAttribute('uv',new THREE.Float32BufferAttribute(tri.flatMap(p=>{const q=p.clone().sub(ctr);return [0.5+q.dot(right)/(2*ext),0.5+q.dot(up)/(2*ext)]}),2));g.computeVertexNormals();
- const L=look(f.n,pts.map(([u,v])=>[0.5+u/(2*ext),0.5+v/(2*ext)]),SPEC.look);
- const mesh=new THREE.Mesh(g,material(L));mesh.castShadow=true;die.add(mesh);faceNormals[f.n]=n.clone();faceUps[f.n]=up.clone()}
-die.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(faces.flatMap(f=>f.v.flatMap((v,i)=>[v,f.v[(i+1)%f.v.length]]))),
- new THREE.LineBasicMaterial({color:{copper:0x3b2416,sandstone:0x5a3220,obsidian:0x8a7040,amber:0x3a200a}[SPEC.look],transparent:true,opacity:SPEC.look==='obsidian'?.35:.5})));
-const inr=faces[0].v[0].dot(faceNormals[faces[0].n]); // centre to face plane
-const SIZE=Math.max(...faces.flatMap(f=>f.v.map(v=>v.length())))/0.55; // relative to the d10
-// final orientation: chosen face straight up, its numeral upright for the camera, then a small turn
-const qFinal=new THREE.Quaternion().setFromUnitVectors(faceNormals[FACE].clone(),new THREE.Vector3(0,1,0));
-{const u=faceUps[FACE].clone().applyQuaternion(qFinal);const yaw=Math.atan2(u.x,-u.z);   // turn so the numeral's top points away from camera (−z)
- qFinal.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),yaw+(+(P.get('yaw')||0.18))));}
+// --- the die itself comes from the game's shared module, so the film and the game always show the same dice
+const M=buildDie(SPEC.sides,{tex:512});const die=M.group;scene.add(die);die.traverse(o=>{if(o.isMesh)o.castShadow=true});
+const inr=M.inr,SIZE=M.size/0.55;           // SIZE is relative to the d10
+const qFinal=M.landing(FACE,+(P.get('yaw')||0.18));const faceNormals=M.normals;
 
 // --- light: low golden sun (or moon), cool fill; The Signal glows on the map
 const sun=new THREE.DirectionalLight(NIGHT?0x9fb4e0:0xffd6a0,NIGHT?0.9:3.2);sun.position.set(-6,3.2,-4.5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
