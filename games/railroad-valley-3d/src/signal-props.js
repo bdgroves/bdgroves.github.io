@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 const mat=(color,roughness=.8,metalness=.1,extra={})=>new T.MeshStandardMaterial({color,roughness,metalness,...extra});
 function box(parent,m,x,y,z,w,h,d){const v=new T.Mesh(new T.BoxGeometry(w,h,d),m);v.position.set(x,y,z);parent.add(v);return v}
 function cylinder(parent,m,x,y,z,r,h,axis='y',segments=16){const v=new T.Mesh(new T.CylinderGeometry(r,r,h,segments),m);v.position.set(x,y,z);if(axis==='z')v.rotation.x=Math.PI/2;if(axis==='x')v.rotation.z=Math.PI/2;parent.add(v);return v}
@@ -37,7 +38,17 @@ export function signalProps(scene,data,csm,cam){
  }
  box(truck,rust,0,.77,2.4,1.96,.14,.18);box(truck,steel,0,.78,-2.41,1.96,.14,.18);
  box(truck,dark,0,1.03,-2.38,1.35,.31,.055);for(let s of [-1,1])box(truck,mat(0xbfbfb1,.3,.2),s*.78,1.13,-2.39,.29,.22,.055);
- function jug(g,x,y,z,m=olive){box(g,m,x,y+.22,z,.27,.42,.36);box(g,steel,x,y+.47,z,.15,.12,.09);cylinder(g,dark,x-.085,y+.46,z,.045,.06)}
+ function jug(g,x,y,z,m=olive){
+  const shell=new T.Mesh(new RoundedBoxGeometry(.27,.42,.36,3,.033),m);shell.position.set(x,y+.22,z);g.add(shell);
+  box(g,m,x,y+.45,z-.035,.145,.046,.085);
+  for(const a of [-.05,.05])box(g,m,x+a,y+.482,z-.035,.027,.045,.074);
+  box(g,m,x,y+.508,z-.035,.13,.025,.073);
+  cylinder(g,steel,x-.065,y+.451,z+.106,.049,.047,'y',16);cylinder(g,dark,x-.065,y+.48,z+.106,.045,.027,'y',14);
+  for(const side of [-1,1])for(const a of [-1,1]){
+    const rib=box(g,m,x+side*.132,y+.22,z,.012,.32,.022);rib.rotation.x=a*.67
+  }
+  box(g,dark,x,y+.025,z,.24,.03,.325)
+ }
  for(let i=0;i<4;i++)jug(truck,-.49+(i%2)*.46,1.15,.96+Math.floor(i/2)*.45);
  const kit=group('kit',-2.15,2.55);jug(kit,0,0,0);jug(kit,.36,0,.18);
  for(const g of Object.values(sites))g.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;csm?.setupMaterial(o.material)}});
