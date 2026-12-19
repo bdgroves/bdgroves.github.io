@@ -1,0 +1,100 @@
+<!doctype html>
+<!-- Railroad Valley dice: "The Prospector" copper d10 rolling across a topographic map of the real valley
+     (contours from the game's USGS 3DEP elevation, assets/dem-far). The landing face is chosen, not generated:
+     ?face=2 (default, the real failed Diagnose roll: 2 +5 = 7 vs DC 8). ?t=0..1 renders one frame; window.renderAt(t) for capture. -->
+<html><head><meta charset="utf-8"><title>Railroad Valley · The Prospector d10</title>
+<style>html,body{margin:0;background:#0d0b09;overflow:hidden}canvas{display:block}</style></head>
+<body>
+<script type="module">
+import * as THREE from '../../vendor/three.module.js';
+const P=new URLSearchParams(location.search), FACE=+(P.get('face')||2), W=+(P.get('w')||1080), H=+(P.get('h')||1920);
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(1);renderer.setSize(W,H,false);renderer.domElement.style.width='100vw';renderer.domElement.style.height=(100*H/W)+'vw';
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x0d0b09);scene.fog=new THREE.Fog(0x0d0b09,7,17);
+// --- environment for the copper to reflect: a warm late-afternoon sky with a sun
+const envScene=new THREE.Scene();
+{const g=new THREE.SphereGeometry(50,64,32);const c=[];const pos=g.attributes.position;
+ for(let i=0;i<pos.count;i++){const y=pos.getY(i)/50;const t=Math.max(0,y);const horizon=new THREE.Color(0xffc98e),zen=new THREE.Color(0xb9c4d6),ground=new THREE.Color(0x7a6248);
+  const col=y>0?horizon.clone().lerp(zen,Math.pow(t,0.6)):ground;c.push(col.r,col.g,col.b)}
+ g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));envScene.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide})));
+ const sun=new THREE.Mesh(new THREE.SphereGeometry(5,16,8),new THREE.MeshBasicMaterial({color:new THREE.Color(22,15,9)}));sun.position.set(-30,12,-25);envScene.add(sun);}
+const pmrem=new THREE.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(envScene,0.02).texture;
+// --- the map
+const tex=new THREE.TextureLoader().load('topo-railroad-valley.jpg');tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
+const paperBump=(()=>{const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');const d=x.createImageData(512,512);for(let i=0;i<d.data.length;i+=4){const v=200+Math.random()*55;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(6,6);return t})();
+const map=new THREE.Mesh(new THREE.PlaneGeometry(18,18),new THREE.MeshStandardMaterial({map:tex,roughness:0.92,metalness:0,bumpMap:paperBump,bumpScale:0.6,envMapIntensity:0.35}));
+map.rotation.x=-Math.PI/2;map.rotation.z=0.35;map.position.set(-2.6,0,-1.2); // the die lands on the Grant Range front
+map.receiveShadow=true;scene.add(map);
+// --- the die: pentagonal trapezohedron, apex height 1, ring radius .9, ring height .10557 (planar kites)
+const HT=1.0,R=0.9,C=0.10557280900008414,S=0.55; // S = overall scale
+const T=new THREE.Vector3(0,HT,0),B=new THREE.Vector3(0,-HT,0),U=[],L=[];
+for(let k=0;k<5;k++){const a=2*Math.PI*k/5,b=2*Math.PI*(k+.5)/5;U.push(new THREE.Vector3(R*Math.cos(a),C,R*Math.sin(a)));L.push(new THREE.Vector3(R*Math.cos(b),-C,R*Math.sin(b)))}
+const faces=[];
+for(let k=0;k<5;k++)faces.push({v:[T,U[k],L[k],U[(k+1)%5]],apex:T,n:2*k+1});              // upper: 1 3 5 7 9
+for(let j=0;j<5;j++)faces.push({v:[B,L[j],U[(j+1)%5],L[(j+1)%5]],apex:B,n:10-2*((j+3)%5)}); // lower: opposite faces sum to 11
+function faceCanvas(n,poly){const s=512,c=document.createElement('canvas');c.width=c.height=s;const x=c.getContext('2d');
+ const g=x.createRadialGradient(s/2,s*0.55,s*0.05,s/2,s*0.55,s*0.62);g.addColorStop(0,'#c98a5a');g.addColorStop(0.6,'#b0703f');g.addColorStop(1,'#6e4a32');x.fillStyle=g;x.fillRect(0,0,s,s);
+ for(let i=0;i<260;i++){const r=Math.random()*18+4,px=Math.random()*s,py=Math.random()*s,edge=Math.min(px,py,s-px,s-py)/s;x.fillStyle=`rgba(${60+Math.random()*30},${120+Math.random()*40},${105+Math.random()*30},${0.22*(1-Math.min(1,edge*3.2))})`;x.beginPath();x.arc(px,py,r,0,7);x.fill()}
+ for(let i=0;i<900;i++){x.fillStyle=`rgba(40,22,12,${Math.random()*0.18})`;x.fillRect(Math.random()*s,Math.random()*s,1+Math.random()*2,1)}
+ // oxidised edges: verdigris and dark tarnish creeping in from the kite's rim, where hands never polish it
+ if(poly){const path=()=>{x.beginPath();poly.forEach(([u,v],i)=>{const px=u*s,py=(1-v)*s;i?x.lineTo(px,py):x.moveTo(px,py)});x.closePath()};
+  x.save();path();x.clip();x.lineJoin='round';
+  x.filter='blur(16px)';for(const [w,col] of [[90,'rgba(70,40,22,.22)'],[46,'rgba(60,118,100,.18)'],[16,'rgba(35,22,14,.5)']]){x.lineWidth=w;x.strokeStyle=col;path();x.stroke()}x.filter='none';
+  // uneven verdigris blooms hugging the rim
+  for(let i=0;i<120;i++){const k=Math.floor(Math.random()*poly.length),[u1,v1]=poly[k],[u2,v2]=poly[(k+1)%poly.length],f=Math.random(),px=(u1+(u2-u1)*f)*s,py=(1-(v1+(v2-v1)*f))*s;
+   x.fillStyle=`rgba(${70+Math.random()*30},${130+Math.random()*40},${110+Math.random()*30},${0.05+Math.random()*0.12})`;x.beginPath();x.arc(px,py,4+Math.random()*16,0,7);x.fill()}
+  x.restore()}
+ const label=String(n);x.font=`700 ${n===10?150:190}px Georgia, "Times New Roman", serif`;x.textAlign='center';x.textBaseline='middle';
+ x.fillStyle='rgba(255,214,170,.35)';x.fillText(label,s/2+3,s*0.56+3);x.fillStyle='#2a160c';x.fillText(label,s/2,s*0.56);
+ if(n===6||n===9){x.fillRect(s/2-38,s*0.56+92,76,12)}
+ return c}
+function bumpCanvas(n){const s=512,c=document.createElement('canvas');c.width=c.height=s;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,s,s);
+ for(let i=0;i<1500;i++){x.fillStyle=`rgba(0,0,0,${Math.random()*0.06})`;x.fillRect(Math.random()*s,Math.random()*s,2,2)}
+ x.font=`700 ${n===10?150:190}px Georgia, "Times New Roman", serif`;x.textAlign='center';x.textBaseline='middle';x.fillStyle='#000';x.fillText(String(n),s/2,s*0.56);if(n===6||n===9)x.fillRect(s/2-38,s*0.56+92,76,12);return c}
+const die=new THREE.Group();scene.add(die);let faceNormals={};
+for(const f of faces){const [a,b,c2,d]=f.v;const ctr=new THREE.Vector3().add(a).add(b).add(c2).add(d).multiplyScalar(.25);
+ const n=new THREE.Vector3().subVectors(b,a).cross(new THREE.Vector3().subVectors(d,a)).normalize();if(n.dot(ctr)<0)n.negate();
+ const up=new THREE.Vector3().subVectors(f.apex,ctr);up.sub(n.clone().multiplyScalar(up.dot(n))).normalize();const right=new THREE.Vector3().crossVectors(up,n).normalize();
+ const pts=[a,b,c2,d].map(p=>{const q=p.clone().sub(ctr);return [q.dot(right),q.dot(up)]});const ext=Math.max(...pts.map(p=>Math.max(Math.abs(p[0]),Math.abs(p[1]))))*1.02;
+ const g=new THREE.BufferGeometry();const verts=[a,b,c2,a,c2,d].flatMap(p=>[p.x,p.y,p.z]);
+ const uv=[a,b,c2,a,c2,d].flatMap(p=>{const q=p.clone().sub(ctr);return [0.5+q.dot(right)/(2*ext),0.5+q.dot(up)/(2*ext)]});
+ g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();
+ const uvPoly=pts.map(([u,v])=>[0.5+u/(2*ext),0.5+v/(2*ext)]);
+ const mt=new THREE.CanvasTexture(faceCanvas(f.n,uvPoly));mt.colorSpace=THREE.SRGBColorSpace;
+ const mat=new THREE.MeshPhysicalMaterial({map:mt,metalness:1.0,roughness:0.26,envMapIntensity:2.0,clearcoat:0.25,clearcoatRoughness:0.35,bumpMap:new THREE.CanvasTexture(bumpCanvas(f.n)),bumpScale:2.2,side:THREE.DoubleSide});
+ const m=new THREE.Mesh(g,mat);m.castShadow=true;die.add(m);faceNormals[f.n]=n.clone()}
+// thin darker edges, like worn engraving lines along the kite seams
+{const eg=new THREE.EdgesGeometry(new THREE.BufferGeometry().setFromPoints(faces.flatMap(f=>[f.v[0],f.v[1],f.v[1],f.v[2],f.v[2],f.v[3],f.v[3],f.v[0]])));
+ die.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(faces.flatMap(f=>[f.v[0],f.v[1],f.v[1],f.v[2],f.v[2],f.v[3],f.v[3],f.v[0]])),new THREE.LineBasicMaterial({color:0x3b2416,transparent:true,opacity:.55})))}
+die.scale.setScalar(S);
+const inr=faces[0].v[0].clone().sub(new THREE.Vector3()).dot(faceNormals[1]); // distance from centre to a face plane
+// final orientation: chosen face straight up, with a pleasing yaw toward camera
+const qFinal=new THREE.Quaternion().setFromUnitVectors(faceNormals[FACE].clone(),new THREE.Vector3(0,1,0));
+qFinal.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),+(P.get('yaw')||0.55+Math.PI)));
+// --- light: low golden sun raking across the map, cool fill
+const sun=new THREE.DirectionalLight(0xffd6a0,3.2);sun.position.set(-6,3.2,-4.5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-6,right:6,top:6,bottom:-6,near:.5,far:30});sun.shadow.radius=4;sun.shadow.bias=-0.0004;scene.add(sun);
+scene.add(new THREE.HemisphereLight(0x8fa3c0,0x4a3422,0.45));
+{const rim=new THREE.DirectionalLight(0x9fb8ff,1.2);rim.position.set(4,2.5,3);scene.add(rim)}
+const camera=new THREE.PerspectiveCamera(30,W/H,.1,60);
+// --- the roll: decaying hops along the map, spin about a tilted axis that unwinds into the chosen face
+const axis=new THREE.Vector3(0.8,0.35,0.5).normalize(),SPIN=7*Math.PI;
+const hops=[[0,.30,1.05],[.30,.52,.55],[.52,.66,.25],[.66,.76,.1],[.76,.83,.03]];
+const ease=t=>1-Math.pow(1-t,3);
+function stateAt(t){t=Math.min(1,Math.max(0,t));const tr=Math.min(1,t/0.86);
+ const x=-2.5*(1-ease(tr)),z=1.0*(1-ease(tr));let y=0;for(const [a,b,h] of hops)if(t>=a&&t<b){const u=(t-a)/(b-a);y=4*h*u*(1-u)}
+ if(t<0.0)y=0;const theta=SPIN*Math.pow(1-ease(tr),1.6);
+ const wob=t>0.83?0.06*Math.exp(-(t-.83)*28)*Math.sin((t-.83)*70):0;
+ const q=qFinal.clone().multiply(new THREE.Quaternion().setFromAxisAngle(axis,theta+wob));return {x,y:y+inr*S+0.002,z,q}}
+window.renderAt=t=>{const s=stateAt(t);die.position.set(s.x,s.y,s.z);die.quaternion.copy(s.q);
+ const look=new THREE.Vector3(s.x*0.85,s.y*0.7+0.2,s.z*0.85);const push=Math.min(1,Math.max(0,(t-0.55)/0.45));
+ // wide and low while it tumbles in; then a slow push to look down onto the face that landed
+ const a=new THREE.Vector3(1.2,3.4,5.4),b=new THREE.Vector3(0.3,3.0,1.35);camera.position.copy(a.lerp(b,ease(push)));
+ camera.lookAt(look.lerp(new THREE.Vector3(0,inr*S,0),ease(push)));
+ renderer.render(scene,camera);return true};
+window.__dbg=()=>{const out=[];for(const k in faceNormals){const n=faceNormals[k].clone().applyQuaternion(qFinal);out.push([+k,+n.y.toFixed(3)])}out.sort((a,b)=>b[1]-a[1]);const pairs=[];for(let n=1;n<=5;n++)pairs.push([n,11-n,+faceNormals[n].dot(faceNormals[11-n]).toFixed(3)]);return JSON.stringify({up:out.slice(0,3),pairs,inr})};
+window.diceReady=new Promise(r=>{const chk=()=>tex.image&&tex.image.complete?r(true):setTimeout(chk,50);chk()});
+window.diceReady.then(()=>{const t=P.get('t');if(t!==null)renderAt(+t);else{const t0=performance.now();const loop=()=>{const tt=((performance.now()-t0)/5000)%1.25;renderAt(Math.min(1,tt));requestAnimationFrame(loop)};loop()}});
+</script></body></html>
