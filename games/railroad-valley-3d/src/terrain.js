@@ -97,7 +97,8 @@ vec3 macroColor(){
 vec4 weights(){
  float s=slope();
  float rock=smoothstep(.035,.25,s);
- float gravel=smoothstep(9.,42.,vTerrainWorld.y)*(1.-rock);
+ float patches=smoothstep(.39,.63,texture2D(sandD,vTerrainWorld.xz/22.).g);
+ float gravel=max(.54*patches,smoothstep(9.,42.,vTerrainWorld.y))*(1.-rock);
  float sand=max(washMask()*.55,trackMask()*.82)*(1.-rock)*(1.-gravel);
  float playa=max(0.,1.-rock-gravel-sand);
  return vec4(playa,gravel,sand,rock);
@@ -123,7 +124,8 @@ export async function terrainMaterial(data, gpu, csm, detailed){
    const m=new G.MeshStandardNodeMaterial({roughness:.97,metalness:0});
    if(detailed){
      const rock=smoothstep(.035,.25,float(1).sub(abs(normalWorldGeometry.y)));
-     const gravel=smoothstep(9,42,pt.y).mul(float(1).sub(rock));
+     const patches=smoothstep(.39,.63,texture(data.materials.sand.color,pt.xz.div(22)).g);
+     const gravel=max(patches.mul(.54),smoothstep(9,42,pt.y)).mul(float(1).sub(rock));
      const wash=float(1).sub(smoothstep(1,5,abs(pt.y.sub(2)))).mul(smoothstep(.44,.8,sin(pt.x.mul(.01).add(sin(pt.z.mul(.012)))).mul(.5).add(.5)));
      const tx=pt.x.sub(sin(pt.z.mul(.018)).mul(.6));
      const track=float(1).sub(smoothstep(.1,.38,min(abs(tx.sub(.83)),abs(tx.add(.83))))).mul(float(1).sub(smoothstep(18,110,abs(pt.z))));
@@ -134,8 +136,12 @@ export async function terrainMaterial(data, gpu, csm, detailed){
      let dc=vec3(0),dn=vec3(0);
      for(let i=0;i<4;i++){dc=dc.add(texture(data.materials[ks[i]].color,u.div(sc[i])).rgb.mul(ws[i]));dn=dn.add(texture(data.materials[ks[i]].normal,u.div(sc[i])).rgb.mul(ws[i]));}
      const f=float(1).sub(smoothstep(60,240,length(cameraPosition.sub(pt))));
-     col=col.mul(mix(vec3(1),dc.mul(2),f.mul(.85))).mul(float(1).sub(track.mul(.16)));
-     m.normalNode=normalMap(mix(vec3(.5,.5,1),dn,f.mul(.7)),vec2(.65,.65));
+     const mottling=texture(data.materials.gravel.color,u.div(13.7)).rgb.mul(2).sub(1);
+     const t=abs(abs(tx).sub(.83));
+     const tread=smoothstep(.07,.12,t).oneMinus().mul(smoothstep(-.18,.2,sin(pt.z.mul(49).add(t.mul(33)))));
+     const tr=track.mul(tread.mul(.17).add(.16));
+     col=col.mul(mix(vec3(1),dc.mul(2).add(mottling.mul(.51)),f.mul(.97))).mul(float(1).sub(tr)).mul(vec3(1,.944,.854));
+     m.normalNode=normalMap(mix(vec3(.5,.5,1),dn,f.mul(.93)),vec2(1.22,1.22));
    }
    m.colorNode=col;return m;
  }
@@ -150,14 +156,14 @@ export async function terrainMaterial(data, gpu, csm, detailed){
    s.fragmentShader=shaderHeader+'\n'+s.fragmentShader;
    s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
       vec3 landColor=macroColor();
-      ${detailed?'vec4 blendW=weights(); float fade=1.-smoothstep(60.,240.,distance(cameraPosition,vTerrainWorld)); landColor*=mix(vec3(1.),detailColor(blendW),fade*.85); landColor*=1.-trackMask()*.16;':''}
+      ${detailed?'vec4 blendW=weights(); float fade=1.-smoothstep(60.,240.,distance(cameraPosition,vTerrainWorld)); vec3 mottling=texture2D(gravelD,vec2(vTerrainWorld.x,-vTerrainWorld.z)/13.7).rgb*2.-1.;       float tt=abs(abs(vTerrainWorld.x-.6*sin(vTerrainWorld.z*.018))-.83);       float tread=(1.-smoothstep(.07,.12,tt))*smoothstep(-.18,.2,sin(vTerrainWorld.z*49.+tt*33.));       landColor*=mix(vec3(1.),detailColor(blendW)+.51*mottling,fade*.97);landColor*=1.-trackMask()*(.16+tread*.17);landColor*=vec3(1.,.944,.854);':''}
       diffuseColor.rgb *= landColor;
    `);
    if(detailed){
      // normal map in world-space projected tangent frame, then converted to view.
      s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
        vec3 dn=detailNormal(weights())*2.-1.;
-       dn.xy*=.62*fade;
+       dn.xy*=1.08*fade;
        vec3 wn=normalize(vTerrainN);
        vec3 tangent=normalize(vec3(1.,0.,0.)-wn*dot(wn,vec3(1.,0.,0.)));
        vec3 bitangent=normalize(cross(wn,tangent));
