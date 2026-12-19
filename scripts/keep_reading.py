@@ -57,6 +57,7 @@ IMAGE_OVERRIDES = {
     "/hoplove/": "/images/features/hoplove-2.jpg",
     "/matchalove/": "/images/features/matchalove-2.jpg",
     "/blog/hoplove-post.html": "/images/features/hoplove-2.jpg",
+    "/blog/matchalove-post.html": "/images/features/matchalove-hero.jpg",
     "/blog/finding-the-trees.html": "/images/features/lidar-explore.jpg",
     "/blog/project-kiva-post.html": "/images/features/project-kiva.jpg",
     "/blog/pele-blog-post.html": "/images/features/pele-2.jpg",
