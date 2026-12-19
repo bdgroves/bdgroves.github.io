@@ -32,7 +32,20 @@
 | Leave a note | yes, triples open-country rescue | yes | **Same** |
 | Reproducible runs | no | no (tests seed their own trials) | Both lacking |
 
-## Decisions Brooks needs to make (six; none of these should be decided by default)
+## Brooks's decisions (December 19, 2026): now canon, built into 6.1 and 7.1
+
+| # | Question | Decision | Built |
+|---|---|---|---|
+| 1 | Starting water | **Different for each traveller: 8 / 9 / 15 L** | Yes. Buttons show the amounts |
+| 2 | Thirst recovery | **Drinking can heal thirst damage** (the 3D rule becomes canon. The original never allowed it) | Already the 3D behaviour. The original text game is unchanged |
+| 3 | Radio | **Night only**, 1530 included (skywave). Cost stays at 5 min / 1% per listen | Yes |
+| 4 | Guaranteed stash find | **Keep it.** A deliberate reward for reading Ray's logbook | No change |
+| 5 | Dice in 3D | **Show them** | Yes. Every roll shows the die, "d10 +5 vs DC 8", the sum and SUCCESS/FAILURE |
+| 6 | Who knows | **The player chooses**, each option different | Yes. A "Before you left" choice after the traveller |
+
+Tests: both suites pass (17 + 3 and 22 + 3 decision checks). The seeded survival trials are unchanged, because they don't depend on any of these.
+
+## The original six questions (kept for the record)
 
 1. **Starting water.** The original disagrees with itself (the travellers carry 8/9/15 L; the primer says everyone starts with nine). The 3D builds settled on 9 L for all. Which is canon? *Recommendation:* restore 8/9/15 and fix the primer to say "you start with what you packed". The title can stay "Nine Litres": it's the middle traveller and the story's number, and the trade-off between travellers is one of the best decisions in the game.
 2. **Thirst recovery.** Should drinking heal dry hours? *Recommendation:* no, or only partly and slowly. The original's rule ("you have stopped sweating, which is the sign everyone misreads as improvement") is the scientific and dramatic heart of it.

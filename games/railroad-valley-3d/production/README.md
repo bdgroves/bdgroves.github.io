@@ -19,6 +19,8 @@
 | — | [footage-review/](footage-review/): contact sheets, key frames, spectrograms and scene cuts for the received clips | 5, 6 |
 | — | [edl-roughcut-v1.csv](edl-roughcut-v1.csv): the rough cut's edit list | 7 |
 
+**Decisions made Dec 19:** see the table at the top of 03. All six are built into the 3D builds.
+
 ## The five findings that matter most
 
 1. **The 3D builds roll dice but never show them.** The tabletop identity is invisible in the version people see first.

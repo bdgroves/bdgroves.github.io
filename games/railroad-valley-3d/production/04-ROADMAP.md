@@ -8,11 +8,11 @@
 Extract the survival model, dice, encounters, rescue and Clarity from `railroad-valley.html` into `games/railroad-valley-rules/` (plain JS, no DOM, a seedable RNG). Point a headless harness at it that replays the original's 37-node game with the same scripted policies the 3D tests use (stay / cairn-route / walk-out-to-US-6), for each traveller and each "who knows" choice.
 *Done when:* the original's survival table exists and is committed, the 4-in-7 design claim is confirmed or corrected, and the 3D tests import the module instead of a copy.
 
-**2. Put the dice on screen in 3D.**
+**2. Put the dice on screen in 3D.** *(First pass done Dec 19: a die panel for every roll in 6.1/7.1. Next: a diegetic die in the 3D scene and the dice sound.)*
 A diegetic or overlay die for every roll: the same "d12 +5 vs DC 8", the same banner, the same sound, *after* the player commits. The 3D game should feel like the GM rolled behind the screen and showed you. Keep the % on the button.
 *Done when:* every one of the 7 current 3D checks shows a die, and a screen recording of one reads as a tabletop roll without any explanation.
 
-**3. Decide the six open canon questions** (03: starting water, thirst recovery, radio by day and cost, the automatic success, dice on screen, who-knows as a choice or a roll) and write the decisions into 02.
+**3. ✓ Done Dec 19:** Brooks decided the six canon questions (03), and they are built into 6.1/7.1. ~~Decide the six open canon questions~~ (03: starting water, thirst recovery, radio by day and cost, the automatic success, dice on screen, who-knows as a choice or a roll) and write the decisions into 02.
 *Done when:* 02 and the tests agree with the decisions.
 
 ## Next: restore what makes it a game

@@ -576,42 +576,59 @@ export function story(visit,stops,light,release,moveTo,drinkFX,heightAt){
  },forecast(h,kind)+(battery?' · −'+battery+'% battery':'')+(extra?' · '+extra:'')).disabled=player.battery<battery
  }
  function free(){if(active)save();active=false;dial=1530;sync();visit(0);D.close()}
- function start(kit){
+ function whoKnows(kit){page('Before you left','Back up four hours, to the gravel outside the motel in Ely, with the Jeep loaded and the morning still cold.<br><br>You have done this drive a hundred times. Did you tell anybody where you were going?');btn('You called your sister',()=>start(kit,'soon'),'The safe one · somebody will miss you, and soon');btn('You mentioned it to the motel guy',()=>start(kit,'eventually'),'The gamble · somebody might miss you. Eventually. Maybe.');btn('You told nobody',()=>start(kit,'nobody'),'The hard one · nobody is coming to look for you');btn('Back',kits,'','back')}
+ function start(kit,who){
  dial=1530;
- rollRun();player=freshState();player.entries=[];player.kit=kit;
- if(kit==='country'){player.stats.FIELDCRAFT+=4;player.stats.MECHANICAL-=2}
- if(kit==='wrench'){player.stats.MECHANICAL+=4;player.stats.FIELDCRAFT-=2}
- if(kit==='careful'){player.stats.IMPROVISE+=2;player.stats.ENDURANCE++;player.mirror=true}
+ rollRun();if(who&&EXPECTED[who])RUN.expected=EXPECTED[who];player=freshState();player.entries=[];player.kit=kit;
+ if(kit==='country'){player.stats.FIELDCRAFT+=4;player.stats.MECHANICAL-=2;player.water=9}
+ if(kit==='wrench'){player.stats.MECHANICAL+=4;player.stats.FIELDCRAFT-=2;player.water=8}
+ if(kit==='careful'){player.stats.IMPROVISE+=2;player.stats.ENDURANCE++;player.mirror=true;player.water=15}
  active=true;jump();sync();
  const e=RUN.expected;result('The Jeep stopped at 14:30.',e.line+'<br><br>'+({soon:'Waiting in the shade of the Jeep is a plan. No search starts today.',eventually:'Waiting is a gamble. The motel clerk might remember you.',nobody:'Nobody is coming to search. Waiting here will not get you found.'})[e.key])
  }
- function kits(){page('Who came out here?',stored()?'Choosing a new traveller replaces this browser’s saved trip.':'Choose what you brought with you.');btn('You know this country',()=>start('country'),'9 L · Fieldcraft +4, Mechanical −2');btn('You work on your own vehicles',()=>start('wrench'),'9 L · Mechanical +4, Fieldcraft −2');btn('You over-prepare',()=>start('careful'),'9 L · Improvise +2, Endurance +1');btn('Back',intro,'','back')}
+ function kits(){page('Who came out here?',stored()?'Choosing a new traveller replaces this browser’s saved trip.':'Choose what you brought with you.');btn('You know this country',()=>whoKnows('country'),'9 L · Fieldcraft +4, Mechanical −2 · the middle of the road');btn('You work on your own vehicles',()=>whoKnows('wrench'),'8 L · Mechanical +4, Fieldcraft −2 · the hardest start');btn('You over-prepare',()=>whoKnows('careful'),'15 L and a signal mirror · Improvise +2, Endurance +1 · the forgiving one');btn('Back',intro,'','back')}
  function intro(){
- const s=stored();page('Nine Litres','The engine cuts out on a two-track in Railroad Valley. You coast until the tyres stop making noise.<br><br>The key is still turned. The radio is still on.<br><br>You have nine litres. Get out alive. Start with the Jeep, or follow a line of old equipment out across the flats.');
+ const s=stored();page('Nine Litres','The engine cuts out on a two-track in Railroad Valley. You coast until the tyres stop making noise.<br><br>The key is still turned. The radio is still on.<br><br>You have the water you packed: eight, nine or fifteen litres, depending on who you are. Get out alive. Start with the Jeep, or follow a line of old equipment out across the flats.');
  if(s)btn('Resume trip',()=>{player=s.player;RUN=s.RUN;dial=player.dial??1530;active=true;if(player.position)moveTo(player.position);else jump();sync();hub()},'Day '+s.player.day+' · '+(where[s.player.at]?.[0]||'Open valley'));
  btn(s?'Start another trip':'Begin the story',kits,'Every step and timed choice advances the survival simulation.');
  btn('Free walk',free,'Explore with the time slider. Your saved trip stays separate.','back')
  }
  function notes(){page('Field notes',canSave?'Saved on this browser. Reading these notes costs no time.':'This browser cannot save your trip.');back();for(const e of player.entries)btn(e.title,()=>{page(e.title,e.body,'paper');btn('Back to notes',notes);back()},e.date)}
- const roll=(s,d,dc)=>1+Math.floor(Math.random()*d)+player.stats[s]>=dc;
+ const roll=(s,d,dc)=>{const n=1+Math.floor(Math.random()*d),m=player.stats[s],ok=n+m>=dc;queueMicrotask(()=>showRoll({s,d,dc,n,m,ok}));return ok};
+ // The roll is decided above; this only shows it, the way the original game does, on the page the action just opened.
+ const DIE_SHAPE={8:'polygon(50% 0,100% 50%,50% 100%,0 50%)',10:'polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%)',12:'polygon(50% 0,98% 35%,80% 95%,20% 95%,2% 35%)',20:'polygon(50% 0,100% 88%,0 88%)'};
+ function showRoll(r){
+  if(!D||!D.open||typeof D.querySelector!=='function')return;
+  const h=D.querySelector('h2'),title=h?h.textContent:'Check',mod=(r.m>=0?'+':'')+r.m;
+  const el=document.createElement('div');el.className='dice-roll';
+  el.style.cssText='margin:.6rem 0 .9rem;padding:.7rem .8rem;border:1px solid rgba(120,90,60,.35);background:rgba(240,232,214,.9);color:#2b2620;font:13px/1.4 ui-monospace,Menlo,monospace';
+  el.innerHTML='<div style="letter-spacing:.06em;text-transform:uppercase;font-size:11px;opacity:.75">'+title+' ('+r.s+') — d'+r.d+' '+mod+' vs DC '+r.dc+'</div>'+
+   '<div style="display:flex;align-items:center;gap:.8rem;margin:.45rem 0"><div class="die" style="width:52px;height:52px;flex:none;clip-path:'+(DIE_SHAPE[r.d]||DIE_SHAPE[12])+';background:#fbf7ee;box-shadow:inset 0 0 0 2px #c9b9a0;display:flex;align-items:center;justify-content:center;font:600 20px Georgia,serif;color:#8a3b26">?</div><div class="sum">Rolling…</div></div>'+
+   '<div class="verdict" style="display:none;padding:.35rem .6rem;font-weight:600;letter-spacing:.08em"></div>';
+  if(h&&h.after)h.after(el);else D.prepend(el);
+  const die=el.querySelector('.die'),sum=el.querySelector('.sum'),v=el.querySelector('.verdict');let k=0;
+  const t=setInterval(()=>{die.textContent=1+Math.floor(Math.random()*r.d);if(++k>9){clearInterval(t);
+   die.textContent=r.n;sum.innerHTML='<b>'+r.n+'</b> '+mod+' = <b>'+(r.n+r.m)+'</b> against DC <b>'+r.dc+'</b>.';
+   v.textContent=r.ok?'SUCCESS':'FAILURE';v.style.display='block';v.style.border='1px solid '+(r.ok?'#4c6b3c':'#8a3b26');v.style.color=r.ok?'#3d5a2f':'#8a3b26';v.style.background=r.ok?'rgba(76,107,60,.08)':'rgba(138,59,38,.08)'}},70);
+ }
  const odds=(s,d,dc)=>Math.round(Math.min(1,Math.max(0,(d+1+player.stats[s]-dc)/d))*100)+'% chance';
  function wait(h,a){timed('Wait '+(a==='shade'?'in shade':'in the open'),h,a,()=>{player.shaded=a==='shade';if(rollRescue(h))finish('found');else result('Still here',isNight(player.clock)?'The ground gives back the day’s heat. No headlights.':'A gust lifts dust off the ground and carries it away.')})}
  let dial=1530;
  function radio(){
    const night=isNight(player.clock),battery=player.battery;
-   page('AM receiver','<span class="dial" id="radioValue">'+dial+' kHz · AM</span><br>Turn the dial. Night opens the band. Listening advances five simulated minutes and plays a short, time-compressed audio sample. The starter needs 20% battery.');
+   page('AM receiver','<span class="dial" id="radioValue">'+dial+' kHz · AM</span><br>Turn the dial. The band only opens at night. Listening advances five simulated minutes and plays a short, time-compressed audio sample. The starter needs 20% battery.');
    const panel=document.createElement('div');panel.className='radio-panel';
    panel.innerHTML='<label for="tune">AM frequency</label><input id="tune" type="range" min="530" max="1710" step="10" value="'+dial+'"><div class="radio-scale"><span>530</span><span>1000</span><span>1530</span><span>1710</span></div><div id="signal-strength"></div>';
    D.append(panel);
-   function station(){return BANDS.find(b=>b.khz===dial&&(night||b.odd))}
+   function station(){return BANDS.find(b=>b.khz===dial&&night)}
    function show(){player.dial=dial;save();let b=station();$('radioValue').textContent=dial+' kHz · AM';$('signal-strength').textContent=b?(b.odd?'Carrier · no station ID':b.call+' · '+b.city):'No station · static'}
    $('tune').oninput=e=>{dial=+e.target.value;show()};show();
    btn('1530 kHz',()=>{dial=1530;$('tune').value=dial;show()},'Tune directly to the carrier');
    btn('Listen for 5 minutes',()=>{
       if(ended()||player.battery<1)return;
       player.battery-=1;advance(5/60,'shade');if(dead())return finish();
-      const b=BANDS.find(b=>b.khz===dial&&(isNight(player.clock)||b.odd));receive(b);
-      let line=b?(b.odd?carrierLine():Engine.pick(b.night)):'Static, and a fragment of a distant broadcast.';
+      const b=BANDS.find(b=>b.khz===dial&&isNight(player.clock));receive(b);
+      let line=b?(b.odd?carrierLine():Engine.pick(b.night)):(isNight(player.clock)?'Static, and a fragment of a distant broadcast.':'Daylight. The band is dead: nothing but local static until the sun goes down.');
       if(b?.odd&&found('freq')&&player.anomaly>=3)pickUp('carrier');
       result(dial+' kHz',line,radio)
    },forecast(5/60,'shade')+' · −1% battery').disabled=battery<1;
