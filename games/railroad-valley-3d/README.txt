@@ -1,4 +1,4 @@
-Railroad Valley • Stage 4 • Nine Litres
+Railroad Valley • Stage 5 • Nine Litres
 Extract this folder and publish its contents together in a GitHub Pages directory.
 Open that directory's HTTPS address. There is no build, API key, or runtime GIS service.
 Opening index.html from Files with file:// will block browser module and raster requests.
@@ -60,3 +60,12 @@ lets you resume, start over or return to free walk.
 This is a partial adaptation with direct routes. Some discoveries, including
 the vehicle and buried box, use written scenes over terrain. The original's
 full route network, underground chapter and random encounters are not included.
+
+Stage 5 visual update
+The Jeep has translucent glazing, seats, roll cage, suspension, panel wear and
+extra hardware. Plant cards use a generated four-species atlas in scrub.webp.
+Terrain now layers gravel variation, tire impressions and detailed normal maps.
+Free walk starts at 14:30. Set the clock to about 18:10 for long shadows.
+Select High with the quality button for a still, then hide the interface.
+Auto quality starts high and adjusts during movement. High may run slowly
+on older tablets. No change to the story rules or the saved trip format.

@@ -1,10 +1,10 @@
 import {nightSky} from './night.js';
 import {story} from './story.js';
-import {desert,ambience} from './desert.js?v=4';
-import {landmarks,stops} from './landmarks.js';
+import {desert,ambience} from './desert.js?v=5';
+import {landmarks,stops} from './landmarks.js?v=5';
 import * as T from 'three';
-import {loadTerrainData,createTerrain} from './terrain.js?v=3';
-import {jeep} from './jeep.js?v=3';
+import {loadTerrainData,createTerrain} from './terrain.js?v=5';
+import {jeep} from './jeep.js?v=5';
 const $=id=>document.getElementById(id),touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>1;
 const clamp=T.MathUtils.clamp,rad=Math.PI/180;
 function solar(minutes){
@@ -16,16 +16,16 @@ function solar(minutes){
  return new T.Vector3(-cos(d)*sin(h),sin(p)*sin(d)+cos(p)*cos(d)*cos(h),sin(p)*cos(d)*cos(h)-cos(p)*sin(d)).applyAxisAngle(new T.Vector3(0,1,0),.778*rad);
 }
 async function boot(gpu){
- let renderer,csm,sun,sky,skyU;
+ let carLight,renderer,csm,sun,sky,skyU;
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(57,innerWidth/innerHeight,.11,72000);
  if(gpu){
- const G=await import('three/webgpu');renderer=new G.WebGPURenderer({antialias:!touch});await renderer.init();
+ const G=await import('three/webgpu');renderer=new G.WebGPURenderer({antialias:true});await renderer.init();
  if(!renderer.backend.isWebGPUBackend){renderer.dispose();return boot(false)}
  const {SkyMesh}=await import('three/addons/objects/SkyMesh.js');sky=new SkyMesh();skyU=sky;
  const {CSMShadowNode}=await import('three/addons/csm/CSMShadowNode.js');
  sun=new T.DirectionalLight();sun.castShadow=true;sun.shadow.mapSize.setScalar(1024);sun.shadow.normalBias=.025;sun.shadow.shadowNode=new CSMShadowNode(sun,{cascades:2,maxFar:80});scene.add(sun,sun.target);
  }else{
- renderer=new T.WebGLRenderer({antialias:!touch,powerPreference:'high-performance'});
+ renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
  const {Sky}=await import('three/addons/objects/Sky.js');sky=new Sky();skyU=sky.material.uniforms;
  const {CSM}=await import('three/addons/csm/CSM.js');csm=new CSM({camera:cam,parent:scene,cascades:2,maxFar:70,shadowMapSize:touch?1024:1536,shadowBias:-.000025,lightMargin:60,lightFar:260});
  csm.lights.forEach(l=>l.shadow.normalBias=.018);
@@ -34,23 +34,23 @@ async function boot(gpu){
  const canvas=renderer.domElement;$('view').replaceChildren(canvas);
  const fill=new T.HemisphereLight(0xc0d9ff,0xc3a78a,1.25);scene.add(fill);
  sky.scale.setScalar(20000);sky.material.fog=false;scene.add(sky);
- skyU.cloudCoverage.value=.27;skyU.cloudDensity.value=.24;skyU.turbidity.value=2.2;skyU.rayleigh.value=2.6;skyU.mieCoefficient.value=.004;
+ skyU.cloudCoverage.value=.425;skyU.cloudScale.value=.00041;skyU.cloudDensity.value=.82;skyU.turbidity.value=2.55;skyU.rayleigh.value=2.6;skyU.mieCoefficient.value=.004;
  scene.fog=new T.FogExp2(0xc4d2dd,.000035);
  const night=nightSky(scene,cam,sky,fill);
  function light(){
  let m=+$('time').value,v=solar(m),e=Math.asin(v.y)/rad,day=clamp((e+5)/28,0,1);
  $('timeText').textContent=String(Math.floor(m/60)).padStart(2,'0')+':'+String(Math.floor(m%60)).padStart(2,'0');$('sunText').textContent='Sun '+Math.round(e)+'°';
- skyU.sunPosition.value.copy(v);fill.intensity=.22+day*1.06;renderer.toneMappingExposure=.78+.15*(1-day);
- scene.fog.color.set(0xe6b493).lerp(new T.Color(0xb4c8dd),day);scene.fog.density=.000031+(1-day)*.000011;
- night.set(e,m);
+ skyU.sunPosition.value.copy(v);fill.intensity=.22+day*1.06;renderer.toneMappingExposure=.84+.15*(1-day);
+ scene.fog.color.set(0xe6b493).lerp(new T.Color(0xb7c6d8),day);scene.fog.density=.000042+(1-day)*.000011;
+ night.set(e,m);carLight?.(day);
  if(csm)csm.lightDirection.copy(v).negate();else sun.position.copy(v).multiplyScalar(100);
  for(let l of csm?csm.lights:[sun]){l.intensity=clamp((e+1)/6,0,1)*(2.45+day*.57);l.color.set(0xff9d54).lerp(new T.Color(0xfff1dd),day)}
  }
  $('time').oninput=light;light();
  const data=await loadTerrainData(p=>$('progress').style.width=10+75*p+'%');
  $('loadingText').textContent='Building the valley…';
- const ground=await createTerrain(scene,data,gpu,csm);jeep(scene,data,csm);const sites=landmarks(scene,data,csm);const update=desert(scene,data,csm),sound=ambience($("sound"));
- let x,z,yaw,pitch,quality=1,auto=true,stick=[0,0],drag,jid,frames=0,elapsed=0;
+ const ground=await createTerrain(scene,data,gpu,csm);carLight=jeep(scene,data,csm);light();const sites=landmarks(scene,data,csm);const update=await desert(scene,data,csm),sound=ambience($("sound"));
+ let x,z,yaw,pitch,quality=2,auto=true,stick=[0,0],drag,jid,frames=0,elapsed=0;
  const keys=new Set(),ui=$('interface');
  const menu=$('places');
  stops.forEach(([title],i)=>menu.add(new Option(title,i)));
@@ -65,7 +65,7 @@ async function boot(gpu){
  const game=story(visit,stops,light,()=>{keys.clear();stick=[0,0];drag=null;document.exitPointerLock?.()});
  $('reset').onclick=()=>{if(!game.active())reset()};
  $('hide').onclick=$('restore').onclick=()=>ui.classList.toggle('hidden');
- function resize(){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();csm?.updateFrustums();renderer.setPixelRatio(Math.min(devicePixelRatio,[.79,1.12,1.65][quality],Math.sqrt([1100000,1850000,3150000][quality]/(innerWidth*innerHeight))));renderer.setSize(innerWidth,innerHeight)}
+ function resize(){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();csm?.updateFrustums();renderer.setPixelRatio(Math.min(devicePixelRatio,[.84,1.18,1.85][quality],Math.sqrt([1100000,1850000,3950000][quality]/(innerWidth*innerHeight))));renderer.setSize(innerWidth,innerHeight)}
  addEventListener('resize',resize);resize();
  $('quality').onclick=()=>{if(auto){auto=false;quality=2}else if(quality===0){auto=true;quality=1}else quality--;$('quality').textContent=auto?'Auto quality':['Low','Medium','High'][quality];resize()};
  addEventListener('keydown',e=>{if($('folio').open)return;if(e.code==='KeyH'&&!e.repeat)$('hide').click();if(e.code==='KeyR'&&!game.active())reset();if(e.code==='KeyE'&&!e.repeat)$('action').click();keys.add(e.code)});
@@ -94,7 +94,7 @@ async function boot(gpu){
  if((Math.abs(x)>1.26||Math.abs(nz)>2.46)&&!sites.blocked(x,nz))z=nz;
  const key=[x,z,yaw,pitch,quality,innerWidth,innerHeight,$("time").value].join(",");if(key===stamp&&now-(frame.draw||0)<55)return;stamp=key;frame.draw=now;
  update(now*.001,x,z,+$("time").value,quality);sound(Math.hypot(x-oldX,z-oldZ),ground.height(x,z),sites.update(now*.001,x,z),+$('time').value);
- ground.update(x,z,quality);cam.position.set(x,ground.height(x,z)+1.66,z);cam.rotation.set(pitch,yaw,0,'YXZ');cam.updateMatrixWorld();sky.position.copy(cam.position);night.move();csm?.update();renderer.render(scene,cam);
+ ground.update(x,z,quality);cam.position.set(x,ground.height(x,z)+1.66,z);cam.rotation.set(pitch,yaw,0,'YXZ');cam.updateMatrixWorld();sky.position.copy(cam.position);night.move();if(skyU.time)skyU.time.value=now*.001;csm?.update();renderer.render(scene,cam);
  if(!f&&!r&&!drag){elapsed=frames=0;return}frames++;elapsed+=Math.min(.5,delta);
  if(elapsed>2){let fps=frames/elapsed;frames=elapsed=0;
  $('stats').textContent=(gpu?'WebGPU':'WebGL 2')+' · '+Math.round(fps)+' fps · '+Math.round(Math.hypot(x,z))+' m from Jeep';

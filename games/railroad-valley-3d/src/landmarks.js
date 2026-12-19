@@ -2,7 +2,7 @@ import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 // Positions relative to the breakdown in UTM 11N. The remaining fields set the preview camera.
 export const stops=[
- ['Jeep',0,0,-5.2,4.9,-1.09,-.084],
+ ['Jeep',0,0,-4.25,4.85,-.874,-.116],
  ['South windmill',4110.19,12484.5,-12,14,-.62,.217],
  ['Homestead',6466.29,5791.92,-4,15,-.36,.125],
  ['Stock tank',1973.64,9961.59,-4,6,-.47,-.11],
