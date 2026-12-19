@@ -10,7 +10,8 @@
 | 3D builds | Stage 5 (`index.html`), Stage 6.1 (`signal.html`, linked from the games page), On Foot 7.1 (`field.html`, newest, not yet linked). Live and unchanged by this review |
 | Differences from canon | **03.** Six decisions are waiting for Brooks |
 | Roadmap | **04** (the rules module and dice on screen come first) |
-| Footage | **Not in the repo.** Nine assets listed in `CLAUDE_REVIEW.md`, none inspected |
+| Footage | **Three clips received Dec 19 and audited** (05 §B-results): the compilation (A), a cairn and notebook clip (B), and the breakdown original (C, with the seating flaw). A fourth file was a re-export of C. Not committed. Six manifest assets are still outstanding |
+| Rough cut | **v1, 40.7 s vertical**, sent to Brooks. Rebuild with `scripts/roughcut-v1.sh` + `edl-roughcut-v1.csv` once the footage is in `footage/` |
 | Real gameplay clips | `reference/gameplay-diagnose-fail.mp4` and `-success.mp4` (and `.jpg` stills): real rolls from the original game, captured with `scripts/capture-dice.mjs` |
 | Scripts | `scripts/ingest.sh`, `scripts/assemble.sh` + `edl-template.csv`, `scripts/capture-dice.mjs`. All tested Dec 19 on synthetic clips and the real capture |
 | Runway credits | 1,693 last verified. **None spent in this review** |
@@ -25,9 +26,10 @@ File sizes weren't available to check. Clips of 8–45 s are usually small enoug
 ## Next steps, in order
 
 1. **Brooks:** upload the footage (above). Then answer the six decisions in 03 (one line each is fine).
-2. **Claude:** run `ingest.sh`, fill 05 §B (the continuity audit) with real timestamps and verdicts, write the final EDL, and cut the 60–75 s, 30 s and 15 s versions with `assemble.sh`. No paid generation needed for that.
-3. **Only then:** generate the shots the audit proves are missing, using the prompts in 08, with Brooks's approval per shot.
-4. **In parallel (game):** roadmap items 1–3. No change to the live game without Brooks's approval.
+2. **Brooks:** listen to A at 35.3–36.4 s and 40.6–41.5 s and write down what the voice says (it could not be transcribed here). Send the remaining clips (Transmission, Discovery and return, Breakdown clean, Director's cut V1).
+3. **Claude:** audit the new clips the same way and extend the rough cut toward 60–75 s, plus the 30 s and 15 s cuts.
+4. **Only then:** generate the shots the audit proves are missing (08: **P7 the breakdown** and **P5 the two lights** first), with Brooks's approval per shot.
+5. **In parallel (game):** roadmap items 1–3. No change to the live game without Brooks's approval.
 
 ## Rules every collaborator follows
 
@@ -49,4 +51,4 @@ bash games/railroad-valley-3d/production/scripts/assemble.sh my-edl.csv exports/
 ```
 (`bash` scripts need Git Bash or WSL on Windows. `ingest.sh` and `assemble.sh` need only ffmpeg. Capture needs Node and Playwright. If installing those on Brooks's PC isn't wanted, Claude can run them in its own workspace once the footage is in GitHub.)
 
-**Known limits:** in the 9:16 cut, a 16:9 gameplay panel sits small on the blurred background. For vertical, capture the dice at a narrower window, or crop the panel in the EDL's source clip first.
+**Vertical gameplay:** capture with `RV_VIEW=540x960` (a phone-shaped window). `assemble.sh` then sits the panel on the game's parchment color instead of a blur. `reference/gameplay-diagnose-fail-vertical.mp4` was made that way.

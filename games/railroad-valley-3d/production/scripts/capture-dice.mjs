@@ -20,8 +20,10 @@ const KIT_INDEX = {wrench:0, country:1, careful:2}[kit] ?? 0;
 const base = process.env.RV_URL || 'http://localhost:8780/games/railroad-valley.html';
 fs.mkdirSync(out, {recursive:true});
 const b = await chromium.launch();
-const ctx = await b.newContext({viewport:{width:1280,height:720}, deviceScaleFactor:1.5,
-  recordVideo:{dir:out, size:{width:1280,height:720}}});
+// RV_VIEW=540x960 (env) captures in a phone-shaped window, so the dice panel fills a vertical frame.
+const [VW, VH] = (process.env.RV_VIEW || '1280x720').split('x').map(Number);
+const ctx = await b.newContext({viewport:{width:VW,height:VH}, deviceScaleFactor:2,
+  recordVideo:{dir:out, size:{width:VW,height:VH}}});
 const p = await ctx.newPage();
 await p.goto(base); await p.waitForTimeout(1500);
 // Capture cosmetics only (the game is not modified): hide the site footer so it can't drift into frame.
@@ -78,7 +80,7 @@ if (frames > 1) {
   const outMp4 = `${out}/gameplay-${kit}-${action.replace(/\W+/g,'_')}.mp4`;
   const { spawnSync } = await import('node:child_process');
   const r = spawnSync('ffmpeg', ['-v','error','-y','-framerate',fps,'-i',`${out}/frame-%04d.png`,
-    '-vf','scale=1280:-2:flags=lanczos,fps=30,format=yuv420p','-c:v','libx264','-preset','veryfast','-crf','18','-movflags','+faststart',outMp4], {stdio:'inherit'});
+    '-vf',`scale=${Math.max(1080, VW)}:-2:flags=lanczos,fps=30,format=yuv420p`,'-c:v','libx264','-preset','veryfast','-crf','18','-movflags','+faststart',outMp4], {stdio:'inherit'});
   if (r.status === 0) { for (let i = 0; i < frames; i++) fs.rmSync(`${out}/frame-${String(i).padStart(4,'0')}.png`); console.log(`Clip (${frames} frames at ${fps} fps): ${outMp4}`); }
   else console.log(`ffmpeg not found; frames left in ${out}/ at ${fps} fps`);
 }

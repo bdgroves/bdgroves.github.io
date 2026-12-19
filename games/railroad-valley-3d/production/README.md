@@ -15,7 +15,9 @@
 | 08 | [Prompts for genuinely missing shots (don't run until audited)](08-MISSING-SHOT-PROMPTS.md) | 10 |
 | 09 | [Handoff for ChatGPT, Runway and Brooks](09-HANDOFF.md) | 13 |
 | — | [scripts/](scripts/): `capture-dice.mjs`, `ingest.sh`, `assemble.sh`, `edl-template.csv` | 11 |
-| — | [reference/](reference/): real gameplay captures from the original game | 9 |
+| — | [reference/](reference/): real gameplay captures from the original game (16:9 and vertical) | 9 |
+| — | [footage-review/](footage-review/): contact sheets, key frames, spectrograms and scene cuts for the received clips | 5, 6 |
+| — | [edl-roughcut-v1.csv](edl-roughcut-v1.csv): the rough cut's edit list | 7 |
 
 ## The five findings that matter most
 
@@ -25,4 +27,4 @@
 4. **The original has no balance harness,** so nobody can yet show whether 3D is easier or harder than the game it adapts.
 5. **The trailer's radio warning, "Don't follow the lights", contradicts canon:** the only voice ever heard on 1530 reads twelve digits once, and lights reach the radio only through the 1200 kHz talk show. The lights themselves are canon, and the canon version is stranger and better (05 §A).
 
-**Footage status:** not supplied, so not reviewed. See 09 for how to add it.
+**Footage status (Dec 19):** three clips audited, with timestamped verdicts in 05 §B-results and evidence in [footage-review/](footage-review/). Rough cut v1 is 40.7 s vertical (`edl-roughcut-v1.csv`, `scripts/roughcut-v1.sh`). Still missing: Transmission, Discovery and return, Breakdown clean, Director's cut V1, and Isolation/Survival/Signal as separate clips.

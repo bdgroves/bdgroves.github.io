@@ -2,23 +2,87 @@
 
 *Covers brief deliverables 5, 6, 7 and 12.*
 
-## Status: the footage has not been reviewed, because none was available
+## Status (updated Dec 19, afternoon): three clips received and audited
 
-On Dec 19 none of the MP4s in the asset manifest (`CLAUDE_REVIEW.md`) were in the repository, in Brooks's Google Drive (searched by title and video type), or attached to recent email. **This document contains no observations about any frame of the generated footage.** The timestamped continuity audit and the KEEP/TRIM/REPLACE/REJECT verdicts are written as a procedure and a set of fields, ready to fill the moment the files arrive. Section A *is* complete: it checks the proposed story against game canon, which doesn't need the footage.
+Brooks sent four files. **Three are distinct; one is a duplicate:**
 
-| Manifest asset | Inspected? | What's known only from the manifest |
-|---|---|---|
-| Isolation (Runway `1a300e03…`) | No, file not supplied | "Generated" |
-| Survival (`90da2c2e…`) | No | "Generated" |
-| Signal (`5d3d3b4d…`) | No | "Generated" |
-| Original compilation `runway-274aa6bc.mp4` | No | 45 s |
-| Director's cut V1 `Railroad_Valley_Directors_Cut.mp4` | No | 38.6 s |
-| Breakdown original `runway-untitled.mp4` | No | flagged "seating continuity flaw" |
-| Breakdown clean `Railroad_Valley_Breakdown_Clean.mp4` | No | 8 s, trimmed |
-| Discovery and return (`f256cddc…`) | No | "last checked 98%": **may never have finished rendering** |
-| Transmission (`61309622…`) | No | completed, 15 s, **has audio**: check what the audio says (A1 below) |
+| File received | md5 (first 12) | Length · format | Identified as | Evidence |
+|---|---|---|---|---|
+| `runway-274aa6bc.mp4` | `0afc982a14c3` | 45.1 s · 1080×1920 · 24 fps · audio | **A**: *Original compilation* (manifest: 45 s) | filename and length match |
+| `runway-untitled.mp4` | `db10f5c19ace` | 15.0 s · 1080×1920 · 24 fps · near-silent audio (−50 LUFS) | **B**: a first-person cairn and notebook clip. *Not* the breakdown | content (below) |
+| `runway-untitled.mp4` (second upload) | `7b5ecc682191` | 15.0 s · 1080×1920 · 24 fps · audio | **C**: *Breakdown original*, with the flagged seating flaw | the flaw is visible at 8.3–12.3 s |
+| `5C1FF774….mov` | `fcbadb0a5ba2` | 15.0 s · 512×910 · 30 fps · audio | **D: a smaller re-export of C** | SSIM 0.96 against C, identical cut times and loudness. Not used |
 
-**To unblock:** put the files in `production/footage/` (see 09 for the repo-size options), then run `scripts/ingest.sh`. It writes probe data, scene cuts, a contact sheet per clip and loudness numbers to `production/footage/_ingest/`. Then the audit below can be filled in with real timestamps.
+**All footage is vertical (9:16).** The edit plan below now treats vertical as the master and 16:9 as the derived version.
+
+**Still not received:** Isolation, Survival, Signal (as separate clips), Director's cut V1, Breakdown clean, Discovery and return, Transmission. (Parts of A may be the Isolation/Survival/Signal generations, but that can't be confirmed from the file.)
+
+**Audio could not be transcribed** (no speech model is reachable from this workspace). Spectrograms (`footage-review/`) show **two short voiced bursts in A at about 35.3–36.4 s and 40.6–41.5 s.** They have gliding harmonics typical of speech, under the radio close-up and the lights shot, followed by a loud steady low tone (about 250–460 Hz) from 42.1 s. **Brooks: please listen and note what's said.** If it's "Don't follow the lights" or any warning, it conflicts with canon (A1), and the rough cut already mutes the lights segment. C's audio is engine and road noise (0–4.2 s), then sharp transients that read as gear, door and handle clicks, plus one harmonic burst at about 11.5–12.2 s, which could be a voice or a squeak.
+
+## B-results. Continuity audit (timestamps from scene detection plus key-frame review)
+
+Evidence: `footage-review/A-keyframes.jpg`, `BC-keyframes.jpg`, contact sheets and `scene-cuts.txt`.
+
+### A · `runway-274aa6bc.mp4` (compilation, 45.1 s)
+
+| In–out (s) | What we see | Issues | Verdict |
+|---|---|---|---|
+| 0.0–3.5 | Low aerial along a two-track toward a sunlit pass between rock spires | Jagged spires read as canyon country, not Railroad Valley's broad basin-and-range. No Jeep visible | **KEEP** as the opening (best available isolation shot). Replace later with a Great Basin version (08 P6) |
+| 3.5–7.3 | The Jeep's side and wheel at dusk; a translucent water jug; from 5.6 s an analog radio on the gravel with its dial reading **1530** | Water is a white plastic jug (B and C use bottles and dark jugs; the game uses green cans). The radio is model 1 of 3 | **TRIM** to 5.4–7.2 for the radio beat (the clean 1530 dial is the best radio shot in the set) |
+| 7.3–11.2 | Night, a flashlight on scrub, a small cairn, a distant low light | Spires again. The cairn is design 1 of 3 (small, stacked slabs) | **KEEP** (alternative lights beat) |
+| 11.2–15.0 | Wide night, stars, **generated title "RAILROAD VALLEY / NINE LITERS" (garbled)** | Generated lettering (brief: none). Misspelled | **REJECT** |
+| 15.0–18.9 | Boots walking toward camera in **daylight**, the Jeep behind | **Night→day jump** after the title. **Khaki trousers and grey boots** (B/C: olive) | **TRIM/REPLACE.** Usable only if placed before the night material |
+| 18.9–23.0 | Inside the cab: a hand holds a plastic bottle; it pans to a **digital** dash radio reading "1530 K" | Radio model 2 of 3. A digital readout in a 1990s XJ is plausible but inconsistent | **TRIM.** The hand and bottle insert (18.9–21.0) is usable |
+| 23.0–27.4 | Hands at a cairn of pale rocks; an **open notebook lying under the rocks** beside **blue water bottles** | Notebook exposed on the ground (canon: in an ammo can). Cairn design 2 of 3. The bottles fit **Ray's stash** (good) | **KEEP** with a caveat (reads as a stash and logbook) |
+| 27.4–30.1 | Blue hour, wide, a tiny figure walking far off | None significant | **KEEP** |
+| 30.1–33.75 | The Jeep (accurate orange XJ, roof rack) parked on a track at blue hour, a smooth range behind | The range here is smooth (better). It doesn't match the spires | **KEEP** (the best Jeep shot) |
+| 33.75–37.75 | An analog radio close-up, a hand turning a knob, **garbled lettering on the dial ("BRTLUES", "34 l?5")** | Generated typography. Radio model 3 of 3. Possible voice at 35.3–36.4 | **REJECT** (or only a tight 0.5 s on the knob) |
+| 37.75–42.1 | Night, a cairn lit by a flashlight, **one** distant low light | Canon is two lights holding station, then one goes out. Possible voice at 40.6–41.5 | **KEEP, muted.** The best lights beat available |
+| 42.1–45.1 | Night plate with **generated title "RAILOAD VAILLEY / NINE—THXNEL"** | Generated, misspelled lettering. Loud low tone | **REJECT** |
+
+### B · `runway-untitled.mp4` (md5 db10…, 15.0 s, near-silent)
+
+| In–out (s) | What we see | Issues | Verdict |
+|---|---|---|---|
+| 0.0–4.0 | First person in the cab: hands take a plastic water bottle; a paper map on the seat | **Black interior** (C: tan). Bottles, not jugs or cans | **TRIM.** Usable as an inventory insert if C's interior isn't intercut |
+| 4.0–8.3 | First person walking to a tall cairn at sunset, olive trousers, boots | Cairn design 3 of 3 (rounded river stones). Strong shot | **KEEP** |
+| 8.3–12.3 | First person opens a notebook at the cairn (**handwriting illegible**, good), riffles it, closes a black cover | No ammo can (canon). Otherwise excellent | **KEEP** |
+| 12.3–15.0 | A hand with the black notebook opens the orange XJ's door | Continuity with the notebook ✓. The cab seen through the window looks light grey (not black) | **KEEP** (the return beat) |
+
+### C · second `runway-untitled.mp4` (md5 7b5e…, 15.0 s), *Breakdown original*
+
+| In–out (s) | What we see | Issues | Verdict |
+|---|---|---|---|
+| 0.0–4.2 | First person driving a gravel road toward a lone peak at sunset, the hood in frame | Lone conical peak (not Railroad Valley-like, but plausible). Engine audio | **KEEP** |
+| 4.2–8.3 | First person: hand on the manual gear shift (olive sleeve, brown boots), **phone in hand at about 6.8 s** | The phone is fine as cinema (see A4) | **TRIM** to 4.4–6.6 (shift only), or keep the phone glance as the "no service" beat |
+| 8.3–12.3 | **Third person: a man in a cap, face visible**, in the driver's seat; then a view across the passenger seat (map, jugs) with **an arm reaching in while the camera sits in the driver's seat** | **The manifest's "seating continuity flaw."** Implies a second person. The visible face breaks the first-person convention used in A and B | **REJECT** |
+| 12.3–15.0 | Third person: the man walks past the XJ's front (the most accurate Jeep in the set) by a dry-stone ruin | Face visible. The ruin could stand in for the homestead | **REPLACE** (use only if a visible protagonist is adopted throughout) |
+
+### Cross-clip continuity summary
+
+| Anchor | Status |
+|---|---|
+| Jeep exterior | **Consistent**: orange XJ-type, square lamps (A 30.1–33.75, B 12.3–15.0 and C 12.3–15.0 are the best references) |
+| Jeep interior | **Inconsistent**: black (B) vs tan (C) |
+| Wardrobe | **Inconsistent**: khaki trousers and grey boots (A 15–18.9) vs olive trousers and brown boots (B, C) |
+| Protagonist | **Inconsistent**: first person (A, B, most of C) vs a visible face (C 8.3–15) |
+| Water | **Inconsistent**: white jug (A), plastic bottles (A, B), dark jugs (C). None are the game's canteen and green cans |
+| Radio | **Inconsistent**: three different radios (A 5.6, A 22.3, A 35.5) |
+| Cairn | **Inconsistent**: three designs (A 7.3–11.2, A 23–27.4, B 4–12) |
+| Mountains | **Inconsistent**: rock spires (A 0–15), smooth range (A 30–34), a lone cone (C) |
+| Lettering | Generated, garbled lettering in A at 11.2–15.0, 33.75–37.75 and 42.1–45.1. **All rejected** |
+| Time of day | A jumps night→day at 15.0. Otherwise sunset→blue hour→night can be cut in order |
+
+**The fix for most of this is editorial:** stay in first person, use one radio (A 5.4–7.2), one cairn family (B), the B interior only, and the smooth-range Jeep shot. What needs new shots: **a breakdown moment (the engine dying) without the seating flaw**, **two lights holding station**, and optionally a canteen with green cans. See 08 (P1, P5, plus a breakdown prompt).
+
+## Rough cut v1 (made from the received footage)
+
+`edl-roughcut-v1.csv` + `scripts/roughcut-v1.sh` give a **40.7 s vertical** cut. It uses no paid generation and no rejected shots, and the originals are untouched:
+
+A aerial (0.2–3.4) → C driving (0.3–4.0) → C gear shift (4.4–6.6) → **real game dice roll, FAILURE** (tagged GAMEPLAY) → B walk to the cairn → B notebook → B back at the door → A Jeep at blue hour → A radio at 1530 (5.4–7.2) → A night cairn and the light (**muted**) → titles.
+Sound: the original clip audio, a quiet wind bed under the gameplay, the 1530 carrier from 26.3 s, **total silence 29.1–32.5 s**, then the carrier returns low under the title. The cut was rendered here and sent to Brooks. It isn't committed (it's 26 MB of generated footage). Re-render with the script once the footage is in `footage/`.
+
+**What v1 lacks:** an actual engine-dying beat, the two-lights behaviour, the digits voice, and a cut long enough for 60–75 s. Those need the missing manifest clips or new generations.
 
 ## A. Canon check of the proposed story (complete)
 
@@ -38,7 +102,7 @@ The proposed sequence: aerial isolation → solo driver breaks down → failed i
 | A10 | Ending | The corridor is never explained | End on the lights *or* a light under the lid. Never on anything that explains either |
 | A11 | Protagonist | The player character is unnamed and alone. **Ray is never seen alive** | Correct. No second person on screen, ever. No back-seat shots (brief) |
 
-## B. Continuity audit procedure (fill in once footage arrives)
+## B. Continuity audit procedure (for the clips still to come)
 
 For each clip, one row per shot, with timestamps from `_ingest/<clip>.scenes.txt`:
 
