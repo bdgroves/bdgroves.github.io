@@ -13,7 +13,7 @@ for f in "$DIR"/*.mp4 "$DIR"/*.mov "$DIR"/*.webm; do
   ffprobe -v error -show_format -show_streams -of json "$f" > "$OUT/$n.probe.json"
   dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f")
   # Scene cuts (threshold 0.3): one timestamp per line, for the continuity audit rows.
-  ffmpeg -v error -i "$f" -vf "select='gt(scene,0.3)',showinfo" -an -f null - 2>&1 \
+  ffmpeg -hide_banner -v info -i "$f" -vf "select='gt(scene,0.3)',showinfo" -an -f null - 2>&1 \
     | grep -o 'pts_time:[0-9.]*' | cut -d: -f2 > "$OUT/$n.scenes.txt" || true
   # Contact sheet: one frame per second, 6 across, with burned-in timecode (a reading aid, not for the edit).
   cols=6; rows=$(( ( ${dur%.*} + cols ) / cols )); [ "$rows" -lt 1 ] && rows=1
