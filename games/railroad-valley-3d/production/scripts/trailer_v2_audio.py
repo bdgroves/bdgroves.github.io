@@ -43,8 +43,8 @@ def wind(dur, level):
     n = at(dur); x = low(rng.standard_normal(n), 420) * 3
     g = 0.6 + 0.4 * np.sin(np.linspace(0, dur * 0.9, n) + rng.random() * 6) * np.sin(np.linspace(0, dur * 0.37, n))
     return x * g * env(n, 0.8, 0.8) * level
-add(wind(S['dice'] - 0.4, 0.10), 0.0)
-add(wind(S['lights'] - S['walk'], 0.08), S['walk'])
+add(wind(S['dice'] - 0.4, 0.045), 0.0)
+add(wind(S['lights'] - S['walk'], 0.04), S['walk'])
 
 # ---- engine: inline-six cruise rumble, sputters, dies on the held frame of the coast
 eng_start, eng_end = S['drive'], S['coast'] + 2.45
@@ -57,7 +57,7 @@ for s0 in (S['coast'] + 0.9, S['coast'] + 1.45, S['coast'] + 1.85):          # m
     i = at(s0 - eng_start); cut[i:i + at(0.14)] = 0.08
 cut[at(S['coast'] + 2.25 - eng_start):] = 0                                   # it dies
 cut = np.convolve(cut, np.ones(400) / 400, 'same')
-add(eng * cut * env(n, 0.4, 0.01), eng_start, 0.11)
+add(eng * cut * env(n, 0.4, 0.01), eng_start, 0.05)
 
 # ---- cooling metal ticks after it dies, into the black
 tick_t = S['coast'] + 2.6
@@ -104,20 +104,25 @@ add(chirp * env(m, 1.0, 0.3), cs, 0.025)
 
 # ---- 1530: Ray wrote about it (bridge under the notebook), then the radio, then THE GAP
 def carrier(dur, level, fade_in=0.4):
+    # A faint, far-off carrier: a low whistle that drifts a few hertz, buried in hiss,
+    # swelling and sinking with slow skywave fading. Nothing above ~1.6 kHz, so it never pierces.
     m = at(dur); tau = np.arange(m) / SR
-    c = np.sin(2 * np.pi * 1000 * tau) + band(rng.standard_normal(m), 250, 3000) * 0.35
-    return band(c, 200, 3000) * env(m, fade_in, 0.05) * level
+    drift = 2 * np.pi * np.cumsum(560 + 4 * np.sin(2 * np.pi * 0.23 * tau)) / SR
+    whistle = np.sin(drift) * 0.5 + np.sin(drift * 0.5) * 0.15
+    hiss = band(rng.standard_normal(m), 250, 1800) * 0.9
+    fade = 0.35 + 0.65 * np.sin(2 * np.pi * 0.16 * tau + rng.random() * 6) ** 2
+    return low(band(whistle * fade + hiss * (0.8 + 0.2 * fade), 180, 2000), 1600) * env(m, fade_in, 0.05) * level
 add(carrier(S['radio'] - S['notebook'] - 0.8, 0.05, 1.5), S['notebook'] + 0.8)            # faint, under Ray's line
-m = at(S['lights'] - S['radio']); add(band(rng.standard_normal(m), 300, 3000) * env(m, 0.05, 0.02), S['radio'], 0.10)  # tuning static
-add(carrier(S['lights'] - S['radio'], 0.2, 0.25), S['radio'])
+m = at(S['lights'] - S['radio']); add(low(band(rng.standard_normal(m), 250, 2200), 1800) * env(m, 0.3, 0.02), S['radio'], 0.07)  # tuning static
+add(carrier(S['lights'] - S['radio'], 0.11, 0.6), S['radio'])
 gap_start, gap_end = S['lights'], S['lights'] + 4.05                                         # the right light goes out at 4.0 s (+1 frame after the cut lands)
 # after the gap: a low pulse as the light goes out, then the fast machine pattern under the carrier
 m = at(1.2); tau = np.arange(m) / SR
 add(np.sin(2 * np.pi * 45 * tau) * np.exp(-tau * 3.5), gap_end, 0.45)
 m = at(0.6); tau = np.arange(m) / SR
-fsk = np.sin(2 * np.pi * (1200 + 1000 * (np.sin(2 * np.pi * 30 * tau) > 0)) * tau)
-add(band(fsk, 300, 3000) * env(m, 0.01, 0.05), gap_end + 0.25, 0.16)
-add(carrier(S['card1'] + 2.4 - (gap_end + 0.25), 0.18, 0.05), gap_end + 0.25)
+fsk = np.sin(2 * np.pi * np.cumsum(700 + 300 * (np.sin(2 * np.pi * 30 * tau) > 0)) / SR)
+add(low(band(fsk, 300, 2500), 1500) * env(m, 0.04, 0.1), gap_end + 0.25, 0.05)
+add(carrier(S['card1'] + 2.4 - (gap_end + 0.25), 0.09, 0.3), gap_end + 0.25)
 add(carrier(S['card3'] - S['title'], 0.07, 1.0), S['title'])                                  # low under the title
 # the carrier returns, faint, under the end card and cuts dead on the last frame
 add(carrier(TOTAL - S['endcard'] - 0.05, 0.06, 1.2), S['endcard'])
