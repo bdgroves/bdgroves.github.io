@@ -1,6 +1,6 @@
 import {nightSky} from './night.js';
 import {story} from './field-story.js?v=7';
-import {signalProps,undergroundScene} from './field-props.js?v=7';
+import {signalProps,undergroundScene} from './field-props.js?v=7.1';
 import {desert,ambience} from './desert.js?v=5';
 import {landmarks,stops} from './landmarks.js?v=5';
 import * as T from 'three';
@@ -55,6 +55,7 @@ async function boot(gpu){
  const ground=await createTerrain(scene,data,gpu,csm);carLight=fieldJeep(scene,data,csm);const outposts=trail(scene,data,csm);light();const sites=landmarks(scene,data,csm);const props=signalProps(scene,data,csm,cam),below=undergroundScene();const update=await desert(scene,data,csm),sound=ambience($("sound"));
  const $ui=$('interface'),sheet=$('sheet'),folio=$('folio'),menu=$('places');
  let x,z,yaw,pitch,quality=touch?0:1,auto=true,stick=[0,0],drag,jid;
+ let zoom=false,congested=false,movingLow=false,slowFrames=0,lastMoving=-Infinity;
  let cruise=false,fast=false,crouch=false,head=1.65,phase=0,bob=0,motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
  let target=loop[0],lastInside=false,stamp='',lastNav=-Infinity,draw=-Infinity,frames=0,elapsed=0;
  const keys=new Set();
@@ -79,13 +80,14 @@ async function boot(gpu){
  }
  function stand(){
    head=1.65;phase=bob=0;crouch=fast=false;stop();buttons();
+   if(zoom)setZoom(false);
  }
  function visit(i){
    const p=Array.isArray(i)?i:stops[i];
    let [,a,b,dx,dz,angle,look]=p;
    if(p===stops[0]){
      const aspect=innerWidth/innerHeight;
-     const k=clamp(.75/aspect,1,2.35);
+     const k=clamp(.75/aspect,1,1.15);
      dx=-4.25*k;dz=5.15*k;angle=Math.atan2(dx,dz);look=-.084/k;
    }
    x=a+dx;z=b+dz;yaw=angle;pitch=Math.atan(Math.tan(look)+(data.height(a,b)-data.height(x,z))/Math.hypot(dx,dz));
@@ -142,15 +144,22 @@ async function boot(gpu){
  $('low').onclick=()=>{crouch=!crouch;fast=false;buttons()};
  $('pace').onclick=()=>{fast=!fast;crouch=false;buttons()};
  $('sway').onclick=()=>{motion=!motion;buttons()};
+ function setZoom(on){
+   zoom=on;cam.zoom=on?2.65:1;cam.updateProjectionMatrix();csm?.updateFrustums();
+   $('zoom').setAttribute('aria-pressed',String(on));$('zoom').textContent=on?'Wide':'Zoom';
+   stamp='';
+ }
+ $('zoom').onclick=()=>setZoom(!zoom);
  function resize(){
    cam.aspect=innerWidth/innerHeight;
-   cam.fov=cam.aspect<.85?68:61;
+   cam.fov=cam.aspect<.63?76:cam.aspect<.85?68:61;
    cam.updateProjectionMatrix();csm?.updateFrustums();
-   renderer.setPixelRatio(Math.min(devicePixelRatio,[.89,1.32,2][quality],Math.sqrt([1080000,1940000,3750000][quality]/(innerWidth*innerHeight))));
+   const pixels=movingLow?275000:[1080000,1940000,3750000][quality];
+   renderer.setPixelRatio(Math.min(devicePixelRatio,movingLow ? .66 : [.89,1.32,2][quality],Math.sqrt(pixels/(innerWidth*innerHeight))));
    renderer.setSize(innerWidth,innerHeight);stamp='';
  }
  addEventListener('resize',resize);resize();
- $('quality').onclick=()=>{if(auto){auto=false;quality=2}else if(quality===0){auto=true;quality=1}else quality--;$('quality').textContent=auto?'Auto quality':['Low','Medium','High'][quality];resize()};
+ $('quality').onclick=()=>{movingLow=false;if(auto){auto=false;quality=2}else if(quality===0){auto=true;quality=1}else quality--;$('quality').textContent=auto?'Auto quality':['Low','Medium','High'][quality];resize()};
  // Every interruption cancels movement, including a lifted thumb and a background tab.
  addEventListener('blur',stop);addEventListener('pagehide',stop);
  document.addEventListener('visibilitychange',stop);
@@ -158,7 +167,7 @@ async function boot(gpu){
    if(modal()||e.ctrlKey||e.metaKey||e.altKey)return;
    if(directions.includes(e.code)){e.preventDefault();if(cruise){cruise=false;buttons()}}
    if(e.repeat)return;
-   const controls={KeyH:'hide',KeyQ:'cruise',KeyC:'low',KeyB:'compass',KeyE:'action',KeyI:'canteen',KeyN:'journal',Slash:'guide'};
+   const controls={KeyZ:'zoom',KeyH:'hide',KeyQ:'cruise',KeyC:'low',KeyB:'compass',KeyE:'action',KeyI:'canteen',KeyN:'journal',Slash:'guide'};
    if(controls[e.code]){e.preventDefault();$(controls[e.code])?.click();return}
    if(e.code==='Space'){e.preventDefault();const next=nearby();if(next)next[1]();else $('action').click();return}
    if(e.code==='KeyR'&&!game.active()){visit(0);return}
@@ -182,7 +191,7 @@ async function boot(gpu){
  if(touch)document.body.classList.add('touch-controls');
  const turn=(dx,dy)=>{
    const sensitivity=touch?clamp(3.15/Math.max(innerWidth,innerHeight),.0029,.0058):.0031;
-   yaw=(yaw-dx*sensitivity)%(Math.PI*2);pitch=clamp(pitch-dy*sensitivity,-1.51,1.51);game.direction(yaw,pitch);
+   yaw=(yaw-dx*sensitivity/cam.zoom)%(Math.PI*2);pitch=clamp(pitch-dy*sensitivity/cam.zoom,-1.51,1.51);game.direction(yaw,pitch);
  };
  canvas.onpointerdown=e=>{if(!drag&&!modal()){drag=[e.pointerId,e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)}};
  canvas.onpointermove=e=>{if(document.pointerLockElement===canvas||modal())return;if(drag&&drag[0]===e.pointerId){turn(e.clientX-drag[1],e.clientY-drag[2]);drag=[e.pointerId,e.clientX,e.clientY]}};
@@ -214,10 +223,28 @@ async function boot(gpu){
    if(n&&el.textContent!==n[0])el.textContent=n[0];
    el.onclick=()=>nearby()?.[1]();
  }
- let last=performance.now();
+ let last=performance.now(),shadowPose=null;
+ // Leave the last full-quality frame visible under menus. A slow GPU needs
+ // headroom for input even when the only movement is the wind in the scrub.
+ function shadows(){
+   if(!csm)return;
+   let refresh=!movingLow||!shadowPose||
+     Math.hypot(x-shadowPose.x,z-shadowPose.z)>1.6||
+     Math.abs(yaw-shadowPose.yaw)+Math.abs(pitch-shadowPose.pitch)>.15||
+     shadowPose.time!==$('time').value||shadowPose.zoom!==zoom;
+   renderer.shadowMap.autoUpdate=!movingLow;
+   if(refresh){
+     csm.update();renderer.shadowMap.needsUpdate=true;
+     shadowPose={x,z,yaw,pitch,time:$('time').value,zoom};
+   }
+ }
+ let previousPose='';
+
  function frame(now){
    const delta=(now-last)/1000;last=now;
-   if(document.hidden||modal()){stamp='';return}
+   if(document.hidden||modal()){stamp='';slowFrames=0;return}
+   if(delta>.115)slowFrames++;else if(delta<.07)slowFrames=0;
+   if(slowFrames>=2||delta>.68&&previousPose!==''&&draw!==-Infinity)congested=true;
    const dt=clamp(delta,0,.13),inside=game.underground();
    if(inside!==lastInside){lastInside=inside;target=inside?['Bay entrance',.25,-15]:game.locations().find(p=>p[0]==='The lid')||stops[0];stand()}
    const f=stick[1]+Number(cruise||keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'));
@@ -248,8 +275,17 @@ async function boot(gpu){
    phase=(phase+dist*4.12)%(Math.PI*2);
    bob=motion?T.MathUtils.damp(bob,dist>0 ? .017:0,14,dt):0;
    if(bob<.0003)bob=0;
-   const key=[x,z,yaw,pitch,head,bob,quality,$('time').value,inside,$('lamp').textContent].join(',');
-   if(key===stamp&&now-draw<230&&!props.animating(now))return;
+   const pose=[x,z,yaw,pitch,head,inside].join(',');
+   if(pose!==previousPose&&previousPose!==''&&stamp!=='')lastMoving=now;
+   previousPose=pose;
+   const low=auto&&congested&&(dist>0||!!drag||now-lastMoving<480);
+   if(low!==movingLow){movingLow=low;resize()}
+   const key=[pose,bob,quality,$('time').value,$('lamp').textContent].join(',');
+   if(key===stamp&&(congested||now-draw<250)&&!props.animating(now)){
+     // Sound events still need a clock even when the picture stays still.
+     if(!inside&&now-(frame.heard||0)>185){frame.heard=now;sound(0,ground.height(x,z),sites.update(now*.001,x,z),+$('time').value)}
+     return;
+   }
    stamp=key;draw=now;
    props.update(x,z,game,now);
    const world=inside?below.scene:scene;
@@ -262,7 +298,7 @@ async function boot(gpu){
      outposts.visible=Math.hypot(x,z)<1100;
      update(now*.001,x,z,+$('time').value,quality);sound(dist,ground.height(x,z),sites.update(now*.001,x,z),+$('time').value);
      ground.update(x,z,quality);sky.position.copy(cam.position);night.move();
-     if(skyU.time)skyU.time.value=now*.001;csm?.update();
+     if(skyU.time)skyU.time.value=now*.001;shadows();
    }
    renderer.render(world,cam);
    if(!f&&!r&&!drag){elapsed=frames=0;return}
@@ -271,6 +307,7 @@ async function boot(gpu){
      let fps=frames/elapsed;frames=elapsed=0;
      $('stats').textContent=(gpu?'WebGPU':'WebGL 2')+' · '+Math.round(fps)+' fps · '+(inside?'Below the playa':metres(Math.hypot(x,z))+' from Jeep');
      if(auto){
+       if(fps>32&&movingLow)congested=false;
        const next=clamp(quality+(fps<(touch?28:43)?-1:fps>(touch?50:58)?1:0),0,2);
        if(next!==quality){quality=next;resize()}
      }
