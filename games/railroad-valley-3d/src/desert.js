@@ -80,7 +80,7 @@ export function desert(scene,data,csm){
  }
 }
 export function ambience(button){
- let ctx,gain,wind,noise,last=0,dist=0;
+ let ctx,gain,wind,noise,last=0,dist=0,creak=0;
  button.onclick=async()=>{
  if(!ctx){
  ctx=new AudioContext();noise=ctx.createBuffer(1,ctx.sampleRate*4,ctx.sampleRate);let a=noise.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
@@ -89,10 +89,15 @@ export function ambience(button){
  }else if(ctx.state==='running')await ctx.suspend();else await ctx.resume();
  button.textContent=ctx.state==='running'?'Mute':'Sound'
  };
- return (moved,h)=>{
+ return (moved,h,mill)=>{
  if(!ctx||ctx.state!=='running')return;
  let t=ctx.currentTime;dist+=moved;
  if(t-last>.18){wind.frequency.setTargetAtTime(410+150*Math.sin(.6*t)+60*Math.sin(t*2),t,.17);last=t}
+ if(mill<85&&t>creak){
+ creak=t+3.4+Math.random()*1.5;
+ const osc=ctx.createOscillator(),level=ctx.createGain();osc.type='triangle';osc.frequency.setValueAtTime(422,t);osc.frequency.exponentialRampToValueAtTime(716,t+.19);osc.frequency.exponentialRampToValueAtTime(382,t+.57);
+ level.gain.setValueAtTime(.0001,t);level.gain.linearRampToValueAtTime(.13*(1-mill/85),t+.08);level.gain.exponentialRampToValueAtTime(.0001,t+.59);osc.connect(level).connect(gain);osc.start();osc.stop(t+.61)
+ }
  if(dist<.78)return;dist%=.78;
  const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),step=ctx.createGain();src.buffer=noise;filter.type='lowpass';filter.frequency.value=(h>3?2450:1250)*(1+Math.random()*.36);
  step.gain.setValueAtTime(.001,t);step.gain.linearRampToValueAtTime(.84,t+.018);step.gain.exponentialRampToValueAtTime(.001,t+.24);src.connect(filter).connect(step).connect(gain);src.start(t,Math.random()*3,.25)
