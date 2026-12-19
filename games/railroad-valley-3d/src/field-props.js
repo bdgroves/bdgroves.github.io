@@ -52,6 +52,16 @@ export function signalProps(scene,data,csm,cam){
  for(let i=0;i<4;i++)jug(truck,-.49+(i%2)*.46,1.15,.96+Math.floor(i/2)*.45);
  const kit=group('kit',-2.15,2.55);jug(kit,0,0,0);jug(kit,.365,0,.16);
  for(const g of Object.values(sites))g.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;csm?.setupMaterial(o.material)}});
+ // Soft contact at the foot of each can, also visible in deep shade.
+ const shadow=document.createElement('canvas');shadow.width=shadow.height=64;
+ const ctx=shadow.getContext('2d'),fade=ctx.createRadialGradient(32,32,1,32,32,32);
+ fade.addColorStop(0,'#28190de3');fade.addColorStop(.49,'#311c10a1');fade.addColorStop(1,'#28180e00');
+ ctx.fillStyle=fade;ctx.fillRect(0,0,64,64);
+ const darken=new T.MeshBasicMaterial({map:new T.CanvasTexture(shadow),transparent:true,depthWrite:false});
+ for(const [a,b] of [[0,0],[.365,.16]]){
+  const pad=new T.Mesh(new T.PlaneGeometry(.61,.79),darken);
+  pad.rotation.x=-Math.PI/2;pad.position.set(a,.019,b);kit.add(pad)
+ }
  const drink=new T.Group();cam.add(drink);drink.position.set(.31,-.47,-.67);
  const bottle=mat(0x667a6e,.4,.08),cap=mat(0x333b37,.57,.2);
  cylinder(drink,bottle,0,0,0,.083,.25,'y',28);cylinder(drink,bottle,0,.15,0,.055,.05);cylinder(drink,cap,0,.19,0,.052,.045);

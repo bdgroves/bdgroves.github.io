@@ -15,6 +15,7 @@ The first thing to try is a lap around the broken Jeep. Stand close enough to se
 |---|---|
 | Q / Shift / C | Toggle auto-walk / hold fast pace / toggle crouch |
 | E / Space | Story or actions / nearby prompt |
+| Z | Zoom in on the receiver or a distant landmark, then return to wide view |
 | B / I / N | Bearings / water / field notes |
 | F / H / ? | Flashlight / controls / help |
 | R | Return to the Jeep in free walk |
@@ -41,3 +42,7 @@ Play the first lap on your phone or tablet. Tell Brooks the first moment you got
 Run a local server from this folder with `python3 -m http.server 8000`. Open `http://localhost:8000/field.html` in a current browser. Add `?gl` to force WebGL 2. Run `node field-tests.mjs` with a recent Node version. The [results](field-test-results.txt) cover 22 checks plus 3,000 scripted trials on the reduced network. The trials use the same seeded policies as the earlier build. They do not measure the complete 37-node game or device performance.
 
 For a device check, test a simultaneous walk and turn, a cancelled touch, a background and return, rotation, a sip, radio playback, the first three observations, a reload and a resumed trip. Confirm the previous build still opens its own save.
+
+## Rendering follow-up
+
+When frame rates fall, auto quality reduces the number of pixels drawn while moving and reuses nearby shadow maps between updates. The scene returns to its stationary resolution when you stop. Manual quality selection overrides that behavior. The original terrain and survival routes are unchanged.
