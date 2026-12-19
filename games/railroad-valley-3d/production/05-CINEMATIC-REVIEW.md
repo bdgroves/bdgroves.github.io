@@ -103,6 +103,10 @@ A aerial → C drive → **breakdown coast** → C gear shift, no catch → blac
 
 Checks run on the export: a still from every shot (one Jeep, one radio, one cairn family, first person throughout, no generated lettering beyond the accepted 1530 dial); the light goes out at 37.08 s, one frame after the pulse starts; the gap measures pure silence; loudness −16 LUFS integrated, peak below −0.8 dBFS. The export isn't committed (generated footage); re-render with the script.
 
+**Revision (Dec 19, late):** Brooks found the radio too harsh. The 1530 carrier is now a faint, drifting whistle around 560 Hz buried in hiss, with slow skywave fading and nothing above about 1.6 kHz. It sits roughly 15 dB under the dice. Wind and engine were rebalanced to match.
+
+**The digits voice (still to record):** the game never prints the twelve digits, but they lead to the hidden vehicle at 38.3740, −115.8760, which fits "six and six" exactly: **3 8 3 7 4 0 · 1 1 5 8 7 6**, about 13 km west under the Pancake Range, as the text says. One woman, flat and unhurried, read once, then the carrier again. It goes after the light goes out (37.05 s), processed to sound like distant AM.
+
 **Canon notes for v2:** no voice anywhere (the digits voice still needs a real reader, 06); the radio shot sits after blue hour, so 1530 is heard at night, as in the game; the notebook line is Ray's own log; the gameplay shot is labelled.
 
 ## A. Canon check of the proposed story (complete)
