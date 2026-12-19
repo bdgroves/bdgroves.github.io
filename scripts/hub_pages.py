@@ -181,7 +181,7 @@ MINIATURES = [  # tabletop dioramas
 # /films/: a short silent preview (films/previews/<slug>.mp4, about 6 s at 480 px,
 # cut from the post's film with ffmpeg) and the running time, by post url.
 PREVIEWS = {
-    "/blog/little-reno-post.html": ("little-reno", "0:32"),
+    "/blog/little-reno-post.html": ("little-reno", "0:52"),
     "/blog/to-have-and-have-not-post.html": ("harry", "2:28"),
     "/blog/pitons-flyover-post.html": ("pitons", "1:51"),
     "/blog/torres-del-paine-post.html": ("torres", "1:51 + 1:07"),
