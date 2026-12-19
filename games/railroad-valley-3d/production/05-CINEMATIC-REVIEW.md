@@ -84,6 +84,27 @@ Sound: the original clip audio, a quiet wind bed under the gameplay, the 1530 ca
 
 **What v1 lacks:** an actual engine-dying beat, the two-lights behaviour, the digits voice, and a cut long enough for 60–75 s. Those need the missing manifest clips or new generations.
 
+## Handoff 2 audit and trailer v2 (Dec 19, evening)
+
+ChatGPT's handoff (`RUNWAY-LOG.md`, 33 credits) brought four files:
+
+| File | What it is | Verdict |
+|---|---|---|
+| Lights composite (5.0 s) | Night ridge, two low lights holding still. A frame-difference check finds exactly one change: the right light goes out between frames 95 and 96 (**4.0 s**) | **Accepted.** Matches canon: two lights hold station, then one goes out |
+| Transmission (15 s) | A dash radio tuned to 1530 with amber glow (0–9.5 s), then headlights coming toward camera (10–15 s) | **Not used.** A fourth radio model, a red interior that matches no other shot, slightly garbled display text; the headlights read as a rescue or a pursuer, which the game never shows |
+| Breakdown Clean | C 0–8 s at lower resolution, ending on the phone glance | Not new footage. Not used |
+| Director's Cut V1 | Cut from A and B; includes the rejected BRTLUES radio dial and a typeset end card | Not new footage. Not used |
+
+**Both breakdown generations failed continuity** (RUNWAY-LOG), so **the breakdown is made in the edit.** C's own drive (2.60–3.75 s) slows in three speed steps (0.75×, 0.45×, 0.25×), then holds a frame for 0.9 s (3.5 s in all, `derived/breakdown-coast.mp4`). The sound does the rest: the engine misfires three times, dies on the held frame, cooling metal ticks, then two starter cranks under the gear-shift hand don't catch. The picture never shows anything mechanical, so there is nothing to contradict.
+
+**Trailer v2:** `edl-trailer-v2.csv` + `scripts/trailer-v2.sh` (sound: `scripts/trailer_v2_audio.py`), **50.8 s vertical**, all source audio muted, every sound synthesized and timed from the EDL:
+
+A aerial → C drive → **breakdown coast** → C gear shift, no catch → black → **the Prospector d10 rolls a 2** (3D dice, impacts synced to the render) → real game FAILURE (tagged GAMEPLAY) → B walk (the last die impact becomes the first footstep) → B notebook, with Ray's line typeset: *04/2003 — 1530 again.* → B door → A Jeep at blue hour → A radio at 1530 (static, then the carrier) → **lights composite in total silence** (digital zero, 33.0–37.05 s), a low pulse as the light goes out, a machine burst, the carrier → cards.
+
+Checks run on the export: a still from every shot (one Jeep, one radio, one cairn family, first person throughout, no generated lettering beyond the accepted 1530 dial); the light goes out at 37.08 s, one frame after the pulse starts; the gap measures pure silence; loudness −16 LUFS integrated, peak below −0.8 dBFS. The export isn't committed (generated footage); re-render with the script.
+
+**Canon notes for v2:** no voice anywhere (the digits voice still needs a real reader, 06); the radio shot sits after blue hour, so 1530 is heard at night, as in the game; the notebook line is Ray's own log; the gameplay shot is labelled.
+
 ## A. Canon check of the proposed story (complete)
 
 The proposed sequence: aerial isolation → solo driver breaks down → failed ignition, no service → inventories water, sees a cairn → investigates → finds Ray's logbook → back at the Jeep before dark → the radio crackles with "Don't follow the lights" → distant lights → unresolved.

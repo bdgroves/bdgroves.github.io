@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Sound for trailer v2, synthesized so every cue sits on its shot (06-SOUND-DESIGN.md).
+
+Reads ../edl-trailer-v2.csv for shot start times, so re-timing the edit moves the sound with it.
+No source audio, no voices (canon: 1530's only voice reads digits once; we don't fake one here).
+    python3 trailer_v2_audio.py out.wav
+"""
+import csv, os, sys
+import numpy as np
+from scipy.io import wavfile
+from scipy.signal import butter, lfilter
+
+SR = 48000
+HERE = os.path.dirname(os.path.abspath(__file__))
+rng = np.random.default_rng(1530)
+
+# ---- shot starts from the EDL (index = row order of clips and cards)
+rows = [r for r in csv.reader(l for l in open(os.path.join(HERE, '..', 'edl-trailer-v2.csv')) if not l.startswith('#'))]
+rows = [r for r in rows[1:] if r and r[0] in ('clip', 'card')]
+starts, t = [], 0.0
+for r in rows:
+    starts.append(t); t += float(r[3]) - float(r[2])
+TOTAL = t
+S = dict(zip(['aerial', 'drive', 'coast', 'shift', 'black', 'dice', 'gameplay', 'walk', 'notebook', 'door',
+              'jeep', 'radio', 'lights', 'card1', 'title', 'card3', 'endcard'], starts))
+out = np.zeros(int(SR * (TOTAL + 0.1)))
+def at(sec): return int(sec * SR)
+def add(sig, sec, gain=1.0):
+    i = at(sec); n = min(len(sig), len(out) - i)
+    if n > 0: out[i:i + n] += sig[:n] * gain
+def band(x, lo, hi, order=3):
+    b, a = butter(order, [lo / (SR / 2), hi / (SR / 2)], 'band'); return lfilter(b, a, x)
+def low(x, f, order=3):
+    b, a = butter(order, f / (SR / 2)); return lfilter(b, a, x)
+def env(n, att=0.02, rel=0.2):
+    e = np.ones(n); a, r = int(att * SR), int(rel * SR)
+    if a: e[:a] = np.linspace(0, 1, a)
+    if r: e[-r:] *= np.linspace(1, 0, r)
+    return e
+
+# ---- wind: exterior bed with slow gusts; off during the tabletop moment (dice and gameplay)
+def wind(dur, level):
+    n = at(dur); x = low(rng.standard_normal(n), 420) * 3
+    g = 0.6 + 0.4 * np.sin(np.linspace(0, dur * 0.9, n) + rng.random() * 6) * np.sin(np.linspace(0, dur * 0.37, n))
+    return x * g * env(n, 0.8, 0.8) * level
+add(wind(S['dice'] - 0.4, 0.10), 0.0)
+add(wind(S['lights'] - S['walk'], 0.08), S['walk'])
+
+# ---- engine: inline-six cruise rumble, sputters, dies on the held frame of the coast
+eng_start, eng_end = S['drive'], S['coast'] + 2.45
+n = at(eng_end - eng_start); tt = np.arange(n) / SR
+f0 = 62 - 10 * np.clip((tt - (S['coast'] - eng_start)) / 2.4, 0, 1)          # revs fall as it coasts
+ph = 2 * np.pi * np.cumsum(f0) / SR
+eng = sum(a * np.sin(k * ph) for k, a in [(1, 1), (2, .55), (3, .3), (4.5, .12)]) + low(rng.standard_normal(n), 900) * 0.25
+cut = np.ones(n)
+for s0 in (S['coast'] + 0.9, S['coast'] + 1.45, S['coast'] + 1.85):          # misfires: the engine catching its breath
+    i = at(s0 - eng_start); cut[i:i + at(0.14)] = 0.08
+cut[at(S['coast'] + 2.25 - eng_start):] = 0                                   # it dies
+cut = np.convolve(cut, np.ones(400) / 400, 'same')
+add(eng * cut * env(n, 0.4, 0.01), eng_start, 0.11)
+
+# ---- cooling metal ticks after it dies, into the black
+tick_t = S['coast'] + 2.6
+while tick_t < S['dice'] - 0.1:
+    m = at(0.03); add(band(rng.standard_normal(m), 2500, 7000) * np.exp(-np.arange(m) / SR * 160), tick_t, 0.45)
+    tick_t += 0.35 + rng.random() * 0.55
+
+# ---- starter: two cranks that don't catch, then one dead click (under the gear-shift hand)
+for s0, d in ((S['shift'] + 0.25, 0.75), (S['shift'] + 1.25, 0.55)):
+    m = at(d); tt = np.arange(m) / SR
+    whirr = (np.sin(2 * np.pi * 180 * tt) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 11 * tt)))) + band(rng.standard_normal(m), 200, 2500) * 0.6
+    add(whirr * env(m, 0.01, 0.08), s0, 0.12)
+m = at(0.06); add(band(rng.standard_normal(m), 800, 5000) * np.exp(-np.arange(m) / SR * 90), S['shift'] + 2.0, 0.35)
+
+# ---- the dice: copper on paper over a table (impacts match the render: hops end at .30 .52 .66 .76 .83 .86 of a 4 s roll)
+for frac, e in [(.30, 1.0), (.52, .62), (.66, .38), (.76, .22), (.83, .12), (.86, .06)]:
+    m = at(0.45); tau = np.arange(m) / SR
+    ring = sum(a * np.sin(2 * np.pi * f * tau) * np.exp(-tau * d) for f, a, d in [(2310, 1, 22), (3570, .6, 30), (5120, .35, 45), (1480, .5, 18)])
+    thud = np.convolve(rng.standard_normal(m) * np.exp(-tau * 60), np.ones(40) / 40, 'same') * 3.5
+    add((0.35 * ring + thud) * e, S['dice'] + frac * 4.0, 4.0)
+# static creeps in as it settles and carries through the result card...
+st0 = S['dice'] + 3.6; m = at(S['walk'] + 0.6 - st0)
+stat = band(rng.standard_normal(m), 300, 3000) + (rng.random(m) < 0.0008) * rng.standard_normal(m) * 2
+add(stat * np.clip(np.arange(m) / SR / 1.0, 0, 1) * env(m, 0.01, 0.5), st0, 0.12)
+# ...a low knock as FAILURE lands
+m = at(0.5); tau = np.arange(m) / SR
+add(np.sin(2 * np.pi * 70 * tau) * np.exp(-tau * 9), S['gameplay'] + 0.6, 0.35)
+
+# ---- boots on gravel: the last die impact becomes the first footstep
+step = S['walk']
+while step < S['notebook'] - 0.1:
+    m = at(0.16); tau = np.arange(m) / SR
+    crunch = band(rng.standard_normal(m), 400, 6000) * np.exp(-tau * 28) * (0.6 + 0.4 * rng.random())
+    add(crunch, step, 0.33); step += 0.52 + rng.random() * 0.06
+# notebook: a page riffle
+m = at(0.7); add(band(rng.standard_normal(m), 1500, 9000) * np.abs(np.sin(np.linspace(0, 14, m))) * env(m, 0.05, 0.3), S['notebook'] + 0.4, 0.12)
+# door: latch clunk
+m = at(0.25); tau = np.arange(m) / SR
+add((np.sin(2 * np.pi * 140 * tau) * np.exp(-tau * 30) + band(rng.standard_normal(m), 600, 4000) * np.exp(-tau * 50)), S['door'] + 1.3, 0.4)
+# crickets from blue hour on
+cs = S['jeep']; m = at(S['lights'] - cs); tau = np.arange(m) / SR
+chirp = np.sin(2 * np.pi * 4300 * tau) * (np.sin(2 * np.pi * 26 * tau) > 0.3) * (np.sin(2 * np.pi * 0.9 * tau) > 0)
+add(chirp * env(m, 1.0, 0.3), cs, 0.025)
+
+# ---- 1530: Ray wrote about it (bridge under the notebook), then the radio, then THE GAP
+def carrier(dur, level, fade_in=0.4):
+    m = at(dur); tau = np.arange(m) / SR
+    c = np.sin(2 * np.pi * 1000 * tau) + band(rng.standard_normal(m), 250, 3000) * 0.35
+    return band(c, 200, 3000) * env(m, fade_in, 0.05) * level
+add(carrier(S['radio'] - S['notebook'] - 0.8, 0.05, 1.5), S['notebook'] + 0.8)            # faint, under Ray's line
+m = at(S['lights'] - S['radio']); add(band(rng.standard_normal(m), 300, 3000) * env(m, 0.05, 0.02), S['radio'], 0.10)  # tuning static
+add(carrier(S['lights'] - S['radio'], 0.2, 0.25), S['radio'])
+gap_start, gap_end = S['lights'], S['lights'] + 4.05                                         # the right light goes out at 4.0 s (+1 frame after the cut lands)
+# after the gap: a low pulse as the light goes out, then the fast machine pattern under the carrier
+m = at(1.2); tau = np.arange(m) / SR
+add(np.sin(2 * np.pi * 45 * tau) * np.exp(-tau * 3.5), gap_end, 0.45)
+m = at(0.6); tau = np.arange(m) / SR
+fsk = np.sin(2 * np.pi * (1200 + 1000 * (np.sin(2 * np.pi * 30 * tau) > 0)) * tau)
+add(band(fsk, 300, 3000) * env(m, 0.01, 0.05), gap_end + 0.25, 0.16)
+add(carrier(S['card1'] + 2.4 - (gap_end + 0.25), 0.18, 0.05), gap_end + 0.25)
+add(carrier(S['card3'] - S['title'], 0.07, 1.0), S['title'])                                  # low under the title
+# the carrier returns, faint, under the end card and cuts dead on the last frame
+add(carrier(TOTAL - S['endcard'] - 0.05, 0.06, 1.2), S['endcard'])
+# a single copper clack on "every roll changes the story"
+m = at(0.45); tau = np.arange(m) / SR
+add(0.35 * sum(a * np.sin(2 * np.pi * f * tau) * np.exp(-tau * d) for f, a, d in [(2310, 1, 22), (3570, .6, 30), (1480, .5, 18)]), S['card3'] + 1.2, 0.6)
+
+# ---- total silence in the gap: nothing at all, the scare is the absence
+out[at(gap_start):at(gap_end)] = 0
+peak = np.max(np.abs(out)) or 1
+out = out / peak * 0.89
+wavfile.write(sys.argv[1] if len(sys.argv) > 1 else 'trailer-v2.wav', SR, (out * 32767).astype(np.int16))
+print(f'{TOTAL:.2f} s · gap {gap_start:.2f}–{gap_end:.2f} s')

@@ -29,4 +29,6 @@
 4. **The original has no balance harness,** so nobody can yet show whether 3D is easier or harder than the game it adapts.
 5. **The trailer's radio warning, "Don't follow the lights", contradicts canon:** the only voice ever heard on 1530 reads twelve digits once, and lights reach the radio only through the 1200 kHz talk show. The lights themselves are canon, and the canon version is stranger and better (05 §A).
 
-**Footage status (Dec 19):** three clips audited, with timestamped verdicts in 05 §B-results and evidence in [footage-review/](footage-review/). Rough cut v1 is 40.7 s vertical (`edl-roughcut-v1.csv`, `scripts/roughcut-v1.sh`). Still missing: Transmission, Discovery and return, Breakdown clean, Director's cut V1, and Isolation/Survival/Signal as separate clips.
+**Trailer v2 (Dec 19, evening):** 50.8 s vertical with the 3D Prospector d10, an editorial breakdown and the accepted lights composite, built by `scripts/trailer-v2.sh` from `edl-trailer-v2.csv` (05, *Handoff 2 audit*).
+
+**Footage status (Dec 19):** three clips audited, with timestamped verdicts in 05 §B-results and evidence in [footage-review/](footage-review/). Rough cut v1 is 40.7 s vertical (`edl-roughcut-v1.csv`, `scripts/roughcut-v1.sh`). Handoff 2 brought the lights composite (accepted), Transmission (not used), Breakdown clean and Director's cut V1 (no new footage); Discovery and return is B. Isolation/Survival/Signal never arrived as separate clips.
