@@ -24,7 +24,7 @@ The first thing to try is a lap around the broken Jeep. Stand close enough to se
 
 Choose **Play story**, pick a traveller and read the opening carefully. Who knows where you went? Stay by the Jeep if you think someone will come, diagnose the fault, or risk a walk across the valley. Use **Inspect / actions → Travel** for long legs. Check the cost before committing. The cairn holds Raymond Hollis’s logbook. The contents matter.
 
-Routine drinking is automatic. You start with 1 L in the canteen and 8 L in reserve. The cans beside the Jeep represent the reserve and pack away when you leave. A deliberate sip uses up to 250 mL. It costs a minute. The receiver on the fender runs from the starter battery. Try 1530 kHz. Each listen costs five minutes and one percent of charge. The starter needs twenty percent. The numbers stay reliable as Clarity falls.
+Routine drinking is automatic. Each traveller packs different water: 8 L (works on vehicles), 9 L (knows the country) or 15 L (over-prepares), with 1 L of it in the canteen. You also choose who knew you were coming out here. Every roll is now shown as a die, with the formula and the result. The cans beside the Jeep represent the reserve and pack away when you leave. A deliberate sip uses up to 250 mL. It costs a minute. The receiver on the fender runs from the starter battery. Try 1530 kHz after dark (by day the band is dead, as in the original). Each listen costs five minutes and one percent of charge. The starter needs twenty percent. The numbers stay reliable as Clarity falls.
 
 This is a fictional game. Do not use its water sources, paths or survival simulation for real travel.
 

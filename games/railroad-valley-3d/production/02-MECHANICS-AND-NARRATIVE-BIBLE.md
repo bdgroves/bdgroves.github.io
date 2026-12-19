@@ -3,6 +3,8 @@
 *Source of truth: `games/railroad-valley.html` (the original, "Nine Litres") and `games/engine.js`. Line numbers refer to those files at commit `22a0f8fe`. Every number below was read from code or computed from it. Nothing is from memory or design notes unless it says so.*
 
 > **Canon rule.** When the original and a newer edition disagree, the original is canon until Brooks decides otherwise. Record the decision in section 03.
+>
+> **Decided Dec 19, 2026 (03):** travellers carry 8/9/15 L · **drinking can heal thirst damage** (overrides §3 below for the 3D game) · the radio works **at night only** · the know-this-country guaranteed stash find is intended · dice are shown in 3D · who-knows is the player's choice.
 
 ## 1. The dice (tabletop core)
 
