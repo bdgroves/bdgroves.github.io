@@ -258,7 +258,7 @@ const Engine = (function(){
   }
 
   /* ================= DICE UI ================= */
-  let timers = [], rolling = false;
+  let timers = [], rolling = false, D3 = null;
   function clearRolls(){
     timers.forEach(t=>{ clearTimeout(t); clearInterval(t); });
     timers = [];
@@ -383,6 +383,23 @@ const Engine = (function(){
     } else {
       const raw = die(opts.die), total = raw + opts.mod;
       const face = aEl.querySelector('.facenum');
+      const landed = ()=>{
+        meta.innerHTML = 'The d'+opts.die+' lands on <b>'+raw+'</b>&hellip;';
+        later(()=>{
+          const ms = (opts.mod>=0?'+':'') + opts.mod;
+          finish(total >= opts.dc, total,
+                 '<b>'+raw+'</b> '+ms+' = <b>'+total+'</b> against DC <b>'+opts.dc+'</b>.');
+        }, 1000);
+      };
+      if(D3 && D3.DICE[opts.die]){
+        const wrap = aEl.parentElement;
+        wrap.classList.add('dieWrap3d');
+        D3.roll(wrap, {die:opts.die, face:raw, ms:1500, px:96, onHit:()=>sfxTick()}).then(()=>{
+          if(!alive()) return;
+          sfxLand(); landed();
+        }).catch(()=>{ if(alive()){ wrap.textContent = raw; landed(); } });
+        return;
+      }
       let n = 0;
       const t1 = repeat(()=>{
         if(!alive()) return;
@@ -393,12 +410,7 @@ const Engine = (function(){
         clearInterval(t1);
         if(!alive()) return;
         aEl.classList.remove('spin'); face.textContent = raw; sfxLand();
-        meta.innerHTML = 'The d'+opts.die+' lands on <b>'+raw+'</b>&hellip;';
-        later(()=>{
-          const ms = (opts.mod>=0?'+':'') + opts.mod;
-          finish(total >= opts.dc, total,
-                 '<b>'+raw+'</b> '+ms+' = <b>'+total+'</b> against DC <b>'+opts.dc+'</b>.');
-        }, 1000);
+        landed();
       }, 1500);
     }
   }
@@ -491,6 +503,11 @@ const Engine = (function(){
   /* ================= INIT ================= */
   function init(config){
     cfg = config;
+    /* Optional 3D dice (Railroad Valley): cfg.dice3d is a module path. The flat dice stay as the fallback
+       for browsers without WebGL, for a slow load, or if the module fails. */
+    if(cfg.dice3d){
+      import(cfg.dice3d).then(m=>{ if(m.supported()) D3 = m; }).catch(()=>{});
+    }
     if(cfg.accent){
       document.documentElement.style.setProperty('--accent', cfg.accent);
     }

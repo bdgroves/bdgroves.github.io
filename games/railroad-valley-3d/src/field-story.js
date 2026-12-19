@@ -596,6 +596,7 @@ export function story(visit,stops,light,release,moveTo,drinkFX,heightAt){
  function notes(){page('Field notes',canSave?'Saved on this browser. Reading these notes costs no time.':'This browser cannot save your trip.');back();for(const e of player.entries)btn(e.title,()=>{page(e.title,e.body,'paper');btn('Back to notes',notes);back()},e.date)}
  const roll=(s,d,dc)=>{const n=1+Math.floor(Math.random()*d),m=player.stats[s],ok=n+m>=dc;queueMicrotask(()=>showRoll({s,d,dc,n,m,ok}));return ok};
  // The roll is decided above; this only shows it, the way the original game does, on the page the action just opened.
+ let D3=null;if(typeof document!=='undefined')import('./dice3d.js').then(m=>{if(m.supported())D3=m}).catch(()=>{});
  const DIE_SHAPE={8:'polygon(50% 0,100% 50%,50% 100%,0 50%)',10:'polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%)',12:'polygon(50% 0,98% 35%,80% 95%,20% 95%,2% 35%)',20:'polygon(50% 0,100% 88%,0 88%)'};
  function showRoll(r){
   if(!D||!D.open||typeof D.querySelector!=='function')return;
@@ -606,10 +607,13 @@ export function story(visit,stops,light,release,moveTo,drinkFX,heightAt){
    '<div style="display:flex;align-items:center;gap:.8rem;margin:.45rem 0"><div class="die" style="width:52px;height:52px;flex:none;clip-path:'+(DIE_SHAPE[r.d]||DIE_SHAPE[12])+';background:#fbf7ee;box-shadow:inset 0 0 0 2px #c9b9a0;display:flex;align-items:center;justify-content:center;font:600 20px Georgia,serif;color:#8a3b26">?</div><div class="sum">Rolling…</div></div>'+
    '<div class="verdict" style="display:none;padding:.35rem .6rem;font-weight:600;letter-spacing:.08em"></div>';
   if(h&&h.after)h.after(el);else D.prepend(el);
-  const die=el.querySelector('.die'),sum=el.querySelector('.sum'),v=el.querySelector('.verdict');let k=0;
-  const t=setInterval(()=>{die.textContent=1+Math.floor(Math.random()*r.d);if(++k>9){clearInterval(t);
-   die.textContent=r.n;sum.innerHTML='<b>'+r.n+'</b> '+mod+' = <b>'+(r.n+r.m)+'</b> against DC <b>'+r.dc+'</b>.';
-   v.textContent=r.ok?'SUCCESS':'FAILURE';v.style.display='block';v.style.border='1px solid '+(r.ok?'#4c6b3c':'#8a3b26');v.style.color=r.ok?'#3d5a2f':'#8a3b26';v.style.background=r.ok?'rgba(76,107,60,.08)':'rgba(138,59,38,.08)'}},70);
+  const die=el.querySelector('.die'),sum=el.querySelector('.sum'),v=el.querySelector('.verdict');
+  const land=()=>{sum.innerHTML='<b>'+r.n+'</b> '+mod+' = <b>'+(r.n+r.m)+'</b> against DC <b>'+r.dc+'</b>.';
+   v.textContent=r.ok?'SUCCESS':'FAILURE';v.style.display='block';v.style.border='1px solid '+(r.ok?'#4c6b3c':'#8a3b26');v.style.color=r.ok?'#3d5a2f':'#8a3b26';v.style.background=r.ok?'rgba(76,107,60,.08)':'rgba(138,59,38,.08)'};
+  if(D3&&D3.DICE[r.d]){ // the 3D die (dice3d.js); the flat die below stays as the fallback
+   const host=document.createElement('div');host.style.cssText='width:84px;height:84px;flex:none;margin:-10px 0';die.replaceWith(host);
+   D3.roll(host,{die:r.d,face:r.n,ms:1200,px:84}).then(land,()=>{host.textContent=r.n;land()});return}
+  let k=0;const t=setInterval(()=>{die.textContent=1+Math.floor(Math.random()*r.d);if(++k>9){clearInterval(t);die.textContent=r.n;land()}},70);
  }
  const odds=(s,d,dc)=>Math.round(Math.min(1,Math.max(0,(d+1+player.stats[s]-dc)/d))*100)+'% chance';
  function wait(h,a){timed('Wait '+(a==='shade'?'in shade':'in the open'),h,a,()=>{player.shaded=a==='shade';if(rollRescue(h))finish('found');else result('Still here',isNight(player.clock)?'The ground gives back the day’s heat. No headlights.':'A gust lifts dust off the ground and carries it away.')})}

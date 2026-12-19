@@ -1,5 +1,5 @@
 import {nightSky} from './night.js';
-import {story} from './signal-story.js?v=6.1';
+import {story} from './signal-story.js?v=6.2';
 import {signalProps,undergroundScene} from './signal-props.js?v=6.1';
 import {desert,ambience} from './desert.js?v=5';
 import {landmarks,stops} from './landmarks.js?v=5';
