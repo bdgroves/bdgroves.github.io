@@ -14,7 +14,8 @@ ffmpeg -v error -y -ss 8.4 -t 2.8 -i "$B" -an -vf "fps=24,drawtext=fontfile=$FM:
 ffmpeg -v error -y -f lavfi -i "color=black:s=1080x1920:r=24:d=0.8" -c:v libx264 -pix_fmt yuv420p "$PROD/derived/black.mp4"
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 bash "$PROD/scripts/assemble.sh" "$PROD/edl-trailer-v2.csv" "$TMP/picture.mp4" 9x16 social
-python3 "$PROD/scripts/trailer_v2_audio.py" "$TMP/sound.wav"
+# The digits voice is optional: RV_VOICE=path/to/take.wav (kept out of git, like the footage).
+python3 "$PROD/scripts/trailer_v2_audio.py" "$TMP/sound.wav" "${RV_VOICE:-}"
 # Loudness to -16 LUFS / -1.5 dBTP, linear (two-pass) so the silent gap and the hits keep their contrast.
 M=$(ffmpeg -hide_banner -i "$TMP/sound.wav" -af loudnorm=I=-16:TP=-1.5:LRA=20:print_format=json -f null - 2>&1 | awk '/^\{/,/^\}/')
 g(){ echo "$M" | awk -F'"' -v k="$1" '$2==k{print $4}'; }

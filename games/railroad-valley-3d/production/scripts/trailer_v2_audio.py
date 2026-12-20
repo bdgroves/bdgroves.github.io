@@ -116,19 +116,35 @@ add(carrier(S['radio'] - S['notebook'] - 0.8, 0.05, 1.5), S['notebook'] + 0.8)  
 m = at(S['lights'] - S['radio']); add(low(band(rng.standard_normal(m), 250, 2200), 1800) * env(m, 0.3, 0.02), S['radio'], 0.07)  # tuning static
 add(carrier(S['lights'] - S['radio'], 0.11, 0.6), S['radio'])
 gap_start, gap_end = S['lights'], S['lights'] + 4.05                                         # the right light goes out at 4.0 s (+1 frame after the cut lands)
-# after the gap: a low pulse as the light goes out, then the fast machine pattern under the carrier
+# after the gap: a low pulse as the light goes out; then the carrier comes back and, with a voice file, the digits
 m = at(1.2); tau = np.arange(m) / SR
 add(np.sin(2 * np.pi * 45 * tau) * np.exp(-tau * 3.5), gap_end, 0.45)
-m = at(0.6); tau = np.arange(m) / SR
-fsk = np.sin(2 * np.pi * np.cumsum(700 + 300 * (np.sin(2 * np.pi * 30 * tau) > 0)) / SR)
-add(low(band(fsk, 300, 2500), 1500) * env(m, 0.04, 0.1), gap_end + 0.25, 0.05)
-add(carrier(S['card1'] + 2.4 - (gap_end + 0.25), 0.09, 0.3), gap_end + 0.25)
-add(carrier(S['card3'] - S['title'], 0.07, 1.0), S['title'])                                  # low under the title
+VOICE = os.environ.get('RV_VOICE') or (sys.argv[2] if len(sys.argv) > 2 else '')
+voice_at = gap_end + 0.6
+if VOICE and os.path.exists(VOICE):
+    # Canon: carrier, the gap, then one woman reading the twelve digits once (3 8 3 7 4 0 · 1 1 5 8 7 6).
+    # Made to sound far away on AM: telephone-band, gently driven, slow fading that never drops a digit, hiss on top.
+    vsr, v = wavfile.read(VOICE); v = v.astype(float)
+    if v.ndim > 1: v = v.mean(1)
+    if vsr != SR: v = np.interp(np.arange(int(len(v) * SR / vsr)) / SR, np.arange(len(v)) / vsr, v)
+    v /= np.max(np.abs(v)) or 1
+    v = band(v, 380, 2600, 4); v = np.tanh(v * 2.2) / np.tanh(2.2)
+    tv = np.arange(len(v)) / SR
+    v *= 0.78 + 0.22 * np.sin(2 * np.pi * 0.21 * tv + 1.3) ** 2
+    v = low(v, 2400) + band(rng.standard_normal(len(v)), 300, 2200) * 0.06
+    add(v * env(len(v), 0.02, 0.15), voice_at, 0.24)
+    print(f'voice {voice_at:.2f}–{voice_at + len(v) / SR:.2f} s')
+    voice_end = voice_at + len(v) / SR
+    add(carrier(voice_end + 0.6 - (gap_end + 0.25), 0.05, 0.8), gap_end + 0.25)                  # the carrier, faint, under her
+else:
+    voice_end = 0
+    add(carrier(S['card1'] + 2.4 - (gap_end + 0.25), 0.09, 0.3), gap_end + 0.25)
+add(carrier(S['card3'] - S['title'], 0.04 if voice_end else 0.07, 1.0), S['title'])             # low under the title
 # the carrier returns, faint, under the end card and cuts dead on the last frame
 add(carrier(TOTAL - S['endcard'] - 0.05, 0.06, 1.2), S['endcard'])
-# a single copper clack on "every roll changes the story"
+# a single copper clack on "every roll changes the story" (after the last digit if the voice runs long)
 m = at(0.45); tau = np.arange(m) / SR
-add(0.35 * sum(a * np.sin(2 * np.pi * f * tau) * np.exp(-tau * d) for f, a, d in [(2310, 1, 22), (3570, .6, 30), (1480, .5, 18)]), S['card3'] + 1.2, 0.6)
+add(0.35 * sum(a * np.sin(2 * np.pi * f * tau) * np.exp(-tau * d) for f, a, d in [(2310, 1, 22), (3570, .6, 30), (1480, .5, 18)]), max(S['card3'] + 1.2, voice_end + 0.35), 0.6)
 
 # ---- total silence in the gap: nothing at all, the scare is the absence
 out[at(gap_start):at(gap_end)] = 0
