@@ -105,9 +105,13 @@ Checks run on the export: a still from every shot (one Jeep, one radio, one cair
 
 **Revision (Dec 19, late):** Brooks found the radio too harsh. The 1530 carrier is now a faint, drifting whistle around 560 Hz buried in hiss, with slow skywave fading and nothing above about 1.6 kHz. It sits roughly 15 dB under the dice. Wind and engine were rebalanced to match.
 
-**The digits voice (still to record):** the game never prints the twelve digits, but they lead to the hidden vehicle at 38.3740, −115.8760, which fits "six and six" exactly: **3 8 3 7 4 0 · 1 1 5 8 7 6**, about 13 km west under the Pancake Range, as the text says. One woman, flat and unhurried, read once, then the carrier again. It goes after the light goes out (37.05 s), processed to sound like distant AM.
+**The digits:** the game never prints the twelve digits, but they lead to the hidden vehicle at 38.3740, −115.8760, which fits "six and six" exactly: **3 8 3 7 4 0 · 1 1 5 8 7 6**, about 13 km west under the Pancake Range, as the text says.
 
-**Canon notes for v2:** no voice anywhere (the digits voice still needs a real reader, 06); the radio shot sits after blue hour, so 1530 is heard at night, as in the game; the notebook line is Ray's own log; the gameplay shot is labelled.
+**The digits voice (in, Dec 19):** ChatGPT sent three takes. Take 01 is used: twelve words, a 1.06 s pause after the sixth, nothing else, median pitch about 180 Hz. It starts 0.6 s after the light goes out, made to sound like distant AM by `trailer_v2_audio.py` (telephone band, gentle drive, slow fading, hiss), with the carrier faint beneath. The take stays out of git: `RV_VOICE=path/to/take.wav scripts/trailer-v2.sh`.
+
+**The walk fixed (Dec 19):** Brooks saw the walk to the cairn as a squat-walk: the camera is at knee height and the legs swing in huge from the corners. Frame by frame, the cairn also changes shape halfway (a tall stack, then a wide pile, with a glowing dust ghost). The cut now uses only B 5.9–8.0, where the cairn holds one shape, pushed in 1.5x from the top and slowed to 0.8x (`derived/walk-punch.mp4`). **Trailer v3 is 49.6 s.** The sound follows the EDL, so the gap, pulse and voice moved with it (checked: light out 35.81 s, pulse 35.82 s, gap pure silence, voice 36.42–45.29 s).
+
+**Canon notes:** the only voice is the digits, read once after the gap; the radio shot sits after blue hour, so 1530 is heard at night, as in the game; the notebook line is Ray's own log; the gameplay shot is labelled.
 
 ## A. Canon check of the proposed story (complete)
 
