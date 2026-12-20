@@ -2,9 +2,10 @@
 # Trailer v2: derived shots -> picture cut (assemble.sh, all source audio muted) -> synthesized sound (trailer_v2_audio.py) -> mux.
 # Needs in production/: footage/{compilation-274aa6bc,breakdown-original-7b5e,discovery-and-return,lights-two-composite}.mp4,
 # reference/gameplay-diagnose-fail-vertical.mp4, and derived/dice-prospector-roll.mp4 (render dice/d10-roll.html with dice/render-frames.cjs).
-#   bash games/railroad-valley-3d/production/scripts/trailer-v2.sh [out.mp4]
+#   bash games/railroad-valley-3d/production/scripts/trailer-v2.sh [out.mp4] [edl.csv] [9x16|16x9]
+#   Cuts: edl-trailer-v2.csv (full, 49.6 s), edl-trailer-30.csv, edl-trailer-15.csv. RV_VOICE=take.wav adds the digits.
 set -euo pipefail
-PROD="$(cd "$(dirname "$0")/.." && pwd)"; OUT="${1:-$PROD/exports/trailer-v2-916.mp4}"; mkdir -p "$PROD/derived" "$(dirname "$OUT")"
+PROD="$(cd "$(dirname "$0")/.." && pwd)"; OUT="${1:-$PROD/exports/trailer-v2-916.mp4}"; EDL="${2:-$PROD/edl-trailer-v2.csv}"; ASPECT="${3:-9x16}"; mkdir -p "$PROD/derived" "$(dirname "$OUT")"
 FM="${FONT_MONO:-$(fc-match -f '%{file}' 'DM Mono')}"
 C="$PROD/footage/breakdown-original-7b5e.mp4"; B="$PROD/footage/discovery-and-return.mp4"
 # The breakdown, made in the edit: C's drive slows in three steps and settles on a held frame (both Runway attempts failed continuity).
@@ -16,9 +17,10 @@ ffmpeg -v error -y -ss 5.9 -t 2.1 -i "$B" -an -vf "setpts=PTS/0.8,fps=24,crop=iw
 ffmpeg -v error -y -ss 8.4 -t 2.8 -i "$B" -an -vf "fps=24,drawtext=fontfile=$FM:text='04/2003 — 1530 again.':fontcolor=0xF2E8D5:fontsize=44:x=(w-tw)/2:y=h*0.84:shadowcolor=black@0.7:shadowx=2:shadowy=2:alpha='if(lt(t,0.5),0,if(lt(t,1.0),(t-0.5)/0.5,1))',format=yuv420p" -c:v libx264 -preset veryfast -crf 17 "$PROD/derived/notebook-caption.mp4"
 ffmpeg -v error -y -f lavfi -i "color=black:s=1080x1920:r=24:d=0.8" -c:v libx264 -pix_fmt yuv420p "$PROD/derived/black.mp4"
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
-bash "$PROD/scripts/assemble.sh" "$PROD/edl-trailer-v2.csv" "$TMP/picture.mp4" 9x16 social
+MIX=social; [ "$ASPECT" = 16x9 ] && MIX=web
+bash "$PROD/scripts/assemble.sh" "$EDL" "$TMP/picture.mp4" "$ASPECT" "$MIX"
 # The digits voice is optional: RV_VOICE=path/to/take.wav (kept out of git, like the footage).
-python3 "$PROD/scripts/trailer_v2_audio.py" "$TMP/sound.wav" "${RV_VOICE:-}"
+RV_EDL="$EDL" python3 "$PROD/scripts/trailer_v2_audio.py" "$TMP/sound.wav" "${RV_VOICE:-}"
 # Loudness to -16 LUFS / -1.5 dBTP, linear (two-pass) so the silent gap and the hits keep their contrast.
 M=$(ffmpeg -hide_banner -i "$TMP/sound.wav" -af loudnorm=I=-16:TP=-1.5:LRA=20:print_format=json -f null - 2>&1 | awk '/^\{/,/^\}/')
 g(){ echo "$M" | awk -F'"' -v k="$1" '$2==k{print $4}'; }

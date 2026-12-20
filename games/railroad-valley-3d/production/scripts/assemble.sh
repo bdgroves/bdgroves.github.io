@@ -32,14 +32,18 @@ while IFS=, read -r -u 3 kind file tin tout tag text audio; do   # fd 3, so ffmp
     src="$PROD/$file"; [ -f "$src" ] || { echo "missing: $file" >&2; exit 1; }
     fit="scale=${W}:${H}:force_original_aspect_ratio=decrease,pad=${W}:${H}:(ow-iw)/2:(oh-ih)/2:black"
     tagcolor="white@0.6"
-    if [ "$ASPECT" = "9x16" ] && [ -n "$tag" ]; then
-      # Gameplay in vertical: sit the capture on the game's own parchment, not a blur of itself.
-      fit="scale=${W}:-2,pad=${W}:${H}:0:(oh-ih)/2:color=0xEAE5D9"; tagcolor="0x2B2620@0.75"
+    if [ -n "$tag" ]; then
+      # Gameplay: sit the capture on the game's own parchment, not a blur of itself.
+      fit="scale=${W}:${H}:force_original_aspect_ratio=decrease,pad=${W}:${H}:(ow-iw)/2:(oh-ih)/2:color=0xEAE5D9"; tagcolor="0x2B2620@0.75"
     elif [ "$ASPECT" = "9x16" ]; then
       fit="split[a][b];[a]scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},boxblur=20[bg];[b]scale=${W}:-2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2"
+       else
+      # 16:9: vertical footage sits on a soft blur of itself instead of black pillars.
+      fit="split[a][b];[a]scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},boxblur=20,eq=brightness=-0.08[bg];[b]scale=-2:${H}[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2"
     fi
     vf="$fit,fps=24,setsar=1"
-    [ -n "$tag" ] && vf="$vf,drawtext=fontfile='$FM':text='$(esc "$tag")':fontcolor=$tagcolor:fontsize=$((W/36)):x=w*0.05:y=h*0.30"
+    tagy="h*0.30"; [ "$ASPECT" = "16x9" ] && tagy="h*0.92"     # 16:9: below the game's own text, not on it
+    [ -n "$tag" ] && vf="$vf,drawtext=fontfile='$FM':text='$(esc "$tag")':fontcolor=$tagcolor:fontsize=$((W/36)):x=w*0.05:y=$tagy"
     if [ "${audio:-keep}" != mute ] && ffprobe -v error -select_streams a -show_entries stream=index -of csv=p=0 "$src" | grep -q .; then amap=(-map 0:v -map 0:a); ain=(); else amap=(-map 0:v -map 1:a); ain=(-f lavfi -i "anullsrc=r=48000:cl=stereo"); fi
     ffmpeg -v error -y -ss "$tin" -t "$d" -i "$src" "${ain[@]}" -filter_complex "[0:v]$vf[v]" -map "[v]" "${amap[@]:2}" -t "$d" \
       -c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p -c:a aac -ar 48000 -ac 2 "$seg"

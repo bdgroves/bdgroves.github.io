@@ -6,6 +6,7 @@
 //   node games/railroad-valley-3d/production/scripts/capture-dice.mjs [kit] [actionRegex] [outDir] [who]
 //     kit: wrench | country | careful   (default wrench)
 //     actionRegex: button text to aim for (default "WORK OUT WHAT IS WRONG", the Diagnose roll)
+//   Env: RV_GL=1 software WebGL (3D dice in headless), RV_FACE=N chooses this one roll (film only; say so where it is used).
 //     who: soon | eventually | nobody   (who knows you came out here; default nobody)
 //   RV_VIA='THE JEEP' (env): comma-separated buttons to open on the way to the action.
 //
@@ -19,7 +20,7 @@ const WHO_INDEX = {soon:0, eventually:1, nobody:2}[who] ?? 2;
 const KIT_INDEX = {wrench:0, country:1, careful:2}[kit] ?? 0;
 const base = process.env.RV_URL || 'http://localhost:8780/games/railroad-valley.html';
 fs.mkdirSync(out, {recursive:true});
-const b = await chromium.launch();
+const b = await chromium.launch(process.env.RV_GL ? {args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']} : {});   // RV_GL=1: software WebGL, so the 3D dice show in headless captures
 // RV_VIEW=540x960 (env) captures in a phone-shaped window, so the dice panel fills a vertical frame.
 const [VW, VH] = (process.env.RV_VIEW || '1280x720').split('x').map(Number);
 const ctx = await b.newContext({viewport:{width:VW,height:VH}, deviceScaleFactor:2,
@@ -51,6 +52,9 @@ for (let step = 0; step < 12 && !reached; step++) {
   if (target) {
     await target.scrollIntoViewIfNeeded(); await p.waitForTimeout(1200);
     rollAt = (Date.now() - t0) / 1000;
+    if (process.env.RV_FACE) await p.evaluate(f => {           // film only: RV_FACE=2 makes this one roll land on 2; the game does everything else
+      const r = Math.random; Math.random = () => (f - 0.5) / 10; setTimeout(() => { Math.random = r; }, 40);
+    }, +process.env.RV_FACE);
     await target.click(); reached = true;
     // Photograph the dice panel itself ~10x a second for 5 s: framing stays fixed even if the page scrolls.
     const rigEl = p.locator('.diceRig').last(); await rigEl.waitFor();
