@@ -111,6 +111,14 @@ Checks run on the export: a still from every shot (one Jeep, one radio, one cair
 
 **The walk fixed (Dec 19):** Brooks saw the walk to the cairn as a squat-walk: the camera is at knee height and the legs swing in huge from the corners. Frame by frame, the cairn also changes shape halfway (a tall stack, then a wide pile, with a glowing dust ghost). The cut now uses only B 5.9–8.0, where the cairn holds one shape, pushed in 1.5x from the top and slowed to 0.8x (`derived/walk-punch.mp4`). **Trailer v3 is 49.6 s.** The sound follows the EDL, so the gap, pulse and voice moved with it (checked: light out 35.81 s, pulse 35.82 s, gap pure silence, voice 36.42–45.29 s).
 
+**The cuts (Dec 19):** one sound script now serves every cut, finding shots by what they are (`RV_EDL`).
+- `edl-trailer-v2.csv`: full, 49.6 s, vertical and 16:9 (vertical shots sit on a soft blur of themselves; the gameplay label moves below the game text).
+- `edl-trailer-30.csv`: 30.9 s. The title and end cards carry the whole digits read; the script refuses to cut a read short.
+- `edl-trailer-15.csv`: 15.4 s teaser. The engine dies, the roll, the radio, the gap, the light goes out. No voice, because twelve digits don't fit and canon reads them whole.
+- Checked in all four: the light goes out on the pulse's frame, and the gap is pure silence.
+
+**Gameplay shot re-captured with the 3D dice (Dec 19):** the game now rolls the copper d10, so the old flat-die capture would contradict it. `reference/gameplay-diagnose-fail-3d-vertical.mp4` is the real original game (`capture-dice.mjs`, `RV_GL=1`). The one roll was set to land on 2 with `RV_FACE=2`, to match the film die. Everything else is the game: 2 + 5 = 7 against DC 8, FAILURE.
+
 **Canon notes:** the only voice is the digits, read once after the gap; the radio shot sits after blue hour, so 1530 is heard at night, as in the game; the notebook line is Ray's own log; the gameplay shot is labelled.
 
 ## A. Canon check of the proposed story (complete)
