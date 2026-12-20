@@ -9,6 +9,9 @@ FM="${FONT_MONO:-$(fc-match -f '%{file}' 'DM Mono')}"
 C="$PROD/footage/breakdown-original-7b5e.mp4"; B="$PROD/footage/discovery-and-return.mp4"
 # The breakdown, made in the edit: C's drive slows in three steps and settles on a held frame (both Runway attempts failed continuity).
 ffmpeg -v error -y -i "$C" -filter_complex "[0:v]trim=start=2.60:end=3.10,setpts=(PTS-STARTPTS)/0.75[a];[0:v]trim=start=3.10:end=3.45,setpts=(PTS-STARTPTS)/0.45[b];[0:v]trim=start=3.45:end=3.75,setpts=(PTS-STARTPTS)/0.25[c];[a][b][c]concat=n=3:v=1:a=0,fps=24,tpad=stop_mode=clone:stop_duration=0.9,format=yuv420p[v]" -map "[v]" -an -c:v libx264 -preset veryfast -crf 17 "$PROD/derived/breakdown-coast.mp4"
+# The walk to the cairn: only B 5.9–8.0, where the cairn keeps one shape (it morphs before that), pushed in 1.5x from the top
+# so the knee-height legs that read as a crouch-walk leave the frame; 0.8x speed for weight. The boots stay in the sound.
+ffmpeg -v error -y -ss 5.9 -t 2.1 -i "$B" -an -vf "setpts=PTS/0.8,fps=24,crop=iw/1.5:ih/1.5:(iw-ow)/2:0,scale=1080:1920:flags=lanczos,unsharp=5:5:0.4,format=yuv420p" -c:v libx264 -preset veryfast -crf 17 "$PROD/derived/walk-punch.mp4"
 # Ray's notebook with one real line from his log, typeset (no generated lettering).
 ffmpeg -v error -y -ss 8.4 -t 2.8 -i "$B" -an -vf "fps=24,drawtext=fontfile=$FM:text='04/2003 — 1530 again.':fontcolor=0xF2E8D5:fontsize=44:x=(w-tw)/2:y=h*0.84:shadowcolor=black@0.7:shadowx=2:shadowy=2:alpha='if(lt(t,0.5),0,if(lt(t,1.0),(t-0.5)/0.5,1))',format=yuv420p" -c:v libx264 -preset veryfast -crf 17 "$PROD/derived/notebook-caption.mp4"
 ffmpeg -v error -y -f lavfi -i "color=black:s=1080x1920:r=24:d=0.8" -c:v libx264 -pix_fmt yuv420p "$PROD/derived/black.mp4"
