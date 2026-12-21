@@ -111,7 +111,10 @@ def s2_imagery(pid, bbox, crs, tw, th):
     dst = np.zeros((3, th, tw), np.uint8)
     reproject(src, dst, src_transform=from_bounds(l, b, r, t, sw, sh), src_crs="EPSG:3857",
               dst_transform=from_bounds(*bbox, tw, th), dst_crs=crs, resampling=Resampling.bilinear)
-    im = Image.fromarray(dst.transpose(1, 2, 0))
+    a = dst.astype(np.float32) / 255; m = float(a.mean())  # lift the dark conifer forests of the northwest
+    if m < 0.30:
+        gam = max(0.62, math.log(0.30) / math.log(max(m, 0.02))); a = np.power(a, gam); print(f"  imagery mean {m:.2f} gamma {gam:.2f}")
+    im = Image.fromarray((a * 255).astype(np.uint8).transpose(1, 2, 0))
     path = f"tex/{pid}-imagery.jpg"; im.save(f"{OUT}/{path}", quality=82, optimize=True, progressive=True)
     print("  tex imagery (s2cloudless 2016)", im.size, os.path.getsize(f"{OUT}/{path}") // 1000, "KB", flush=True)
     return path
@@ -169,7 +172,10 @@ def main():
         print("==", name, flush=True)
         geom4326 = boundary(codes)
         g = shape(transform_geom("EPSG:4326", exi_ds.crs, mapping(geom4326)))
-        minx, miny, maxx, maxy = g.bounds; pad = 0.06 * max(maxx - minx, maxy - miny)
+        frame = g
+        if pid == "crater-lake":  # two specks of land ~50 km off would triple the frame; they hold no 270 m cell centres
+            frame = max(g.geoms, key=lambda q: q.area)
+        minx, miny, maxx, maxy = frame.bounds; pad = 0.06 * max(maxx - minx, maxy - miny)
         win = rasterio.windows.from_bounds(minx - pad, miny - pad, maxx + pad, maxy + pad, exi_ds.transform).round_offsets().round_lengths()
         win = Window(max(0, win.col_off), max(0, win.row_off), win.width, win.height)
         def rd(ds):
@@ -222,6 +228,10 @@ def main():
             dem = d.read(1).astype(np.float32)
         dem[~np.isfinite(dem) | (dem < -500) | (dem > 6000)] = 0
         print("  dem", dem.shape, float(dem.min()), float(dem.max()), flush=True)
+        zz = dem[np.clip(((np.arange(H) + .5) / (h * k) * dem.shape[0]).astype(int), 0, dem.shape[0] - 1)][:, np.clip(((np.arange(W) + .5) / (w * k) * dem.shape[1]).astype(int), 0, dem.shape[1] - 1)]
+        hot = valid & (rise >= 6)
+        if hot.any():
+            print("  elev park median", round(float(np.median(zz[valid]))), "| >=6 dB cells median", round(float(np.median(zz[hot]))), "| share of >=6 cells above 1800 m", round(float((zz[hot] > 1800).mean()), 3), "| above 2500 m", round(float((zz[hot] > 2500).mean()), 3), flush=True)
         # textures
         tw, th = (TEX_LONG, round(TEX_LONG / aspect)) if aspect >= 1 else (round(TEX_LONG * aspect), TEX_LONG)
         texs = {}
@@ -243,7 +253,7 @@ def main():
             except Exception as e:
                 print("  tex fail", key, e)
         # boundary in display-grid coordinates (cols, rows of the k-block grid)
-        gs = g.simplify(abs(tr.a) * k * 0.4)
+        gs = frame.simplify(abs(tr.a) * k * 0.4)
         polys = [gs] if gs.geom_type == "Polygon" else list(gs.geoms)
         rings = []
         for p in polys:
