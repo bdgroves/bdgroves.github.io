@@ -334,7 +334,7 @@
       ul.appendChild(li);
     });
     var s = data ? data.stats : null;
-    if (s) $('park-line').innerHTML = '<b>' + data.name + '</b>: ' + pct(s[key], 1) + ' of the park has ' + state.thr + ' dB or more added. The typical (median) spot gains ' +
+    if (s) $('park-line').innerHTML = (LOOK[data.id] ? '<b>Look for:</b> ' + LOOK[data.id] + '<br><br>' : '') + '<b>' + data.name + '</b>: ' + pct(s[key], 1) + ' of the park has ' + state.thr + ' dB or more added. The typical (median) spot gains ' +
       s.median.toFixed(1) + ' dB, and on average ' + pct(s.listening_left_mean) + ' of the natural listening area remains. Small differences between parks are within the model’s uncertainty.';
   }
   function renderLegend() {
@@ -349,9 +349,27 @@
     }
     L.innerHTML = h;
   }
+  var LOOK = {
+    'yosemite': 'Follow the gold: it runs along the park roads and into Yosemite Valley.',
+    'sequoia-kings': 'The backcountry is one of the biggest quiet blocks on this map.',
+    'joshua-tree': 'Tallest meter of all: Twentynine Palms, on the northern edge.',
+    'death-valley': 'Naturally the quietest park here. The red meter is Furnace Creek.',
+    'redwood': 'Look for the strip along U.S. 199 at Hiouchi.',
+    'lassen': 'The loud strip is the park highway, below Lassen Peak.',
+    'pinnacles': 'The smallest park here, so one model square is one colored square.',
+    'channel-islands': 'The lone tall meter is not on an island. It is the visitor center at Ventura Harbor.',
+    'olympic': 'The tallest meter is the piece of the park in Port Angeles. The coast strip is part of the park too.',
+    'mount-rainier': 'The model rings the volcano with added sound, mostly above the roads. Read that part with care: it is a model, not a microphone.',
+    'north-cascades': 'A little added almost everywhere, and almost nothing above 6 dB.',
+    'crater-lake': 'Highway 62 and the north entrance stand out. Most of the lake stays low.',
+    'great-basin': 'The only park here where not one square reaches 6 dB in the model. A real microphone by the visitor center measured a bit more.'
+  };
+  var STATES = { CA: 'California', NV: 'Nevada', OR: 'Oregon', WA: 'Washington' };
   function renderParks() {
     var box = $('parks'); box.textContent = '';
+    var last = null;
     summary.forEach(function (p) {
+      if (p.state !== last) { last = p.state; var h = document.createElement('p'); h.className = 'st'; h.textContent = STATES[p.state]; box.appendChild(h); }
       var b = document.createElement('button'); b.type = 'button'; b.id = 'pb-' + p.id;
       b.innerHTML = '<i></i><span></span>'; b.children[0].style.background = BINS[binOf(p.median)].col; b.children[1].textContent = p.name;
       b.setAttribute('aria-pressed', p.id === state.park ? 'true' : 'false');
@@ -367,9 +385,9 @@
   function buildLocator() {
     var svg = $('locator'), m = window.CA_MAP; if (!svg || !m) return;
     svg.setAttribute('viewBox', '0 0 ' + m.view[0] + ' ' + m.view[1]);
-    ['OR', 'NV', 'AZ'].forEach(function (k) { el('path', { d: m.paths[k], 'class': 'nb' }, svg); });
-    el('path', { d: m.paths.CA, 'class': 'ca' }, svg);
-    var LEFT = { 'redwood': 1, 'pinnacles': 1, 'channel-islands': 1, 'sequoia-kings': 1 };
+    ['AZ', 'UT', 'ID'].forEach(function (k) { el('path', { d: m.paths[k], 'class': 'nb' }, svg); });
+    ['WA', 'OR', 'NV', 'CA'].forEach(function (k) { el('path', { d: m.paths[k], 'class': 'ca' }, svg); });
+    var LEFT = { 'pinnacles': 1, 'channel-islands': 1, 'sequoia-kings': 1, 'great-basin': 1 };
     summary.forEach(function (p) {
       var xy = proj(p.center.lat, p.center.lon), g = el('g', { 'class': 'pk', id: 'pk-' + p.id, tabindex: '0', role: 'button', 'aria-label': 'Show ' + p.name }, svg);
       el('circle', { 'class': 'ring', cx: xy[0], cy: xy[1], r: 6 }, g);
@@ -390,7 +408,7 @@
   }
   function loadPark(id) {
     if (cache[id]) return Promise.resolve(cache[id]);
-    return fetch('data/' + id + '.json').then(function (r) { return r.json(); }).then(function (d) { cache[id] = d; return d; });
+    return fetch('data/' + id + '.json').then(function (r) { return r.json(); }).then(function (d) { var s = d.stats; ['3', '6', '10'].forEach(function (t) { s['share' + t] = s['n' + t] / s.cells; }); cache[id] = d; return d; });
   }
   function loadBase(key) {
     if (key === 'plain' || !data.tex[key]) { baseImgs[key] = null; return Promise.resolve(); }
@@ -486,7 +504,9 @@
   }, ready: function () { return !!data && $('loading').hidden; } };
 
   fetch('data/summary.json').then(function (r) { return r.json(); }).then(function (s) {
-    summary = s;
+    var order = ['CA', 'NV', 'OR', 'WA'];
+    summary = s.map(function (p, i) { p._i = i; p.share3 = p.n3 / p.cells; p.share6 = p.n6 / p.cells; p.share10 = p.n10 / p.cells; return p; })
+      .sort(function (a, b) { return order.indexOf(a.state) - order.indexOf(b.state) || a._i - b._i; });
     var h = location.hash.slice(1); if (summary.some(function (p) { return p.id === h; })) state.park = h;
     initScene(); bind(); renderParks(); buildLocator(); renderLegend();
     setPark(state.park);
