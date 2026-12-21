@@ -85,6 +85,52 @@ def export(service_url, bbox, wkid, size, extra, dest):
     with open(dest, "wb") as f: f.write(b)
     return dest
 
+HYPSO = [(-200, (201, 180, 126)), (0, (214, 194, 138)), (300, (196, 182, 116)), (900, (150, 163, 104)), (1600, (110, 138, 94)),
+         (2300, (128, 136, 112)), (2900, (176, 171, 158)), (3500, (226, 222, 213)), (4300, (255, 255, 255))]
+OCEAN = (43, 90, 115)
+
+def s2_imagery(pid, bbox, crs, tw, th):
+    """Sentinel-2 cloudless 2016 (EOX, CC BY 4.0), fetched in Web Mercator and warped onto the sound grid."""
+    from rasterio.warp import reproject, Resampling, transform_bounds
+    from rasterio.transform import from_bounds
+    l, b, r, t = transform_bounds(crs, "EPSG:3857", *bbox, densify_pts=41)
+    padx, pady = (r - l) * 0.03, (t - b) * 0.03; l -= padx; r += padx; b -= pady; t += pady
+    sw = 2048; sh = max(2, round(sw * (t - b) / (r - l)))
+    if sh > 2048: sh = 2048; sw = max(2, round(sh * (r - l) / (t - b)))
+    q = {"service": "WMS", "request": "GetMap", "version": "1.1.1", "layers": "s2cloudless_3857", "styles": "", "srs": "EPSG:3857",
+         "bbox": f"{l:.1f},{b:.1f},{r:.1f},{t:.1f}", "width": sw, "height": sh, "format": "image/jpeg"}
+    raw = fetch("https://tiles.maps.eox.at/wms?" + urllib.parse.urlencode(q))
+    src = np.asarray(Image.open(io.BytesIO(raw)).convert("RGB")).transpose(2, 0, 1)
+    dst = np.zeros((3, th, tw), np.uint8)
+    reproject(src, dst, src_transform=from_bounds(l, b, r, t, sw, sh), src_crs="EPSG:3857",
+              dst_transform=from_bounds(*bbox, tw, th), dst_crs=crs, resampling=Resampling.bilinear)
+    im = Image.fromarray(dst.transpose(1, 2, 0))
+    path = f"tex/{pid}-imagery.jpg"; im.save(f"{OUT}/{path}", quality=82, optimize=True, progressive=True)
+    print("  tex imagery (s2cloudless 2016)", im.size, os.path.getsize(f"{OUT}/{path}") // 1000, "KB", flush=True)
+    return path
+
+def tinted_relief(pid, bbox, wkid, tw, th):
+    """USGS shaded relief multiplied by an elevation tint in California park colors; sea in blue."""
+    export("https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage", bbox, wkid, (tw, th),
+           {"format": "tiff", "pixelType": "F32", "interpolation": "RSP_BilinearInterpolation", "noDataInterpretation": "esriNoDataMatchAny"}, "demhi.tif")
+    with rasterio.open("demhi.tif") as d:
+        z = d.read(1).astype(np.float32)
+    nod = ~np.isfinite(z) | (z < -500) | (z > 6000)
+    z[nod] = 0
+    export("https://basemap.nationalmap.gov/arcgis/rest/services/USGSShadedReliefOnly/MapServer/export", bbox, wkid, (tw, th),
+           {"format": "png", "transparent": "false", "dpi": 96}, "hs.png")
+    hs = np.asarray(Image.open("hs.png").convert("L").resize((tw, th))).astype(np.float32) / 255
+    zs = [p[0] for p in HYPSO]; cols = np.array([p[1] for p in HYPSO], np.float32)
+    rgb = np.stack([np.interp(z, zs, cols[:, c]) for c in range(3)], -1)
+    shade = np.power(np.clip(hs, 0, 1), 0.85)[..., None]
+    out = rgb * (0.35 + 0.65 * shade)
+    sea = (nod | (z <= 0.5)) & (hs > 0.97)
+    out[sea] = OCEAN
+    im = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
+    path = f"tex/{pid}-relief.jpg"; im.save(f"{OUT}/{path}", quality=82, optimize=True, progressive=True)
+    print("  tex relief (tinted)", im.size, f"sea {sea.mean():.2f}", os.path.getsize(f"{OUT}/{path}") // 1000, "KB", flush=True)
+    return path
+
 def blockpick(rise, exi, nat, inside, k):
     """Per k x k block, the inside cell with the largest rise (like a peak meter)."""
     H, W = rise.shape; h, w = math.ceil(H / k), math.ceil(W / k)
@@ -171,7 +217,15 @@ def main():
         # textures
         tw, th = (TEX_LONG, round(TEX_LONG / aspect)) if aspect >= 1 else (round(TEX_LONG * aspect), TEX_LONG)
         texs = {}
-        for key, svc in (("imagery", "USGSImageryOnly"), ("relief", "USGSShadedReliefOnly"), ("topo", "USGSTopo")):
+        try:
+            texs["imagery"] = s2_imagery(pid, bbox, exi_ds.crs, tw, th)
+        except Exception as e:
+            print("  s2 fail", e)
+        try:
+            texs["relief"] = tinted_relief(pid, bbox, wkid, tw, th)
+        except Exception as e:
+            print("  relief fail", e)
+        for key, svc in (("topo", "USGSTopo"),):
             try:
                 export(f"https://basemap.nationalmap.gov/arcgis/rest/services/{svc}/MapServer/export", bbox, wkid, (tw, th),
                        {"format": "jpg", "transparent": "false", "dpi": 96}, "t.jpg")
