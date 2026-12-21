@@ -25,6 +25,11 @@ PARKS = [  # id, name, unit codes, short blurb
     ("lassen", "Lassen Volcanic", ["LAVO"]),
     ("pinnacles", "Pinnacles", ["PINN"]),
     ("channel-islands", "Channel Islands", ["CHIS"]),
+    ("olympic", "Olympic", ["OLYM"]),
+    ("mount-rainier", "Mount Rainier", ["MORA"]),
+    ("north-cascades", "North Cascades", ["NOCA"]),
+    ("crater-lake", "Crater Lake", ["CRLA"]),
+    ("great-basin", "Great Basin", ["GRBA"]),
 ]
 MAXCELLS = 120   # display grid long side
 DEM_LONG = 192   # terrain mesh long side
@@ -88,7 +93,8 @@ def export(service_url, bbox, wkid, size, extra, dest):
 HYPSO = [(-200, (201, 180, 126)), (0, (214, 194, 138)), (300, (196, 182, 116)), (900, (150, 163, 104)), (1600, (110, 138, 94)),
          (2300, (128, 136, 112)), (2900, (176, 171, 158)), (3500, (226, 222, 213)), (4300, (255, 255, 255))]
 OCEAN = (43, 90, 115)
-COASTAL = {"redwood", "channel-islands"}  # only these touch the sea; elsewhere a DEM gap is not water
+STATE = {"olympic": "WA", "mount-rainier": "WA", "north-cascades": "WA", "crater-lake": "OR", "great-basin": "NV"}  # the rest are CA
+COASTAL = {"redwood", "channel-islands", "olympic"}  # only these touch the sea; elsewhere a DEM gap is not water
 
 def s2_imagery(pid, bbox, crs, tw, th):
     """Sentinel-2 cloudless 2016 (EOX, CC BY 4.0), fetched in Web Mercator and warped onto the sound grid."""
@@ -190,6 +196,7 @@ def main():
         st = {
             "cells": int(rv.size), "area_km2": round(rv.size * abs(tr.a * tr.e) / 1e6),
             "median": round(float(np.median(rv)), 2), "p90": round(float(np.percentile(rv, 90)), 2), "max": round(float(rv.max()), 2),
+            "n3": int((rv >= 3).sum()), "n6": int((rv >= 6).sum()), "n10": int((rv >= 10).sum()), "median_raw": float(np.median(rv)),
             "share3": round(float((rv >= 3).mean()), 4), "share6": round(float((rv >= 6).mean()), 4), "share10": round(float((rv >= 10).mean()), 4),
             "exi_median": round(float(np.median(exi[valid])), 1), "nat_median": round(float(np.median(nat[valid])), 1),
             "listening_left_mean": round(float(frac_left.mean()), 4),
@@ -254,7 +261,7 @@ def main():
                 "v": [int(round(v)) for v in dem.ravel()]}, "boundary": rings, "tex": texs, "stats": st}
         with open(f"{OUT}/{pid}.json", "w") as f: json.dump(data, f, separators=(",", ":"))
         print("  ", name, "cells", st["cells"], "k", k, "grid", w, h, "median", st["median"], "share6", st["share6"], "max", st["max"], "imp diff", st["imp_vs_rise_maxdiff"], flush=True)
-        summary.append({"id": pid, "name": name, "center": data["center"], **{x: st[x] for x in ("cells", "area_km2", "median", "p90", "max", "share3", "share6", "share10", "exi_median", "nat_median", "listening_left_mean")}})
+        summary.append({"id": pid, "name": name, "state": STATE.get(pid, "CA"), "peak": st["peak"], "center": data["center"], **{x: st[x] for x in ("cells", "area_km2", "n3", "n6", "n10", "median_raw", "median", "p90", "max", "share3", "share6", "share10", "exi_median", "nat_median", "listening_left_mean")}})
     with open(f"{OUT}/summary.json", "w") as f: json.dump(summary, f, indent=1)
     print(json.dumps(summary, indent=1))
 
