@@ -1,0 +1,27 @@
+name: Park sound data
+
+# California by decibel: the NPS geospatial sound model (existing and natural L50, 270 m),
+# clipped to California's national parks, plus USGS terrain and basemap textures.
+# Output goes to the park-sound-data branch; the site is untouched until it is copied in.
+on:
+  workflow_dispatch:
+    inputs:
+      step:
+        description: "discover or build"
+        default: discover
+
+permissions:
+  contents: write
+
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    defaults: {run: {working-directory: scripts/park-sound}}
+    steps:
+      - uses: actions/checkout@v5
+        with: {sparse-checkout: scripts/park-sound}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - if: inputs.step == 'discover'
+        run: python discover.py
