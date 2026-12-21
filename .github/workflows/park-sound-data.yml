@@ -25,3 +25,16 @@ jobs:
         with: {python-version: "3.12"}
       - if: inputs.step == 'discover'
         run: python discover.py
+      - if: inputs.step == 'build'
+        run: pip install -q rasterio numpy shapely pillow
+      - if: inputs.step == 'build'
+        run: python build.py 2>&1 | tee build.log
+      - if: inputs.step == 'build'
+        name: Push to the park-sound-data branch
+        env: {GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}
+        run: |
+          cp build.log out/
+          cd out && git init -q -b park-sound-data
+          git config user.name "park-sound bot"; git config user.email "actions@github.com"
+          git add -A && git commit -q -m "park sound data (run ${GITHUB_RUN_ID})"
+          git push -f -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" park-sound-data
