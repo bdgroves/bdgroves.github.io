@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       step:
-        description: "discover, build or mics"
+        description: "discover, build, mics or roads"
         default: discover
 
 permissions:
@@ -46,3 +46,7 @@ jobs:
           echo "=== MORA"; grep -n -i -A4 -E "van trump|summerland|MORA00[89]" out/mora.txt | cut -c1-220 | head -230
           echo "=== WATER"; grep -n -i -E "waterfall|stream|creek|river|glaci|Lnat (is|was)|natural ambient" out/mora.txt | cut -c1-220 | head -60
           echo "=== GRBA"; grep -n -i -E "elk|HVAC|insect chorus|herd|three days|6\\.7|32\\.5|25\\.6|39\\.6|geospatial|Shingle Creek" out/grba.txt | cut -c1-700 | head -70
+      - if: inputs.step == 'roads'
+        run: |
+          pip install -q rasterio numpy shapely pillow pyshp
+          python roads.py
