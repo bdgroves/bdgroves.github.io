@@ -53,7 +53,7 @@ def download():
         p = f"raw/{name}"
         if os.path.exists(p) and os.path.getsize(p) > 1e6: continue
         print("download", name, flush=True)
-        fetch(f"https://irma.nps.gov/DataStore/DownloadFile/{fid}", p, timeout=1800)
+        fetch(f"https://irmaservices.nps.gov/datastore/v7/rest/DownloadFile/{fid}", p, timeout=1800)
         print("  ", os.path.getsize(p) // 1e6, "MB", flush=True)
         with open(p, "rb") as f: head = f.read(4)
         if head[:2] == b"PK":  # zipped
