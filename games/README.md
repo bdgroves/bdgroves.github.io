@@ -45,6 +45,9 @@ Every mechanic in all four games, in panels, in the layout the old GM screens us
 games/
   engine.js          ← dice, audio, history, sheet, saves, chrome
   engine.css         ← everything visual, shared
+  3d/stage.js        ← the 3D window: one canvas, look around, full screen, off switch
+  3d/<world>.js      ← what each game looks like
+  3d/assets/         ← models and baked textures, built by tools/blender
   <module>.html      ← one game: content + a config object
 tools/
   audit-dice.js      ← refuses to let a broken check ship
@@ -87,7 +90,17 @@ function theHatch(){
 
 Scenes go through `Engine.go(fn)` rather than being called directly — that's what makes Back work, and it's where the dice cleanup lives.
 
+### The 3D view only watches
+
+A game with `stage: '/games/3d/kellath.js'` gets a 3D window above the text. After each scene the engine hands it the scene badge, the player and an optional `Engine.view('name')`, and the world decides what to show. It never decides anything about the game. No WebGL, a failed download, or the player pressing 3D OFF leaves the text game exactly as it was.
+
+The one exception to "only watches" is the Firefinder in Jawbone Ridge, which borrows the canvas so you can sight the smoke on actual ground.
+
+The models are made in Blender with the light baked in ([`tools/blender`](../tools/blender/)), so a phone has no shadows to compute.
+
 ### The dice look like dice
+
+`dice3d` rolls real 3D dice, with a different set for each game. The flat ones below are the fallback.
 
 Each die gets its own silhouette via CSS `clip-path` — d4 a triangle, d8 a rhombus, d10 the classic kite, d20 the hexagonal profile — with faint SVG facet lines so it reads as a solid rather than a badge with a number on it.
 

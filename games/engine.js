@@ -179,8 +179,40 @@ const Engine = (function(){
   }
 
   /* ================= RENDER HELPERS ================= */
-  function render(html){ document.getElementById('main').innerHTML = html; }
-  function badge(t){ document.getElementById('sceneBadge').textContent = t; }
+  function render(html){
+    if(ST) ST.undock();              // the 3D canvas may be lent to this scene; take it back before the scene goes
+    document.getElementById('main').innerHTML = html;
+    stageSync();
+  }
+  function badge(t){ document.getElementById('sceneBadge').textContent = t; stageSync(); }
+
+  /* ================= THE 3D STAGE =================
+     cfg.stage is a world module under /games/3d/. It draws the place
+     the text is describing and never decides anything: it reads the
+     scene badge and the player, once per change, after the scene has
+     finished writing itself. If it cannot load, nothing is missing. */
+  let ST = null, stagePending = false, viewName = '';
+  function view(name){ viewName = name; stageSync(); }
+  function stageSync(){
+    if(!cfg.stage || stagePending) return;
+    stagePending = true;
+    setTimeout(()=>{
+      stagePending = false;
+      if(!ST) return;
+      const b = document.getElementById('sceneBadge');
+      try { ST.update(Object.assign({ badge: b ? b.textContent : '', view: viewName, S: Engine.S }, cfg.stageState ? cfg.stageState() : {})); }
+      catch(e){ if(window.console) console.warn('stage', e); }
+    }, 0);
+  }
+  function loadStage(){
+    const host = document.getElementById('stage');
+    if(!cfg.stage || !host || !window.fetch) return;
+    import('/games/3d/stage.js').then(m=> m.supported() ? m.mount(host, cfg.stage) : null).then(s=>{
+      if(!s) return;
+      ST = s; stageSync();
+      window.dispatchEvent(new Event('stage-ready'));
+    }).catch(e=>{ host.classList.remove('on'); if(window.console) console.warn('3D view unavailable', e); });
+  }
   function contBtn(label){
     return '<button class="smallbtn primary-go" id="n">' + (label || 'CONTINUE \u2192') + '</button>';
   }
@@ -189,6 +221,7 @@ const Engine = (function(){
     if(n) n.onclick = ()=> go(fn);
   }
   function refreshStatus(){
+    stageSync();
     if(cfg.sheet) setTimeout(renderSheet, 0);
     const bar = document.getElementById('statusbar');
     if(!bar || !cfg.status) return;
@@ -353,6 +386,24 @@ const Engine = (function(){
       };
     }
 
+    if(under && D3 && D3.DICE[10]){
+      /* Two real ten-siders. The tens die lands first and the ones die keeps
+         you waiting, the same as the flat pair. A 0 is the face marked 0. */
+      const r = percentile(), wrap = (el)=>{ const w = document.createElement('div'); w.className = 'dieWrap dieWrap3d'; el.replaceWith(w); return w; };
+      const wa = wrap(aEl), wb = wrap(bEl);
+      D3.roll(wb, {die:10, face:r.ones || 10, ms:2600, px:92, slot:'ones', onHit:()=>sfxTick()}).then(()=>{
+        if(!alive()) return;
+        sfxLand();
+        finish(r.value <= opts.target, r.value,
+               'Read as <b>'+r.value+'</b> against a target of <b>'+opts.target+'</b>.');
+      }).catch(()=>{ if(alive()){ wb.textContent = r.ones; finish(r.value <= opts.target, r.value, 'Read as <b>'+r.value+'</b> against a target of <b>'+opts.target+'</b>.'); } });
+      D3.roll(wa, {die:10, face:r.tens || 10, ms:1500, px:92, slot:'tens', onHit:()=>sfxTick()}).then(()=>{
+        if(!alive()) return;
+        sfxLand();
+        meta.innerHTML = 'Tens die: <b>'+r.tens+'</b> &nbsp;\u00b7&nbsp; ones die still rolling&hellip;';
+      }).catch(()=>{ wa.textContent = r.tens; });
+      return;
+    }
     if(under){
       const r = percentile();
       let n = 0;
@@ -471,6 +522,7 @@ const Engine = (function(){
           '<div class="badge" id="sceneBadge">START</div></header>'+
         '<div class="statusbar" id="statusbar"></div>'+
         '<div class="charsheet" id="charsheet"></div>'+
+        '<div id="stage" class="stageHost"></div>'+
         '<div id="panel" class="gamePanel" style="display:none;"></div>'+
         '<main id="main"></main>'+
         '<footer class="log" id="log"></footer>'+
@@ -503,10 +555,10 @@ const Engine = (function(){
   /* ================= INIT ================= */
   function init(config){
     cfg = config;
-    /* Optional 3D dice (Railroad Valley): cfg.dice3d is a module path. The flat dice stay as the fallback
+    /* Optional 3D dice: cfg.dice3d is a module path. The flat dice stay as the fallback
        for browsers without WebGL, for a slow load, or if the module fails. */
     if(cfg.dice3d){
-      import(cfg.dice3d).then(m=>{ if(m.supported()) D3 = m; }).catch(()=>{});
+      import(cfg.dice3d).then(m=>{ if(m.supported()){ if(cfg.dice3dSet && m.theme) m.theme(cfg.dice3dSet); D3 = m; } }).catch(()=>{});
     }
     if(cfg.accent){
       document.documentElement.style.setProperty('--accent', cfg.accent);
@@ -519,17 +571,19 @@ const Engine = (function(){
     syncSoundBtn();
     refreshStatus();
     go(cfg.start);
+    loadStage();
   }
 
   return {
     init, go, goBack, restart, check, odds,
-    render, badge, log, contBtn, wire, refreshStatus, renderSheet,
+    render, badge, view, log, contBtn, wire, refreshStatus, renderSheet,
     clearRolls, later, repeat,
     panelEl, showPanel, updatePanel,
     die, d10, percentile, jitter, pick,
     sfxTick, sfxLand, sfxSuccess, sfxFail, sfxHurt,
     recordEnding, setFlag, getFlag, lastRun, runCount, endingsFound, hasEnding, wipeSave,
     get state(){ return S; },
+    get stage(){ return ST && ST.on ? ST : null; },
     S: {}
   };
 })();

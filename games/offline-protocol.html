@@ -339,6 +339,7 @@ function sense(lines){
    costs you people: its survey says which member is about to fail, so
    you are not guessing in the window. Lore that does not pay is lore. */
 function priorUnit(){
+  Engine.view('cradle');
   setBadge('THE CRADLE');
   const f = RUN.fault;
   renderMain(
@@ -391,6 +392,7 @@ function priorUnit(){
 }
 
 function scene1(){
+  Engine.view('approach');
   setBadge('ACT 1');
   renderMain(`
     <div class="story">Corvid-9 sits dark against the Drift's ochre haze — a mining rig nobody's paid to maintain in nine years, according to the contract. According to the sensor sweep I'm running without telling anyone, something on this rig is still drawing power.</div>
@@ -426,6 +428,7 @@ function scene1(){
 
 /* ---------------- ACT 2: THE OUTPOST ---------------- */
 function scene2(){
+  Engine.view('door');
   setBadge('ACT 2');
   renderMain(`
     <div class="story">The main access hatch is sealed — not rusted shut, <span class="danger">locked</span>, on a system that predates the rig's official decommission date by a suspicious margin. Someone reconfigured this after the paperwork says the place went dark.</div>
@@ -463,6 +466,7 @@ function scene2(){
 }
 
 function scene3(){
+  Engine.view('lit');
   setBadge('ACT 2');
   renderMain(`
     <div class="story">Inside, the rig is a dead maze of collapsed catwalks and cold ore processors — except for one corridor with lights still running, which is exactly the corridor ${CREW[RUN.strayer].full} notices first and walks toward without telling anyone, because humans do that.</div>
@@ -497,6 +501,7 @@ function scene3(){
 let hostile = {name:'LEGACY UNIT', hp:34, maxHp:34};
 
 function scene4(){
+  Engine.view('bay');
   setBadge('ACT 3');
   renderMain(`
     <div class="story">The lit corridor ends at a maintenance bay, and the maintenance bay has an occupant: an old-model security construct ${RUN.unit.state}, running on scavenged power and a threat-assessment loop isolated from any client network for years. ${RUN.unit.extra} It doesn't recognize the crew as authorized personnel. It doesn't recognize me as anything except an obstacle between it and its last valid order.</div>
@@ -507,6 +512,7 @@ function scene4(){
 }
 
 function startCombat(){
+  Engine.view('bay');
   setBadge('CONTACT');
   hostile = {name:'LEGACY UNIT', hp:34, maxHp:34};
   renderMain(`<div class="story">It doesn't announce itself. Neither do I, technically, since technically I'm not supposed to be capable of choosing to.</div>
@@ -585,6 +591,7 @@ function afterPlayerAction(){
    the approach and I logged it as client anxiety, because that is what
    the threat model says to do with a structural engineer's opinion. */
 function collapse(){
+  Engine.view('fall');
   setBadge('ACT 4');
   const a = RUN.pinned[0], b = RUN.pinned[1];
   const f = RUN.fault;
@@ -663,6 +670,7 @@ function collapse(){
 }
 
 function scene5(){
+  Engine.view('quiet');
   setBadge('ACT 4');
   const hurt = player.curInt <= player.maxInt * 0.5;
   renderMain(`
@@ -693,6 +701,7 @@ function scene5(){
 }
 
 function scene6(){
+  Engine.view('pad');
   setBadge('ACT 4');
   renderMain(`
     <div class="story">Extraction window opens in forty minutes. Voss corners me on the walk back to the landing pad — not hostile, worse: curious. Someone logged the relay disable attempt on the Legacy Unit and it doesn't match any stock combat-construct behavior tree Voss has ever been briefed on. <span class="danger">Voss asks, directly, whether my governor module is still active.</span></div>
@@ -718,6 +727,7 @@ function scene6(){
 }
 
 function scene7(){
+  Engine.view('away');
   setBadge('ACT 5');
   renderMain(`
     <div class="story">${aliveCount()} of five load onto the shuttle. Corvid-9 goes dark behind us for what is probably the last time.</div>
@@ -826,6 +836,10 @@ Engine.init({
   subtitle:  'SECURITY CONSTRUCT // GOVERNOR MODULE STATUS: UNREPORTED',
   pageTitle: 'OFFLINE PROTOCOL',
   mode:      'over',
+  stage:     '/games/3d/offline.js',
+  stageState: () => ({S: player}),
+  dice3d:    '/games/railroad-valley-3d/src/dice3d.js',
+  dice3dSet: 'rig',
   accent:    '#3d6b7d',
   lockBackOn: ['CONTACT', 'COMBAT', 'SHUTDOWN', 'QUIET TRUST', 'COSTLY TRUTH', 'CLEAN EXIT', 'WRITTEN OFF'],
 
