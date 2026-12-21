@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       step:
-        description: "discover or build"
+        description: "discover, build or mics"
         default: discover
 
 permissions:
@@ -38,3 +38,11 @@ jobs:
           git config user.name "park-sound bot"; git config user.email "actions@github.com"
           git add -A && git commit -q -m "park sound data (run ${GITHUB_RUN_ID})"
           git push -f -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" park-sound-data
+      - if: inputs.step == 'mics'
+        run: |
+          sudo apt-get install -y -q poppler-utils >/dev/null
+          pip install -q rasterio numpy shapely pillow
+          python mics.py
+      - if: inputs.step == 'mics'
+        uses: actions/upload-artifact@v4
+        with: {name: mics, path: scripts/park-sound/out, retention-days: 14}
