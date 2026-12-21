@@ -359,7 +359,7 @@
     'pinnacles': 'The smallest park here, so one model square is one colored square.',
     'channel-islands': 'The lone tall meter is not on an island. It is the visitor center at Ventura Harbor.',
     'olympic': 'The tallest meter is the piece of the park in Port Angeles. The coast strip is part of the park too.',
-    'mount-rainier': 'The model rings the volcano with added sound, mostly above the roads. Read that part with care: it is a model, not a microphone.',
+    'mount-rainier': 'The model rings the volcano with added sound, mostly above the roads. A real microphone in the loudest square mostly heard a creek, so read that part with care.',
     'north-cascades': 'A little added almost everywhere, and almost nothing above 6 dB.',
     'crater-lake': 'Highway 62 and the north entrance stand out. Most of the lake stays low.',
     'great-basin': 'The only park here where not one square reaches 6 dB in the model. A real microphone by the visitor center measured a bit more.'
