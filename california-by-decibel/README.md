@@ -1,7 +1,8 @@
 # California by Decibel
 
 A 3D map of the National Park Service sound model for California's nine national parks (eight maps:
-Sequoia and Kings Canyon share one). Live at https://brooksgroves.com/california-by-decibel/, with the
+Sequoia and Kings Canyon share one), plus Great Basin (NV), Crater Lake (OR), and Olympic, Mount Rainier and
+North Cascades (WA): 14 parks, 13 maps. Live at https://brooksgroves.com/california-by-decibel/, with the
 write-up at /blog/california-by-decibel-post.html.
 
 **This version runs on the real NPS model.** The first draft (uploaded as `california-by-decibel.zip`)

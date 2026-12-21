@@ -1,8 +1,8 @@
 const topo=require('topojson-client');
 const us=require('us-atlas/states-10m.json');
 const fc=topo.feature(us,us.objects.states);
-const want={CA:'California',NV:'Nevada',OR:'Oregon',AZ:'Arizona'};
-const S=44, K=Math.cos(37.5*Math.PI/180), LON0=-125.2, LAT0=42.6, LON1=-113.6, LAT1=31.9;
+const want={CA:'California',NV:'Nevada',OR:'Oregon',WA:'Washington',AZ:'Arizona',ID:'Idaho',UT:'Utah'};
+const S=36, K=Math.cos(41*Math.PI/180), LON0=-126.2, LAT0=49.4, LON1=-112.6, LAT1=32.1;
 const px=(lon)=>(lon-LON0)*K*S, py=(lat)=>(LAT0-lat)*S;
 function dp(pts,tol){ // Douglas-Peucker on lon/lat
   if(pts.length<3)return pts;
@@ -23,7 +23,7 @@ for(const f of fc.features){
   const abbr=Object.keys(want).find(k=>want[k]===f.properties.name); if(!abbr)continue;
   const polys=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;
   const biggest=polys.map(p=>p[0]).sort((a,b)=>area(b)-area(a))[0]; // mainland ring only
-  const tol=abbr==='CA'?0.012:0.03;
+  const tol='CA NV OR WA'.includes(abbr)?0.015:0.03;
   const ring=dp(biggest,tol);
   out[abbr]='M'+ring.map(([lo,la])=>px(lo).toFixed(1)+' '+py(la).toFixed(1)).join('L')+'Z';
 }
