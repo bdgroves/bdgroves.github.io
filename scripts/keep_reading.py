@@ -51,6 +51,7 @@ IMAGE_OVERRIDES = {
     "/blog/zermatt-diorama-post.html": "/blog/img/zermatt-diorama/og.jpg",
     "/blog/dakar-diorama-post.html": "/blog/img/dakar-diorama/og.jpg",
     "/blog/little-reno-post.html": "/images/features/little-reno-hero.jpg",
+    "/blog/california-by-decibel-post.html": "/blog/img/california-by-decibel/og.jpg",
     "/blog/amalfi-diorama-post.html": "/blog/img/amalfi-diorama/og.jpg",
     "/blog/yosemite-diorama-post.html": "/blog/img/yosemite-diorama/og.jpg",
     "/blog/seattle-diorama-post.html": "/blog/img/seattle-diorama/og.jpg",
