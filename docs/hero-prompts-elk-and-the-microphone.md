@@ -44,14 +44,14 @@ IMPORTANT CONSTRAINTS:
 - Generate the finished image directly without asking follow-up questions.
 ```
 
-## 2. The creek on Rainier (an extra for the first post, or for socials)
+## 2. The creek on Rainier (an extra for the elk post, or for socials)
 
-Save as `blog/img/california-by-decibel/rainier-art.jpg`.
+Save as `blog/img/elk-and-the-microphone/rainier-creek.jpg`.
 
 ```
 Create a wide, cinematic website hero image for my project.
 
-PROJECT TITLE: "CALIFORNIA BY DECIBEL"
+PROJECT TITLE: "THE CREEK ON RAINIER"
 
 PROJECT SUMMARY:
 A 3D map of how much sound people add to 14 national parks in California, Nevada, Oregon and Washington. On Mount Rainier the model shows a ring of added sound high on the volcano, but a real microphone in the loudest spot mostly heard a creek.
@@ -66,7 +66,7 @@ DESIRED HOUSE STYLE:
 Create a sophisticated scientific-editorial illustration that blends cinematic landscape photography, realistic natural textures, geospatial visualization, and restrained data art. It should feel technically credible and atmospheric. Use a panoramic 16:9 composition for a website hero and social sharing. Any data elements should feel embedded in the landscape, not pasted on as a user interface. Strong depth, a clear visual path, one memorable idea, and breathing room around the title.
 
 TITLE:
-Add only the exact title "CALIFORNIA BY DECIBEL" in the upper-left, in large, restrained uppercase with generous tracking, in a refined editorial serif, with one short, thin poppy-gold accent rule beneath it.
+Add only the exact title "THE CREEK ON RAINIER" in the upper-left, in large, restrained uppercase with generous tracking, in a refined editorial serif, with one short, thin poppy-gold accent rule beneath it.
 
 COLOR AND MOOD:
 Deep navy, slate and conifer green as the foundation, with Tahoe blue, Sierra-lake teal and restrained poppy gold. Calm, curious, a small mystery being solved.
