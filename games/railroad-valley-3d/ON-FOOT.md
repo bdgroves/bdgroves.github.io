@@ -1,6 +1,6 @@
 # Railroad Valley · The Signal · On Foot
 
-[Open the on-foot playtest](https://brooksgroves.com/games/railroad-valley-3d/field.html) · [Previous Signal build](signal.html) · [Development story](THE-SIGNAL.md)
+[Open On Foot with the new models](https://brooksgroves.com/games/railroad-valley-3d/walk.html) · [Same build without them](https://brooksgroves.com/games/railroad-valley-3d/field.html) · [Previous Signal build](signal.html) · [Development story](THE-SIGNAL.md)
 
 The first thing to try is a lap around the broken Jeep. Stand close enough to see the ribs in the headlamp glass. Crouch by the passenger fender. At dusk, the dial throws amber light across the metal. From there, find the pole with the blue glass on top. It takes a couple of minutes to walk the loop at a normal pace. You can always turn around and see where you came from.
 
@@ -27,6 +27,10 @@ Choose **Play story**, pick a traveller and read the opening carefully. Who know
 Routine drinking is automatic. Each traveller packs different water: 8 L (works on vehicles), 9 L (knows the country) or 15 L (over-prepares), with 1 L of it in the canteen. You also choose who knew you were coming out here. Every roll is now shown as a die, with the formula and the result. The cans beside the Jeep represent the reserve and pack away when you leave. A deliberate sip uses up to 250 mL. It costs a minute. The receiver on the fender runs from the starter battery. Try 1530 kHz after dark (by day the band is dead, as in the original). Each listen costs five minutes and one percent of charge. The starter needs twenty percent. The numbers stay reliable as Clarity falls.
 
 This is a fictional game. Do not use its water sources, paths or survival simulation for real travel.
+
+## walk.html: the new models
+
+`walk.html` is `field.html` with `window.RV_MODELS` set. That loads `src/field-models.js`, which swaps in the Blender models made for the text game: windmills, homestead and tree, tank, cattle, cairn, headframe, Ray's truck, and the corridor, bay and bottle wall. Rules, story, saves and the existing Jeep are the same. If a model fails to load, the original shape stays. Models come from `../3d/assets/` and are built by [`tools/blender`](../../tools/blender/).
 
 ## What changed in this edition
 
