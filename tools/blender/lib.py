@@ -76,7 +76,7 @@ def join(name,os_=None):
     for o in os_: o.select_set(True)
     bpy.context.view_layer.objects.active=os_[0]; bpy.ops.object.convert(target='MESH')
     if len(os_)>1: bpy.ops.object.join()
-    o=bpy.context.object; o.name=name; bpy.ops.object.transform_apply(location=True,rotation=True,scale=True); return o
+    o=bpy.context.object; o.name=name; bpy.ops.object.transform_apply(location=True,rotation=True,scale=True); o.rotation_mode='XYZ'; return o
 def unwrap(o,margin=.0015):
     bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active=o
     while o.data.uv_layers: o.data.uv_layers.remove(o.data.uv_layers[0])

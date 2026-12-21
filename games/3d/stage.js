@@ -38,6 +38,7 @@ export async function glb(name){
   for(const n of j.nodes){ if(n.mesh === undefined) continue;
     const p = j.meshes[n.mesh].primitives[0], g = new THREE.BufferGeometry();
     g.setAttribute('position', acc(p.attributes.POSITION)); if(p.attributes.TEXCOORD_0 !== undefined) g.setAttribute('uv', acc(p.attributes.TEXCOORD_0));
+    if(p.attributes.NORMAL !== undefined) g.setAttribute('normal', acc(p.attributes.NORMAL));
     if(p.indices !== undefined) g.setIndex(acc(p.indices));
     if(n.translation || n.rotation || n.scale){ const m = new THREE.Matrix4().compose(new THREE.Vector3(...(n.translation||[0,0,0])), new THREE.Quaternion(...(n.rotation||[0,0,0,1])), new THREE.Vector3(...(n.scale||[1,1,1]))); g.applyMatrix4(m); }
     out[n.name] = g; }
@@ -78,6 +79,12 @@ export const angDiff = (a,b)=> ((a-b+540)%360)-180;
 export async function mount(host, worldUrl){
   const reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const small = Math.min(screen.width, screen.height) < 600;
+  let pref = 'on'; try{ pref = localStorage.getItem('bg_game_3d') || 'on'; }catch(e){}
+  if(pref === 'off'){                                          // turned off last time: load nothing until asked
+    host.innerHTML = '<div class="stageBox"><div class="stageBar"><button type="button" class="stageBtn">3D ON</button></div></div>'; host.classList.add('on','off');
+    await new Promise(ok=>{ host.querySelector('button').onclick = ok; });
+    try{ localStorage.setItem('bg_game_3d','on'); }catch(e){} host.classList.remove('off');
+  }
   host.innerHTML = '<div class="stageBox"><div class="stageLoad">SETTING THE SCENE&hellip;</div></div>';
   host.classList.add('on');
   const box = host.firstChild;
@@ -92,10 +99,10 @@ export async function mount(host, worldUrl){
   const W = await world(api);
   box.innerHTML = ''; box.appendChild(canvas); if(W.overlay) box.appendChild(W.overlay);
   const bar = document.createElement('div'); bar.className = 'stageBar';
-  bar.innerHTML = '<span class="stageHint">DRAG TO LOOK</span><button type="button" class="stageBtn" data-a="big" aria-label="Make the view bigger">&#x26F6;</button><button type="button" class="stageBtn" data-a="off" aria-label="Turn the 3D view off">3D OFF</button>';
+  bar.innerHTML = '<span class="stageHint">'+(W.hint||'DRAG TO LOOK')+'</span><button type="button" class="stageBtn" data-a="big" aria-label="Make the view bigger">&#x26F6;</button><button type="button" class="stageBtn" data-a="off" aria-label="Turn the 3D view off">3D OFF</button>';
   box.appendChild(bar);
 
-  let docked = null, big = false, on = true, visible = true, dirty = 3, last = 0, raf = 0, slow = 0;
+  let docked = null, big = false, on = true, held = null, visible = true, dirty = 3, last = 0, raf = 0, slow = 0;
   function size(){
     const w = canvas.clientWidth, h = canvas.clientHeight; if(!w || !h) return false;
     const bw = Math.round(w*ratio), bh = Math.round(h*ratio);
@@ -123,26 +130,25 @@ export async function mount(host, worldUrl){
     if(slow > 45 && ratio > .8){ ratio = Math.max(.75, ratio*.8); slow = 0; }
   }
   // dragging to look around
-  let px = 0, py = 0, pt = 0;
-  canvas.addEventListener('pointerdown', e=>{ if(docked) return; look.held = true; look.touched = 1; px = e.clientX; py = e.clientY; pt = performance.now(); look.vy = look.vp = 0; canvas.setPointerCapture(e.pointerId); bar.classList.add('used'); });
+  let px = 0, py = 0, pt = 0, sx = 0, sy = 0, st0 = 0;
+  canvas.addEventListener('pointerdown', e=>{ if(docked) return; look.held = true; look.touched = 1; px = sx = e.clientX; py = sy = e.clientY; pt = st0 = performance.now(); look.vy = look.vp = 0; canvas.setPointerCapture(e.pointerId); bar.classList.add('used'); });
   canvas.addEventListener('pointermove', e=>{ if(!look.held) return; const k = camera.fov*Math.PI/180/canvas.clientHeight*1.25, dx = (e.clientX-px)*k, dy = (e.clientY-py)*k, n = performance.now(), d = Math.max(.008,(n-pt)/1000);
     look.yaw -= dx; look.pitch += dy; look.vy = -dx/d*.5; look.vp = dy/d*.3; px = e.clientX; py = e.clientY; pt = n; dirty = 3; });
   const up = ()=>{ look.held = false; if(performance.now()-pt > 80) look.vy = look.vp = 0; };
-  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+  // a tap that did not drag: some worlds let you step to where you tapped
+  canvas.addEventListener('pointerup', e=>{ const was = look.held; up(); if(was && W.tap && !docked && performance.now()-st0 < 380 && Math.hypot(e.clientX-sx, e.clientY-sy) < 8){ const r = canvas.getBoundingClientRect(); look.vy = look.vp = 0; W.tap((e.clientX-r.left)/r.width*2-1, 1-(e.clientY-r.top)/r.height*2); dirty = 200; } }); canvas.addEventListener('pointercancel', up);
   function setBig(v){ big = v; box.classList.toggle('big', v); document.body.style.overflow = v ? 'hidden' : ''; bar.querySelector('[data-a=big]').innerHTML = v ? '&#x2715;' : '&#x26F6;'; dirty = 5; }
-  function setOn(v, save){ on = v; host.classList.toggle('off', !v); bar.querySelector('[data-a=off]').textContent = v ? '3D OFF' : '3D ON'; if(!v) setBig(false); if(save) try{ localStorage.setItem('bg_game_3d', v?'on':'off'); }catch(e){} dirty = 5; }
+  function setOn(v, save){ on = v; host.classList.toggle('off', !v); bar.querySelector('[data-a=off]').textContent = v ? '3D OFF' : '3D ON'; if(!v) setBig(false); if(v && held){ const st = held; held = null; stage.update(st); } if(save) try{ localStorage.setItem('bg_game_3d', v?'on':'off'); }catch(e){} dirty = 5; }
   bar.addEventListener('click', e=>{ const a = e.target.closest('button'); if(!a) return; if(a.dataset.a === 'big') setBig(!big); else setOn(!on, true); });
   addEventListener('keydown', e=>{ if(e.key === 'Escape' && big) setBig(false); });
   if(window.IntersectionObserver) new IntersectionObserver(es=>{ visible = es[es.length-1].isIntersecting; }, {rootMargin:'80px'}).observe(canvas);
   canvas.addEventListener('webglcontextlost', e=>{ e.preventDefault(); host.classList.remove('on'); on = false; });
-  let pref = 'on'; try{ pref = localStorage.getItem('bg_game_3d') || 'on'; }catch(e){}
-  if(pref === 'off') setOn(false);
   raf = requestAnimationFrame(loop);
 
   const stage = {
     THREE, world:W, api,
     get on(){ return on; },
-    update(st){ if(W.update(st)){ look.yaw = look.pitch = look.vy = look.vp = 0; } dirty = 4; },
+    update(st){ if(!on){ held = st; return; } if(W.update(st)){ look.yaw = look.pitch = look.vy = look.vp = 0; } dirty = 4; },
     /* Lend the canvas to a scene (the Firefinder) and take it back. */
     dock(el, opts){ if(!on) return false; setBig(false); docked = el; el.insertBefore(canvas, el.firstChild); host.classList.add('lent'); if(W.dock) W.dock(opts); dirty = 5; return true; },
     undock(){ if(!docked) return; docked = null; box.insertBefore(canvas, box.firstChild); host.classList.remove('lent'); if(W.dock) W.dock(null); dirty = 5; },

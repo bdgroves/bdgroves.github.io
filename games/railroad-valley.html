@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="/css/site-footer.css">
 <style>
   #map { height:380px; width:100%; background:#e8e2d6; }
+  @media (max-width:600px){ #map { height:210px; } .maplegend { display:none !important; } }
   [data-theme="dark"] #map { background:#1a1712; }
   .leaflet-container { font-family:'DM Mono',monospace; font-size:0.7rem; }
   .leaflet-popup-content { margin:10px 12px; font-family:'DM Mono',monospace; font-size:0.68rem; line-height:1.5; }
@@ -68,6 +69,18 @@
     font-family:'DM Mono',monospace; font-size:0.7rem; line-height:1.7; color:var(--ink);
   }
   .spotted b { color:var(--sky); letter-spacing:0.06em; }
+  /* the picture, lent to something you do yourself */
+  .rvSee{ position:relative; width:100%; aspect-ratio:16/10; overflow:hidden; border:1px solid var(--mist); background:#0b0d10; touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none; margin:12px 0 8px; }
+  .rvSee:active{ cursor:grabbing; }
+  .rvSee .stageCanvas{ position:absolute; inset:0; touch-action:none; }
+  .rvSee .rvMask{ position:absolute; inset:0; pointer-events:none; }
+  .rvSee.glass .rvMask svg, .rvSee.mirror .rvMask svg, .rvSee.stars .rvMask svg{ position:absolute; inset:0; width:100%; height:100%; }
+  .rvSay{ position:absolute; left:0; right:0; bottom:0; padding:22px 14px 10px; font-size:0.82rem; line-height:1.45; color:#f6f1e6; text-align:center; background:linear-gradient(transparent, rgba(5,6,7,.72)); pointer-events:none; opacity:0; transition:opacity .5s; }
+  .rvSay.on{ opacity:1; }
+  .rvBar{ height:5px; background:var(--mist); margin:0 0 10px; }
+  .rvBar i{ display:block; height:100%; width:0; background:var(--stone); }
+  .rvBar i.on{ background:var(--gold); }
+  .rvFound{ font-family:'DM Mono',monospace; font-size:0.7rem; line-height:1.7; margin:8px 0; color:var(--ink); }
   .nomap {
     padding:22px; font-family:'DM Mono',monospace; font-size:0.7rem;
     color:var(--stone); line-height:1.7; text-align:center;
@@ -121,70 +134,76 @@ const TERRAIN = {
 };
 
 /* ---------------- THE VALLEY ---------------- */
+/* Every elevation here is read off the USGS 3DEP model at that spot, and
+   the high ground stands on real high ground (US-6 is just off the top of the model, so that
+   one is estimated). North of the playa there
+   is no knob to stand on, so that one is what is really there: a low
+   clay dune along the shore of the dry lake. */
 const NODES = [
-  { id:'jeep',      name:"The Jeep",             lat:38.3180, lon:-115.7450, t:'road',   el:1460,
+  { id:'jeep',      name:"The Jeep",             lat:38.3180, lon:-115.7450, t:'road',   el:1453,
     note:"Where it stopped. Hood up, nose pointed at nothing in particular. Everything you have is here." },
-  { id:'playa_n',   name:"Playa, north lobe",    lat:38.4020, lon:-115.7710, t:'playa',  el:1440 },
-  { id:'playa_c',   name:"Playa, center",        lat:38.3520, lon:-115.7960, t:'playa',  el:1435 },
-  { id:'calib',     name:"Calibration site",     lat:38.4970, lon:-115.6900, t:'playa',  el:1437, tall:true,
+  { id:'playa_n',   name:"Playa, north lobe",    lat:38.4020, lon:-115.7710, t:'playa',  el:1443 },
+  { id:'playa_c',   name:"Playa, center",        lat:38.3520, lon:-115.7960, t:'playa',  el:1452 },
+  { id:'calib',     name:"Calibration site",     lat:38.4970, lon:-115.6900, t:'playa',  el:1436, tall:true,
     note:"Instrument masts on the mud. Fenced, solar-powered, immaculately maintained, and nobody is here." },
-  { id:'playa_s',   name:"Playa, south edge",    lat:38.2810, lon:-115.8080, t:'playa',  el:1438 },
-  { id:'mudflat',   name:"Wet mudflat",          lat:38.3300, lon:-115.8380, t:'playa',  el:1433,
+  { id:'playa_s',   name:"Playa, south edge",    lat:38.2810, lon:-115.8080, t:'playa',  el:1464 },
+  { id:'mudflat',   name:"Wet mudflat",          lat:38.3300, lon:-115.8380, t:'playa',  el:1461,
     note:"Crust gives underfoot. Every step costs double and one of them will take a boot." },
 
-  { id:'baj_w',     name:"West bajada",          lat:38.3400, lon:-115.8900, t:'bajada', el:1580 },
-  { id:'wash_w',    name:"West wash",            lat:38.3010, lon:-115.9120, t:'wash',   el:1620 },
-  { id:'pancake',   name:"Pancake Range foot",   lat:38.3600, lon:-115.9600, t:'ridge',  el:1890 },
-  { id:'spring_w',  name:"Seep below the rocks", lat:38.3760, lon:-115.9480, t:'wash',   el:1810,
+  { id:'baj_w',     name:"West bajada",          lat:38.3400, lon:-115.8900, t:'bajada', el:1462 },
+  { id:'wash_w',    name:"West wash",            lat:38.3010, lon:-115.9120, t:'wash',   el:1602 },
+  { id:'pancake',   name:"Pancake Range foot",   lat:38.3717, lon:-115.9541, t:'ridge',  el:2058 },
+  { id:'spring_w',  name:"Seep below the rocks", lat:38.3760, lon:-115.9480, t:'wash',   el:1711,
     note:"Green where nothing else is green. That means water, or it means water used to be here." },
 
-  { id:'baj_e',     name:"East bajada",          lat:38.3260, lon:-115.6300, t:'bajada', el:1610 },
-  { id:'wash_e',    name:"East wash",            lat:38.2960, lon:-115.5980, t:'wash',   el:1690 },
-  { id:'grant',     name:"Grant Range front",    lat:38.3450, lon:-115.5400, t:'ridge',  el:2130 },
-  { id:'mine',      name:"The adit",             lat:38.3610, lon:-115.5620, t:'mine',   el:2020,
+  { id:'baj_e',     name:"East bajada",          lat:38.3260, lon:-115.6300, t:'bajada', el:1576 },
+  { id:'wash_e',    name:"East wash",            lat:38.2960, lon:-115.5980, t:'wash',   el:1804 },
+  { id:'grant',     name:"Grant Range front",    lat:38.3523, lon:-115.5444, t:'ridge',  el:2389 },
+  { id:'mine',      name:"The adit",             lat:38.3610, lon:-115.5620, t:'mine',   el:2148,
     note:"A hole in the hillside with a rail stub coming out of it. Cold air on your face, which is the good news and the bad news." },
-  { id:'headframe', name:"Collapsed headframe",  lat:38.3680, lon:-115.5750, t:'mine',   el:1960, tall:true },
+  { id:'headframe', name:"Collapsed headframe",  lat:38.3680, lon:-115.5750, t:'mine',   el:1981, tall:true },
 
-  { id:'homestead', name:"The homestead",        lat:38.2650, lon:-115.6720, t:'ruin',   el:1520,
+  { id:'homestead', name:"The homestead",        lat:38.2650, lon:-115.6720, t:'ruin',   el:1623, tall:true,
     note:"Four walls, no roof, and a cottonwood that has no business being alive out here and is." },
-  { id:'well',      name:"The well",             lat:38.2620, lon:-115.6760, t:'ruin',   el:1518,
+  { id:'well',      name:"The well",             lat:38.2620, lon:-115.6760, t:'ruin',   el:1622,
     note:"Casing pipe, hand pump, no handle. Drop a rock and count." },
-  { id:'corral',    name:"Corral posts",         lat:38.2710, lon:-115.6640, t:'ruin',   el:1525 },
+  { id:'corral',    name:"Corral posts",         lat:38.2710, lon:-115.6640, t:'ruin',   el:1661 },
 
-  { id:'cow',       name:"Cattle",               lat:38.2440, lon:-115.7050, t:'bajada', el:1490,
+  { id:'cow',       name:"Cattle",               lat:38.2440, lon:-115.7050, t:'bajada', el:1585,
     note:"Six head, standing in the open. Cattle do not range far from water \u2014 three miles, give or take. That is not folklore. That is a fact you can walk on." },
-  { id:'trough',    name:"Stock tank",           lat:38.2280, lon:-115.7240, t:'water',  el:1478,
+  { id:'trough',    name:"Stock tank",           lat:38.2280, lon:-115.7240, t:'water',  el:1593,
     note:"Float valve, algae, and a pipe running somewhere uphill to something." },
-  { id:'mill_s',    name:"Windmill, south",      lat:38.2050, lon:-115.7000, t:'water',  el:1482, tall:true,
+  { id:'mill_s',    name:"Windmill, south",      lat:38.2072, lon:-115.7503, t:'water',  el:1609, tall:true,
     note:"Aermotor head, most of a tail vane, turning when it feels like it. The tank below is half full and the water is not clean and that is not the same as undrinkable." },
-  { id:'mill_n',    name:"Windmill, north",      lat:38.4260, lon:-115.7960, t:'water',  el:1447, tall:true,
+  { id:'mill_n',    name:"Windmill, north",      lat:38.4260, lon:-115.7960, t:'water',  el:1442, tall:true,
     note:"Standing but not turning — the sucker rod is disconnected and hanging. The tank is dry and has been for a long time." },
-  { id:'tank_e',    name:"Buried tank",          lat:38.3020, lon:-115.6620, t:'water',  el:1545,
+  { id:'tank_e',    name:"Buried tank",          lat:38.3020, lon:-115.6620, t:'water',  el:1533,
     note:"A steel tank set into the bajada with a lid you can lift. Whether anything is in it is a separate question." },
-  { id:'pipeline',  name:"Pipeline scar",        lat:38.2360, lon:-115.7520, t:'bajada', el:1495 },
+  { id:'pipeline',  name:"Pipeline scar",        lat:38.2360, lon:-115.7520, t:'bajada', el:1494 },
 
-  { id:'balloon',   name:"Downed balloon",       lat:38.3860, lon:-115.8320, t:'playa',  el:1442,
+  { id:'balloon',   name:"Downed balloon",       lat:38.3860, lon:-115.8320, t:'playa',  el:1450,
     note:"Mylar and a shattered radiosonde. The mylar is the useful half." },
-  { id:'cache',     name:"Cairn on the point",   lat:38.3960, lon:-115.6480, t:'ridge',  el:1720,
+  { id:'cache',     name:"Cairn on the point",   lat:38.3964, lon:-115.5891, t:'ridge',  el:1517,
     note:"Ammo can under the rocks. Damp logbook, pencil stub. Somebody has been coming out here for years." },
-  { id:'sensor',    name:"Something buried",     lat:38.2900, lon:-115.7860, t:'playa',  el:1436 },
-  { id:'boundary',  name:"Range boundary",       lat:38.1900, lon:-115.8600, t:'bajada', el:1530,
+  { id:'sensor',    name:"Something buried",     lat:38.2900, lon:-115.7860, t:'playa',  el:1460 },
+  { id:'boundary',  name:"Range boundary",       lat:38.1900, lon:-115.8600, t:'bajada', el:1544,
     note:"USE OF DEADLY FORCE AUTHORIZED. The fence behind the sign is three strands and forty years old." },
 
-  { id:'knob_n',    name:"North knob",           lat:38.4380, lon:-115.6900, t:'ridge',  el:1840 },
-  { id:'knob_s',    name:"South knob",           lat:38.2120, lon:-115.6420, t:'ridge',  el:1910 },
-  { id:'saddle',    name:"Grant Range saddle",   lat:38.3550, lon:-115.4980, t:'ridge',  el:2480,
+  { id:'knob_n',    name:"The clay dune",          lat:38.4370, lon:-115.7424, t:'ridge',  el:1443,
+    note:"Six metres of clay, blown off the playa and piled along its edge. On a floor this flat, six metres is a lookout." },
+  { id:'knob_s',    name:"South knob",           lat:38.2319, lon:-115.6508, t:'ridge',  el:2298 },
+  { id:'saddle',    name:"Grant Range saddle",   lat:38.3499, lon:-115.5210, t:'ridge',  el:2881,
     note:"High enough that a phone might find something. Two thousand feet of climb to find out." },
 
-  { id:'twotrack_n',name:"Two-track, north",     lat:38.4600, lon:-115.7300, t:'road',   el:1455 },
-  { id:'twotrack_s',name:"Two-track, south",     lat:38.2200, lon:-115.7800, t:'road',   el:1470 },
-  { id:'graded',    name:"Graded county road",   lat:38.5400, lon:-115.6600, t:'road',   el:1490,
+  { id:'twotrack_n',name:"Two-track, north",     lat:38.4600, lon:-115.7300, t:'road',   el:1436 },
+  { id:'twotrack_s',name:"Two-track, south",     lat:38.2200, lon:-115.7800, t:'road',   el:1514 },
+  { id:'graded',    name:"Graded county road",   lat:38.5400, lon:-115.6600, t:'road',   el:1438,
     note:"Actual gravel, actual grading. Someone maintains this, which means someone drives it." },
-  { id:'us6',       name:"US-6",                 lat:38.6900, lon:-115.5900, t:'road',   el:1720,
+  { id:'us6',       name:"US-6",                 lat:38.6900, lon:-115.5900, t:'road',   el:1460,
     note:"Pavement. Ely to Tonopah. A vehicle every twenty minutes, or every three hours, depending on the day and your luck." },
-  { id:'truck',     name:"A vehicle",             lat:38.3740, lon:-115.8760, t:'bajada', el:1560, hidden:true,
+  { id:'truck',     name:"A vehicle",             lat:38.3740, lon:-115.8760, t:'bajada', el:1475, hidden:true,
     note:"A Ford, three-quarter ton, sun-bleached from red to pink. Both front tyres flat and rotted off the rims. It has been here a very long time." },
-  { id:'nyala',     name:"Nyala junction",       lat:38.0700, lon:-115.5300, t:'road',   el:1580,
+  { id:'nyala',     name:"Nyala junction",       lat:38.0700, lon:-115.5300, t:'road',   el:1660,
     note:"A road sign and a cattle guard. It is not a town. It has never been a town." }
 ];
 
@@ -212,6 +231,13 @@ const EDGES = [
   ['twotrack_n','graded'],['graded','us6'],
   ['twotrack_s','nyala'],['knob_s','nyala']
 ];
+
+/* What you can really see from where. A viewshed for each place, worked out
+   on the same elevation model with the curve of the earth in it: tall
+   things ten metres up, everything else at about head height. */
+const VIS = {jeep:'playa_c,calib,playa_s,wash_w,pancake,spring_w,baj_e,wash_e,grant,homestead,well,cow,trough,mill_s,mill_n,tank_e,pipeline,cache,sensor,boundary,knob_n,knob_s,saddle,twotrack_s',playa_n:'playa_c,calib,mudflat,wash_w,pancake,spring_w,baj_e,wash_e,homestead,well,cow,trough,mill_s,mill_n,tank_e,pipeline,balloon,cache,boundary,knob_n,knob_s,saddle,twotrack_n,twotrack_s',playa_c:'jeep,playa_n,calib,mudflat,wash_w,pancake,spring_w,baj_e,wash_e,grant,homestead,well,cow,trough,mill_s,mill_n,tank_e,pipeline,balloon,cache,boundary,knob_n,knob_s,saddle,twotrack_s',calib:'playa_c,wash_w,pancake,baj_e,wash_e,grant,headframe,homestead,well,cow,trough,mill_s,tank_e,pipeline,cache,knob_n,knob_s,saddle,twotrack_n,twotrack_s,graded',playa_s:'jeep,wash_w,pancake,spring_w,baj_e,wash_e,grant,homestead,well,cow,trough,mill_s,tank_e,pipeline,cache,sensor,boundary,saddle,twotrack_s',mudflat:'jeep,playa_n,playa_c,calib,baj_w,wash_w,pancake,spring_w,baj_e,wash_e,grant,homestead,well,cow,trough,mill_s,mill_n,tank_e,pipeline,balloon,cache,boundary,knob_n,knob_s,saddle,twotrack_s',baj_w:'mudflat,pancake,spring_w,baj_e,wash_e,grant,homestead,well,cow,trough,mill_s,mill_n,tank_e,pipeline,balloon,cache,knob_s,saddle,twotrack_s',wash_w:'jeep,playa_n,playa_c,calib,playa_s,mudflat,baj_e,wash_e,grant,homestead,well,cow,trough,mill_s,mill_n,tank_e,pipeline,balloon,cache,sensor,boundary,knob_n,knob_s,twotrack_n,twotrack_s',pancake:'jeep,playa_n,playa_c,calib,playa_s,mudflat,baj_w,spring_w,baj_e,wash_e,homestead,well,cow,trough,mill_s,mill_n,tank_e,pipeline,balloon,cache,sensor,knob_n,knob_s,twotrack_n,twotrack_s,graded',spring_w:'jeep,playa_n,playa_c,playa_s,mudflat,baj_w,pancake,baj_e,wash_e,homestead,well,cow,trough,mill_s,tank_e,pipeline,balloon,cache,sensor,knob_n,knob_s,twotrack_s',baj_e:'jeep,playa_n,playa_c,calib,playa_s,mudflat,baj_w,wash_w,pancake,spring_w,grant,trough,mill_n,tank_e,pipeline,balloon,sensor,boundary,knob_n,knob_s,saddle,twotrack_n,twotrack_s,graded',wash_e:'jeep,playa_n,playa_c,playa_s,mudflat,baj_w,wash_w,pancake,spring_w,corral,mill_n,tank_e,balloon,sensor,boundary,knob_n,knob_s,twotrack_n',grant:'jeep,playa_c,calib,playa_s,mudflat,baj_w,wash_w,baj_e,corral,cow,trough,mill_s,tank_e,pipeline,balloon,sensor,boundary,knob_s,twotrack_s,graded',mine:'corral,cow,trough,pipeline,boundary,knob_s,twotrack_s',headframe:'calib,cache,graded',homestead:'jeep,playa_n,playa_c,calib,playa_s,mudflat,baj_w,wash_w,pancake,spring_w,mill_n,balloon,sensor,boundary,knob_n,twotrack_n,graded',well:'jeep,playa_n,playa_c,calib,playa_s,mudflat,baj_w,wash_w,pancake,spring_w,mill_n,balloon,sensor,knob_n,twotrack_n,graded',corral:'wash_e,grant,mine,knob_s,saddle',cow:'jeep,playa_n,playa_c,calib,playa_s,mudflat,baj_w,wash_w,pancake,spring_w,baj_e,grant,mine,mill_n,pipeline,balloon,sensor,boundary,knob_n,saddle,twotrack_n,twotrack_s,graded',trough:'jeep,playa_n,playa_c,calib,playa_s,mudflat,baj_w,wash_w,pancake,spring_w,grant,mine,mill_n,pipeline,balloon,sensor,boundary,knob_n,saddle,twotrack_n,twotrack_s',mill_s:'jeep,playa_n,playa_c,calib,playa_s,mudflat,baj_w,wash_w,pancake,spring_w,mill_n,pipeline,balloon,sensor,knob_n,twotrack_n,twotrack_s',mill_n:'playa_n,playa_c,calib,mudflat,wash_w,pancake,baj_e,wash_e,homestead,well,cow,trough,mill_s,tank_e,pipeline,balloon,cache,boundary,knob_n,knob_s,saddle,twotrack_n,twotrack_s',tank_e:'jeep,playa_n,playa_c,calib,playa_s,mudflat,baj_w,wash_w,pancake,spring_w,baj_e,wash_e,grant,mill_n,balloon,sensor,knob_n,knob_s,saddle,twotrack_n,graded',pipeline:'jeep,playa_n,playa_c,calib,playa_s,mudflat,baj_w,wash_w,pancake,spring_w,baj_e,grant,mine,homestead,cow,trough,mill_s,mill_n,balloon,sensor,knob_n,saddle,twotrack_n',balloon:'playa_n,playa_c,calib,mudflat,baj_w,pancake,spring_w,baj_e,wash_e,grant,homestead,well,cow,trough,mill_s,mill_n,tank_e,pipeline,cache,boundary,knob_n,knob_s,saddle,twotrack_s',cache:'jeep,playa_n,playa_c,calib,playa_s,mudflat,baj_w,wash_w,pancake,spring_w,headframe,mill_n,balloon,sensor,boundary,knob_n,knob_s,saddle,twotrack_n,twotrack_s,graded',sensor:'jeep,playa_s,wash_w,pancake,spring_w,baj_e,wash_e,grant,homestead,well,cow,trough,mill_s,tank_e,pipeline,cache,boundary,saddle,twotrack_s',boundary:'jeep,playa_n,playa_c,playa_s,mudflat,wash_w,baj_e,grant,mine,homestead,cow,trough,mill_s,mill_n,balloon,cache,sensor,knob_n,twotrack_n,twotrack_s',knob_n:'jeep,playa_n,playa_c,calib,mudflat,wash_w,pancake,spring_w,baj_e,wash_e,homestead,well,cow,trough,mill_s,mill_n,tank_e,pipeline,balloon,cache,boundary,knob_s,saddle,twotrack_n,twotrack_s,graded',knob_s:'jeep,playa_n,playa_c,calib,playa_s,mudflat,baj_w,wash_w,pancake,spring_w,baj_e,wash_e,grant,mine,homestead,well,corral,mill_n,tank_e,balloon,cache,sensor,knob_n,saddle,twotrack_n',saddle:'jeep,playa_n,playa_c,calib,playa_s,mudflat,baj_w,baj_e,corral,cow,trough,mill_s,mill_n,tank_e,pipeline,balloon,cache,sensor,knob_n,knob_s,twotrack_n,twotrack_s,graded',twotrack_n:'playa_n,calib,wash_w,pancake,baj_e,wash_e,headframe,homestead,well,cow,trough,mill_s,mill_n,tank_e,pipeline,cache,boundary,knob_n,knob_s,saddle,twotrack_s',twotrack_s:'jeep,playa_n,playa_c,calib,playa_s,mudflat,baj_w,wash_w,pancake,spring_w,baj_e,grant,mine,homestead,cow,trough,mill_s,mill_n,balloon,cache,sensor,boundary,knob_n,saddle,twotrack_n',graded:'calib,pancake,baj_e,grant,headframe,homestead,well,cow,mill_n,tank_e,cache,knob_n,saddle,twotrack_n',us6:'',truck:'jeep,playa_n,playa_c,calib,playa_s,mudflat,pancake,spring_w,baj_e,wash_e,grant,homestead,well,cow,trough,mill_s,mill_n,tank_e,pipeline,balloon,cache,sensor,boundary,knob_n,knob_s,saddle,twotrack_n,twotrack_s,graded',nyala:''};
+Object.keys(VIS).forEach(k=> VIS[k] = VIS[k].split(','));
+function sees(a,b){ return (VIS[a]||[]).indexOf(b) !== -1; }
 
 const N = Object.fromEntries(NODES.map(n=>[n.id,n]));
 const ADJ = {};
@@ -367,6 +393,7 @@ function spotFrom(){
     if(player.visited[n.id] || player.spotted[n.id]) return;
     if(!n.tall) return;                                   // only tall things carry
     if(km(player.at, n.id) > range) return;
+    if(!sees(player.at, n.id)) return;                    // there is a hill in the way
     player.spotted[n.id] = true;
     found.push(n);
   });
@@ -391,6 +418,7 @@ function tell(id){
   }
   if(id === 'calib')     return ' \u2014 masts and a solar array';
   if(id === 'headframe') return ' \u2014 collapsed, nothing standing';
+  if(id === 'homestead') return ' \u2014 a single tree, and it is <b>green</b>';
   return '';
 }
 
@@ -860,7 +888,7 @@ function tripPrimer(){
       <b>EVERY BUTTON SHOWS ITS ODDS.</b> Die, modifier, difficulty, percentage. Nothing is hidden. If a number looks bad, it is bad.<br><br>
       <b>WATER IS THE CLOCK.</b> You start with nine litres and it only goes down. The status bar carries it, the day, the hour, and the temperature — heat is why the hour matters. At zero litres the bar stops counting water and starts counting hours.<br><br>
       <b>TIME COSTS WATER.</b> Walking costs more than waiting. Walking at two in the afternoon costs more than walking at two in the morning. There is no action here that is free.<br><br>
-      <b>THE MAP IS REAL.</b> That panel is genuine USGS terrain for this part of Nye County. The elevations, the playa, the distances to the highway — none of it is invented, and none of it is kind.
+      <b>THE GROUND IS REAL.</b> The map is USGS topo and the picture above it is the same valley: real elevations, the real skyline, and the sun and stars where they are in the last week of August. Drag it to look around. Names on the horizon are where things actually are, and you can tap one twice to walk to it. One thing has been left out. There are irrigated fields about six kilometres south of where the Jeep stops, and this is a story about there being nobody.
     </div>
     <div class="thought">And the thing the ranger says every single time, which people hear and then do not do: a vehicle is a signal, a shade structure, and a water tank. You are none of those. Whatever you decide out there, decide it knowing that.</div>
     ${whoKnowsBlock()}
@@ -1286,7 +1314,7 @@ const ROOMS = {
 
 /* The one room you cannot look around in. */
 function onwardScene(){
-  Engine.badge('NORTH');
+  Engine.badge('NORTH'); Engine.view('onward');
   pickUp('north');
   Engine.render(
     '<div class="story">You walk north past the last bottle.</div>' +
@@ -1307,6 +1335,7 @@ function onwardScene(){
 function enterRoom(id){
   const R = ROOMS[id];
   ROOM = id;
+  Engine.view(id);
   Engine.badge(R.where === 'mine' ? 'THE STOPE' : 'BELOW');
   const first = player.seenRooms.indexOf(id) === -1;
   if(first) player.seenRooms.push(id);
@@ -1330,6 +1359,7 @@ function enterRoom(id){
     b.onclick = ()=>{
       const k = b.dataset.look, L = R.look[k];
       const key = id + ':' + k;
+      Engine.view(key);
       if(player.looked.indexOf(key) === -1) player.looked.push(key);
       if(L.thread) pickUp(L.thread);
       let gained = 0;
@@ -1597,7 +1627,7 @@ function cacheScene(){
     Engine.render(
       '<div class="story">The golf pencil is worn to about forty millimetres and it still writes, because a pencil does not care how long it has been in a box.</div>' +
       '<div class="hereNote">' + seen(
-        "You do not write much. The date. That the Jeep is down about twelve kilometres south-west on the two-track. That you took water and you are sorry and you will replace it if you can.<br><br>" +
+        "You do not write much. The date. That the Jeep is down about sixteen kilometres south-west on the two-track. That you took water and you are sorry and you will replace it if you can.<br><br>" +
         "And then, because it is the only thing you have that she asked for, you write down what you found. The trench. The frequency. The lid. Where the lid is.<br><br>" +
         (found('truck')
           ? "And at the top of the page, in capitals, because it is the only part of this that will matter to one person: " +
@@ -1687,6 +1717,7 @@ function lidScene(){
    2004 to do it properly. This is as far as he got. It is also,
    because the desert is like this, four gallons of water.       */
 function truckScene(){
+  Engine.view('truck');
   Engine.badge('THE VEHICLE');
   if(!found('truck')) pickUp('truck');
   const took = player.threads.indexOf('tookwater') !== -1;
@@ -1711,7 +1742,7 @@ function truckScene(){
   );
   const B = id => document.getElementById(id);
   if(B('v1')) B('v1').onclick = ()=>{
-    player.threads.push('tookwater');
+    player.threads.push('tookwater'); Engine.view('truck:cans');
     Engine.check({die:12, mod:mod('FIELDCRAFT'), dc:7, label:'Assess the cans (FIELDCRAFT)'}, (ok)=>{
       const litres = ok ? 16 : 7;
       player.water += litres;
@@ -1730,7 +1761,7 @@ function truckScene(){
   if(B('v2')) B('v2').onclick = ()=>{
     advance(0.5,'shade');
     if(checkDead()) return;
-    pickUp('camera');
+    pickUp('camera'); Engine.view('truck:glove');
     Engine.render(
       '<div class="story">Glovebox: registration, a tyre gauge, half a roll of mints fused into one object, and a Pentax with the back sprung open and the film gone chalky.</div>' +
       '<div class="hereNote">' + seen(
@@ -1749,7 +1780,7 @@ function truckScene(){
     Engine.wire(truckScene);
   };
   if(B('v4')) B('v4').onclick = ()=>{
-    pickUp('photo');
+    pickUp('photo'); Engine.view('truck:cab');
     Engine.render(
       '<div class="story">The cab has been closed and opened by the weather for twenty-two years and smells of hot vinyl and nothing else. Registration in the door pocket. A tyre gauge. Half a roll of mints fused into one object.</div>' +
       '<div class="story">The driver seat is pushed all the way back.</div>' +
@@ -2019,6 +2050,7 @@ function unlockTruck(){
 }
 
 function radioScene(){
+  SUB = 'radio';
   Engine.badge('THE RADIO');
   const night = isNight(player.clock);
   const skip = night ? 'The band is wide open.' : 'Daylight. The band is dead \u2014 nothing but local static until the sun goes down.';
@@ -2043,7 +2075,7 @@ function radioScene(){
       const b = BANDS[+btn.dataset.b];
       player.battery = Math.max(0, player.battery - 4);
       advance(0.5, 'shade');
-      Engine.sfxTick();
+      Engine.sfxTick(); Engine.view('radio:' + b.khz);
       let line = Engine.pick(b.night);
       if(b.odd) line = carrierLine();
       Engine.log('Tuned ' + b.khz + ' kHz.', 'l-info');
@@ -2093,6 +2125,7 @@ function repairMood(){
 }
 
 function jeepScene(){
+  SUB = 'work';
   Engine.badge('THE JEEP');
   const F = FAULTS[RUN.fault];
   const diag = player.diagnosed;
@@ -2178,6 +2211,7 @@ function jeepScene(){
 
 
 function arrive(){
+  SUB = ''; Engine.view('');
   Engine.badge(player.at==='jeep' ? 'THE JEEP' : 'DAY ' + player.day);
   const n = N[player.at];
   const t = TERRAIN[n.t];
@@ -2300,16 +2334,78 @@ function arrive(){
 
 
 
-/* Glassing the valley from high ground for green and stock trails.
-   Only worth doing where you can actually see down into it. */
+/* Glassing the valley from high ground: for green, for stock trails, for
+   anything turning. With the 3D view you do it yourself, through the
+   binoculars, and what you can find is what is really in line of sight.
+   Without it, FIELDCRAFT does it on a die. */
+function glassTargets(){
+  if(N[player.at].t !== 'ridge') return [];
+  const reach = seeingRange() + 6;
+  return Object.keys(RUN.water).filter(id => RUN.water[id] !== undefined && !player.drank[id] && !player.read[id] &&
+    ((ADJ[player.at]||[]).indexOf(id) !== -1 || (sees(player.at,id) && km(player.at,id) <= reach)));
+}
 function readOption(){
-  if(N[player.at].t !== 'ridge') return '';
-  const cands = (ADJ[player.at]||[]).filter(id =>
-    RUN.water[id] !== undefined && !player.drank[id] && !player.read[id]);
-  if(!cands.length) return '';
-  return '<button class="choice" data-act="read"><span class="tag">READ THE COUNTRY \u00b7 1 h</span>' +
-    'Glass the ground below for green, for stock trails, for anything turning.' +
-    odds(12,'FIELDCRAFT',8) + '</button>';
+  const n = glassTargets().length;
+  if(!n) return '';
+  const light = !isNight(player.clock);
+  if(!light) return '';
+  return '<button class="choice" data-act="read"><span class="tag">GLASS THE VALLEY \u00b7 1 h</span>' +
+    'Go over the ground below for green, for stock trails, for anything turning.' +
+    (canSee() ? '' : odds(12,'FIELDCRAFT',8)) + '</button>';
+}
+function readLine(id){
+  const has = !!RUN.water[id], mill = id === 'mill_s' || id === 'mill_n';
+  return '<b>' + N[id].name + '</b>, ' + km(player.at,id).toFixed(1) + ' km ' + compass(bearing(player.at,id)) + ' \u2014 ' + (has
+    ? (mill ? 'the head is turning, and there is green at the foot of it' : 'green showing at the base, and stock trails converging on it') + '. <span style="color:var(--sage);">There is water there.</span>'
+    : (mill ? 'standing dead still, and the ground round it' : 'no green, no trails, and the ground around it') + ' is as pale as everything else. <span style="color:var(--rust);">Dry.</span>');
+}
+function markRead(id){ player.read[id] = true; player.spotted[id] = true; }
+function glassScene(){
+  const ids = glassTargets();
+  advance(1, shadeHere()!=='none' ? 'shade' : 'rest');
+  if(checkDead()) return;
+  const roll = ()=> Engine.check({die:12, mod:mod('FIELDCRAFT'), dc:8, label:'Read the country (FIELDCRAFT)'}, ok=>{ if(ok) ids.forEach(markRead); over(ok ? ids : []); });
+  let got = [];
+  const over = list=>{
+    if(list.length) Engine.sfxSuccess();
+    Engine.log('Glassed the valley: ' + (list.length ? list.map(id=>N[id].name).join(', ') : 'nothing you could be sure of'), list.length?'l-good':'l-bad');
+    Engine.render('<div class="hereNote">' + (list.length ? list.map(readLine).join('<br><br>')
+        : 'An hour of glassing the valley and you cannot tell one patch of grey-green brush from another. Everything down there looks the same, which is the problem with this country.') + '</div>' +
+      '<div class="thought">Cattle wear paths to water and nothing else out here is worth walking to. If the trails converge, so should you.</div>' + Engine.contBtn());
+    Engine.refreshStatus();
+    Engine.wire(arrive);
+  };
+  if(!canSee()) return roll();
+  Engine.render(
+    '<div class="story">Elbows on a rock, so the picture stops jumping. Go along the valley floor a strip at a time. Anything that is a different colour from everything else is worth a second look, so hold on it until you are sure.</div>' +
+    seeBox('glass') + '<div class="rvFound" id="rvFound">Nothing yet.</div>' +
+    '<div class="choices"><button class="choice" id="gDone"><span class="tag">THAT IS ENOUGH</span>Go with what you have.</button>' +
+    '<button class="choice" id="gRoll"><span class="tag">ROLL FOR IT INSTEAD</span>Let the dice do the looking.' + odds(12,'FIELDCRAFT',8) + '</button></div>');
+  let closed = false;
+  const close = fn=>{ if(closed) return; closed = true; if(Engine.stage) Engine.stage.undock(); fn(); };
+  document.getElementById('gDone').onclick = ()=> close(()=>over(got));
+  document.getElementById('gRoll').onclick = ()=> close(roll);
+  const XZ = Engine.stage.world.XZ, mean = ids.map(id=>bearing(player.at,id)*Math.PI/180), cx = Math.atan2(mean.reduce((a,b)=>a+Math.sin(b),0), mean.reduce((a,b)=>a+Math.cos(b),0));
+  lendView('glass', { mod:mod('FIELDCRAFT'), yaw:cx + (Math.random()<0.5?-1:1)*0.35, pitch:-0.03,
+    targets: ids.map(id=>({ id:id, x:XZ[id][0], z:XZ[id][1], wet:!!RUN.water[id] })),
+    hit: q=>{ if(closed) return; markRead(q.id); got.push(q.id); Engine.sfxTick(); document.getElementById('rvFound').innerHTML = got.map(readLine).join('<br>'); document.getElementById('gRoll').style.display = 'none'; },
+    done: ()=> close(()=>over(got)) });
+}
+
+/* A flash of sun on somebody who is not looking for you. With the 3D view
+   you hold it on them yourself; IMPROVISE is how steady the mirror is. */
+function mirrorPlay(opts){
+  const sunUp = (()=>{ const t = (player.clock%24+24)%24; return t > 7 && t < 18.3; })();
+  if(!canSee() || !sunUp) return Engine.check({die:8, mod:mod('IMPROVISE'), dc:opts.dc, label:opts.label}, opts.done);
+  Engine.render('<div class="story">' + opts.intro + '</div>' + seeBox('mirror') + '<div class="rvBar"><i id="rvM"></i></div>' +
+    '<div class="choices"><button class="choice" id="mRoll"><span class="tag">ROLL FOR IT INSTEAD</span>Let the dice hold the mirror.' + odds(8,'IMPROVISE',opts.dc) + '</button></div>');
+  let closed = false;
+  const close = fn=>{ if(closed) return; closed = true; if(Engine.stage) Engine.stage.undock(); fn(); };
+  document.getElementById('mRoll').onclick = ()=> close(()=>Engine.check({die:8, mod:mod('IMPROVISE'), dc:opts.dc, label:opts.label}, opts.done));
+  const bar = document.getElementById('rvM');
+  lendView('mirror', { mod:mod('IMPROVISE'), from:opts.from, dur:opts.dur, span:opts.span,
+    meter:(k,on)=>{ bar.style.width = (k*100).toFixed(0) + '%'; bar.className = on ? 'on' : ''; },
+    done: ok=> close(()=>opts.done(ok)) });
 }
 
 function doAct(kind){
@@ -2351,33 +2447,7 @@ function doAct(kind){
       Engine.contBtn());
     return Engine.wire(arrive);
   }
-  if(kind === 'read'){
-    advance(1, shadeHere()!=='none' ? 'shade' : 'rest');
-    if(checkDead()) return;
-    const cands = (ADJ[player.at]||[]).filter(id=> RUN.water[id] !== undefined && !player.drank[id] && !player.read[id]);
-    Engine.check({die:12, mod:mod('FIELDCRAFT'), dc:8, label:'Read the country (FIELDCRAFT)'}, (ok)=>{
-      let out;
-      if(ok){
-        cands.forEach(id=> player.read[id] = true);
-        out = cands.map(id=>{
-          const has = !!RUN.water[id];
-          return '<b>' + N[id].name + '</b> \u2014 ' + (has
-            ? 'green showing at the base, and stock trails converging on it. <span style="color:var(--sage);">There is water there.</span>'
-            : 'no green, no trails, and the ground around it is as pale as everything else. <span style="color:var(--rust);">Dry.</span>');
-        }).join('<br><br>');
-        Engine.sfxSuccess();
-      } else {
-        out = 'An hour of glassing the valley and you cannot tell one patch of grey-green brush from another. Everything down there looks the same, which is the problem with this country.';
-      }
-      Engine.log('Read the country: ' + (ok?'informative':'inconclusive'), ok?'l-good':'l-bad');
-      Engine.render('<div class="hereNote">' + out + '</div>' +
-        '<div class="thought">Cattle wear paths to water and nothing else out here is worth walking to. If the trails converge, so should you.</div>' +
-        Engine.contBtn());
-      Engine.refreshStatus();
-      Engine.wire(arrive);
-    });
-    return;
-  }
+  if(kind === 'read') return Engine.go(glassScene);
   if(kind === 'mylar'){
     player.mylar = true;
     Engine.sfxSuccess();
@@ -2391,7 +2461,9 @@ function doAct(kind){
   if(kind === 'flash'){
     advance(2, shadeHere()!=='none' ? 'shade' : 'rest');
     if(checkDead()) return;
-    Engine.check({die:8, mod:mod('IMPROVISE'), dc:7, label:'Work the mirror (IMPROVISE)'}, (ok)=>{
+    mirrorPlay({ dc:7, label:'Work the mirror (IMPROVISE)', from:Math.random()*300, dur:27, span:58,
+      intro:'Most of two hours is contrails too high to matter. Then one that is not: small, low, crossing. Hold the glass to your eye, find the bright spot on your fingers, and keep the ring on the aircraft until somebody up there has to look.',
+      done:(ok)=>{
       if(ok){
         player.searchHeat += 26;
         Engine.sfxSuccess();
@@ -2405,7 +2477,7 @@ function doAct(kind){
       }
       Engine.refreshStatus();
       Engine.wire(arrive);
-    });
+    }});
     return;
   }
 }
@@ -2543,7 +2615,9 @@ const ENCOUNTERS = {
       '</div>'
     );
     if(document.getElementById('e1')) document.getElementById('e1').onclick = ()=>{
-      Engine.check({die:8, mod:mod('IMPROVISE'), dc:8, label:'Flash the aircraft (IMPROVISE)'}, (ok)=>{
+      mirrorPlay({ dc:8, label:'Flash the aircraft (IMPROVISE)', from:10, dur:23, span:62,
+        intro:'Sight past the edge of it, put the bright spot on your fingertips, and lay your fingertips on the aeroplane. Keep the ring on it. It is moving and so are your hands.',
+        done:(ok)=>{
         if(ok){
           player.searchHeat += 22;
           Engine.sfxSuccess();
@@ -2555,7 +2629,7 @@ const ENCOUNTERS = {
         }
         Engine.refreshStatus();
         Engine.wire(next);
-      });
+      }});
     };
     document.getElementById('e2').onclick = ()=>{
       Engine.render('<div class="story">You wave both arms at an aircraft two thousand metres up, which is exactly as effective as you knew it would be, and you feel better for about four minutes afterward.</div>' + Engine.contBtn());
@@ -2796,7 +2870,50 @@ function doRest(kind){
   return restFor(h, shadeHere() !== 'none' ? 'shade' : 'rest');
 }
 
+/* Setting off across open ground in the dark for somewhere you have never
+   been. It used to be a coin the game tossed without telling you. Now it
+   tells you, and there is a way to do something about it. */
+let steered = 0;
+function nightRisk(id){
+  const from = player.at;
+  return isNight(player.clock) && !player.visited[id] && N[id].t !== 'road' && N[from].t !== 'ridge' && !player.spotted[id];
+}
+function nightScene(id){
+  Engine.badge('DAY ' + player.day); SUB = 'night'; Engine.view('night');
+  const go = k=>{ steered = k; travelTo(id); };
+  const poor = '<div class="story">You pick a star over the place you want to be. An hour later it is not over that place any more, because they turn, and you know they turn, and you did it anyway.</div>';
+  const after = ok=>{
+    if(ok) Engine.sfxSuccess();
+    Engine.log(ok ? 'Found Polaris. Walking on a real bearing.' : 'Could not settle on north.', ok?'l-good':'l-bad');
+    Engine.render((ok ? '<div class="story">That is north, within a degree, all night, for nothing. You turn until your shoulder is where it needs to be and pick a notch in the skyline that will still be there in an hour.</div>' : poor) +
+      '<button class="smallbtn primary-go" id="nGo">WALK \u2192</button>');
+    document.getElementById('nGo').onclick = ()=> go(ok ? 1 : 2);
+  };
+  const roll = ()=> Engine.check({die:12, mod:mod('FIELDCRAFT'), dc:7, label:'Find north (FIELDCRAFT)'}, after);
+  Engine.render(
+    '<div class="story">No track, no light, and nothing out there you have seen before. The range you would steer by is a black shape against a slightly less black one.</div>' +
+    '<div class="thought">About one time in three, people who set off like this walk to the wrong place. The water goes either way.</div>' +
+    '<div class="choices">' +
+      '<button class="choice" id="n1"><span class="tag">FIND NORTH FIRST</span>There is one star up there that does not move. Steer by it and you are down to about one in twenty.' + (canSee() ? '' : odds(12,'FIELDCRAFT',7)) + '</button>' +
+      '<button class="choice" id="n2"><span class="tag">JUST WALK</span>You know roughly where it is. Roughly.</button>' +
+      '<button class="choice" id="n3"><span class="tag">STAY PUT</span>Think again.</button></div>');
+  document.getElementById('n2').onclick = ()=> go(2);
+  document.getElementById('n3').onclick = ()=> Engine.go(arrive);
+  document.getElementById('n1').onclick = ()=>{
+    if(!canSee()) return roll();
+    Engine.render('<div class="story">Give your eyes a minute. Find the Dipper, take the two stars at the end of its bowl, and follow the line they make. Hold the ring on the one it runs into.</div>' +
+      seeBox('stars') + '<div class="rvBar"><i id="rvM"></i></div>' +
+      '<div class="choices"><button class="choice" id="sRoll"><span class="tag">ROLL FOR IT INSTEAD</span>You were shown this once.' + odds(12,'FIELDCRAFT',7) + '</button></div>');
+    let closed = false; const bar = document.getElementById('rvM');
+    const close = fn=>{ if(closed) return; closed = true; if(Engine.stage) Engine.stage.undock(); fn(); };
+    document.getElementById('sRoll').onclick = ()=> close(roll);
+    lendView('stars', { start:(Math.random()<0.5?-1:1)*(40+Math.random()*35), meter:(k,on)=>{ bar.style.width=(k*100).toFixed(0)+'%'; bar.className=on?'on':''; }, done: ok=> close(()=>after(ok)) });
+  };
+}
+
 function travelTo(id){
+  if(nightRisk(id) && !steered) return Engine.go(()=>nightScene(id));
+  const sure = steered; steered = 0;
   const from = player.at;
   const d = km(from,id);
   const h = hours(from,id) / paceFactor();
@@ -2808,7 +2925,7 @@ function travelTo(id){
   let lost = false;
   if(night && !known && N[id].t !== 'road'){
     const anchor = N[from].t === 'ridge' || player.spotted[id];
-    if(!anchor && Math.random() < 0.35) lost = true;
+    if(!anchor && Math.random() < (sure === 1 ? 0.05 : 0.35)) lost = true;
   }
 
   advance(h, 'walk');
@@ -2950,6 +3067,47 @@ function manifest(){
     '</div></div>';
 }
 
+/* ---------------- THE VIEW ----------------
+   The picture above the text is the real valley from where you are
+   standing. It is told where you are, what time it is and what state
+   you are in, and it never decides anything.                         */
+let SUB = '';                                   // which corner of a place you are looking at
+function absHour(){ return player ? (player.day-1)*24 + player.clock : 14.5; }
+function nearHere(){
+  if(!player || !player.kit) return [];
+  return (ADJ[player.at]||[]).filter(id => !N[id].hidden || player.spotted[id] || player.visited[id]).map(id=>{
+    const k = knows(id);
+    return { id:id, known:k, go:true, tall:N[id].tall ? 9 : 2,
+             name: k ? N[id].name : (N[id].t === 'road' ? 'A vehicle track' : 'Unknown ground'),
+             dist: k ? km(player.at,id).toFixed(1) + ' km \u00b7 ' + (hours(player.at,id)/paceFactor()).toFixed(1) + ' h' : vagueDistance(km(player.at,id)) };
+  });
+}
+/* Tap a name in the view once to find it in the list, again to walk there. */
+window.addEventListener('stage-pick', e=>{
+  const b = document.querySelector('#main .choice[data-go="' + e.detail + '"]'); if(!b) return;
+  if(b.classList.contains('rvArmed')) return b.click();
+  document.querySelectorAll('#main .rvArmed').forEach(x=>{ x.classList.remove('rvArmed'); x.style.outline=''; });
+  b.classList.add('rvArmed'); b.style.outline = '2px solid var(--rust)';
+  if(!document.querySelector('.stageBox.big')) b.scrollIntoView({ block:'center', behavior:'smooth' });
+});
+
+/* ---- doing it yourself ----
+   Lends the 3D view to a scene. kind is glass, mirror or stars.
+   Returns false if there is no 3D view, and the dice do it instead. */
+const MASKS = {
+  glass:  '<svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice"><defs><mask id="gm"><rect width="160" height="100" fill="#fff"/><circle cx="58" cy="50" r="45" fill="#000"/><circle cx="102" cy="50" r="45" fill="#000"/></mask></defs><rect x="-60" y="-60" width="280" height="220" fill="#050607" mask="url(#gm)"/><path d="M80 45v3.4M80 51.6V55M75 50h3.4M81.6 50H85" stroke="#f6f1e6" stroke-width=".35" opacity=".65"/></svg>',
+  mirror: '<svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice"><circle cx="80" cy="50" r="9" fill="none" stroke="#fff4d0" stroke-width=".7" opacity=".9"/><circle cx="80" cy="50" r="1" fill="#fff4d0"/><circle cx="80" cy="50" r="13" fill="none" stroke="#fff4d0" stroke-width=".25" opacity=".45"/></svg>',
+  stars:  '<svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice"><circle cx="80" cy="50" r="4.4" fill="none" stroke="#dfe8f5" stroke-width=".35" opacity=".8"/></svg>'
+};
+function canSee(){ return !!(Engine.stage && Engine.stage.dock); }
+function lendView(kind, opts){
+  const st = Engine.stage, el = document.getElementById('rvSee'); if(!st || !el) return false;
+  const say = el.querySelector('.rvSay'); let hush = 0;
+  opts.say = t=>{ say.textContent = t; say.classList.add('on'); clearTimeout(hush); hush = setTimeout(()=>say.classList.remove('on'), 5200); };
+  return st.dock(el, Object.assign({ play:kind, el:el }, opts));
+}
+function seeBox(kind){ return '<div class="rvSee ' + kind + '" id="rvSee" tabindex="0" aria-label="The view. Drag to look, or use the arrow keys."><div class="rvMask">' + MASKS[kind] + '</div><div class="rvSay" aria-live="polite"></div></div>'; }
+
 /* ---------------- LAUNCH ---------------- */
 Engine.init({
   id: 'stay-with-the-vehicle',
@@ -2957,6 +3115,8 @@ Engine.init({
   subtitle: 'Nine litres \u00b7 Nye County, Nevada \u00b7 nobody within forty miles',
   accent: 'var(--rust)',
   mode: 'over',
+  stage: '/games/3d/valley.js',                        // the real valley in 3D, from where you are standing
+  stageState: ()=>({ S:player, RUN:RUN, hour:absHour(), lucid:player ? lucidity() : 100, dug:player ? found('sensor') : false, sub:SUB, near:nearHere(), lampOn:!!(player && player.batteries) }),
   dice3d: '/games/railroad-valley-3d/src/dice3d.js',   // the four Railroad Valley dice in 3D (flat dice if WebGL is missing)
   sheetLabel: 'TERRAIN',
   lockBackOn: [],

@@ -52,7 +52,7 @@ async function boot(gpu){
  $('time').oninput=light;light();
  const data=await loadTerrainData(p=>$('progress').style.width=10+75*p+'%');
  $('loadingText').textContent='Building the valley…';
- const ground=await createTerrain(scene,data,gpu,csm);carLight=fieldJeep(scene,data,csm);const outposts=trail(scene,data,csm);light();const sites=landmarks(scene,data,csm);const props=signalProps(scene,data,csm,cam),below=undergroundScene();const update=await desert(scene,data,csm),sound=ambience($("sound"));
+ const ground=await createTerrain(scene,data,gpu,csm);carLight=fieldJeep(scene,data,csm);const outposts=trail(scene,data,csm);light();const sites=landmarks(scene,data,csm);const props=signalProps(scene,data,csm,cam),below=undergroundScene();const models=window.RV_MODELS?await import('./field-models.js?v=8').then(m=>m.models({scene,data,csm,below,touch})).catch(e=>(console.warn(e),null)):null;const update=await desert(scene,data,csm),sound=ambience($("sound"));
  const $ui=$('interface'),sheet=$('sheet'),folio=$('folio'),menu=$('places');
  let x,z,yaw,pitch,quality=touch?0:1,auto=true,stick=[0,0],drag,jid;
  let zoom=false,congested=false,movingLow=false,slowFrames=0,lastMoving=-Infinity;
@@ -280,6 +280,7 @@ async function boot(gpu){
    previousPose=pose;
    const low=auto&&congested&&(dist>0||!!drag||now-lastMoving<480);
    if(low!==movingLow){movingLow=low;resize()}
+   if(models?.dirty){models.dirty=false;stamp=''}
    const key=[pose,bob,quality,$('time').value,$('lamp').textContent].join(',');
    if(key===stamp&&(congested||now-draw<250)&&!props.animating(now)){
      // Sound events still need a clock even when the picture stays still.
@@ -287,7 +288,7 @@ async function boot(gpu){
      return;
    }
    stamp=key;draw=now;
-   props.update(x,z,game,now);
+   props.update(x,z,game,now);models?.update(now*.001,x,z,inside);
    const world=inside?below.scene:scene;
    if(cam.parent!==world)world.add(cam);
    cam.position.set(x,(inside?0:ground.height(x,z))+head+Math.sin(phase*2)*bob,z);

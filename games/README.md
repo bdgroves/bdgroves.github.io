@@ -24,6 +24,11 @@ Real USGS terrain in Nye County, Nevada. Your Jeep stops on a two-track with nin
 
 Somewhere out there is a geocache nobody has signed since 2004.
 
+The 3D window shows the real valley: 3DEP elevation, the aerial photo, the sun and stars where they stand on 29 August at that latitude. Look around, tap the ground to step, tap a name on the horizon to walk there. Three scenes are played by hand, each with a dice option: glass the valley with binoculars, flash an aircraft with a mirror, and find Polaris before a night walk.
+
+### 🥾 [Railroad Valley: On Foot](https://brooksgroves.com/games/railroad-valley-3d/walk.html)
+The walking version with the Blender models from Nine Litres: windmills, homestead, headframe, Ray's truck, and the corridor and bottle wall under the playa. It is `field.html` plus one extra module, `src/field-models.js`, and shares its saves.
+
 ### 📻 [Railroad Valley in 3D — Stage 6.1, The Signal](https://brooksgroves.com/games/railroad-valley-3d/signal.html?v=6.1)
 A walkable Three.js version on real USGS 3DEP elevation and NAIP imagery: nine litres, Ray's cairn, a tunable AM radio and the corridor under the playa. Work in progress. Code, tests and docs live in [`railroad-valley-3d/`](railroad-valley-3d/): start with the [development notes and roadmap](railroad-valley-3d/DEVELOPMENT-NOTES.md); the story of the build is [The Signal](https://brooksgroves.com/blog/railroad-valley-signal-post.html). The Stage 5 build stays at [`railroad-valley-3d/`](https://brooksgroves.com/games/railroad-valley-3d/).
 
@@ -94,7 +99,13 @@ Scenes go through `Engine.go(fn)` rather than being called directly — that's w
 
 A game with `stage: '/games/3d/kellath.js'` gets a 3D window above the text. After each scene the engine hands it the scene badge, the player and an optional `Engine.view('name')`, and the world decides what to show. It never decides anything about the game. No WebGL, a failed download, or the player pressing 3D OFF leaves the text game exactly as it was.
 
-The one exception to "only watches" is the Firefinder in Jawbone Ridge, which borrows the canvas so you can sight the smoke on actual ground.
+The exceptions to "only watches" borrow the canvas for one scene: the Firefinder in Jawbone Ridge, and the binoculars, mirror and night sky in Railroad Valley (`3d/valley-play.js`).
+
+Railroad Valley's world is the largest. `valley-land.js` draws the ground, sky, plants and shadows. `valley.js` holds the places, the shots and the rooms below. Places load their own models when you reach them.
+
+### Railroad Valley's places sit on real ground
+
+Every place's elevation in `railroad-valley.html` is read from the 3DEP model, except the US 6 junction, which is just off its edge and estimated. Seven places moved to ground that matches how the story describes them, and "North knob" became "The clay dune" because there is no knob there. What you can see from each place is a computed line of sight, not a guess. The 3D walking builds keep their own older place list.
 
 The models are made in Blender with the light baked in ([`tools/blender`](../tools/blender/)), so a phone has no shadows to compute.
 
