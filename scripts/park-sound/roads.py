@@ -19,10 +19,11 @@ def roads(fips):
         fetch(f"https://www2.census.gov/geo/tiger/TIGER2024/ROADS/tl_2024_{fips}_roads.zip", f"{fips}.zip")
         zipfile.ZipFile(f"{fips}.zip").extractall(fips)
         r = shapefile.Reader(f"{fips}/tl_2024_{fips}_roads"); out = []
-        for sr in r.iterShapeRecords():
-            m = sr.record["MTFCC"]
-            if m not in CLASSES or len(sr.shape.points) < 2: continue
-            xs, ys = transform("EPSG:4269", crs, *zip(*sr.shape.points)); out.append((LineString(list(zip(xs, ys))), sr.record["FULLNAME"] or "", m))
+        keep = [(sr.shape.points, sr.record["FULLNAME"] or "", sr.record["MTFCC"]) for sr in r.iterShapeRecords() if sr.record["MTFCC"] in CLASSES and len(sr.shape.points) > 1]
+        P = np.concatenate([np.asarray(k[0]) for k in keep]); xs, ys = transform("EPSG:4269", crs, P[:, 0].tolist(), P[:, 1].tolist())  # one batch per county
+        Q = np.column_stack([xs, ys]); o = 0
+        for pts, nm, m in keep: out.append((LineString(Q[o:o + len(pts)]), nm, m)); o += len(pts)
+        print("roads", fips, len(out), flush=True)
         cache[fips] = out
     return cache[fips]
 BANDS = [(0, 500), (500, 1000), (1000, 2000), (2000, 5000), (5000, 1e9)]
