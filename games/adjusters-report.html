@@ -283,6 +283,7 @@ function say(who, text){
 
 /* ---------------- ACT 1: ARRIVAL ---------------- */
 function startCase(){
+  Engine.view('relay');
   B('BRIEF');
   R(`
     <div class="story">The underwriter's brief is four lines long, which is how you know what it wants. <span class="flavor">Chief engineer ${VICTIM.name}, decompression event in the reactor annex, Station Corvid-9 Relay. Death ruled accidental by on-site medic. Confirm and close.</span></div>
@@ -322,6 +323,7 @@ function applyMethod(){
 /* A short, in-voice primer. Shown once per run, before the annex, so that
    nobody has to work out the system from the first forensics roll. */
 function casePrimer(){
+  Engine.view('close');
   B('BRIEF');
   R(`
     <div class="thought">Checklist, before the lock cycles. I have done this ninety times and I still do the checklist.</div>
@@ -406,6 +408,7 @@ const DESIGNATIONS = {
 };
 
 function policyScene(){
+  Engine.view('desk');
   Engine.badge('THE WORDING');
   const have = player.clauses.slice().sort();
   const missing = Object.keys(POLICY.clauses).filter(n=>!hasClause(n));
@@ -432,6 +435,7 @@ function policyScene(){
 
 /* ---------------- ACT 2: THE SCENE ---------------- */
 function theAnnex(){
+  Engine.view('annex');
   B('ACT 1');
   const done = ['scuff','suit'].filter(has).length;
   R(`
@@ -475,6 +479,7 @@ function theAnnex(){
 
 /* ---------------- ACT 3: RECORDS ---------------- */
 function theRecords(){
+  Engine.view('shelves');
   B('ACT 2');
   const done = ['badge','timeline','message'].filter(has).length;
   R(`
@@ -624,6 +629,7 @@ function citeOptions(id){
 
 /* ---------------- ACT 4: INTERVIEWS ---------------- */
 function interviewHub(){
+  Engine.view('sheet');
   B('ACT 3');
   const talked = RUN.order.filter(id=>player.confronted[id] !== undefined).length;
   if(talked >= 2 && !player.obstructed) return Engine.go(obstruction);
@@ -647,6 +653,7 @@ function interviewHub(){
 }
 
 function interview(id){
+  Engine.view('sit-' + id);
   const s = SUSPECTS[id];
   const guilty = (RUN.guilty === id);
   B('ACT 3');
@@ -868,6 +875,7 @@ const PARTITION = {
 
 /* ---- the argument you have to win to get in at all ---- */
 function terminalScene(){
+  Engine.view('screen');
   B('THE TERMINAL');
   if(player.partition) return Engine.go(partitionRoom);
   R(
@@ -921,6 +929,7 @@ function terminalScene(){
 
 /* ---- the partition itself, as a place ---- */
 function partitionRoom(){
+  Engine.view('screen');
   B('THE PARTITION');
   const seen = player.opened || (player.opened = []);
   const items = Object.keys(PARTITION).map(k=>{
@@ -952,6 +961,7 @@ function partitionRoom(){
 /* ---------------- ACT 5: THE OBSTRUCTION ----------------
    Somebody notices you are good at this.                      */
 function obstruction(){
+  Engine.view('office');
   B('ACT 4');
   const who = SUSPECTS[RUN.obstructor];
   player.obstructed = RUN.obstructor;
@@ -1001,6 +1011,7 @@ function obstruction(){
    Ninety days. Clause 11.6. This is the payoff and it is
    entirely made of paperwork.                                */
 function theReview(){
+  Engine.view('office');
   B('DAY 90');
   const right = player.accused === RUN.guilty;
   const proof = player.evidence.length;
@@ -1056,6 +1067,7 @@ function theReview(){
 
 /* ---------------- ACT 5: THE CALL ---------------- */
 function theCall(){
+  Engine.view('desk');
   B('ACT 4');
   R(`
     <div class="story">Two hours to the shuttle. The report needs a finding, and the finding needs to be one of exactly two words: <span class="flavor">misadventure</span>, or a name.</div>
@@ -1081,6 +1093,7 @@ function theCall(){
 }
 
 function theFiling(){
+  Engine.view('close');
   B('ACT 5');
   const right = player.accused === RUN.guilty;
   const proof = player.evidence.length;
@@ -1112,6 +1125,7 @@ function theFiling(){
 
 /* ---------------- ENDINGS ---------------- */
 function endGame(right, proof, broke){
+  Engine.view('relay');
   const guilty = SUSPECTS[RUN.guilty];
   const rev = player.reviewed;
   let key, title, text, coda;
@@ -1211,6 +1225,10 @@ Engine.init({
   subtitle: 'Loss adjustment \u00b7 Corvid-9 Relay \u00b7 nine hours',
   accent: 'var(--rust)',
   mode: 'over',
+  stage: '/games/3d/adjuster.js',
+  stageState: ()=>({S: player}),
+  dice3d: '/games/railroad-valley-3d/src/dice3d.js',
+  dice3dSet: 'case',
   sheetLabel: 'CASE FILE',
   lockBackOn: ['FILED'],
   state: ()=>{

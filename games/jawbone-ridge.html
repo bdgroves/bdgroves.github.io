@@ -12,6 +12,8 @@
   /* The firefinder panel: a plan view of the two towers, the shots, and
      the county line. Drawn as plain SVG so it works everywhere. */
   #ffWrap{ padding:0.6rem; }
+  #map{ height:300px; border:1px solid var(--mist); }
+  @media (max-width:600px){ #map{ height:210px; } }
   .leaflet-container{ font-family:var(--mono,monospace); font-size:0.7rem; }
   .leaflet-popup-content{ margin:10px 12px; font-size:0.68rem; line-height:1.5; }
   .ffKey{ font-size:0.66rem; color:var(--stone); margin-top:0.4rem; line-height:1.7;
@@ -430,7 +432,7 @@ let map = null, mapOK = false, mapLayers = [];
 function buildPanel(el){
   el.innerHTML =
     '<div id="ffWrap">' +
-      '<div id="map" style="height:330px;border:1px solid var(--rule);"></div>' +
+      '<div id="map"></div>' +
       '<div class="ffKey">' +
         '<span class="swatch" style="background:#b4532a"></span><b>Your shot</b> &nbsp; ' +
         '<span class="swatch" style="background:#4a6fa5"></span><b>Duckwall</b> &nbsp; ' +
@@ -481,6 +483,11 @@ function clearShots(){
 }
 
 function drawPanel(){
+  // Nothing to plot until there is somebody in the tower, and on a phone
+  // the map would only push the story down the page.
+  const wasHidden = Engine.panelEl() && Engine.panelEl().style.display === 'none', show = !!(player && player.bg);
+  Engine.showPanel(show);
+  if(show && wasHidden && map) setTimeout(()=> map.invalidateSize(), 0);
   const S = player && player.shot;
   const read = document.getElementById('ffRead');
 
@@ -747,6 +754,7 @@ function holdover(i, S){
                 Math.random()*360, Math.random()*0.6)
     : fire;
   player.pending = { fire: truth, identified: true, size: undefined };
+  placeSmoke(i, S, truth);
   const match = loggedNear(truth, 1.5);
 
   render(
@@ -921,9 +929,23 @@ const SEASON = [
     lead: 'Clean column, good light, no haze. The kind of smoke the manual has a photograph of.' }
 ];
 
+/* The smoke is a real place from the moment you see it, so the 3D view,
+   the ring and the map are all looking at the same one. Kept by day, so
+   Back does not move a fire. */
+function placeSmoke(i, S, fire){
+  if(player.smoke && player.smoke.i === i && !fire) return player.smoke;
+  player.smoke = { i: i, real: S.real !== false, fire: fire || randomFire(S.opts), brg: 0, mi: 0 };
+  if(!player.smoke.real){                       // mist, off the wet west slope
+    player.smoke.brg = 262 + Math.random()*46; player.smoke.mi = 2.2 + Math.random()*3;
+    player.smoke.fire = G.project(SMITH, player.smoke.brg, player.smoke.mi);
+  }
+  return player.smoke;
+}
+
 function sighting(i){
   if(i >= SEASON.length) return go(theSiege);
   const S = SEASON[i];
+  player.now = S;
 
   // A bias you cannot find is not a mechanic, it is a punishment. You
   // find it the way a real lookout does: the other tower keeps
@@ -936,6 +958,7 @@ function sighting(i){
   if(S.kind === 'storm')    return theStorm(i, S);
   if(S.kind === 'holdover') return holdover(i, S);
   player.shot = null;
+  placeSmoke(i, S);
   drawPanel();
   badge(S.day);
 
@@ -1016,7 +1039,7 @@ function ridgeAt(deg){
 
 function readBearing(i, S, identified){
   badge(S.day + ' · THE FIREFINDER');
-  const fire = randomFire(S.opts);
+  const fire = placeSmoke(i, S).fire;
   const trueBrg = G.bearing(SMITH, fire);
   player.pending = { fire: fire, identified: identified, size: undefined };
 
@@ -1027,7 +1050,7 @@ function readBearing(i, S, identified){
     '<div class="story">You swing the ring. The near sight carries a vertical horsehair and the far sight is a slot, and the whole art of it is getting both onto the <b>base</b> of the column — the base, not the drift, because the drift lies to you about where the fire is.</div>' +
     (identified ? '' : '<div class="thought">You still are not certain what you are looking at. You are about to put a number on it anyway.</div>') +
     '<div class="ffRig">' +
-      '<svg id="ffView" viewBox="0 0 520 150" role="img" aria-label="The view through the firefinder sights"></svg>' +
+      '<div id="ffSee"><svg id="ffView" viewBox="0 0 520 230" role="img" aria-label="The view through the firefinder sights"></svg></div>' +
       '<div class="ffReadout"><span id="ffNum">—</span><small id="ffHint">drag the ring, or the view, to swing the sights</small></div>' +
       '<svg id="ffRing" viewBox="0 0 320 128" role="img" aria-label="The azimuth ring"></svg>' +
       '<div class="ffFine">' +
@@ -1045,11 +1068,16 @@ function readBearing(i, S, identified){
 
   const view = document.getElementById('ffView');
   const ring = document.getElementById('ffRing');
+  const see  = document.getElementById('ffSee');
+  window.addEventListener('stage-ready', ()=>{ if(document.body.contains(see)) drawView(); }, { once: true });
   const num  = document.getElementById('ffNum');
 
   function drawView(){
     const half = FOV / 2;
-    let sky = '', ridge = '', out = '';
+    let out = '';
+    const st = Engine.stage;
+    if(st && !see.classList.contains('live')) see.classList.toggle('live', !!st.dock(see, { heading: setting, fov: FOV }));
+    if(see.classList.contains('live')){ st && st.send({ heading: setting }); view.innerHTML = sightPicture(); return; }
     // the country
     let pts = [];
     for(let x = 0; x <= 520; x += 4){
@@ -1079,12 +1107,18 @@ function readBearing(i, S, identified){
              (x+3).toFixed(1) + ' ' + (base-66) + '" stroke="#9a9388" stroke-width="2" fill="none" opacity="0.45" stroke-linecap="round"/>';
       out += '<circle cx="' + x.toFixed(1) + '" cy="' + base.toFixed(1) + '" r="2.4" fill="#3a3028" opacity="0.8"/>';
     }
+    out = '<g transform="scale(1 1.5333)">' + out + '</g>';
     // the sight picture
-    out += '<line x1="260" y1="0" x2="260" y2="150" stroke="#2a241c" stroke-width="1.4" opacity="0.95"/>';
-    out += '<line x1="248" y1="75" x2="256" y2="75" stroke="#2a241c" stroke-width="1"/>';
-    out += '<line x1="264" y1="75" x2="272" y2="75" stroke="#2a241c" stroke-width="1"/>';
-    out += '<rect x="0" y="0" width="520" height="150" fill="none" stroke="var(--rule)" stroke-width="1"/>';
-    view.innerHTML = out;
+    view.innerHTML = out + sightPicture();
+  }
+
+  /* The front sight: a brass frame, out of focus because your eye is on the
+     country, and one horsehair strung down the middle of it. */
+  function sightPicture(){
+    return '<g fill="none" stroke="#6d5120" stroke-width="13" opacity="0.92"><path d="M196 236V22Q196 12 206 12H314Q324 12 324 22V236"/></g>' +
+      '<g fill="none" stroke="#c79a4a" stroke-width="4" opacity="0.85"><path d="M192.500 236V21Q192.500 8.500 205 8.500H315Q327.500 8.500 327.500 21V236"/></g>' +
+      '<line x1="260" y1="16" x2="260" y2="230" stroke="#f3ead6" stroke-width="2.6" opacity="0.35"/>' +
+      '<line x1="260" y1="16" x2="260" y2="230" stroke="#17120c" stroke-width="1.1"/>';
   }
 
   function drawRing(){
@@ -1470,9 +1504,9 @@ function theEnd(){
     ((player.usedNorth || 0) ? '<div class="thought">North Mountain answered you ' + player.usedNorth + ' time' + (player.usedNorth === 1 ? '' : 's') + ' this season. Eleven seasons on that mountain and she read you her bearing before you finished asking, which is a thing that has to be earned and cannot be asked for.</div>' : '') +
     (caught >= 2 ? '<div class="thought">Two fires got found days early because a seventeen-year-old wrote down where the lightning went and then kept looking there. That is the entire argument for staffing a lookout and you made it twice in one summer.</div>' : '') +
     '<div class="diePrimer" style="margin-top:1.4rem;">' +
-      '<b>IF YOU WANT THE REAL THING.</b> None of this was invented. The towers are where they really are, ' +
+      '<b>IF YOU WANT THE REAL THING.</b> The bones of this are real. The towers are where they really are, ' +
       'the procedures are out of the Forest Service\u2019s own 1955 guide, and the people who look after these ' +
-      'buildings are still at it.<br><br>' +
+      'buildings are still at it. The one liberty is the view: the high country on the eastern skyline is real elevation, and the canyon country nearer in is modelled on the real landmarks.<br><br>' +
       '<a href="https://tnlandforms.us/data/osborne.pdf" target="_blank" rel="noopener">The Osborne Firefinder operating guide, 1955</a> \u2014 every procedure in this game, including the line about a false alarm.<br>' +
       '<a href="https://www.fs.usda.gov/t-d/pubs/html/03511311/03511311.html" target="_blank" rel="noopener">How the Firefinder was designed</a> \u2014 Forest Service Technology &amp; Development.<br>' +
       '<a href="http://nhlr.org/lookouts/us/ca/smith-peak-lookout/" target="_blank" rel="noopener">Smith Peak</a> and ' +
@@ -1498,6 +1532,10 @@ Engine.init({
   pageTitle: 'Jawbone Ridge — Smith Peak Lookout, 1987',
   accent: '#b4532a',
   mode: 'over',
+  stage: '/games/3d/jawbone.js',
+  stageState: ()=>({ G: G, S: player }),
+  dice3d: '/games/railroad-valley-3d/src/dice3d.js',
+  dice3dSet: 'lookout',
   lockBackOn: ['THE RADIO', '29 AUGUST', 'SEPTEMBER'],
   state: ()=>{ player = { bg: null, credibility: 0, usedNorth: 0, bias: 0, oriented: false, biasWarned: false, fixes: [], falseAlarms: 0, shot: null, pending: null,
       log: [], stormStrikes: [], stormIdx: 0, holdoversCaught: 0 }; },

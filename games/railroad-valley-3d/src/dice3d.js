@@ -11,7 +11,18 @@ export const DICE={
  20:{name:'The Obsidian',  skill:'Endurance', look:'obsidian', font:.30,dy:.07,r:.66},
  8: {name:'The Signal',    skill:'Improvise', look:'amber',    font:.36,dy:.08,r:.66}};
 
-function polysFromGeometry(geo){const g=geo.toNonIndexed(),p=g.attributes.position,groups=[];
+// Dice for the other games on the page. A set gives each die a name and a plain recipe instead of one of the
+// four hand-painted looks: body colours, numeral colour, metal or not, and an optional inner light.
+const R_=(c1,c2,ink,o={})=>Object.assign({c1,c2,ink,metal:0,rough:.5,glow:null,grain:.5},o);
+const F={4:{font:.30,dy:-.04,r:.74},6:{font:.46,dy:0,r:.58},8:{font:.36,dy:.08,r:.66},10:{font:.37,dy:.06},12:{font:.34,dy:0,r:.62},20:{font:.30,dy:.07,r:.66}};
+const SETS={
+ lookout:{12:['The Glass',R_('#5f7350','#33422c','#f3ead0',{rough:.42})],10:['The Osborne',R_('#d0a450','#7d5a20','#22170a',{metal:1,rough:.24})],8:['The Mic',R_('#8c2f22','#551911','#f6dcae',{rough:.3})],20:['The Ridge',R_('#8d8779','#5a554b','#1d1b17',{rough:.9,grain:1.2})],6:['The Pine',R_('#b98350','#7b4f2a','#2a170a',{rough:.6})]},
+ moon:{10:['Scout Percentile',R_('#c9643a','#7a2f1c','#ffe9c8',{rough:.55,grain:1.1})]},
+ rig:{6:['Relay',R_('#43525c','#232c33','#9fe7ff',{metal:.7,rough:.35,glow:'#2aa6d8'})],8:['Social',R_('#d8d4c8','#98948a','#23303a',{rough:.35})],10:['Analysis',R_('#2f5a68','#152e38','#bff6ff',{rough:.25,glow:'#2aa6d8'})],12:['Sensors',R_('#c08a35','#6d4a17','#1b1408',{metal:.8,rough:.35})],20:['Combat',R_('#2a2d30','#101214','#ff6a4a',{metal:.8,rough:.3,glow:'#e03a1c'})]},
+ case:{8:['Interview',R_('#7c2f2a','#45161a','#f2dcb4',{rough:.25})],10:['Procedure',R_('#1f3a4d','#0f2230','#e8d9b0',{rough:.3})],12:['Observation',R_('#dcd2ba','#a8997a','#231d14',{rough:.6})],20:['Composure',R_('#23242a','#0d0d11','#d8b76a',{metal:.6,rough:.18})]}};
+export function theme(name){const t=SETS[name];if(!t)return;for(const k in DICE)delete DICE[k];for(const k in t)DICE[k]=Object.assign({name:t[k][0],skill:'',look:t[k][1]},F[k])}
+
+function polysFromGeometry(geo){const g=geo.index?geo.toNonIndexed():geo,p=g.attributes.position,groups=[];
  for(let i=0;i<p.count;i+=3){const a=new THREE.Vector3().fromBufferAttribute(p,i),b=new THREE.Vector3().fromBufferAttribute(p,i+1),c=new THREE.Vector3().fromBufferAttribute(p,i+2);
   const n=new THREE.Vector3().subVectors(b,a).cross(new THREE.Vector3().subVectors(c,a)).normalize();
   let grp=groups.find(G=>G.n.dot(n)>0.999);if(!grp){grp={n,pts:[]};groups.push(grp)}
@@ -27,7 +38,7 @@ function facesFor(sides){
   for(let k=0;k<5;k++)F.push({v:[T,U[k],L[k],U[(k+1)%5]].map(v=>v.clone().multiplyScalar(k5)),apex:T.clone().multiplyScalar(k5),n:2*k+1});            // 1 3 5 7 9
   for(let j=0;j<5;j++)F.push({v:[B,L[j],U[(j+1)%5],L[(j+1)%5]].map(v=>v.clone().multiplyScalar(k5)),apex:B.clone().multiplyScalar(k5),n:10-2*((j+3)%5)}); // opposite sums to 11
   return F}
- const r=DICE[sides].r,F=polysFromGeometry({8:()=>new THREE.OctahedronGeometry(r),12:()=>new THREE.DodecahedronGeometry(r),20:()=>new THREE.IcosahedronGeometry(r)}[sides]());
+ const r=DICE[sides].r,F=polysFromGeometry({4:()=>new THREE.TetrahedronGeometry(r),6:()=>new THREE.BoxGeometry(r*1.5,r*1.5,r*1.5),8:()=>new THREE.OctahedronGeometry(r),12:()=>new THREE.DodecahedronGeometry(r),20:()=>new THREE.IcosahedronGeometry(r)}[sides]());
  // number like a real die: walk faces outward from a pole, pairing each with its opposite (sum = sides+1), alternating low and high
  const pole=new THREE.Vector3(0.15,1,0.32).normalize();
  F.forEach(f=>{f.nn=f.v.reduce((s,v)=>s.add(v),new THREE.Vector3()).normalize()});
@@ -36,16 +47,23 @@ function facesFor(sides){
  return F}
 
 const rnd=Math.random;
-function paint(sides,n,poly,s){const spec=DICE[sides],kind=spec.look,cv=()=>{const c=document.createElement('canvas');c.width=c.height=s;return c};
+function paint(sides,n,poly,s,pct){const spec=DICE[sides],kind=spec.look,cv=()=>{const c=document.createElement('canvas');c.width=c.height=s;return c};
  const col=cv(),met=cv(),bmp=cv(),emi=cv(),x=col.getContext('2d'),m=met.getContext('2d'),b=bmp.getContext('2d'),e=emi.getContext('2d'),k=s/512;
  const path=ctx=>{ctx.beginPath();poly.forEach(([u,v],i)=>{const px=u*s,py=(1-v)*s;i?ctx.lineTo(px,py):ctx.moveTo(px,py)});ctx.closePath()};
  const rim=(ctx,strokes)=>{ctx.save();path(ctx);ctx.clip();ctx.lineJoin='round';ctx.filter=`blur(${16*k}px)`;for(const [w,c] of strokes){ctx.lineWidth=w*k;ctx.strokeStyle=c;path(ctx);ctx.stroke()}ctx.filter='none';ctx.restore()};
- const label=String(n),fs=Math.round(s*spec.font*(label.length>1?0.78:1)),cy=s*(0.5+spec.dy);
+ const label=sides===10&&pct&&n===10?'0':String(n),fs=Math.round(s*spec.font*(label.length>1?0.78:1)),cy=s*(0.5+spec.dy);
  const numeral=(ctx,fill,dx=0,dy=0)=>{ctx.font=`700 ${fs}px Georgia, "Times New Roman", serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=fill;ctx.fillText(label,s/2+dx*k,cy+dy*k);
   if(n===6||n===9)ctx.fillRect(s/2-fs*0.2+dx*k,cy+fs*0.48+dy*k,fs*0.4,fs*0.065)};
  m.fillStyle='#000';m.fillRect(0,0,s,s);e.fillStyle='#000';e.fillRect(0,0,s,s);
  b.fillStyle='#fff';b.fillRect(0,0,s,s);for(let i=0;i<1500*k*k;i++){b.fillStyle=`rgba(0,0,0,${rnd()*0.06})`;b.fillRect(rnd()*s,rnd()*s,2*k,2*k)}
- if(kind==='copper'){
+ if(typeof kind==='object'){const q=kind;
+  const g=x.createRadialGradient(s/2,s*.5,s*.05,s/2,s*.5,s*.66);g.addColorStop(0,q.c1);g.addColorStop(1,q.c2);x.fillStyle=g;x.fillRect(0,0,s,s);
+  x.filter=`blur(${16*k}px)`;for(let i=0;i<16;i++){x.globalAlpha=.10+rnd()*.14;x.fillStyle=i%2?q.c2:q.c1;x.beginPath();x.ellipse(rnd()*s,rnd()*s,(40+rnd()*110)*k,(16+rnd()*50)*k,rnd()*3,0,7);x.fill()}x.globalAlpha=1;x.filter='none';
+  for(let i=0;i<900*q.grain*k;i++){x.fillStyle=`rgba(${rnd()<.5?'0,0,0':'255,255,255'},${rnd()*.13})`;x.fillRect(rnd()*s,rnd()*s,(1+rnd()*2)*k,(1+rnd())*k)}
+  rim(x,[[60,'rgba(0,0,0,.22)'],[14,'rgba(255,255,255,.16)'],[6,'rgba(0,0,0,.4)']]);
+  numeral(x,'rgba(0,0,0,.35)',2,3);numeral(x,q.ink);numeral(b,'#000');m.fillStyle='#fff';m.fillRect(0,0,s,s);
+  if(q.glow){e.filter=`blur(${7*k}px)`;numeral(e,q.glow);e.filter='none';numeral(e,q.glow)}
+ }else if(kind==='copper'){
   const g=x.createRadialGradient(s/2,s*0.55,s*0.05,s/2,s*0.55,s*0.62);g.addColorStop(0,'#c98a5a');g.addColorStop(0.6,'#b0703f');g.addColorStop(1,'#6e4a32');x.fillStyle=g;x.fillRect(0,0,s,s);
   for(let i=0;i<260;i++){const r=(rnd()*18+4)*k,px=rnd()*s,py=rnd()*s,edge=Math.min(px,py,s-px,s-py)/s;x.fillStyle=`rgba(${60+rnd()*30},${120+rnd()*40},${105+rnd()*30},${0.22*(1-Math.min(1,edge*3.2))})`;x.beginPath();x.arc(px,py,r,0,7);x.fill()}
   for(let i=0;i<900*k;i++){x.fillStyle=`rgba(40,22,12,${rnd()*0.18})`;x.fillRect(rnd()*s,rnd()*s,(1+rnd()*2)*k,k)}
@@ -78,6 +96,7 @@ function paint(sides,n,poly,s){const spec=DICE[sides],kind=spec.look,cv=()=>{con
  return {map:ct,metal:T(met),bump:T(bmp),emi:et}}
 
 function material(look,L){
+ if(typeof look==='object')return new THREE.MeshPhysicalMaterial({map:L.map,metalness:look.metal,roughness:look.rough,clearcoat:look.rough<.45?.6:.15,clearcoatRoughness:.2,envMapIntensity:look.metal?1.7:1,bumpMap:L.bump,bumpScale:1.8,emissive:new THREE.Color(look.glow?0xffffff:0),emissiveMap:look.glow?L.emi:null,emissiveIntensity:1.1});
  switch(look){
   case 'copper':return new THREE.MeshPhysicalMaterial({map:L.map,metalness:1,roughness:.26,envMapIntensity:2,clearcoat:.25,clearcoatRoughness:.35,bumpMap:L.bump,bumpScale:2.2});
   case 'sandstone':return new THREE.MeshStandardMaterial({map:L.map,metalness:0,roughness:.9,envMapIntensity:.8,bumpMap:L.bump,bumpScale:3.5});
@@ -87,8 +106,8 @@ function material(look,L){
  }}
 
 // The model. tex = face texture size (512 for film, 256 in the game).
-export function buildDie(sides,{tex=512,transmission=true}={}){
- const spec=DICE[sides];if(!spec)throw new Error('Railroad Valley has no d'+sides);
+export function buildDie(sides,{tex=512,transmission=true,pct=false}={}){
+ const spec=DICE[sides];if(!spec)throw new Error('this set has no d'+sides);
  const faces=facesFor(sides);
  const got=faces.map(f=>f.n).sort((a,b)=>a-b).join();if(got!==Array.from({length:sides},(_,i)=>i+1).join())throw new Error('numbering '+got);
  const group=new THREE.Group(),normals={},ups={};
@@ -99,10 +118,10 @@ export function buildDie(sides,{tex=512,transmission=true}={}){
   const tri=[];for(let i=1;i<vs.length-1;i++)tri.push(vs[0],vs[i],vs[i+1]);
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(tri.flatMap(p=>[p.x,p.y,p.z]),3));
   g.setAttribute('uv',new THREE.Float32BufferAttribute(tri.flatMap(p=>{const q=p.clone().sub(ctr);return [0.5+q.dot(right)/(2*ext),0.5+q.dot(up)/(2*ext)]}),2));g.computeVertexNormals();
-  const mat=material(spec.look,paint(sides,f.n,pts.map(([u,v])=>[0.5+u/(2*ext),0.5+v/(2*ext)]),tex));if(!transmission&&mat.transmission)mat.transmission=0;if(sides===10)mat.side=THREE.DoubleSide;   // the kites' winding varies; double-siding keeps every face solid
+  const mat=material(spec.look,paint(sides,f.n,pts.map(([u,v])=>[0.5+u/(2*ext),0.5+v/(2*ext)]),tex,pct));if(!transmission&&mat.transmission)mat.transmission=0;if(sides===10)mat.side=THREE.DoubleSide;   // the kites' winding varies; double-siding keeps every face solid
   const mesh=new THREE.Mesh(g,mat);mesh.castShadow=true;group.add(mesh);normals[f.n]=n;ups[f.n]=up}
  group.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(faces.flatMap(f=>f.v.flatMap((v,i)=>[v,f.v[(i+1)%f.v.length]]))),
-  new THREE.LineBasicMaterial({color:{copper:0x3b2416,sandstone:0x5a3220,obsidian:0x8a7040,amber:0x3a200a}[spec.look],transparent:true,opacity:spec.look==='obsidian'?.35:.5})));
+  new THREE.LineBasicMaterial({color:{copper:0x3b2416,sandstone:0x5a3220,obsidian:0x8a7040,amber:0x3a200a}[spec.look]||0x120e0a,transparent:true,opacity:spec.look==='obsidian'?.35:.5})));
  const inr=faces[0].v[0].dot(normals[faces[0].n]),size=Math.max(...faces.flatMap(f=>f.v.map(v=>v.length())));
  // orientation with `face` up and its numeral upright for a camera looking toward −z, plus `yaw`
  const landing=(face,yaw=0.18)=>{const q=new THREE.Quaternion().setFromUnitVectors(normals[face].clone(),new THREE.Vector3(0,1,0));
@@ -131,8 +150,8 @@ function stage(){if(R)return R;
 export function supported(){try{const c=document.createElement('canvas');return !!(window.WebGLRenderingContext&&(c.getContext('webgl2')||c.getContext('webgl')))}catch(e){return false}}
 
 // roll(host, {die:10, face:2, ms:1500, px:96, onHit}) → Promise. Replaces host's children with the canvas.
-export function roll(host,{die,face,ms=1500,px=96,onHit}={}){
- const st=stage(),M=models[die]||(models[die]=buildDie(die,{tex:256}));
+export function roll(host,{die,face,ms=1500,px=96,onHit,slot=''}={}){
+ const st=stage(),mk=slot+die,M=models[mk]||(models[mk]=buildDie(die,{tex:256,pct:!!slot}));
  for(const k in models)models[k].group.visible=false;if(!M.group.parent)st.scene.add(M.group);M.group.visible=true;
  const dpr=Math.min(2,window.devicePixelRatio||1),W=Math.round(px*dpr);
  const out=document.createElement('canvas');out.width=out.height=W;out.style.width=out.style.height=px+'px';out.className='die3d';out.setAttribute('role','img');
