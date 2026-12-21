@@ -88,6 +88,7 @@ def export(service_url, bbox, wkid, size, extra, dest):
 HYPSO = [(-200, (201, 180, 126)), (0, (214, 194, 138)), (300, (196, 182, 116)), (900, (150, 163, 104)), (1600, (110, 138, 94)),
          (2300, (128, 136, 112)), (2900, (176, 171, 158)), (3500, (226, 222, 213)), (4300, (255, 255, 255))]
 OCEAN = (43, 90, 115)
+COASTAL = {"redwood", "channel-islands"}  # only these touch the sea; elsewhere a DEM gap is not water
 
 def s2_imagery(pid, bbox, crs, tw, th):
     """Sentinel-2 cloudless 2016 (EOX, CC BY 4.0), fetched in Web Mercator and warped onto the sound grid."""
@@ -124,7 +125,7 @@ def tinted_relief(pid, bbox, wkid, tw, th):
     rgb = np.stack([np.interp(z, zs, cols[:, c]) for c in range(3)], -1)
     shade = np.power(np.clip(hs, 0, 1), 0.85)[..., None]
     out = rgb * (0.35 + 0.65 * shade)
-    sea = (nod | (z <= 0.5)) & (hs > 0.97)
+    sea = ((nod | (z <= 0.5)) & (hs > 0.97)) if pid in COASTAL else np.zeros_like(nod)
     out[sea] = OCEAN
     im = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
     path = f"tex/{pid}-relief.jpg"; im.save(f"{OUT}/{path}", quality=82, optimize=True, progressive=True)
@@ -244,7 +245,9 @@ def main():
                 if len(cs) > 3: rings.append([[round(a, 2), round(b, 2)] for a, b in cs])
         c = geom4326.representative_point() if not geom4326.centroid.within(geom4326) else geom4326.centroid
         cx, cy = geom4326.centroid.x, geom4326.centroid.y
-        data = {"id": pid, "name": name, "units": codes, "w": w, "h": h, "k": k, "cellM": round(abs(tr.a)), "blockM": round(abs(tr.a) * k),
+        pkx = bx0 + (pk[1] + 0.5) * k * tr.a; pky = by1 + (pk[0] + 0.5) * k * tr.e
+        plon, plat = warp_xy(exi_ds.crs, "EPSG:4326", [pkx], [pky]); st["peak"]["lat"] = round(plat[0], 4); st["peak"]["lon"] = round(plon[0], 4)
+        data = {"id": pid, "name": name, "bbox": [round(v, 1) for v in bbox], "crs": "ESRI:102039", "units": codes, "w": w, "h": h, "k": k, "cellM": round(abs(tr.a)), "blockM": round(abs(tr.a) * k),
                 "center": {"lat": round(cy, 4), "lon": round(cx, 4)}, "kmW": round((bx1 - bx0) / 1000, 1), "kmH": round((by1 - by0) / 1000, 1),
                 "rise": r1(R), "existing": r1(E), "natural": r1(Nn), "inside": [round(float(v), 2) for v in I.ravel()],
                 "peakBlock": int(pk[0] * w + pk[1]), "dem": {"w": dem.shape[1], "h": dem.shape[0], "min": round(float(dem.min())), "max": round(float(dem.max())),
