@@ -238,7 +238,7 @@ function statusFields(){
   const hcls = player.hours <= 3 ? 'int-low' : 'int-val';
   return [
     ['ADJUSTER', player.method.toUpperCase()],
-    ['EVIDENCE', player.evidence.length + ' / 7'],
+    ['EVIDENCE', player.evidence.length + ' / 8'],
     ['HOURS', player.hours, hcls]
   ];
 }
@@ -267,6 +267,8 @@ function sheetHTML(){
     '</div>';
 }
 function mod(s){ return player.stats[s]; }
+/* A hard roll, but never one the die cannot reach. */
+function reach(die, stat, dc){ return Math.min(dc, die + mod(stat)); }
 function odds(dieSize, stat, dc){ return Engine.odds({die:dieSize, mod:mod(stat), dc:dc}); }
 
 function spend(h){
@@ -337,7 +339,7 @@ function casePrimer(){
     </div>
     <div class="diePrimer">
       <b>HOW A CHECK WORKS.</b> Roll the die, add the modifier, meet or beat the number. Every button tells you the die and the odds before you press it — nothing here is hidden from you.<br><br>
-      <b>WHAT YOU ARE ACTUALLY COLLECTING.</b> Facts. Seven of them are findable; you will not find all seven. The report at the end is built from what you carry, not from what happened.<br><br>
+      <b>WHAT YOU ARE ACTUALLY COLLECTING.</b> Facts. Eight of them are findable; you will not find all eight. The report at the end is built from what you carry, not from what happened.<br><br>
       <b>THE CLOCK.</b> Nine hours to the return shuttle, and nearly everything costs some of it. Running out does not kill you. It files the report for you, which is worse.<br><br>
       <b>WHAT WINS.</b> One contradiction, named out loud to the right person, and one clause of the policy that actually covers it. Guessing who did it is not the same as proving it.
     </div>
@@ -714,7 +716,9 @@ function interview(id){
     player.pressure += 1;
     Engine.check({die:8, mod:mod('INTERVIEW'), dc:DC.press, label:'Press ' + s.short + ' (INTERVIEW)'}, (ok)=>{
       if(ok){
-        player.confronted[id] = (player.confronted[id]||0) + 1;
+        // Pressing gets you a tell, never proof. Only a document or 15.2 breaks a
+        // story, and nothing you press for afterwards can un-break it.
+        player.confronted[id] = Math.max(player.confronted[id]||0, Math.min(2, (player.confronted[id]||0) + 1));
         if(guilty){
           R(`${say(s.short, "I have told you where I was. I have told you twice. If you have something, produce it, and if you do not, then we are both wasting a shift.")}
           <div class="thought">There it is. Not guilt \u2014 people say that when they are frightened and innocent too. But they said <em>produce it</em>, which is what a person says when they have already worked out what there is to produce.</div>${C()}`);
@@ -885,9 +889,9 @@ function terminalScene(){
     '<div class="thought">There is no code to guess and you would not guess it if there were. There is a clause, and an argument, and a man who is going to make the opposite argument well.</div>' +
     '<div class="choices">' +
       (hasClause('9.1')
-        ? '<button class="choice" id="t1"><span class="tag">DEMAND IT \u00b7 CLAUSE 9.1 \u00b7 1 h</span>All records howsoever held. Make Holt open it.' + odds(10,'PROCEDURE',DC.compel+1) + '</button>'
+        ? '<button class="choice" id="t1"><span class="tag">DEMAND IT \u00b7 CLAUSE 9.1 \u00b7 1 h</span>All records howsoever held. Make Holt open it.' + odds(10,'PROCEDURE',reach(10,'PROCEDURE',DC.compel+1)) + '</button>'
         : '') +
-      '<button class="choice" id="t2"><span class="tag">ASK FOR IT</span>No clause, no leverage. Just ask, and see what a person does.' + odds(8,'INTERVIEW',DC.press+1) + '</button>' +
+      '<button class="choice" id="t2"><span class="tag">ASK FOR IT</span>No clause, no leverage. Just ask, and see what a person does.' + odds(8,'INTERVIEW',reach(8,'INTERVIEW',DC.press+1)) + '</button>' +
       '<button class="choice" id="t3"><span class="tag">LEAVE IT SHUT</span>It is a dead man\'s private correspondence and you have a job that does not require it.</button>' +
     '</div>'
   );
@@ -909,7 +913,7 @@ function terminalScene(){
   };
   if(document.getElementById('t1')) document.getElementById('t1').onclick = ()=>{
     spend(1);
-    Engine.check({die:10, mod:mod('PROCEDURE'), dc:DC.compel+1, label:'Compel the partition (PROCEDURE)'}, (ok)=>{
+    Engine.check({die:10, mod:mod('PROCEDURE'), dc:reach(10,'PROCEDURE',DC.compel+1), label:'Compel the partition (PROCEDURE)'}, (ok)=>{
       if(ok) return open(false);
       R('<div class="story">Holt takes clause 9.1, reads it twice, and hands it back. "Howsoever held by the Policyholder. That partition is not held by the Policyholder. It is held by a dead man."</div>' +
         '<div class="thought">He is right, and you knew he might be, and you tried it anyway because that is the job.</div>' + C());
@@ -918,7 +922,7 @@ function terminalScene(){
   };
   document.getElementById('t2').onclick = ()=>{
     spend(1);
-    Engine.check({die:8, mod:mod('INTERVIEW'), dc:DC.press+1, label:'Ask for the partition (INTERVIEW)'}, (ok)=>{
+    Engine.check({die:8, mod:mod('INTERVIEW'), dc:reach(8,'INTERVIEW',DC.press+1), label:'Ask for the partition (INTERVIEW)'}, (ok)=>{
       if(ok) return open(true);
       R('<div class="story">"No," Holt says, not unkindly. "Bring me something that says I have to."</div>' + C());
       W(theRecords);
@@ -974,7 +978,7 @@ function obstruction(){
     '<div class="choices">' +
       (hasClause('9.1')
         ? '<button class="choice" id="o1"><span class="tag">COMPEL IT \u00b7 CLAUSE 9.1 \u00b7 1 h</span>Unrestricted access, all records howsoever held, and a specific prohibition on sealing after notification.' + odds(10,'PROCEDURE',DC.compel) + '</button>'
-        : '<button class="choice" id="o2"><span class="tag">ARGUE IT \u00b7 1 h</span>You have not read the access clause. You will have to do this on the strength of being annoyed.' + odds(8,'INTERVIEW',DC.press+2) + '</button>') +
+        : '<button class="choice" id="o2"><span class="tag">ARGUE IT \u00b7 1 h</span>You have not read the access clause. You will have to do this on the strength of being annoyed.' + odds(8,'INTERVIEW',reach(8,'INTERVIEW',DC.press+2)) + '</button>') +
       '<button class="choice" id="o3"><span class="tag">WORK AROUND IT</span>You have what you have. The shuttle goes either way.</button>' +
     '</div>'
   );
@@ -1002,7 +1006,7 @@ function obstruction(){
   };
   if(document.getElementById('o2')) document.getElementById('o2').onclick = ()=>{
     spend(1);
-    Engine.check({die:8, mod:mod('INTERVIEW'), dc:DC.press+2, label:'Argue for access (INTERVIEW)'}, done);
+    Engine.check({die:8, mod:mod('INTERVIEW'), dc:reach(8,'INTERVIEW',DC.press+2), label:'Argue for access (INTERVIEW)'}, done);
   };
   document.getElementById('o3').onclick = ()=>Engine.go(interviewHub);
 }
@@ -1072,7 +1076,7 @@ function theCall(){
   R(`
     <div class="story">Two hours to the shuttle. The report needs a finding, and the finding needs to be one of exactly two words: <span class="flavor">misadventure</span>, or a name.</div>
     <div class="thought">Eleven million on misadventure. Nothing on an act by a covered party. I have never once been told to find a particular answer and I have never once worked a file where I did not know which answer was wanted.</div>
-    <div class="story">Evidence established: <b>${player.evidence.length} of 7</b>.</div>
+    <div class="story">Evidence established: <b>${player.evidence.length} of 8</b>.</div>
     <div class="choices">
       ${Object.keys(SUSPECTS).map(id=>
         `<button class="choice" id="acc_${id}"><span class="tag">NAME ${SUSPECTS[id].short.toUpperCase()}</span>${SUSPECTS[id].name}, ${SUSPECTS[id].role}.</button>`
@@ -1134,7 +1138,7 @@ function endGame(right, proof, broke){
     if(proof >= 5){
       key='complicit'; title='FILED \u2014 COMPLICIT';
       text = "The finding stands. The payout clears in six weeks and the underwriter sends a note about efficient case handling, which you do not open.";
-      coda = "You had " + proof + " of seven. You had a countersigned endorsement adding eleven million to a man's life six weeks before he lost it, and you filed the word that meant nobody had to explain it. " + guilty.name + " is still on that station.";
+      coda = "You had " + proof + " of eight. You had a countersigned endorsement adding eleven million to a man's life six weeks before he lost it, and you filed the word that meant nobody had to explain it. " + guilty.name + " is still on that station.";
     } else {
       key='closed'; title='FILED \u2014 CLOSED';
       text = "The finding stands. On the evidence you actually established it is even defensible \u2014 a room that reads as an accident, a certificate signed by a licensed medic, and a man who worked alone.";

@@ -654,7 +654,7 @@ function scene2(){
     Engine.wire(afterGap);
   };
   document.getElementById('c2a').onclick = ()=>{
-    const target = statTarget('RS', {gear:true}) - carryPenalty();
+    const target = Math.max(5, statTarget('RS', {gear:true}) - carryPenalty());   // the button never promises less than 5
     runCheck(target, (success)=>{
       if(!success){
         const dmg = 5 + rollD10();
@@ -668,7 +668,7 @@ function scene2(){
     }, {label:'Cross (REACTION SPEED)'});
   };
   document.getElementById('c2b').onclick = ()=>{
-    const target = statTarget('STR', {full:true, prior:player.priorLog}) - carryPenalty();
+    const target = Math.max(5, statTarget('STR', {full:true, prior:player.priorLog}) - carryPenalty());   // the button never promises less than 5
     runCheck(target, (success)=>{
       if(!success){
         const dmg = 3 + rollD10();
@@ -702,7 +702,7 @@ function scene3(){
     '</div>'
   );
   document.getElementById('c3a').onclick = ()=>{
-    const target = statTarget('RS', {}) - carryPenalty();
+    const target = Math.max(5, statTarget('RS', {}) - carryPenalty());   // the button never promises less than 5
     runCheck(target, (success)=>{
       if(success){
         sajDrain();
@@ -758,7 +758,7 @@ function scene4(){
         thess("Still there. Still there. You have one more in that console, I can hear it cycling. Breathe out first.") +
         '<button class="smallbtn primary-go" id="retry">TRY AGAIN →</button>');
       document.getElementById('retry').onclick = ()=>{
-        const t2 = statTarget('LOG', {skillBonus:'technological', gear:true}) - 10;
+        const t2 = Math.max(5, statTarget('LOG', {skillBonus:'technological', gear:true}) - 10);   // the button never promises less than 5
         runCheck(t2, (s2)=>{ go(()=>endGame(s2, s2 ? 'clean' : failMode())); }, {label:'Re-route console (second attempt)'});
       };
     }, {label:'Re-route console (LOGIC)'});
@@ -824,7 +824,7 @@ function afterPlayerAction(){
       const dmg = (RUN.beast ? RUN.beast.hit : 4) + rollD10();
       player.curSTA -= dmg;
       refreshStatus();
-      logLine('Ravik claws you for ' + dmg + ' damage.', 'l-bad');
+      logLine('The ' + creature.name.toLowerCase() + ' hits you for ' + dmg + ' damage.', 'l-bad');
     } else {
       logLine('The ' + creature.name.toLowerCase() + ' lunges and misses.', 'l-info');
     }

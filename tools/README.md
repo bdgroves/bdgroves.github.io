@@ -37,3 +37,22 @@ shipped three separate times before this tool existed.
 The rule of thumb it enforces: **keep the total modifier spread for a
 stat narrower than its die.** A d8 stat wants roughly a −1..+3 range,
 a d20 stat can take much more.
+
+## flow-check.js
+
+Holds the [flow charts](https://brooksgroves.com/games/flowcharts.html) to the
+games. It plays thousands of real games headlessly (`flow-play.js` does the
+playing) and compares every move and every roll with `games/flow/charts.js`.
+
+```
+node tools/flow-check.js                          # all five, about five minutes
+node tools/flow-check.js --only=kellaths-drift    # one game
+node tools/flow-check.js --write                  # and re-record games/flow/runs.json
+```
+
+It fails if a game goes somewhere the chart does not show, if a die, number or
+modifier is wrong, or if a roll cannot be made or cannot fail. It lists anything
+on a chart that no game reached, which is how you find a scene nobody can get to.
+
+It checks rolls as they are really made, so it sees things `audit-dice.js`
+misses, such as `DC.press+2` or a build whose modifiers do not start from +1.

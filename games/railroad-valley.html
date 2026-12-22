@@ -1468,7 +1468,7 @@ function stashOption(){
   const t = N[player.at].t;
   const likely = ['ruin','mine','ridge'].indexOf(t) !== -1;
   // Knowing his habits turns a blind search into a directed one.
-  const dc = knowsHisHabits() ? (likely ? 6 : 8) : (likely ? 9 : 11);
+  const dc = Math.max(mod('FIELDCRAFT') + 2, knowsHisHabits() ? (likely ? 6 : 8) : (likely ? 9 : 11));   // always at least one way to miss it
   return '<button class="choice" data-act="stash"><span class="tag">SEARCH FOR A STASH \u00b7 1 h</span>' +
     (knowsHisHabits()
       ? 'He cached water. He would have used this \u2014 shade, a slab, something to weight a bag against.'
@@ -2426,7 +2426,7 @@ function doAct(kind){
   if(kind === 'stash'){
     const t = N[player.at].t;
     const likely = ['ruin','mine','ridge'].indexOf(t) !== -1;
-    const dc = knowsHisHabits() ? (likely ? 6 : 8) : (likely ? 9 : 11);
+    const dc = Math.max(mod('FIELDCRAFT') + 2, knowsHisHabits() ? (likely ? 6 : 8) : (likely ? 9 : 11));   // always at least one way to miss it
     advance(1, shadeHere()!=='none' ? 'shade' : 'rest');
     if(checkDead()) return;
     Engine.check({die:12, mod:mod('FIELDCRAFT'), dc:dc, label:'Search for a stash (FIELDCRAFT)'}, (ok)=>{

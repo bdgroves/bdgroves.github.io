@@ -1265,6 +1265,9 @@ function finishShot(i, S, theirBearing, theirErr){
   go(()=>callIt(i, S, false));
 }
 
+/* Eight is the number, but never one your die cannot reach. Somebody who grew
+   up on the ridge rolls a d8 at -1, and used to be asking a dead channel. */
+function NM(){ return Math.min(8, DICE.RADIO + mod('RADIO')); }
 function linesLyingDown(i, S){
   badge(S.day + ' \u00b7 NO GOOD');
   const Sh = player.shot;
@@ -1278,7 +1281,7 @@ function linesLyingDown(i, S){
       : '<div class="thought">It is nineteen road miles into the backcountry and whoever is up there has no reason on this earth to drop what they are doing for a first-season kid at Smith Peak. Not yet.</div>') +
     '<div class="choices">' +
       '<button class="choice" id="nm"' + (earned ? '' : ' disabled') + '><span class="tag">RAISE NORTH MOUNTAIN</span>' +
-        (earned ? 'Ask for a third shot and cross it against yours. ' + odds('RADIO', 8)
+        (earned ? 'Ask for a third shot and cross it against yours. ' + odds('RADIO', NM())
                 : 'You need them to know who you are first. <span class="flavor">(needs credibility 5)</span>') + '</button>' +
       '<button class="choice" id="asis"><span class="tag">CALL IT AS IT STANDS</span>Give them what you have and say honestly how wide it is.</button>' +
     '</div>'
@@ -1286,7 +1289,7 @@ function linesLyingDown(i, S){
   document.getElementById('asis').onclick = ()=> go(()=>callIt(i, S, false));
   const nm = document.getElementById('nm');
   if(nm && earned) nm.onclick = ()=>{
-    check('RADIO', 8, 'Raise North Mountain', (ok)=>{
+    check('RADIO', NM(), 'Raise North Mountain', (ok)=>{
       if(!ok){
         log('North Mountain does not come back.', 'l-warn');
         render('<div class="story">You call three times. Nothing comes back but the carrier. They are out on the catwalk, or down the road, or listening to something else burn.</div>' + C());

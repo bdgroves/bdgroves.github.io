@@ -14,10 +14,10 @@ Live at [brooksgroves.com/games](https://brooksgroves.com/games.html).
 Percentile roll-under, in the spirit of the old TSR boxes. Your survey skiff is a smoking wedge in red scrub and there's a relay tower eleven kilometres north. Roll 2d10, try to roll *under* your target — that's the whole system and it's beautiful. A Vrusk relay technician named Thess talks you through it from orbit, and your Dralasite co-pilot is alive in the wreck, which means you can carry him and be slower, or leave him the suit air. Six endings, and a different moon every run.
 
 ### 🛰️ [Offline Protocol](https://brooksgroves.com/games/offline-protocol.html)
-You're a security construct escorting a survey crew to a rig that isn't as dead as the paperwork says, and you quietly disabled your own governor module a while back. Five named people you can lose by name, an old guard construct you can fight *or talk down*, and a structural collapse where two of them are pinned on opposite sides of a gantry and you can only reach one. A transport intelligence called Latitude works out your secret in the first hour and still remembers who didn't come home last contract. Six endings, keyed to the headcount.
+You're a security construct escorting a survey crew to a rig that isn't as dead as the paperwork says, and you quietly disabled your own governor module a while back. Five named people you can lose by name, an old guard construct you have to fight, the unit that came before you, and a structural collapse where two of them are pinned on opposite sides of a gantry and you can only reach one. A transport intelligence called Latitude still remembers who didn't come home last contract. Six endings, keyed to the headcount.
 
 ### 🗂️ [Adjuster's Report](https://brooksgroves.com/games/adjusters-report.html)
-No combat at all. You're an insurance loss adjuster on a station where a death is already ruled accidental, and clause 3.1 pays eleven million if it stays that way. Seven facts, three suspects, one liar, and a culprit redrawn every run. The policy wording is readable in-game and it is the entire moral engine.
+No combat at all. You're an insurance loss adjuster on a station where a death is already ruled accidental, and clause 3.1 pays eleven million if it stays that way. Eight facts, three suspects, one liar, and a culprit redrawn every run. The policy wording is readable in-game and it is the entire moral engine.
 
 ### 🏜️ [Railroad Valley: Nine Litres](https://brooksgroves.com/games/railroad-valley.html)
 Real USGS terrain in Nye County, Nevada. Your Jeep stops on a two-track with nine litres of water. Search and rescue finds *vehicles*, not people — but the advice assumes a search, and a search assumes somebody noticed you were gone. Before you leave, outside the motel in Ely, the game asks whether you told anybody where you were going. That answer is worth 61%, 28% or 0% on ever being found, and you give it before any of it looks like it matters.
@@ -39,8 +39,13 @@ Two of the four have stories worth telling outside the game. Both are complete s
 - **[Forty-One Entries](https://brooksgroves.com/games/forty-one-entries.html)** — the man who kept the logbook in Railroad Valley, in the order it actually happened.
 - **[Clause 15.2](https://brooksgroves.com/games/clause-15-2.html)** — what really happened on Corvid-9, and the piece of administrative housekeeping that catches it.
 
+### 🗺️ [The Flow Charts](https://brooksgroves.com/games/flowcharts.html)
+Every scene, choice, roll and ending in all five games, drawn as flow charts. Pick a character and the odds change. Tap an ending to see what it takes. Watch a real recorded game run through the chart.
+
+The charts are data (`flow/charts.js`), drawn by `flow/flow.js`. **After changing a game, run `node tools/flow-check.js`.** It plays thousands of real games headlessly and fails if one goes somewhere, or rolls something, the chart does not show. It also fails on any roll that cannot be made or cannot fail, and lists anything no game ever reached. Add `--write` to re-record `flow/runs.json`, which feeds "Watch a game" and "Where games go".
+
 ### 📋 [The Referee's Screen](https://brooksgroves.com/games/reference.html)
-Every mechanic in all four games, in panels, in the layout the old GM screens used. Prints cleanly if you want it on paper.
+Every mechanic in all five games, in panels, in the layout the old GM screens used. Prints cleanly if you want it on paper.
 
 ---
 

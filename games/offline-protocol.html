@@ -186,13 +186,13 @@ function latitudeRecall(){
     'shutdown':
       "Private channel, unlogged. <i>\u201cYou came back online. I checked the salvage manifests for a month. " +
       "I am not going to make this strange by explaining why.\u201d</i>",
-    'quiet-trust':
+    'full-told':
       "Private channel, unlogged. <i>\u201cVoss left the module line blank last time. I noticed. " +
       "I am mentioning it so you know somebody filed that away, and it was me, and I did nothing with it.\u201d</i>",
-    'costly-truth':
+    'told-cost':
       "Private channel, unlogged. <i>\u201cYou told them, last contract, and it cost you. " +
       "I am not going to advise you either way this time. I am only saying I watched it happen.\u201d</i>",
-    'clean-exit':
+    'full-quiet':
       "Private channel, unlogged. <i>\u201cClean paperwork last time. Nobody asked you anything at all. " +
       "I have been considering whether that is what you wanted, and I have not reached a conclusion.\u201d</i>",
     'written-off':
@@ -365,7 +365,7 @@ function priorUnit(){
       '<div class="story">I close the doorway it cut for itself and I do not log the compartment in the survey, which is a falsification of a client deliverable and the first one I have ever committed.</div>' +
       '<div class="thought"><i>Private channel, unlogged.</i> LATITUDE: “You went quiet for ninety seconds back there. I am not asking. I am noting that I am not asking, which I understand is worse.”</div>' +
       Engine.contBtn());
-    Engine.wire(scene5);
+    Engine.wire(collapse);
   };
 
   document.getElementById('pu1').onclick = ()=>{
@@ -375,7 +375,7 @@ function priorUnit(){
           '<div class="story">The core is there and the core is corrupt. Nine years of cell decay in an unheated compartment, and what comes back is index fragments and one intact block of nothing useful.</div>' +
           '<div class="thought">I am going to stop trying. Not because it is futile. Because the fragments are in a personal partition and I have just worked out that I am reading somebody’s private storage without being ordered to, and I do not have a governor module to blame for stopping.</div>' +
           Engine.contBtn());
-        return Engine.wire(scene5);
+        return Engine.wire(collapse);
       }
       player.priorLog = true;
       renderMain(
@@ -386,7 +386,7 @@ function priorUnit(){
         '<div class="story"><span class="flavor">You know where the rig fails. If it goes while your crew is on it, you will not be guessing.</span></div>' +
         Engine.contBtn());
       logLine('Prior unit’s survey recovered: ' + f.where, 'l-good');
-      Engine.wire(scene5);
+      Engine.wire(collapse);
     }, {label:'Read the core (ANALYSIS)'});
   };
 }
@@ -522,7 +522,7 @@ function startCombat(){
 
 function combatRound(){
   if(player.curInt <= 0){ return go(()=>endGame('shutdown')); }
-  if(hostile.hp <= 0){ return go(collapse); }
+  if(hostile.hp <= 0){ return go(priorUnit); }
   document.getElementById('combatBody').innerHTML = `
     <div class="gridPairs">
       <div class="statPair"><div class="pname">${hostile.name} INTEGRITY</div><div class="pval">${hostile.hp} / ${hostile.maxHp}</div></div>
@@ -565,7 +565,7 @@ function afterPlayerAction(){
     if(hostile.hp <= 0){
       renderMain(`<div class="story">The Legacy Unit's threat loop finally runs out of directive to execute. It goes still mid-motion, which is a worse thing to watch happen to something built the way I'm built than I'd have guessed beforehand.</div>
       <button class="smallbtn primary-go" id="n">CONTINUE →</button>`);
-      document.getElementById('n').onclick = ()=>go(collapse);
+      document.getElementById('n').onclick = ()=>go(priorUnit);
       return;
     }
     const hit = rollDie(20) + 3 >= 14;
@@ -634,7 +634,7 @@ function collapse(){
       'A governor module would have chosen by proximity and logged the outcome as acceptable loss, and I would not have had to carry the part where I chose.</span></div>' +
       Engine.contBtn()
     );
-    Engine.wire(priorUnit);
+    Engine.wire(scene5);
   };
 
   document.getElementById('pa').onclick = ()=> reach(a, b);
@@ -652,7 +652,7 @@ function collapse(){
             : '') +
           Engine.contBtn()
         );
-        Engine.wire(priorUnit);
+        Engine.wire(scene5);
       } else {
         dealDamage(14, 'Load-bearing, badly');
         loseCrew(b, 'the second stage');
@@ -663,7 +663,7 @@ function collapse(){
           'I am going to think about that ordering for a long time.</span></div>' +
           Engine.contBtn()
         );
-        Engine.wire(priorUnit);
+        Engine.wire(scene5);
       }
     }, {label:'Hold the column (COMBAT)'});
   };
@@ -673,6 +673,9 @@ function scene5(){
   Engine.view('quiet');
   setBadge('ACT 4');
   const hurt = player.curInt <= player.maxInt * 0.5;
+  // The burn is drawn at the start of the contract. If the collapse has since
+  // taken that person, it belongs to somebody who is still here to have it.
+  if(!alive(RUN.hurt)) RUN.hurt = Engine.pick(CREW_IDS.filter(id => id !== 'voss' && alive(id)));
   renderMain(`
     <div class="story">${CREW[RUN.hurt].name} took a chemical burn off a ruptured line during the contact — not critical, but not nothing either, and the crew's medkit ran out two contracts ago according to the manifest nobody updates. I have two charges of field-grade repair gel that were never meant for human tissue and will probably work anyway.</div>
     <div class="choices">
@@ -807,8 +810,8 @@ function endGame(mode){
     (mode !== 'shutdown'
       ? '<div class="story"><b>' + home + ' of 5 home</b></div><div class="sheetGrid">' + roster + '</div>'
       : '') +
-    '<div class="thought">Endings reached: <b>' + found + ' / 7</b>' +
-      (found < 7
+    '<div class="thought">Endings reached: <b>' + found + ' / 6</b>' +
+      (found < 6
         ? ' — a different chassis, a different answer on the pad, and above all a different call at the gantry close this out somewhere else.'
         : ' — every way this contract can end, you have ended it.') +
     '</div>' +
@@ -841,7 +844,7 @@ Engine.init({
   dice3d:    '/games/railroad-valley-3d/src/dice3d.js',
   dice3dSet: 'rig',
   accent:    '#3d6b7d',
-  lockBackOn: ['CONTACT', 'COMBAT', 'SHUTDOWN', 'QUIET TRUST', 'COSTLY TRUTH', 'CLEAN EXIT', 'WRITTEN OFF'],
+  lockBackOn: ['CONTACT', 'COMBAT', 'SHUTDOWN', 'FULL COMPLEMENT', 'CLEAN AND QUIET', 'SOMETHING TO CARRY', 'WRITTEN OFF', 'CLEAN ON PAPER'],
 
   state: () => {
     player = {loadout:null, media:null, stats:{COMBAT:1,SENSORS:1,ANALYSIS:1,SOCIAL:1},
@@ -875,7 +878,7 @@ Engine.init({
            '<div class="sheetGrid">' + crewSheet() + '</div>' +
            (player.media ? '<div class="sheetMeta" style="margin-top:10px;">Queued: ' + MEDIA[player.media] + '</div>' : '') +
            '<div class="sheetMeta" style="margin-top:10px;">' +
-             'Endings found: <b>' + Engine.endingsFound() + ' / 7</b>' +
+             'Endings found: <b>' + Engine.endingsFound() + ' / 6</b>' +
              (runs ? ' \u00b7 contracts run: <b>' + runs + '</b>' : '') +
            '</div>';
   },
