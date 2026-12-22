@@ -363,7 +363,6 @@
     return r;
   }
 
-  const ADMIN_PASSWORD = 'removed'; // matches Westin Stories convention
 
   let recipes = [];
   let activeCuisine = "all";
@@ -741,13 +740,9 @@
         setAdminMode(false);
         return;
       }
-      const pw = prompt('Password:');
-      if (pw === null) return; // cancelled
-      if (pw === ADMIN_PASSWORD) {
-        setAdminMode(true);
-      } else {
-        alert('Wrong password.');
-      }
+      // No password lives in this page. The owner password is checked by the
+      // Worker on every save or delete, and asked for again if it's wrong.
+      if (ownerKey(false)) setAdminMode(true);
     });
 
     // Edit modal handlers
