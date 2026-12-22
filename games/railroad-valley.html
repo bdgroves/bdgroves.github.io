@@ -833,6 +833,9 @@ function whoKnows(){
   Engine.badge('BEFORE YOU LEFT');
   Engine.render(
     '<div class="story">Back up four hours, to the gravel outside the motel in Ely, with the Jeep loaded and the morning still cold.</div>' +
+    '<div class="story">There is a corkboard by the ice machine and you read it because the coffee is not done. Firewood. Hay. A man who will look at your transmission. And one sheet that has been up so long the sun has had the photograph and most of the name.</div>' +
+    '<div class="hereNote"><b>MISSING</b><br>Ford three-quarter ton, red<br>Last seen September 2004<br>Railroad Valley</div>' +
+    '<div class="story">The phone number at the bottom has been gone over in fresh pen.</div>' +
     '<div class="thought">You have done this drive a hundred times. Did you tell anybody where you were going?</div>' +
     '<div class="loadoutGrid" id="knowGrid"></div>' +
     '<button class="smallbtn primary-go" id="knowNext" disabled>TURN OFF THE GRADED ROAD →</button>'
@@ -864,6 +867,7 @@ function whoKnows(){
     g.appendChild(card);
   });
   document.getElementById('knowNext').onclick = ()=>{
+    pickUp('flyer');
     Engine.log('Who knows you came out here: ' + RUN.expected.hint, 'l-info');
     Engine.refreshStatus();
     Engine.go(tripPrimer);
@@ -951,6 +955,7 @@ function nextDone(t){
   if(t === 'freq')   return found('carrier') || found('digits');
   if(t === 'carrier')return found('digits');
   if(t === 'coords') return found('sensor');
+  if(t === 'trace')  return found('log') || player.threads.indexOf('cacheopen') !== -1;
   if(t === 'digits') return found('truck');
   if(t === 'camera') return player.threads.indexOf('lidopen') !== -1;
   return false;
@@ -1031,7 +1036,7 @@ function found(t){ return player.threads.indexOf(t) !== -1; }
 function pickUp(t){
   if(found(t)) return false;
   player.threads.push(t);
-  player.anomaly += 1;
+  if(!THREADS[t].quiet) player.anomaly += 1;   // things you brought with you do not make the valley stranger
   Engine.log('\u25c8 ' + THREADS[t].short + ' \u2014 ' + THREADS[t].note, 'l-info');
   Engine.refreshStatus();
   return true;
@@ -1064,8 +1069,13 @@ const THREADS = {
   camera:   { short:"His last notebook",
               note:"His final entry, September 2004: he walked the trench line two kilometres north of where he dug, and found a lid.",
               next:"Two kilometres north of the buried box." },
+  flyer:    { quiet:true, short:"The flyer in Ely",
+              note:"Missing since September 2004, in this valley: a red Ford three-quarter ton and whoever was driving it. Somebody still goes over the phone number in fresh pen." },
+  trace:    { quiet:true, short:"R.H., 4/04, replace",
+              note:"Sixty metres from the Jeep, under a slab: a water jug, long dry, with a note wired to it by somebody called R.H. An arrow on the back, and CAIRN 10 MI.",
+              next:"There is a cairn on the point, sixteen kilometres north-east. Round by the bajada to the east. It is on your map." },
   tended:   { short:"Somebody still comes here",
-              note:"The batteries in the cache are dated 2019 \u2014 about ten years old, not twenty-two. Nobody has signed the logbook since 2004, but somebody has been maintaining the can.",
+              note:"The batteries in the cache are best before 2019, and the last entry in the logbook is 2004. Nobody has signed since, but somebody has been looking after the can.",
               next:"Look properly at the lid of the can." },
   signed:   { short:"You signed it",
               note:"Forty-two entries. You wrote the date, where the Jeep is, and everything you worked out. She comes in the spring." },
@@ -1296,7 +1306,7 @@ const ROOMS = {
         gone:"His coat is folded on the floor. Folded."},
         thread:'kit' },
       book:{ label:"THE NOTEBOOK", t:{
-        plain:"Mostly blank. The last written page, in handwriting you have been reading all week and would know anywhere:<br><br><i>They know I come down here. Nobody has ever said anything. I think they like it.</i>",
+        plain:"Mostly blank. The last written page, in handwriting you would know anywhere by now:<br><br><i>They know I come down here. Nobody has ever said anything. I think they like it.</i>",
         thin:"Mostly blank. Last page: <i>They know I come down here. Nobody has ever said anything. I think they like it.</i>",
         gone:"<i>They know I come down here.</i> That is what it says."},
         thread:'answer' },
@@ -1525,6 +1535,19 @@ const LOGBOOK = [
       "White pickup. Waved back. Twenty-four blanks. Going back in September. 1530 all night now, not a station, and a set of numbers you copy onto your hand because you do not trust yourself to keep them any other way." }
 ];
 
+/* You can only write down what you know. */
+function knowsLid(){ return found('camera') || player.threads.indexOf('lidopen') !== -1; }
+function tookHis(){ return Object.keys(player.pulled || {}).length > 0 || player.threads.indexOf('tookwater') !== -1; }
+function whatYouHave(){
+  const w = [];
+  if(found('coords') || found('sensor')) w.push('The trench.');
+  if(found('freq') || player.carrierHits > 0) w.push('The frequency.');
+  if(found('digits')) w.push('The twelve digits, in the order she read them.');
+  if(knowsLid()) w.push('The lid. Where the lid is.');
+  if(found('trace')) w.push('A jug under a slab, sixty metres from the Jeep, with a note on it to himself.');
+  return w.length ? ' ' + w.join(' ') : ' It is not much. You write it anyway.';
+}
+
 function cacheScene(){
   Engine.badge('THE CAIRN');
   const opened = found('log') || player.threads.indexOf('cacheopen') !== -1;
@@ -1580,16 +1603,17 @@ function cacheScene(){
     Engine.render(
       '<div class="story">Taped inside the lid, under the card that explains the game to people who find these by accident, there is a second card. Different lamination. Newer. Printed rather than handwritten, which somebody did deliberately so it would last.</div>' +
       '<div class="hereNote">' + seen(
-        "<i>This cache belonged to my father. He put it here in 2001. He came out here a lot. I came with him sometimes.</i><br><br>" +
+        "<i>My father found this box in 2001 and in the end it was more or less his. He came out here a lot. I came with him sometimes.</i><br><br>" +
         "<i>He stopped coming home in September 2004. He was 51. His truck was never found. Neither was he.</i><br><br>" +
         (found('truck')
           ? "<span style=\"color:var(--rust);\">You know where his truck is. You were standing beside it. You drank his water.</span><br><br>"
           : "") +
         "<i>I come out when I can and change the batteries. I have never signed the log. He signed it. I would rather the last name in it stayed his.</i><br><br>" +
         "<i>If you knew him, or you found something of his, there is a number on the back.</i><br><br>" +
-        "You turn it over. There is a number. The lamination has lifted along that edge and the last four digits have gone to a grey smear.",
+        "You turn it over. There is a number. The lamination has lifted along that edge and the last four digits have gone to a grey smear." +
+        (found('flyer') ? "<br><br>There is a whole one on a corkboard in Ely. Somebody goes over it in fresh pen." : ""),
 
-        "<i>He put it here in 2001. He came out here a lot. I came with him sometimes.</i> " +
+        "<i>My father found this box in 2001. He came out here a lot. I came with him sometimes.</i> " +
         "<i>He stopped coming home in September 2004. He was 51.</i><br><br>" +
         (found('truck') ? "<span style=\"color:var(--rust);\">You know where his truck is.</span><br><br>" : "") +
         "<i>I have never signed the log. He signed it.</i><br><br>" +
@@ -1597,7 +1621,7 @@ function cacheScene(){
 
         "It is from his daughter. He stopped coming home. She changes the batteries and will not sign it. There is a number and you cannot read all of it."
       ) + '</div>' +
-      '<div class="thought">The card has been in here a while. The batteries have not. Somebody drives out to a point above an empty valley to change them, on the chance that one day somebody comes through who knew him.</div>' +
+      '<div class="thought">The card has been in here a while. The batteries are newer than the book. Somebody drives out to a point above an empty valley to change them, on the chance that one day somebody comes through who knew him.</div>' +
       '<div class="story"><span class="flavor">You are somebody who came through.</span></div>' +
       Engine.contBtn()
     );
@@ -1611,7 +1635,7 @@ function cacheScene(){
     Engine.render('<div class="story">Two of the four still read something on your tongue, which is a terrible test that everyone uses.</div>' +
       '<div class="hereNote">' + seen(
         "You turn one over to check the terminal and there is a date printed on the wrapper. <b>Best before 2019.</b><br><br>" +
-        "These batteries are not twenty-two years old. They are about ten. Somebody put them in this can long after the last entry in the logbook, and did not sign it.",
+        "The last name in the logbook is from 2004. Somebody put these in this can years after that, and did not sign it.",
         "There is a date on the wrapper. 2019. These are not twenty-two-year-old batteries and somebody put them here without signing the book.",
         "The wrapper says 2019 and you look at it for a while trying to make that mean something other than what it means."
       ) + '</div>' +
@@ -1627,14 +1651,14 @@ function cacheScene(){
     Engine.render(
       '<div class="story">The golf pencil is worn to about forty millimetres and it still writes, because a pencil does not care how long it has been in a box.</div>' +
       '<div class="hereNote">' + seen(
-        "You do not write much. The date. That the Jeep is down about sixteen kilometres south-west on the two-track. That you took water and you are sorry and you will replace it if you can.<br><br>" +
-        "And then, because it is the only thing you have that she asked for, you write down what you found. The trench. The frequency. The lid. Where the lid is.<br><br>" +
+        "You do not write much. The date. That the Jeep is down about sixteen kilometres south-west on the two-track." + (tookHis() ? " That you took water and you are sorry and you will replace it if you can." : "") + "<br><br>" +
+        "And then, because it is the only thing you have that she asked for, you write down what you found." + whatYouHave() + "<br><br>" +
         (found('truck')
           ? "And at the top of the page, in capitals, because it is the only part of this that will matter to one person: " +
             "<b>HIS TRUCK IS AT 38\u00b022.4' N 115\u00b052.6' W. THE KEYS ARE IN IT.</b><br><br>"
           : "") +
         "Then you put the book in the bag and the bag in the can and the can under the rocks, the way he did, the way she does.",
-        "You write the date, and where the Jeep is, and that you took water. Then the trench, the frequency, the lid." +
+        "You write the date, and where the Jeep is" + (tookHis() ? ", and that you took water" : "") + ". Then what you found." + whatYouHave() +
         (found('truck') ? " And at the top, in capitals, where his truck is and that the keys are still in it." : ""),
         "You write it all down. You are not sure afterwards how much of it you wrote or how much of it you only meant to."
       ) + '</div>' +
@@ -1668,7 +1692,7 @@ function lidScene(){
       '<div class="story">It is not heavy. It comes up on a hinge and stays up. Beneath it, a shaft with rungs, going down further than the light reaches, and cool air coming out steadily.</div>' +
       '<div class="thought">Cool air. In this. Whatever is down there is either open to a very large volume of rock or it is conditioned, and only one of those is free. ' +
     'Conditioned air means plant. Plant means services. Services, in every building you have ever been in, means there is a tap somewhere.</div>' +
-    '<div class="thought">That is either the best thought you have had all week or it is the kind of thought a man has at eleven percent body water, and you are aware you cannot currently tell which.</div>' +
+    '<div class="thought">That is either the best thought you have had out here or it is the kind of thought a man has at eleven percent body water, and you are aware you cannot currently tell which.</div>' +
       '<div class="choices">' +
         (lit ? '<button class="choice" id="l1"><span class="tag">GO DOWN \u00b7 2 h</span>You have light. Rungs, and a shaft, and no way of knowing how deep.' + odds(20,'ENDURANCE',9) + '</button>'
              : '<button class="choice" id="l1b"><span class="tag">GO DOWN BLIND \u00b7 2 h</span>No light. Counting rungs. You would be doing this by feel.' + odds(20,'ENDURANCE',14) + '</button>') +
@@ -1729,8 +1753,9 @@ function truckScene(){
       "Nobody in it. Keys in it. A hat on the seat. Four jerry cans in the bed under a tarp, and you are looking at the cans before you are looking at anything else, which tells you where you are up to.",
       "Nobody. Keys. A hat. Cans in the back. You go for the cans."
     ) + '</div>' +
+    (found('flyer') ? '<div class="thought">You have read about this truck. By an ice machine, in Ely, waiting for coffee.</div>' : '') +
     '<div class="thought">The dig site is thirteen kilometres east of here. He did not park anywhere near the thing he was going to look at \u2014 he left the truck under the range, out of sight of every rise that matters, and walked. ' +
-    'A man who has been watched by unmarked pickups for two years learns to park somewhere else.</div>' +
+    'A man who has been watched by unmarked pickups for most of a year learns to park somewhere else.</div>' +
     '<div class="thought">Which also explains the jugs under slabs all over this valley. He was not preparing for an emergency. He was running a supply line for a man who walked everywhere, on purpose, for years.</div>' +
     '<div class="story">He parked here in September 2004, and he got out, and he did not come back to the vehicle.</div>' +
     '<div class="choices">' +
@@ -1774,7 +1799,8 @@ function truckScene(){
         "<i>Walked the line 2km N of the box. There is a lid.</i> That is where it stops.",
         "There is a notebook and the last line of it says there is a lid, and you read that four or five times sitting in the dirt."
       ) + '</div>' +
-      '<div class="thought">You could go and look. It is two kilometres north of a hole you have already dug, and you know exactly where that is, and it is the middle of the afternoon.</div>' +
+      '<div class="thought">You could go and look. It is two kilometres north of ' + (found('sensor') ? 'a hole you have already dug, and you know exactly where that is, and ' : 'the line he dug, and he wrote down where that is, and ') +
+        (isNight(player.clock) ? 'it is the middle of the night, and that is the only part of it that is in your favour' : player.clock < 11 ? 'it is still cool, and it will not be for long' : player.clock < 17 ? 'it is the middle of the afternoon' : 'the light is going orange') + '.</div>' +
       Engine.contBtn()
     );
     Engine.wire(truckScene);
@@ -1899,7 +1925,7 @@ function calibScene(){
     '<div class="story">A weatherproof placard is wired to the gate. It explains, in plain language and small type, that this is a ' +
     '<b>radiometric calibration site</b>, that satellites are pointed at this specific piece of ground to check whether their instruments still tell the truth, ' +
     'and that the surface must not be disturbed. There is a phone number with an area code eight hundred miles from here.</div>' +
-    '<div class="thought">This is the most reassuring thing you have found all week. It is a government installation in the middle of nowhere doing exactly what it says it is doing, which is measuring dirt so that satellites can be honest.</div>' +
+    '<div class="thought">This is the most reassuring thing you have found out here. It is a government installation in the middle of nowhere doing exactly what it says it is doing, which is measuring dirt so that satellites can be honest.</div>' +
     (match ? '<div class="hereNote">' + seen(
         'The equipment hut has an inventory sticker by the door. Letter, dash, seven digits, two-digit year. The same format as the box on the playa. Which proves nothing whatsoever \u2014 half the federal government numbers its property this way.',
         'The sticker on the hut is the same format as the box you dug up. That is either an entirely ordinary procurement standard or it is not, and you have gone back and forth on it twice already.',
@@ -2267,6 +2293,9 @@ function arrive(){
         (player.fixed ? 'It runs.' : player.diagnosed ? FAULTS[RUN.fault].name + ', diagnosed.'
                                                       : 'You have not worked out what is wrong yet.') + '</button>'
       : ''),
+    (player.at === 'jeep' && !found('trace')
+      ? '<button class="choice" data-act="look"><span class="tag">LOOK AT WHERE YOU STOPPED \u00b7 10 min</span>The road, the ruts, the ground either side. You have not really looked at it yet.</button>'
+      : ''),
     (player.at === 'jeep' && !player.note
       ? '<button class="choice" data-act="note"><span class="tag">LEAVE A NOTE</span>Date, time, water carried, direction of travel. Under the wiper.</button>'
       : ''),
@@ -2408,7 +2437,29 @@ function mirrorPlay(opts){
     done: ok=> close(()=>opts.done(ok)) });
 }
 
+/* Ten minutes and no water, and it is the first page of the other story.
+   The cairn is a real place on the map and a real distance off, and what
+   is in it is worth more litres than you are carrying. */
+function lookScene(){
+  advance(0.17, 'shade');
+  if(checkDead()) return;
+  player.spotted['cache'] = true;
+  Engine.render(
+    '<div class="story">Two ruts, salt grass between them, and your own boot prints going round and round the Jeep. You walk back the way you came.</div>' +
+    '<div class="story">Sixty metres along, off the left-hand rut, there is a slab of rock that is lying too flat.</div>' +
+    '<div class="hereNote">Under it, a contractor bag with stones on the neck. In the bag, a gallon water jug, split down one seam a long time ago and dry as paper. Wired to the handle, a strip of survey lath with pencil on it:<br><br>' +
+      '<b>R.H. 4/04<br>REPLACE</b><br><br>' +
+      'On the back, an arrow pointing north-east, and <b>CAIRN 10 MI</b>.</div>' +
+    '<div class="thought">Somebody kept water on this road once, for himself. He left himself a note to come back and change it, and nobody came back and changed it.' +
+      (found('flyer') ? '<br><br>April 2004. There was a 2004 on that corkboard this morning.' : '') + '</div>' +
+    '<div class="story">It is empty, and it is still the best thing that has happened today. A man who does this once does it all over the valley.</div>' +
+    Engine.contBtn());
+  pickUp('trace');
+  Engine.wire(arrive);
+}
+
 function doAct(kind){
+  if(kind === 'look')   return Engine.go(lookScene);
   if(kind === 'jeep')   return Engine.go(jeepScene);
   if(kind === 'cache')  return Engine.go(cacheScene);
   if(kind === 'truck')  return Engine.go(truckScene);
@@ -2971,8 +3022,8 @@ function rescued(how){
   const id = player.at;
   let text;
   if(how === 'drove'){
-    text = "It catches on the third crank and idles like nothing happened. You drive out at fifteen miles an hour, watching the temperature gauge the whole way, and you hit the graded road as the light goes orange. " +
-           "Nobody ever knows this happened except you.";
+    text = "It catches on the third crank and idles like nothing happened. You drive out at fifteen miles an hour, watching the temperature gauge the whole way, and you hit the graded road " + (isNight(player.clock) ? "with the high beams full of moths. " : player.clock < 9 ? "with the sun coming up in the mirror. " : player.clock > 16.5 ? "as the light goes orange. " : "with the windows down and the heater on, to help the engine. ") +
+           (found('truck') ? "Nobody knows it happened. Not until you get to Ely." : "Nobody ever knows this happened except you.");
   } else if(id === 'jeep'){
     text = "A Civil Air Patrol Cessna comes up the valley at maybe six hundred feet, following the two-track because that is what you follow when you are looking for a vehicle. It banks once, comes back lower, and waggles its wings. " +
            "It found the Jeep. It was never going to find you.";
@@ -2987,8 +3038,13 @@ function rescued(how){
         : "")
       + " Then they drive you to a gate and have you sign a form about what you did and did not see.";
   }
-  const tangled = player.threads.filter(t=>THREADS[t]).length;
-  const signedCoda = player.signed
+  const tangled = player.threads.filter(t=>THREADS[t] && !THREADS[t].quiet).length;
+  const signedCoda = found('truck') && found('flyer')
+    ? "<div class=\"thought\">The flyer is still up by the ice machine. You stand in front of it with a coffee going cold, and then you ring the number somebody goes over in fresh pen, and a woman answers.<br><br>" +
+      "You say you know where the truck is.<br><br>" +
+      "She does not say anything for long enough that you check the line. Then she asks whether the hat was in it." +
+      (player.signed ? " She says she will not wait for the spring." : "") + "</div>"
+    : player.signed
     ? "<div class=\"thought\">She comes in the spring now. She stopped coming in September at some point and never made a decision about it.<br><br>" +
       "So: April, probably. She parks, and walks up to the point, and lifts the rocks off a box she has lifted the rocks off a great many times, " +
       "and there is a forty-second entry in it in handwriting that is not hers and is not his.</div>"
@@ -3038,11 +3094,11 @@ function ending(){
     '<div class="thought">' + lesson + '</div>' +
     (player.signed
       ? '<div class="thought">The book is in the can and the can is under the rocks. She comes in the spring. She will lift them off and find a forty-second entry in handwriting that is not hers and is not his. ' +
-        'It says where the Jeep is. It says where the lid is.' +
+        'It says where the Jeep is.' + (knowsLid() ? ' It says where the lid is.' : '') +
         (found('truck') ? ' It says, in capitals, where her father parked twenty-two years ago.' : '') +
         '</div>'
-      : player.threads.filter(t=>THREADS[t]).length >= 4
-        ? '<div class="thought">Whatever else you worked out in the last three days goes with you. The logbook is still in the can. The can is still under the rocks. You did not write any of it down.</div>' : '') +
+      : player.threads.filter(t=>THREADS[t] && !THREADS[t].quiet).length >= 4
+        ? '<div class="thought">Whatever else you worked out in the last ' + (player.day <= 1 ? 'day' : ['two','three','four','five','six'][player.day - 2] ? ['two','three','four','five','six'][player.day - 2] + ' days' : player.day + ' days') + ' goes with you. The logbook is still in the can. The can is still under the rocks. You did not write any of it down.</div>' : '') +
     manifest() +
     '<button class="smallbtn primary-go" id="again">ANOTHER TRIP \u2192</button>'
   );

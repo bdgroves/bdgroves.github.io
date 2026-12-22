@@ -372,6 +372,8 @@ function tapeDistance(i, S, onDone){
   const trueDist = G.distance(SMITH, P.fire);
   const trueVert = -Math.atan2(SMITH.elev - 2200, trueDist * 5280) * 180 / Math.PI;
 
+  P.vert = trueVert;
+  if(S.paper) return thePaper(i, S, trueDist, trueVert, onDone);
   badge(S.day + ' · THE TAPE');
   render(
     '<div class="story">One line is a direction. The instrument will give you a distance too, if the country lets it: the vertical angle off the sliding peep, and then the steel tape laid out from the centre pin across the map.</div>' +
@@ -406,6 +408,46 @@ function tapeDistance(i, S, onDone){
     player.pending.tape = null;
     render('<div class="story">The base is behind a shoulder of ridge and what you can see is the part the wind has already moved. You leave the vertical scale alone.</div>' +
       '<div class="thought">A vertical angle on drifting smoke is a measurement of the wind with a fire’s name on it. The guide says do not. I am going to not.</div>' + C());
+    W(()=> onDone());
+  };
+}
+
+/* One look for all three numbers. By July nobody does these one at a time. */
+function thePaper(i, S, trueDist, trueVert, onDone){
+  badge(S.day + ' · THE PAPER');
+  render(
+    '<div class="story">' + S.paper + '</div>' +
+    '<div class="choices">' +
+      '<button class="choice" id="tp1"><span class="tag">TAPE IT AND SIZE IT</span>' +
+        'One look: the distance and the acres. ' + odds('EYES', 8) + '</button>' +
+      '<button class="choice" id="tp2"><span class="tag">YOU CANNOT SEE THE BASE</span>' +
+        'All you have is column. Leave both boxes empty.</button>' +
+    '</div>'
+  );
+  document.getElementById('tp1').onclick = ()=>{
+    check('EYES', 8, 'Tape it and size it', (ok)=>{
+      const slop = ok ? 0.08 + Math.random() * 0.12 : 0.25 + Math.random() * 0.35;
+      const est = trueDist * (1 + (Math.random() * 2 - 1) * slop);
+      const spread = 6 + Math.random() * 26, wide = spread * 1.5 * est;
+      let a = wide * wide * (0.5 + Math.random() * 0.8) / 43560;
+      if(!ok) a *= (Math.random() < 0.5 ? 0.4 : 2.4);
+      player.pending.tape = est;
+      player.pending.size = acres(a);
+      if(player.shot){ player.shot.tape = est; Engine.updatePanel(); }
+      render(
+        '<div class="story"><b>' + dm(Math.abs(trueVert)) + ' below</b> on the minus scale. <b>' + (est * 0.5).toFixed(1) + ' inches</b> on the map, so <b>' +
+          (Math.round(est * 2) / 2).toFixed(1) + ' miles</b> to the nearest half. Both edges, ' + Math.round(spread) + ' minutes apart: call it <b>' + player.pending.size + '</b>.</div>' +
+        '<div class="thought">' + (ok ? 'Three numbers, and I would say all of them out loud.'
+                                      : 'The air moved while I was looking, and I have written down three numbers as though it had not.') + '</div>' + C());
+      log('Tape ' + est.toFixed(1) + ' mi, size ' + player.pending.size + ' (' + (ok ? 'good read' : 'rough') + ')', ok ? 'l-good' : 'l-warn');
+      W(()=> onDone());
+    });
+  };
+  document.getElementById('tp2').onclick = ()=>{
+    player.pending.tape = null;
+    player.pending.size = null;
+    render('<div class="story">All you can see is the part the wind has already moved. Two boxes stay empty.</div>' +
+      '<div class="thought">An empty box is a true statement.</div>' + C());
     W(()=> onDone());
   };
 }
@@ -759,7 +801,7 @@ function holdover(i, S){
 
   render(
     '<div class="story">' + S.lead + '</div>' +
-    '<div class="thought">Nine days since the storm. Everyone has stopped talking about the storm.</div>' +
+    '<div class="thought">' + S.since + ' since the storm. Everyone has stopped talking about the storm.</div>' +
     '<div class="choices">' +
       (match
         ? '<button class="choice" id="bk"><span class="tag">GO TO THE BOOK FIRST</span>You wrote something down on that ground. If it is the same ground, you already have a cross from that night.</button>'
@@ -771,6 +813,12 @@ function holdover(i, S){
   document.getElementById('fresh').onclick = ()=> go(()=>readBearing(i, S, true));
   document.getElementById('bk').onclick = ()=>{
     if(!match){
+      const loose = player.log.filter(e=> !e.fix).length;
+      if(loose && !player.log.some(e=> e.fix)){
+        render('<div class="story">You have ' + (loose === 1 ? 'one bearing' : ['','','two','three','four','five'][loose] + ' bearings') + ' from that night and nothing across ' + (loose === 1 ? 'it' : 'any of them') + '. ' + (loose === 1 ? 'It could be this.' : 'Any one of them could be this.') + '</div>' +
+          '<div class="thought">A bearing with no second bearing across it is a direction with a date on it.</div>' + C());
+        return W(()=>readBearing(i, S, true));
+      }
       render('<div class="story">You run your finger down the column and there is nothing within miles of that bearing. Whatever this is, it did not come out of your storm — or it did and you were writing down a different one when it happened.</div>' + C());
       return W(()=>readBearing(i, S, true));
     }
@@ -786,8 +834,8 @@ function holdover(i, S){
     player.credibility += 2;
     Engine.refreshStatus();
     render(
-      '<div class="story">Second page, fourth line, in your own handwriting, nine days old. The bearing is within half a degree of the one you are looking at right now.</div>' +
-      '<div class="thought">You do not need to take a reading. You took it on the fourteenth, in the dark, with a lamp, and you and Duckwall crossed it over breakfast the next morning. It has been a place on the ground this whole time and it has been smouldering there for nine days waiting to be a fire.</div>' +
+      '<div class="story">Second page, fourth line, in your own handwriting, ' + S.old + ' old. The bearing is within half a degree of the one you are looking at right now.</div>' +
+      '<div class="thought">You do not need to take a reading. You took it on the fourteenth, in the dark, with a lamp, and you and Duckwall crossed it over breakfast the next morning. It has been a place on the ground this whole time and it has been smouldering there for ' + S.old + ' waiting to be a fire.</div>' +
       '<div class="story">You are on the radio inside ninety seconds with a township, a range and a section, and the words you use are <i>holdover from the storm on the fourteenth</i>, which is a sentence that makes a dispatcher sit up.</div>' +
       C()
     );
@@ -911,7 +959,10 @@ function sizeUp(i, S, Sh, onDone){
    THE SEASON  — the days, and working a smoke from ring to radio
    ========================================================== */
 
-/* ---------------- THE SEASON'S SIGHTINGS ---------------- */
+/* ---------------- THE SEASON'S SIGHTINGS ----------------
+   June teaches the whole procedure, one instrument at a time. After that
+   you know it, so each later fire has its own short line for each step
+   and the tape and the size are one job instead of two. */
 const SEASON = [
   { day: 'JUNE 29', time: '1410', kind: 'sighting', opts: { offBaseline: true }, real: true,
     lead: 'Ten past two in the afternoon, and there is a column over toward the east that was not there at one.',
@@ -920,13 +971,31 @@ const SEASON = [
     lead: 'Rain last night, and this morning the whole west slope is steaming in the first sun.' },
   { day: 'JULY 14', kind: 'storm' },
   { day: 'JULY 19', time: '1605', kind: 'holdover',
-    lead: 'Five days of nothing, and then at four in the afternoon a thin grey thread comes up out of country that has been quiet all week.' },
+    lead: 'Five days of nothing, and then at four in the afternoon a thin grey thread comes up out of country that has been quiet all week.',
+    since: 'Five days', old: 'five days',
+    ring: 'You swing the ring onto it. Base of the column, not the drift. Nobody has to tell you that any more, and you tell yourself anyway.',
+    paper: 'The sliding peep, then the tape, then both edges. In June this took you twenty minutes and a finger in the guide.',
+    duck: 'You have a line. Duckwall has the other one, if they are listening.',
+    pad: 'A 265 off the pad, carbon behind it.' },
   { day: 'JULY 24', time: '1150', kind: 'sighting', opts: { alongBaseline: true }, real: true,
-    lead: 'Something down the canyon. Straight down the canyon, which is the direction you have been quietly dreading since the primer.' },
+    lead: 'Something down the canyon. Straight down the canyon, which is the direction you have been quietly dreading since the primer.',
+    ring: 'The ring comes round to the canyon and stops under your hand almost exactly on the bearing of Duckwall, and you do not like that at all.',
+    paper: 'Peep, tape, edges. The canyon throws the air around and the bottom of the column will not hold still for you.',
+    duck: 'You already know what Duckwall is going to see, because Duckwall is standing at the other end of the same line. You reach for the mic anyway.',
+    pad: 'You fill in the 265 slowly, because the box marked <i>location</i> is the one you have been worrying about all month.' },
   { day: 'AUGUST 11', time: '1515', kind: 'holdover',
-    lead: 'A feather of smoke a long way out, in timber that has had four weeks to forget about weather.' },
+    lead: 'A feather of smoke a long way out, in timber that has had four weeks to forget about weather.',
+    since: 'Four weeks', old: 'four weeks',
+    ring: 'Your hand is on the ring before you have decided to move it. Hair on the base. Breathe out. Read it twice.',
+    paper: 'Peep, tape, edges. You write the numbers on the windowsill in pencil, under the numbers from July.',
+    duck: '“Duckwall, Smith Peak.” You do not rehearse it any more.',
+    pad: 'A 265. The pad is about half the thickness it was in June.' },
   { day: 'AUGUST 19', time: '1340', kind: 'sighting', opts: { offBaseline: true }, real: true,
-    lead: 'Clean column, good light, no haze. The kind of smoke the manual has a photograph of.' }
+    lead: 'Clean column, good light, no haze. The kind of smoke the manual has a photograph of.',
+    ring: 'Clean air, hard edges, a column like a pencil line. If you are ever going to get one dead on, it is this one.',
+    paper: 'Peep, tape, edges. The guide is on the shelf, and it has been on the shelf for a month.',
+    duck: 'Duckwall will have seen it too. The only question is which of you says so first.',
+    pad: 'You have the 265 half filled in before you sit down.' }
 ];
 
 /* The smoke is a real place from the moment you see it, so the 3D view,
@@ -1047,7 +1116,7 @@ function readBearing(i, S, identified){
   let setting = (trueBrg + (Math.random() < 0.5 ? -1 : 1) * (5 + Math.random() * 6) + 360) % 360;
 
   render(
-    '<div class="story">You swing the ring. The near sight carries a vertical horsehair and the far sight is a slot, and the whole art of it is getting both onto the <b>base</b> of the column — the base, not the drift, because the drift lies to you about where the fire is.</div>' +
+    '<div class="story">' + (S.ring || 'You swing the ring. The near sight carries a vertical horsehair and the far sight is a slot, and the whole art of it is getting both onto the <b>base</b> of the column — the base, not the drift, because the drift lies to you about where the fire is.') + '</div>' +
     (identified ? '' : '<div class="thought">You still are not certain what you are looking at. You are about to put a number on it anyway.</div>') +
     '<div class="ffRig">' +
       '<div id="ffSee"><svg id="ffView" viewBox="0 0 520 230" role="img" aria-label="The view through the firefinder sights"></svg></div>' +
@@ -1215,11 +1284,15 @@ function callDuckwall(i, S){
   badge(S.day + ' · CROSS-SHOT');
   const P = player.pending;
   render(
-    '<div class="story">You have a line. A line is a direction and nothing else: that fire is somewhere out along it, at two miles or at twenty, and your Firefinder has no opinion about which.</div>' +
-    '<div class="story">Duckwall Mountain is eleven and a half miles north, eighteen hundred feet above you, looking at the same country from the other side of the canyon. Their line and your line crossing is the only thing that makes a point.</div>' +
+    (S.duck
+      ? '<div class="story">' + S.duck + '</div>'
+      : (P.tape
+          ? '<div class="story">You have a line, and a distance off a steel tape. The line you would bet on. The distance is one small angle read once by one person, and a hill in the wrong place is worth two miles.</div>'
+          : '<div class="story">You have a line. A line is a direction and nothing else: that fire is somewhere out along it, at two miles or at twenty, and your Firefinder has no opinion about which.</div>') +
+        '<div class="story">Duckwall Mountain is eleven and a half miles north, eighteen hundred feet above you, looking at the same country from the other side of the canyon. Their line crossing yours is the thing that makes a point.</div>') +
     '<div class="choices">' +
       '<button class="choice" id="ask"><span class="tag">RAISE DUCKWALL AND ASK FOR A CROSS</span>' + odds('RADIO', 6) + '</button>' +
-      '<button class="choice" id="alone"><span class="tag">CALL IT IN ON YOUR LINE ALONE</span>You have a bearing and a guess at the distance. People have done worse.</button>' +
+      '<button class="choice" id="alone"><span class="tag">CALL IT IN ON YOUR LINE ALONE</span>' + (P.tape ? 'You have a bearing and a mileage off the tape. People have done worse.' : 'You have a bearing and a guess at the distance. People have done worse.') + '</button>' +
     '</div>'
   );
 
@@ -1350,9 +1423,9 @@ function callIt(i, S, falseAlarm){
   const trueCounty = G.county(Sh.truth);
 
   render(
-    '<div class="story">You pull a 265 off the pad. Carbon behind it, because the yellow copy goes in the tower file and the white one goes down the hill with whoever next drives it.</div>' +
+    '<div class="story">' + (S.pad || 'You pull a 265 off the pad. Carbon behind it, because the yellow copy goes in the tower file and the white one goes down the hill with whoever next drives it.') + '</div>' +
     renderForm(S, Sh, {
-      vert: (player.pending && player.pending.tape) ? tenMin(-2.4 - Math.random()*3) : '',
+      vert: (player.pending && player.pending.tape) ? tenMin(player.pending.vert) : '',
       dist: (player.pending && player.pending.tape) ? halfMile(player.pending.tape) : '',
       size: (player.pending && player.pending.size) || '',
       wind: WINDS[Math.floor(Math.random()*WINDS.length)],
@@ -1360,13 +1433,15 @@ function callIt(i, S, falseAlarm){
         ? 'No cross-shot. Bearing only.'
         : (Sh.cut < 20 ? 'Cross poor. Lines nearly parallel.' : '')
     }) +
-    '<div class="story">Now you decide what to say over the top of it, to a man in Groveland who is going to send people into the brush on the strength of it.</div>' +
+    (S.pad ? '' : '<div class="story">Now you decide what to say over the top of it, to a man in Groveland who is going to send people into the brush on the strength of it.</div>') +
     (haveFix
       ? '<div class="thought">Two lines, crossing at <b>' + Sh.cut.toFixed(0) + '°</b>. <span class="quality ' + qc + '">' + qt + '</span>. On this cross your fix is good to about <b>±' + Sh.unc.toFixed(2) + ' miles</b>.</div>'
-      : '<div class="thought">One line. No cross. You can give them a direction and an opinion.</div>') +
+      : Sh.tape
+        ? '<div class="thought">One line, no cross, and <b>' + halfMile(Sh.tape) + ' miles</b> off the tape. That is a place, if the tape is right.</div>'
+        : '<div class="thought">One line. No cross. You can give them a direction and an opinion.</div>') +
     '<div class="choices">' +
-      '<button class="choice" id="firm"><span class="tag">GIVE THEM THE FIX, FLAT</span>Township, range, section. Say it like you are sure.</button>' +
-      '<button class="choice" id="hedge"><span class="tag">GIVE THEM THE FIX AND THE ERROR</span>Tell them how wide it might be. Honest, and it sounds like a kid hedging.</button>' +
+      '<button class="choice" id="firm"><span class="tag">' + (haveFix ? 'GIVE THEM THE FIX, FLAT' : 'GIVE THEM WHAT YOU HAVE, FLAT') + '</span>' + (haveFix ? 'Township, range, section.' : Sh.tape ? 'The bearing and the mileage.' : 'The bearing and your best guess.') + ' Say it like you are sure.</button>' +
+      '<button class="choice" id="hedge"><span class="tag">' + (haveFix ? 'GIVE THEM THE FIX AND THE ERROR' : 'GIVE IT TO THEM WITH THE ERROR') + '</span>Tell them how wide it might be. Honest, and it sounds like a kid hedging.</button>' +
       (haveFix ? '<button class="choice" id="wait"><span class="tag">ASK DUCKWALL FOR A SECOND READING FIRST</span>Costs you fifteen minutes of a fire’s life.</button>' : '') +
     '</div>'
   );
@@ -1374,12 +1449,21 @@ function callIt(i, S, falseAlarm){
   const resolve = (style)=>{
     Sh.revealed = true;
     Engine.updatePanel();
-    const missMi = haveFix ? G.distance(Sh.fix, Sh.truth) : null;
+    // No cross is not the same as no idea: a bearing and a taped mileage is a place.
+    const byTape = !haveFix && Sh.tape ? G.distance(G.project(SMITH, Sh.myBearing, Sh.tape), Sh.truth) : null;
+    const missMi = haveFix ? G.distance(Sh.fix, Sh.truth) : byTape;
     const wrongCounty = haveFix && fixCounty !== trueCounty;
     let text = '', cred = 0;
 
-    if(!haveFix){
-      text = '<div class="story">You give them the bearing and your best guess at the range. The engine goes out along your line and spends two hours looking at the right direction and the wrong distance.</div>' +
+    if(byTape !== null && byTape < 1.5){
+      text = byTape < 0.5
+        ? '<div class="story">One line and a steel tape. The engine runs out to the mileage you gave them and the captain gets down to open a gate and smells it.</div>' +
+          '<div class="thought">Nobody crossed it. Nobody helped. You read a small angle off a sliding peep and laid a tape on a map, and it was there.</div>'
+        : '<div class="story">They run out to the mileage you gave them and there is nothing there, and they do the sensible thing and keep looking along the line, and it is ' + byTape.toFixed(1) + ' miles further than you said or ' + byTape.toFixed(1) + ' miles less. Inside the hour.</div>' +
+          '<div class="thought">A line with a mileage on it. Not a fix. Better than half of one.</div>';
+      cred = byTape < 0.5 ? +2 : +1;
+    } else if(!haveFix){
+      text = '<div class="story">You give them the bearing and ' + (Sh.tape ? 'the mileage off the tape' : 'your best guess at the range') + '. The engine goes out along your line and spends two hours looking at the right direction and the wrong distance.</div>' +
              '<div class="thought">They find it eventually, because the smoke gets bigger. That is not the same as you having found it.</div>';
       cred = -1;
     } else if(missMi < 0.25){
@@ -1454,7 +1538,7 @@ function theSiege(){
     Engine.refreshStatus();
     render(
       '<div class="story">You fill eleven pages. Most of them are wrong, or duplicated, or a bearing with no time against it because you forgot to look at the clock. Some of them are not.</div>' +
-      '<div class="thought">In the second week of September a man from the district comes up the road with a clipboard and asks whether anybody kept a strike log for the night of the twenty-ninth. You hand him the book. He reads four pages standing on the catwalk without saying anything and then asks if he can take it with him.</div>' +
+      '<div class="thought">They bring you down off the peak while there is still a road, with your duffel, and with the book under your arm because nobody told you to leave it. In the second week of September a man with a clipboard comes through the station in Groveland asking whether anybody kept a strike log for the night of the twenty-ninth. He reads four pages standing at the counter without saying anything, and then he asks if he can take it with him.</div>' +
       '<div class="story">This becomes the Stanislaus Complex. There was nothing you could have done this afternoon that would have changed that, and nothing in June either. That was never the job. The job was the book.</div>' +
       C()
     );
@@ -1489,14 +1573,23 @@ function theEnd(){
     body = '<div class="story">Nobody makes a speech about it. In April an envelope comes with a start date in it, which is how the Forest Service says a thing like that.</div>';
   } else if(cred >= 1){
     key = 'green'; head = 'A FIRST SEASON';
-    body = '<div class="story">You were seventeen and they knew it and the season was what a first season is. You got better in August than you were in June, which is the only measurement that was ever available.</div>';
+    // Say they improved only if they did.
+    const mi = fixes.map(f => f.miss === null ? 6 : f.miss), half = Math.floor(mi.length / 2);
+    const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+    const better = half >= 1 && avg(mi.slice(-half)) < avg(mi.slice(0, half)) - 0.05;
+    body = '<div class="story">You were seventeen and they knew it and the season was what a first season is. ' +
+      (better
+        ? 'You got better in August than you were in June, which is the only measurement that was ever available.'
+        : good
+          ? 'You were not any better in August than you were in June. But ' + (good === 1 ? 'once' : 'more than once') + ' this summer you put a pencil point on a map and there was a fire under it, and that is not a thing that wears off.'
+          : 'You were not any better in August than you were in June, and nobody tells you that you were. The FMO says the log was legible, which is more than he got from the last one, and you hold on to that for longer than it deserves.') + '</div>';
   } else {
     key = 'crywolf'; head = 'THE KID AT SMITH PEAK';
     body = '<div class="story">By the end they were confirming your smokes with Duckwall before they rolled anything, which costs twenty minutes, and twenty minutes is what the difference looks like from the inside.</div>';
   }
 
   const tower =
-    '<div class="story">The fire burns over this peak before it is done. The tower you have been standing in for three months does not survive it — a lookout destroyed by the fire it existed to watch for. They rebuild it in 1988, on the same rock, in metal.</div>';
+    '<div class="story">The fire burns over this peak before it is done. The tower you stood in for three months does not survive it — a lookout destroyed by the fire it existed to watch for. They rebuild it in 1988, on the same rock, in metal.</div>';
 
   badge('SEPTEMBER');
   Engine.recordEnding(key, { credibility: cred, tight: good, wide: bad });

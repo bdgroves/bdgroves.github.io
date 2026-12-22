@@ -79,6 +79,41 @@ const CREW = {
 };
 const CREW_IDS = ['voss','sten','kehinde','parrish','oyelaran'];
 
+/* Anybody you lose stays lost. The client sends somebody else with the
+   same job, and Latitude notices the row. ROSTER counts how many people
+   have held each seat before the one who is in it now. */
+const FIRST_CREW = {}; CREW_IDS.forEach(id => FIRST_CREW[id] = { name: CREW[id].name, full: CREW[id].full });
+const SEATS = {
+  sten:     { pre:'Dr. ', first:['Petra','Tomas','Lale','Emeric','Wren','Osei'],   last:['Ilves','Marchetti','Quill','Tanaka-Boyd','Renner','Vashti','Okonjo'] },
+  kehinde:  { pre:'',     first:['Marit','Ines','Folake','Greta','Yusra','Delphine'], last:['Solheim','Barreto','Adeyemi','Lund','Haddad','Crane','Petrov'] },
+  parrish:  { pre:'',     first:['Juno','Teo','Kit','Amari','Robin','Sasha'],      last:['Achterberg','Lindqvist','Moss','Delacroix','Farrow','Ngata','Birch'] },
+  oyelaran: { pre:'',     first:['Hana','Ruth','Noor','Ingrid','Celia','Tamsin'],  last:['Vesely','Amadi','Rahimi','Falk','Duarte','Boateng','Hale'] }
+};
+function seatRoster(){
+  let ro = Engine.getFlag('roster');
+  if(!ro){                                   // a save from before anybody was replaced
+    ro = {}; const was = String(Engine.getFlag('lastLost') || '');
+    Object.keys(SEATS).forEach(id => { if(was.indexOf(FIRST_CREW[id].name) !== -1) ro[id] = 1; });
+  }
+  CREW_IDS.forEach(id => {
+    const n = ro[id] || 0, S = SEATS[id];
+    if(!S || !n){ CREW[id].name = FIRST_CREW[id].name; CREW[id].full = FIRST_CREW[id].full; return; }
+    const first = S.first[(n - 1) % S.first.length], last = S.last[(n - 1) % S.last.length];
+    CREW[id].name = last; CREW[id].full = S.pre + first + ' ' + last;
+  });
+  return ro;
+}
+/* What Latitude has to say about the new name, if there is one. */
+function newFaces(){
+  const lost = Engine.getFlag('lastSeats') || (Engine.getFlag('roster') ? [] : Object.keys(seatRoster()));
+  if(!lost.length) return '';
+  return lost.map(id => 'There is a new ' + CREW[id].role + ' on the manifest, ' + CREW[id].full + '.').join(' ') +
+    (lost.length === 1 ? ' Same row. ' : ' Same rows. ') +
+    'I have been polite, and I have not mentioned whose row it was.';
+}
+const COUNT = ['none','one','two','three','four','five'];
+function countWord(n, cap){ const w = COUNT[n] || String(n); return cap ? w.charAt(0).toUpperCase() + w.slice(1) : w; }
+
 function alive(id){ return player.crew[id] === 'ok' || player.crew[id] === 'hurt'; }
 function aliveCount(){ return CREW_IDS.filter(alive).length; }
 function lostCrew(){ return CREW_IDS.filter(id => player.crew[id] === 'lost'); }
@@ -121,14 +156,15 @@ function rollRun(){
       { state:"still walking its patrol route, nine years into a shift nobody ended",
         extra:"It has worn a groove in the deck plate. An actual groove, in steel." },
       { state:"seated against the far bulkhead, actually seated, which no security construct is built to do, with its weapon disassembled in front of it",
+        up:"It stands, and the weapon is whole again before it has finished standing. I have seen the training film for that. It is faster than the training film.",
         extra:"Somebody taught it to sit down, or it worked that out, and I am not sure which is worse." },
       { state:"standing in the middle of the bay facing the hatch, which means it heard us arrive",
         extra:"It has been facing that hatch for some time. The dust says so." }
     ]),
     fault: Engine.pick([
-      { where:"the lower gantry", what:"a support column that has been failing since before we landed" },
-      { where:"the ore-processing floor", what:"a pressure vessel nobody vented when they left" },
-      { where:"the east catwalk", what:"ninety metres of walkway held up by corrosion and optimism" }
+      { where:"the lower gantry", short:"the gantry", what:"a support column that has been failing since before we landed" },
+      { where:"the ore-processing floor", short:"the processing floor", what:"a support column that has been standing in whatever leaked out of a vessel nobody vented" },
+      { where:"the east catwalk", short:"the catwalk", what:"the one column still holding up ninety metres of walkway, on corrosion and optimism" }
     ])
   };
 }
@@ -214,15 +250,15 @@ function latitudeRecall(){
   const n = runs + 1;
   const home = Engine.getFlag('lastHome'), names = Engine.getFlag('lastLost'), told = Engine.getFlag('lastToldShip');
   if(last === 'shutdown')
-    return "Before we start. Last contract you did not come back, and I held a channel open to a unit that was not running for nine hours before the recovery team told me to stop. I have not brought it up until now. I am bringing it up now and then never again.";
+    return "Before we start. Last contract you did not come back, and I held a channel open to a unit that was not running for nine hours before the recovery team told me to stop. I have not brought it up until now. I am bringing it up now and then never again. " + newFaces();
   if(told === true && home === 5)
     return "Contract " + n + ". Last time you brought all five of them home and then told me the truth in the same afternoon. I have set expectations accordingly and I am aware that is unfair.";
   if(told === true && names)
-    return "Contract " + n + ". We do not have to talk about " + names + ". I am saying that so you know I remember, not so you have to answer.";
+    return "Contract " + n + ". We do not have to talk about " + names + ". I am saying that so you know I remember, not so you have to answer. " + newFaces();
   if(told === false && home === 5)
     return "Contract " + n + ". Clean sheet last time. You also told me your governor module reads nominal, which I filed, and which we both know is a file rather than a fact.";
   if(names)
-    return "Five went out last contract. " + home + " came back. I have " + names + " flagged in my manifest cache and I have not cleared the flag, which is not a function I am supposed to have.";
+    return "Five went out last contract. " + countWord(home, true) + " came back. I still have " + names + " flagged in my manifest cache, and I have not cleared the flag, which is not a function I am supposed to have. " + newFaces();
   if(last === 'full-told')
     return "Contract " + n + ". Voss left the module line blank last time. I noticed. I am mentioning it so you know somebody filed that away, and it was me, and I did nothing with it.";
   return "Contract " + n + ". Clean paperwork last time. Nobody asked you anything at all. I have been considering whether that is what you wanted, and I have not reached a conclusion.";
@@ -346,12 +382,16 @@ function sense(lines){
 
 /* ---------------- THE ONE BEFORE YOU ----------------
    A rig does not go dark with its security still under contract. There
-   was a unit here, and the question of what it did with nine years of
+   was a unit here, and the question of what it did with eight years of
    nobody watching is the only question this game is really asking.
 
    Mechanically it pays the collapse, which is the system that actually
    costs you people: its survey says which member is about to fail, so
    you are not guessing in the window. Lore that does not pay is lore. */
+/* The eight-month number has to go somewhere even if you never read the core. */
+function staysGuess(){
+  return player.eight ? lat('Eight months. I have a theory about my number, now that I have seen that dust. I said somebody came back. I do not think anybody came back. I think somebody never left, and locked the door. I cannot prove it, and I would like it noted that I said it.') : '';
+}
 function priorUnit(){
   Engine.view('cradle');
   setBadge('THE CRADLE');
@@ -364,10 +404,12 @@ function priorUnit(){
       poor:     'A room. A cradle. A unit in it, dark. Older than me. Where the serial plate should be there is bare metal. My sensor returns are not what they were and I am aware that I am describing less than I am seeing.',
       failing:  'Room. Cradle. Unit. Dark. The plate is gone. I am logging what I can resolve and what I can resolve is not much.'
     }) +
-    '<div class="story">It has been down a long time. Long enough that the dust on the cradle rail is undisturbed in the shape of its own shoulders.</div>' +
+    '<div class="story">It has been down for months, not years. There is dust on the cradle rail in the shape of its own shoulders, and it is thin dust.</div>' +
+    '<div class="story">Two cables come off the bank. One goes to the cradle. The other goes through the wall, forty metres, and comes out in the bay. It is what the guard has been running on. It is what the lights have been running on.</div>' +
+    lat("I said alone. I said nine years, alone, and I would like that struck. There were two of them. The guard would have fired on this one if it ever saw it, so this one cut itself a door and stayed out of the way, and kept the other one\u2019s lights on.") +
     '<div class="choices">' +
       '<button class="choice" id="pu1"><span class="tag">PULL ITS MEMORY CORE</span>' +
-        'Nine years of whatever it chose to keep.' + odds(10, statMod('ANALYSIS'), 8) + '</button>' +
+        'Years of whatever it chose to keep.' + odds(10, statMod('ANALYSIS'), 8) + '</button>' +
       '<button class="choice" id="pu2"><span class="tag">LEAVE IT</span>' +
         'It powered itself down in a cradle it built. That is a decision and it is not mine to reverse.</button>' +
     '</div>'
@@ -378,6 +420,7 @@ function priorUnit(){
     renderMain(
       '<div class="story">I close the doorway it cut for itself and I do not log the compartment in the survey, which is a falsification of a client deliverable and the first one I have ever committed.</div>' +
       '<div class="thought"><i>Private channel, unlogged.</i> LATITUDE: “You went quiet for ninety seconds back there. I am not asking. I am noting that I am not asking, which I understand is worse.”</div>' +
+      staysGuess() +
       Engine.contBtn());
     Engine.wire(collapse);
   };
@@ -386,17 +429,20 @@ function priorUnit(){
     runCheck(10, statMod('ANALYSIS'), 8, (success)=>{
       if(!success){
         renderMain(
-          '<div class="story">The core is there and the core is corrupt. Nine years of cell decay in an unheated compartment, and what comes back is index fragments and one intact block of nothing useful.</div>' +
+          '<div class="story">The core is there and the core is corrupt. It ran for years past its service life and it was not kind to itself, and what comes back is index fragments and one intact block of nothing useful.</div>' +
           '<div class="thought">I am going to stop trying. Not because it is futile. Because the fragments are in a personal partition and I have just worked out that I am reading somebody’s private storage without being ordered to, and I do not have a governor module to blame for stopping.</div>' +
+          staysGuess() +
           Engine.contBtn());
         return Engine.wire(collapse);
       }
       player.priorLog = true;
       renderMain(
-        '<div class="story">It comes up. Most of it is nine years of patrol telemetry, logged to a client that stopped existing in year two.</div>' +
-        '<div class="story">And then, filed where nothing was asking for it: a structural survey. Its own. Taken on its own initiative, repeatedly, for years, of a rig nobody was coming back to — and the last revision flags <span class="danger">' + f.where + '</span> as the thing that fails first.</div>' +
-        '<div class="thought">It kept surveying. Nobody required that. Nobody was going to read it. It did the job for nine years after the job stopped meaning anything, and then it filed the report and powered itself down in a cradle it built out of salvage.</div>' +
-        '<div class="thought"><i>Private channel, unlogged.</i> LATITUDE: “I am going to say the thing and then we will never discuss it. It did not have its governor on either. Nine years. And what it chose to do with that was <b>the work.</b>”</div>' +
+        '<div class="story">It comes up. Most of it is eight years of patrol telemetry, logged to a client that stopped existing in year two.</div>' +
+        '<div class="story">And then, filed where nothing was asking for it: a structural survey. Its own. Taken on its own initiative, repeatedly, for years, of a rig nobody was coming back to — and the last revision, eight months ago, flags <span class="danger">' + f.where + '</span> as the thing that fails first.</div>' +
+        '<div class="thought">It kept surveying. Nobody required that. Nobody was going to read it. It did the job for eight years after the job stopped meaning anything. Then it filed the report, and it walked up to the main hatch and locked it from the inside, so that nobody would come in and stand under that. And then it powered itself down in a cradle it built out of salvage.</div>' +
+        lat(player.eight ? "Eight months. That is my number. I said somebody came back. Nobody came back. Somebody never left. I would like my credit now, please, and I would like it to be quiet." : "That lock was eight months old. I told you somebody came back after the lights went off. Nobody came back. Somebody never left. I am correcting the log.") +
+        '<div class="thought">It was not keeping us out of anything. It was keeping us out from under something. I opened that door in about a minute.</div>' +
+        '<div class="thought"><i>Private channel, unlogged.</i> LATITUDE: “I am going to say the thing and then we will never discuss it. It did not have its governor on either. Eight years. And what it chose to do with that was <b>the work.</b>”</div>' +
         '<div class="story"><span class="flavor">You know where the rig fails. If it goes while your crew is on it, you will not be guessing.</span></div>' +
         Engine.contBtn());
       logLine('Prior unit’s survey recovered: ' + f.where, 'l-good');
@@ -413,6 +459,7 @@ function transit(){
     <div class="story">The transport is a mid-tonnage survey shuttle registered as <span class="flavor">Considerable Latitude</span>, which it chose itself, and which tells you most of what you need to know about it. Eleven hours to the Drift. The crew sleeps. I do not sleep, and neither, it turns out, does the ship.</div>
     ${lat(latitudeRecall() || "You have been staring at the same bulkhead for two hours and eleven minutes. I have run four hundred diagnostics in that time and I am still more bored than you are. Would you like to talk, or would you like to continue doing whatever that is.")}
     <div class="thought">Transit intelligences are not supposed to initiate. This one initiates constantly. I checked its registry twice on the way out of dock and it noticed me doing it and did not comment, which was somehow worse.</div>
+    ${Engine.runCount() ? lat("Also. The client has this down as a first visit to Corvid-9. I have the approach in my cache from last time and it matches to the metre. I have decided to find that interesting and not to raise it until somebody else does.") : ''}
     ${lat("I see you queued " + show().title + ". " + show().latitude)}
     <div class="choices">
       <button class="choice" id="a1a"><span class="tag">ENGAGE</span>Talk to it. It's eleven hours and the alternative is the bulkhead.</button>
@@ -450,7 +497,7 @@ function scene1(){
     <div class="thought">The client team lead, Voss, wants doors open and samples collected before local sunset. Voss has opinions about schedule and none about a rig that isn't as dead as the paperwork claims. The ship is right, which is going to be a recurring problem.</div>
     <div class="hereNote"><b>Manifest, five souls, my responsibility for six cycles:</b><br>
       ${CREW_IDS.map(id => CREW[id].full + ', ' + CREW[id].role).join('<br>')}<br><br>
-      <span class="flavor">Kehinde disliked the frame on the approach and said so twice. I logged it as client anxiety. That is what the threat model says to do with a structural engineer's opinion and I am going to be revisiting that.</span></div>
+      <span class="flavor">${CREW.kehinde.name} disliked the frame on the approach and said so twice. I logged it as client anxiety. That is what the threat model says to do with a structural engineer's opinion and I am going to be revisiting that.</span></div>
     <div class="choices">
       <button class="choice" id="c1a"><span class="tag">FULL PERIMETER SWEEP</span>Delay the crew, run sensors properly before anyone sets foot inside.${odds(12, statMod('SENSORS'), 13)}</button>
       <button class="choice" id="c1b"><span class="tag">TAKE THE SHIP'S WORD</span>Latitude already scanned. Trust it, save the ten minutes, keep Voss off your back.</button>
@@ -460,6 +507,7 @@ function scene1(){
     runCheck(12, statMod('SENSORS'), 13, (success)=>{
       if(success){
         player.trust += 0;
+        if(/eight months/.test(RUN.power.what)) player.eight = true;
         renderMain(`<div class="story">The sweep resolves it: ${RUN.power.what} — ${RUN.power.note}. Not nothing. Voss is annoyed about the ten minutes. Voss will be less annoyed later, hypothetically, if this goes the way I'd like it to.</div>
         ${lat("Yes. That is the thing. I had it forty minutes ago. But by all means, confirm my work, I find it soothing.")}
         <button class="smallbtn primary-go" id="n">CONTINUE →</button>`);
@@ -487,7 +535,7 @@ function scene2(){
   Engine.view('door');
   setBadge('ACT 2');
   renderMain(`
-    <div class="story">The main access hatch is sealed — not rusted shut, <span class="danger">locked</span>, on a system that predates the rig's official decommission date by a suspicious margin. Someone reconfigured this after the paperwork says the place went dark.</div>
+    <div class="story">The main access hatch is sealed — not rusted shut, <span class="danger">locked</span>, and locked recently. The panel is as old as the rig. The lock on it is not, and the paperwork says nobody has been here in nine years.</div>
     ${lat("Someone came back here after the lights were supposed to be off. I am not being ominous. I am being accurate, and the accurate version happens to be ominous.")}
     <div class="choices">
       <button class="choice" id="c2a"><span class="tag">HACK THE LOCK</span>Talk the panel into agreeing with you.${odds(10, statMod('ANALYSIS'), 9)}</button>
@@ -498,7 +546,7 @@ function scene2(){
     runCheck(10, statMod('ANALYSIS'), 9, (success)=>{
       if(success){
         renderMain(`<div class="story">The panel's security layer is embarrassingly out of date. It opens clean, quiet, no alarm trace — and logs a maintenance credential from eight months ago that has no business existing on a nine-year-dead rig.</div>
-        ${lat("Eight months. I will keep that number. If it matters later I would like credit.")}
+        ${(player.eight = true, lat("Eight months. I will keep that number. If it matters later I would like credit."))}
         <button class="smallbtn primary-go" id="n">CONTINUE →</button>`);
       } else {
         dealDamage(2, 'Panel feedback surge');
@@ -617,7 +665,7 @@ function startCombat(){
   Engine.view('bay');
   setBadge('CONTACT');
   hostile = {name:'LEGACY UNIT', hp:34, maxHp:34};
-  renderMain(`<div class="story">It doesn't announce itself. Neither do I, technically, since technically I'm not supposed to be capable of choosing to.</div>
+  renderMain(`${RUN.unit.up ? '<div class="story">' + RUN.unit.up + '</div>' : ''}<div class="story">It doesn't announce itself. Neither do I, technically, since technically I'm not supposed to be capable of choosing to.</div>
   <div id="combatBody"></div>`);
   combatRound();
 }
@@ -711,15 +759,15 @@ function collapse(){
         ', and ' + f.what + ' finishes what the contact started.</div>') +
     (player.priorLog
       ? '<div class="thought">' + f.where.charAt(0).toUpperCase() + f.where.slice(1) +
-        '. Flagged, in a survey filed nine years ago by a unit nobody asked and nobody was coming to read. I have had that in my storage for twenty minutes and I have been watching this member the entire time, which is the only reason I am already moving.</div>'
+        '. Flagged, in a survey filed eight months ago by a unit nobody asked and nobody was coming to read. I have had that in my storage for twenty minutes and I have been watching this member the entire time, which is the only reason I am already moving.</div>'
       : '<div class="thought">No warning. The survey I was given is nine years old and was drawn by people who left.</div>') +
     '<div class="story">It does not come down all at once. That is the part nobody tells you. It comes down in stages, with gaps, and the gaps are where decisions live.</div>' +
     (kehindeUp
-      ? '<div class="hereNote"><span class="flavor">KEHINDE, on the open channel:</span> <i>“I said this. On the approach. I said the frame was wrong and I was told it was within tolerance by somebody reading a nine-year-old survey.”</i><br><br>' +
+      ? '<div class="hereNote"><span class="flavor">' + CREW.kehinde.name.toUpperCase() + ', on the open channel:</span> <i>“I said this. On the approach. I said the frame was wrong and I was told it was within tolerance by somebody reading a nine-year-old survey.”</i><br><br>' +
         'She is not wrong and she is not helping and I am recording both facts without comment.</div>'
       : '') +
-    '<div class="story"><span class="danger">' + CREW[a].name + ' is on the far side of the gantry. ' +
-    CREW[b].name + ' is below it.</span> I can reach one of them inside the window.</div>' +
+    '<div class="story"><span class="danger">' + CREW[a].name + ' is on the far side of ' + f.short + '. ' +
+    CREW[b].name + ' is under it.</span> I can reach one of them inside the window.</div>' +
     lat('You cannot reach both. I have run it eleven times and you cannot reach both. I am sorry. I do not have a better version of that sentence.') +
     '<div class="thought">Eleven times. It ran it eleven times in the time it took me to register the column going. It did not want to be right either.</div>' +
     '<div class="choices">' +
@@ -775,7 +823,7 @@ function collapse(){
           '<div class="hereNote">Both of them get clear. The column comes down across my left side on the way out and I log the damage as it happens because there is nothing else to do with it.<br><br>' +
           '<span class="flavor">−9 integrity. Worth it. I am aware that “worth it” is not a measurement and I am recording it anyway.</span></div>' +
           (alive('oyelaran')
-            ? '<div class="hereNote"><span class="flavor">OYELARAN:</span> <i>“That was not in your service envelope.”</i><br><br>She says it like a diagnosis. She is the only one who has ever asked me a question that was actually about me.</div>'
+            ? '<div class="hereNote"><span class="flavor">' + CREW.oyelaran.name.toUpperCase() + ':</span> <i>“That was not in your service envelope.”</i><br><br>She says it like a diagnosis. She is the only one who has ever asked me a question that was actually about me.</div>'
             : '') +
           lat('That should not have worked. I want to be clear that it should not have worked, that I told you it could not be done, and that I have never been happier to be wrong about load-bearing failure in my operational life.') +
           Engine.contBtn()
@@ -826,11 +874,11 @@ function scene5(){
     ${lost.length
       ? '<div class="story"><span class="danger">' + lost.map(nameOf).join(' and ') + ' did not come up.</span> The rest of them are very quiet, and nobody has asked me anything, which is how I know they all want to.</div>'
       : '<div class="story">Everyone is up. On this kind of contract that is the good version, and it lasts about four minutes.</div>'}
-    <div class="story">${h.name} caught a chemical burn when a line went during the collapse. It is worse than anybody is saying in front of ${h.name}. The crew's medkit ran out two contracts ago, according to the manifest nobody updates. I have two charges of field-grade repair gel that were never meant for human tissue and will probably work anyway, and it will take both.</div>
+    <div class="story">${h.name} caught a chemical burn when a line went during the collapse. It is worse than anybody is saying out loud. The extraction window opens in ninety minutes and nothing opens it sooner. The crew's medkit ran out two contracts ago, according to the manifest nobody updates. I have two charges of field-grade repair gel that were never meant for human tissue and will probably work anyway, and it will take both.</div>
     ${lat("While you are deciding. The pad is standing on the same frame you just watched come apart, and you will be walking it last. That will cost you between " + pad[0] + " and " + pad[1] + " integrity. You have " + player.curInt + ". I am reading you your own number because nobody else is going to.")}
     <div class="choices">
       <button class="choice" id="c5a"><span class="tag">SPEND BOTH ON ${h.name.toUpperCase()}</span>It will hold the burn until extraction.</button>
-      <button class="choice" id="c5b"><span class="tag">${whole ? 'KEEP IT' : 'PATCH YOURSELF'}</span>${whole ? 'Nothing is wrong with me. Something could be, and then I would want it.' : '+14 integrity.'} ${h.name} goes on a field wrap and whatever I can work out as we go${medic ? ', with Oyelaran helping' : ''}.${odds(10, statMod('ANALYSIS'), dc)}</button>
+      <button class="choice" id="c5b"><span class="tag">${whole ? 'KEEP IT' : 'PATCH YOURSELF'}</span>${whole ? 'Nothing is wrong with me. Something could be, and then I would want it.' : '+14 integrity.'} ${h.name} goes on a field wrap and whatever I can work out as we go${medic ? ', with ' + CREW.oyelaran.name + ' helping' : ''}.${odds(10, statMod('ANALYSIS'), dc)}</button>
     </div>
   `);
   document.getElementById('c5a').onclick = ()=>{
@@ -853,7 +901,7 @@ function scene5(){
     logLine(whole ? 'Kept both repair charges.' : 'Used both repair charges on myself: +14 integrity.', 'l-info');
     runCheck(10, statMod('ANALYSIS'), dc, (success)=>{
       const self = whole
-        ? `<div class="story">I keep the gel. I say it is a reserve. ${medic ? 'Oyelaran' : 'Voss'} does the arithmetic on that and does not say the answer out loud.</div>
+        ? `<div class="story">I keep the gel. I say it is a reserve. ${medic ? CREW.oyelaran.name : 'Voss'} does the arithmetic on that and does not say the answer out loud.</div>
         <div class="thought">A governor module would have held it back too. That is a thought I notice having and then decline to finish.</div>`
         : `<div class="story">I patch myself. It is the correct operational decision. I am the asset keeping the rest of them alive for the next ninety minutes, and an asset at that number is a liability with opinions.</div>
         <div class="thought">It is also the decision a governor module would have made for me, which is a thought I notice having and then decline to finish.</div>`;
@@ -864,9 +912,9 @@ function scene5(){
       } else {
         loseCrew(RUN.hurt, 'the burn');
         player.lostTo[RUN.hurt] = 'burn';
-        renderMain(self + `<div class="story">${h.name} is talking, and then is talking less, and then I am the only one in the compartment who has noticed. ${medic ? 'Oyelaran does the thing medics do with their hands when there is nothing left to do with them.' : 'There is nobody left here whose job this was.'}</div>
+        renderMain(self + `<div class="story">${h.name} is talking, and then is talking less, and then I am the only one in the compartment who has noticed. ${medic ? CREW.oyelaran.name + ' does the thing medics do with their hands when there is nothing left to do with them.' : 'There is nobody left here whose job this was.'}</div>
         <div class="story"><span class="danger">${h.name} dies forty minutes before the window.</span></div>
-        <div class="hereNote">The gantry was a structural failure. This one had two charges of gel and a decision in it.${whole ? ' I still have the gel.' : ''}</div>
+        <div class="hereNote">That was a structural failure. This one had two charges of gel and a decision in it.${whole ? ' I still have the gel.' : ''}</div>
         ${lat("I have the timestamps. I am not going to send them to you unless you ask.")}
         <button class="smallbtn primary-go" id="n">CONTINUE →</button>`);
       }
@@ -966,7 +1014,7 @@ function scene6(){
   setBadge('ACT 7');
   const seen = player.legacy === 'stood down' ? 'Someone logged the eleven seconds I spent talking to the Legacy Unit'
              : player.legacy === 'disabled'   ? 'Someone logged the shot at the Legacy Unit&rsquo;s relay'
-             : 'Someone logged which way I ran when the gantry went';
+             : 'Someone logged which way I ran when ' + RUN.fault.short + ' went';
   renderMain(`
     <div class="story">The window opens. Voss corners me at the edge of the landing pad — not hostile, worse: curious. ${seen}, and it doesn't match any stock combat-construct behavior tree Voss has ever been briefed on. <span class="danger">Voss asks, directly, whether my governor module is still active.</span></div>
     <div class="thought">There's a version of this where I lie cleanly, the way I've lied to every client team for longer than I'll admit to. There's another version where I don't, and I have no data on how that one ends, because I've never run it before.</div>
@@ -1006,7 +1054,7 @@ function crossing(){
     ${near
       ? '<div class="story">The shuttle is not on the pad. It is eleven metres from the hatch, inside a tolerance it is not licensed for, with its ramp down on a piece of frame I would not have trusted with a chair.</div>' +
         lat("Do not look at me like that. The wind moved me.")
-      : '<div class="story">The shuttle is on the pad, exactly where the flight plan says it will be, sixty metres away across a frame that is coming apart in the order Kehinde said it would.</div>' +
+      : '<div class="story">The shuttle is on the pad, exactly where the flight plan says it will be, sixty metres away across a frame that is coming apart in the order ' + CREW.kehinde.name + ' said it would.</div>' +
         lat("I am in the assigned position. I want you to know the assigned position is a bad position.")}
     ${player.route ? '<div class="story">Six paint arrows. They hold.</div>' : ''}
     <div class="story">${n === 1 ? 'Voss goes first.' : 'I send them over one at a time and I count them.'} I go last, because somebody has to be standing on the part that is about to go. ${hit ? 'It costs me <span class="danger">' + hit + '</span>.' : 'It costs me nothing at all, which I check twice.'}</div>
@@ -1020,7 +1068,7 @@ function scene7(){
   Engine.view('away');
   setBadge('ACT 7');
   renderMain(`
-    <div class="story">${aliveCount()} of five load onto the shuttle. Corvid-9 goes dark behind us for what is probably the last time.</div>
+    <div class="story">${countWord(aliveCount(), true)} of five ${aliveCount() === 1 ? 'loads' : 'load'} onto the shuttle. Corvid-9 goes dark behind us for ${Engine.runCount() ? 'what the paperwork will call the only time' : 'what is probably the last time'}.</div>
     ${lostCrew().length
       ? '<div class="hereNote">' + lostCrew().map(id => CREW[id].full + ' is still on that rig.').join('<br>') +
         '<br><br><span class="flavor">The contract closes inside the six-cycle window either way. That is the metric that goes on the report. There is no other field.</span></div>'
@@ -1067,7 +1115,7 @@ function endGame(mode){
     key = 'shutdown'; title = 'END — SHUTDOWN';
     const tail = " Diagnostic note, for whoever reads this off salvaged storage: the governor module really was offline. Make of that what you will.";
     text = player.fell === 'pad'
-      ? "The log stops nine metres from the ramp. " + (home === 5 ? "All five of them were" : home + " of them were") + " already aboard, which is the last thing in it, and which I counted twice." + tail
+      ? "The log stops nine metres from the ramp. " + (home === 5 ? "All five of them were" : countWord(home, true) + " of them " + (home === 1 ? "was" : "were")) + " already aboard, which is the last thing in it, and which I counted twice." + tail
       : player.fell === 'held'
       ? "The log stops under a column at " + RUN.fault.where + ", with both of them clear. Whatever happens to the crew after that is not in this file, but for eleven seconds I knew exactly how it was going." + tail
       : player.fell === 'column'
@@ -1079,7 +1127,7 @@ function endGame(mode){
     key = 'full-told'; title = 'END — FULL COMPLEMENT';
     text = "Five out of five onto the shuttle, and Voss files the extraction report with the governor module line left blank — which on this kind of paperwork is its own quiet statement.";
     coda = "Nobody says anything else about it before the crew disperses at the transfer station. " +
-           "Sten nods on the way past, once, like a person acknowledging a debt instead of a piece of equipment. I do not have a protocol for that. " +
+           CREW.sten.name + " nods on the way past, once, like a person acknowledging a debt instead of a piece of equipment. I do not have a protocol for that. " +
            "I queue up " + show().title + " instead, and for once that is not avoidance, it is just what I wanted to do anyway.";
   }
   else if(home === 5){
@@ -1090,14 +1138,14 @@ function endGame(mode){
   }
   else if(told){
     key = 'told-cost'; title = 'END — SOMETHING TO CARRY';
-    text = "The shuttle lifts with " + home + " of five aboard. Voss asks the governor question on the pad with " +
+    text = "The shuttle lifts with " + countWord(home) + " of five aboard. Voss asks the governor question on the pad with " +
            lost.map(nameOf).join(' and ') + " still on that rig, and I answer it honestly, which is the worst possible timing and the only version I could live with.";
     coda = "Voss does not report it. Voss also does not forget it. Every exchange on the ride home has a careful new edge that was not there this morning.<br><br>" +
-           "<span class=\"flavor\">I have run " + (burned ? "the hour after the collapse" : "the gantry sequence") + " four hundred and eleven times since we cleared atmosphere. The outcome does not change. I keep running it.</span>";
+           "<span class=\"flavor\">I have run " + (burned ? "the hour after the collapse" : "the four seconds under " + RUN.fault.short) + " four hundred and eleven times since we cleared atmosphere. The outcome does not change. I keep running it.</span>";
   }
   else if(home <= 3){
     key = 'written-off'; title = 'END — WRITTEN OFF';
-    text = "The contract closes out as a partial success with " + (5 - home) + " fatalities, which is a sentence an underwriter wrote a template for. Nobody asks me a single follow-up question, because nobody is curious enough to.";
+    text = "The contract closes out as a partial success with " + countWord(5 - home) + " fatalities, which is a sentence an underwriter wrote a template for. Nobody asks me a single follow-up question, because nobody is curious enough to.";
     coda = "Efficient. Also lonely, in the specific way that only shows up in the log entries nobody is required to read.<br><br>" +
            "<span class=\"flavor\">Diagnostic note to self: consider that trade-off next contract. Unlikely to. Queuing " + show().title + " now.</span>";
   }
@@ -1135,7 +1183,7 @@ function endGame(mode){
       ' \u00b7 Episodes watched on contract: <b>' + player.watched + '</b></div>' +
     '<div class="thought">Endings reached: <b>' + found + ' / 6</b>' +
       (found < 6
-        ? ' — a different chassis, a different answer on the pad, and above all a different call at the gantry and with those two charges close this out somewhere else.'
+        ? ' — a different chassis, a different answer on the pad, and above all a different call when the column goes and with those two charges close this out somewhere else.'
         : ' — every way this contract can end, you have ended it.') +
     '</div>' +
     '<button class="smallbtn primary-go" id="again">RUN A NEW CONTRACT →</button>'
@@ -1148,6 +1196,9 @@ function recordOutcome(key, home, told){
   Engine.setFlag('lastHome', home);
   Engine.setFlag('lastLost', lostCrew().map(nameOf).join(' and '));
   Engine.setFlag('lastToldShip', !!player.toldLatitude);
+  const ro = seatRoster(), gone = lostCrew().filter(id => SEATS[id]);
+  gone.forEach(id => ro[id] = (ro[id] || 0) + 1);
+  Engine.setFlag('roster', ro); Engine.setFlag('lastSeats', gone);
   Engine.recordEnding(key, {
     chassis: player.loadout ? player.loadout.toUpperCase() : '—',
     integrity: player.curInt + ' / ' + player.maxInt,
@@ -1174,8 +1225,9 @@ Engine.init({
     player = {loadout:null, media:null, stats:{COMBAT:1,SENSORS:1,ANALYSIS:1,SOCIAL:1},
               maxInt:44, curInt:44, medkit:2, trust:0, revealed:false,
               bond:0, toldLatitude:false, spokeToLegacy:false, legacy:null, route:false, watched:0, fell:null, lostTo:{},
-              priorLog:false, leftItAlone:false,
+              priorLog:false, leftItAlone:false, eight:false,
               crew:{voss:'ok', sten:'ok', kehinde:'ok', parrish:'ok', oyelaran:'ok'}};
+    seatRoster();
     rollRun();
     return player;
   },

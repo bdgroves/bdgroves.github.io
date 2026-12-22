@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SIGNAL: KELLATH'S DRIFT</title>
-<meta name="description" content="A text adventure with a percentile roll-under system. Build a scout, crash on Kellath&#x27;s Drift, an uncharted moon, and cross canyons to a relay tower.">
-<meta property="og:description" content="A text adventure with a percentile roll-under system. Build a scout, crash on Kellath&#x27;s Drift, an uncharted moon, and cross canyons to a relay tower.">
+<meta name="description" content="A text adventure with a percentile roll-under system. Build a scout, crash on Kellath&#x27;s Drift, a moon mapped once from the air and never walked, and cross canyons to a relay tower.">
+<meta property="og:description" content="A text adventure with a percentile roll-under system. Build a scout, crash on Kellath&#x27;s Drift, a moon mapped once from the air and never walked, and cross canyons to a relay tower.">
 <meta property="og:image" content="https://brooksgroves.com/images/features/game-kellaths-drift-2.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://brooksgroves.com/games/kellaths-drift.html">
@@ -92,14 +92,14 @@ function statTarget(statName, opts){
   // Somebody walked this nineteen years ago and left a note saying which
   // crossing holds. Knowing that is worth as much as the gear.
   let priorBonus = opts.prior ? 20 : 0;
-  return Math.max(5, base + bonus + gearBonus + priorBonus);
+  return Math.max(5, base + bonus + gearBonus + priorBonus + (opts.help || 0));
 }
 
 /* ---------------- CHARGEN FLOW ---------------- */
 function startChargen(){
   setBadge('CHARGEN');
   renderMain(`
-    <div class="story">Escape pod telemetry reads static. You are the sole scout aboard a survey skiff that just went down hard on <span class="flavor">Kellath's Drift</span>, an uncharted moon on the frontier edge. Before you build a body to survive it — choose your stock.</div>
+    <div class="story">Escape pod telemetry reads static. You are the scout aboard a two-seat survey skiff that just went down hard on <span class="flavor">Kellath's Drift</span> — a moon on the frontier edge that was mapped once, from the air, and never on foot. Before you build a body to survive it — choose your stock.</div>
     <div class="raceGrid" id="raceGrid"></div>
     <button class="smallbtn primary-go" id="raceNext" disabled>CONFIRM STOCK →</button>
   `);
@@ -210,10 +210,13 @@ function rollRun(){
     ]),
     gap: Engine.pick([
       { name:"a rusted service line", span:"sixty metres down to jagged rock",
+        hazard:"The wind comes up out of there in one long breath, and the whole line hums with it.",
         fast:"CROSS THE LINE", fastDesc:"Hand over hand on a cable nobody has inspected this century." },
       { name:"a collapsed causeway", span:"forty metres of nothing",
+        hazard:"Bits of the edge let go while you are looking at it. You count a long time before you hear them land.",
         fast:"JUMP THE GAP", fastDesc:"Three metres across, and the far slab looks solid from here." },
       { name:"a lava tube mouth", span:"a black hole of unknown depth",
+        hazard:"Cold air comes out of it steadily, which means it goes somewhere. It does not say where.",
         fast:"GO THROUGH THE TUBE", fastDesc:"Straight line, no wind, and absolutely no light." }
     ]),
     beast: Engine.pick([
@@ -246,6 +249,22 @@ function thess(text, note){
    anything left of him to find. */
 function carrying(){ return player.saj === 'carrying'; }
 function carryPenalty(){ return carrying() ? 10 : 0; }
+
+/* Carrying him has to be a trade and not just a tax. He is a pilot and he
+   has wired this console before, so as long as he can still say one thing
+   he is worth ten points at the mast. The road is what decides
+   whether he can. */
+const CARRY_LEG = 5;
+function sajHelp(){ return carrying() && player.sajSTA > 4 ? 10 : 0; }
+
+/* Leaving him has to be a trade too. He has a clock: the air you split
+   with him. A ship is twelve hours out from a clean signal, so what
+   matters is how many hours you spent getting to the mast. */
+const SAJ_AIR = 26, SHIP_OUT = 12;
+function sajLeft(){ return player.saj === 'left'; }
+function spendHours(h){ if(sajLeft()) player.hours = (player.hours || 0) + h; }
+function airLeft(){ return Math.max(0, Math.round(SAJ_AIR - (player.hours || 0))); }
+function sajInTime(){ return SAJ_AIR - (player.hours || 0) >= SHIP_OUT; }
 
 /* Saj has a stamina of his own, and it only goes down. Railroad Valley
    proved the trick next door: every strange description there has three
@@ -301,7 +320,7 @@ function sajDrain(){
   const d = 2 + Engine.die(4);
   player.curSTA -= d;
   Engine.log('Carrying Saj: -' + d + ' STA', 'l-bad');
-  sajCost(5 + Engine.die(8));   // the leg costs him more than it costs you
+  sajCost(3 + Engine.die(6));   // it costs him more than it costs you
   Engine.refreshStatus();
 }
 
@@ -338,7 +357,7 @@ function scene1(){
     '<div class="hereNote">Saj is pinned under a strut, and he is a Dralasite, which is the only reason there is anything left of him to find. One side of him has gone the colour of a bruise and he cannot put weight on anything. He is entirely conscious and would rather not be.<br><br>' +
     '<i>\u201cBefore you say anything \u2014 I have done the arithmetic too. Eleven kilometres. You carrying me. I know what that number does.\u201d</i></div>' +
     '<div class="story">And then, thin and badly routed, something that is not static:</div>' +
-    thess("Survey skiff, this is Kellath relay. I have your emergency carrier and nothing else. I cannot come to you \u2014 I have no vehicle and I am, structurally speaking, a relay technician. What I have is a map and a radio and the next nine hours.",
+    thess("Survey skiff, this is Kellath relay. I am the platform parked over your head, and your suit radio reaches me and nobody else. I cannot come down. I also cannot call this in, and you should hear why from me: a relay passes signals on, it does not start them. Anything I send has to come up to me from the mast on the ground, and the mast has been asleep for years. It needs hands. What I have is a map and a radio and nine hours left on this shift.",
           '<span class="flavor">A Vrusk voice. Clipped, methodical, entirely calm in a way that is either professional or alarming.</span>') +
     '<div class="choices">' +
       '<button class="choice" id="c1a"><span class="tag">SEARCH THE WRECK FIRST</span>Dig through the crushed cargo bay for anything that still works.' + tgt('LOG',{skillBonus:'technological'}) + '</button>' +
@@ -351,7 +370,7 @@ function scene1(){
       if(success){
         player.hasGear = true;
         renderMain('<div class="story">Under a buckled panel: an intact stun-charge sidearm and a coil of climbing line, both still functional. <span class="flavor">(+10 to future checks where gear helps.)</span></div>' +
-          thess("Good. Take the line especially. The terrain between you and me was surveyed from the air by somebody who never had to touch it.") +
+          thess("Good. Take the line especially. The terrain between you and that mast was surveyed from the air by somebody who never had to touch it.") +
           Engine.contBtn());
       } else {
         renderMain('<div class="story">The cargo bay is slag. Ten minutes lost for nothing but a scorched glove.</div>' +
@@ -371,13 +390,13 @@ function sajChoice(){
     '<div class="story">Saj watches you work it out. He does not help, which is its own kind of help.</div>' +
     thess("I am going to stay out of this one. It is not my call and I am not the one carrying anybody.") +
     '<div class="choices">' +
-      '<button class="choice" id="s1"><span class="tag">TAKE HIM WITH YOU</span>Slower, heavier, and every check from here is harder. <span class="flavor">(\u221210 to checks, stamina drain each leg)</span></button>' +
-      '<button class="choice" id="s2"><span class="tag">LEAVE HIM THE SUIT AIR</span>Seal him in the cargo bay, go fast, send somebody back.</button>' +
+      '<button class="choice" id="s1"><span class="tag">TAKE HIM WITH YOU</span>Slower, heavier, and every check on the road is harder. He is also the only one of you who has ever wired a mast. <span class="flavor">(\u221210 on the way, +' + CARRY_LEG + ' STA a leg. +10 at the console if he can still talk when you get there.)</span></button>' +
+      '<button class="choice" id="s2"><span class="tag">LEAVE HIM THE SUIT AIR</span>Seal him in the cargo bay, go fast, send somebody back. <span class="flavor">(You travel light. He has ' + SAJ_AIR + ' hours of air, and a ship is ' + SHIP_OUT + ' hours out from a clean signal.)</span></button>' +
     '</div>'
   );
   document.getElementById('s1').onclick = ()=>{
     player.saj = 'carrying';
-    player.sajSTA = 20 + Engine.die(8);   // his own clock, and it only runs down
+    player.sajSTA = 21 + Engine.die(8);   // his own clock, and it only runs down
     Engine.refreshStatus();
     Engine.log('Carrying Saj.', 'l-info');
     renderMain('<div class="story">He weighs about what you expected, and the first hundred metres tell you exactly how the rest of this is going to go.</div>' +
@@ -388,11 +407,12 @@ function sajChoice(){
   };
   document.getElementById('s2').onclick = ()=>{
     player.saj = 'left';
+    player.hours = 0;
     Engine.refreshStatus();
     Engine.log('Left Saj at the wreck.', 'l-info');
     renderMain('<div class="story">You seal the cargo bay, split the suit air, and put his hand on the beacon toggle so he does not have to reach for it.</div>' +
-      '<div class="hereNote"><i>\u201cGood. Go on. And listen \u2014 if the signal you send is a clean one they come straight here. If it is a scrappy one they come in three days. I am telling you so that you choose properly up there, not so that you feel badly down here.\u201d</i></div>' +
-      thess("He is correct about the timings. I wish he were not.") +
+      '<div class="hereNote"><i>\u201cGood. Go on. And listen \u2014 if the signal you send is a clean one they come straight here, twelve hours. If it is a scrappy one they come in three days, and I have about one. I am telling you so that you choose properly up there, not so that you feel badly down here.\u201d</i></div>' +
+      thess("He is correct about the timings. I wish he were not. I will keep his number where you can see it.") +
       Engine.contBtn());
     Engine.wire(arrive);
   };
@@ -409,7 +429,7 @@ function sajChoice(){
 /* Getting across the gap is the thing that opens the last leg. */
 function afterGap(){
   player.crossedGap = true;
-  travelTo('mast', 3.4);
+  travelTo('mast', 4.7);
 }
 
 /* ---------------- THE MOON ----------------
@@ -428,34 +448,34 @@ const MAP = {
   wreck: {
     name: 'THE WRECK',
     line: 'The skiff, cooling and ticking, with the cargo bay open behind you.',
-    links: [ ['scrub', 2.1, 'scrub belt'], ['flat', 2.4, 'open ground'] ]
+    links: [ ['scrub', 2.9, 'scrub belt'], ['flat', 3.3, 'open ground'] ]
   },
   scrub: {
     name: 'THE SCRUB BELT',
     line: 'Chest-high growth that rattles when you pass, running north-east along a shallow rise.',
-    links: [ ['bowl', 1.8, 'down into a bowl'], ['rim', 2.6, 'up to the rim'], ['wreck', 2.1, 'back'] ]
+    links: [ ['bowl', 2.4, 'down into a bowl'], ['rim', 3.5, 'up to the rim'], ['wreck', 2.9, 'back'] ]
   },
   flat: {
     name: 'THE OPEN GROUND',
     line: 'Hard pan and no cover at all. You can see a long way, which means a long way can see you.',
-    links: [ ['rim', 2.2, 'the rim'], ['tubes', 2.9, 'the lava field'], ['wreck', 2.4, 'back'] ]
+    links: [ ['rim', 3.0, 'the rim'], ['tubes', 3.9, 'the lava field'], ['wreck', 3.3, 'back'] ]
   },
   bowl: {
     name: 'THE BOWL',
     line: 'A shallow depression with something in it that is the wrong colour for this moon.',
-    links: [ ['rim', 2.0, 'climb out to the rim'], ['scrub', 1.8, 'back up to the scrub'] ],
+    links: [ ['rim', 2.7, 'climb out to the rim'], ['scrub', 2.4, 'back up to the scrub'] ],
     encounter: 'skiff'
   },
   rim: {
     name: 'THE RIM',
     line: 'The high ground, and the end of the easy walking. Below and ahead, the ground simply stops.',
-    links: [ ['mast', 3.4, 'across'], ['tubes', 2.3, 'down to the lava field'], ['scrub', 2.6, 'back'] ],
+    links: [ ['mast', 4.7, 'across'], ['tubes', 3.1, 'down to the lava field'], ['scrub', 3.5, 'back'] ],
     gate: 'gap'
   },
   tubes: {
     name: 'THE LAVA FIELD',
-    line: 'Collapsed tube roofs and black glass. Slow going, and every footfall sounds like breaking crockery.',
-    links: [ ['mast', 2.8, 'north to the mast'], ['rim', 2.3, 'back up to the rim'] ]
+    line: 'Collapsed tube roofs and black glass. Slow going, every footfall sounds like breaking crockery, and it takes a little more out of you than ground should.',
+    links: [ ['mast', 3.8, 'north to the mast'], ['rim', 3.1, 'back up to the rim'] ]
   },
   mast: {
     name: 'THE RELAY MAST',
@@ -464,20 +484,48 @@ const MAP = {
   }
 };
 
-/* Stamina per kilometre, before anything else gets a say. */
-function legCost(km){ return Math.max(1, Math.round(km * 1.0)); }
+/* Every way north adds up to eleven kilometres if you never turn round:
+   3.3 + 3.0 + 4.7 over the rim, 3.3 + 3.9 + 3.8 through the lava. */
+
+/* Stamina for a leg, before anything else gets a say. */
+function legCost(km){ return Math.max(1, Math.round(km * 0.73)); }
+
+/* The lava field used to be a free way round the gap. It is a way round,
+   but it is broken glass: no roll, no luck, and a certain price. The rim
+   is the gamble and the lava is the bill. */
+function rough(from, to){ return from === 'tubes' || to === 'tubes'; }
+function legFor(from, to, km){
+  return legCost(km) + (rough(from, to) ? (carrying() ? 5 : 2) : 0) + (carrying() ? CARRY_LEG : 0);
+}
+
+/* How far one place is from another along the map. The number Thess reads
+   out is this one, not eleven minus the walking you have done: going in
+   circles is walking, and it does not bring the mast any closer. */
+function kmBetween(from, to){
+  const best = {}; best[from] = 0; const open = [from];
+  while(open.length){
+    const a = open.sort((x,y)=>best[x]-best[y]).shift();
+    MAP[a].links.forEach(([b, km])=>{ if(best[b] === undefined || best[a] + km < best[b] - 1e-9){ best[b] = best[a] + km; open.push(b); } });
+  }
+  return best[to] === undefined ? 0 : best[to];
+}
 
 function here(){ return MAP[player.at]; }
 
 function travelTo(to, km){
-  const cost = legCost(km) + (carrying() ? 1 : 0);
+  const cost = legFor(player.at, to, km);
   player.curSTA -= cost;
   player.km = (player.km || 0) + km;
   Engine.log('Walked ' + km.toFixed(1) + ' km to ' + MAP[to].name.toLowerCase() + ': -' + cost + ' STA', 'l-bad');
   if(carrying()) sajCost(2 + Engine.die(4));
-  player.at = to;
+  spendHours(rough(player.at, to) ? km * 1.1 : km);
   Engine.refreshStatus();
-  if(player.curSTA <= 0) return go(()=>endGame(false, 'wounded'));
+  if(player.curSTA <= 0){                      // you went down somewhere along this leg, not at the end of it
+    player.short = kmBetween(to, 'mast') + km / 2;
+    player.back  = kmBetween(player.at, 'wreck') + km / 2;
+    return go(()=>endGame(false, 'wounded'));
+  }
+  player.at = to;
   go(arrive);
 }
 
@@ -505,26 +553,26 @@ function arrive(){
 function traverse(){
   const n = here();
   setBadge(n.name);
-  const far = (11 - (player.km || 0)).toFixed(1);
+  const far = kmBetween(player.at, 'mast');
+  const been = player.been || (player.been = {});
+  const again = !!been[player.at];
+  been[player.at] = 1;
+  player.stops = (player.stops || 0) + 1;
 
   renderMain(
-    '<div class="story">' + n.line + '</div>' +
+    '<div class="story">' + (player.at === 'bowl' ? 'The bowl, with the old skiff in the bottom of it, going the same colour as the ground.' : player.at === 'wreck' && again ? 'The skiff, cold now, and not ticking any more.' : n.line) + '</div>' +
     (player.at === 'rim' && !player.crossedGap
       ? '<div class="story">To go on from here you have to get across ' + RUN.gap.name + ' — ' + RUN.gap.span + '.</div>'
       : '') +
-    thess(mapVoice(), '<span class="flavor">' + (player.km || 0).toFixed(1) + ' km walked · roughly ' + far + ' km of north left in it.</span>') +
-    saj({
-      lucid:   'Where are we going, then? I am along for it either way, but I would like to know.',
-      thin:    'Which way.',
-      looping: 'Which way. Which way.',
-      gone:    ''
-    }) +
+    thess(mapVoice(again, far), '<span class="flavor">' + (player.km || 0).toFixed(1) + ' km walked · about ' + far.toFixed(1) + ' km still to go' +
+      (sajLeft() ? ' · Saj has ' + airLeft() + ' h of air, and a ship needs ' + SHIP_OUT : '') + '.</span>') +
+    saj(roadLines(player.stops)) +
     '<div class="choices">' +
       n.links.map(([to, km, how], i)=>
         '<button class="choice" id="mv' + i + '"><span class="tag">' +
         MAP[to].name + '</span>' + how.charAt(0).toUpperCase() + how.slice(1) +
         ', ' + km.toFixed(1) + ' km. <span class="flavor">(−' +
-        (legCost(km) + (carrying() ? 1 : 0)) + ' STA)</span></button>').join('') +
+        legFor(player.at, to, km) + ' STA)</span></button>').join('') +
     '</div>'
   );
 
@@ -539,21 +587,50 @@ function traverse(){
 }
 
 /* She is watching a dot move on a chart nineteen years out of date. */
-function mapVoice(){
+/* What Saj says between places. He tells you the one useful thing he knows
+   early, because he has done the arithmetic on himself as well. */
+function roadLines(n){
+  const pick = list => n <= list.length ? list[n - 1] : list[2 + (n - 3) % (list.length - 2)];
+  return {
+    lucid:   pick(['Where are we going, then? I am along for it either way, but I would like to know.',
+                   'The console up there will be a Mark Six. They are all Mark Sixes. Blue lead goes on last or it eats the board. I am telling you now, while I am good company.',
+                   'I flew this approach in the simulator. The simulator had a nicer moon.',
+                   'You breathe like somebody who takes the lift. I say that with affection, and from about ten centimetres away.',
+                   'Tell Thess she has a nice voice. No. Do not tell her. She can hear me, can she not.']),
+    thin:    pick(['Which way.', 'Blue lead last. Remember that for me.', 'Still here. Save it for walking.', 'Which way. No. Do not tell me. Just go.', 'Is it far. You would say if it was far.', 'You have gone quiet. That is my job.']),
+    looping: n % 2 ? 'Blue lead last. Blue lead last.' : 'Which way. Blue lead last. Which way.',
+    gone:    ''
+  };
+}
+
+function mapVoice(again, far){
   if(player.curSTA <= player.maxSTA * 0.25)
     return "Your suit is telling me things about your blood chemistry that I am choosing not to read out. Pick the short leg.";
-  if(player.sawSkiff && !player.metBeast)
+  if(player.sawSkiff && !player.metBeast && !player.saidMass){
+    player.saidMass = true;
     return "Still reading you. There is a mass return somewhere ahead of you and it is not geology, and I cannot tell you where because the survey is nineteen years old and was flown, not walked.";
-  if(player.km > 6)
-    return "You are past halfway. I am going to keep saying that at intervals because it is true and because there is not much else I can give you from up here.";
-  return "I have you on the old survey chart. Where it says a route, treat that as a rumour. Where it says nothing, that is also a rumour.";
+  }
+  if(again)
+    return player.at === 'wreck'
+      ? "You are back where you started. I am noting that without an opinion. The mast is still north."
+      : "You have stood here before. I have two of you on the chart now, about an hour apart, and I am going to rub one of them out.";
+  if(sajLeft() && !sajInTime())
+    return "I have been doing a subtraction and I have stopped doing it, because the answer does not change what you do next. Keep walking. Send it clean.";
+  return ({
+    wreck: "I have you on the old survey chart. Where it says a route, treat that as a rumour. Where it says nothing, that is also a rumour.",
+    scrub: "The chart calls that light vegetation. I would like a word with whoever was looking out of the window.",
+    flat:  "You are the only thing on that pan that is moving. It makes you very easy to follow, and I am choosing to mean that as good news.",
+    bowl:  "I lose a little of your signal down there. Climb out when you are ready. I would prefer sooner.",
+    rim:   "You are past halfway. I am going to keep saying that at intervals because it is true and because there is not much else I can give you from up here.",
+    tubes: "The chart says the tubes are solid. The chart also says the tubes are a road. Test every one before you put your weight on it."
+  })[player.at] || "Still reading you.";
 }
 
 function theOtherSkiff(){
   setBadge('OFF THE LINE');
   const g = RUN.gap;
   renderMain(
-    '<div class="story">Two kilometres north the ground tips into a shallow bowl, and there is something in it that is the wrong colour for this moon.</div>' +
+    '<div class="story">Past the scrub the ground tips into a shallow bowl, and there is something in it that is the wrong colour for this moon.</div>' +
     '<div class="story">A skiff. Not yours. Older \u2014 the hull plating is a generation back and the burn pattern has had years of weather on it. It went down hard and a long time ago.</div>' +
     thess("That is not on my manifest. Hold \u2014 I have a survey loss in this sector from before I was posted here. Nobody was recovered. I am not going to pretend that is a comfortable thing to tell you right now.") +
     saj({
@@ -564,7 +641,7 @@ function theOtherSkiff(){
     }) +
     '<div class="choices">' +
       '<button class="choice" id="w1"><span class="tag">GO DOWN AND LOOK</span>Off your line, and the bowl costs you climbing out again. <span class="flavor">(\u22125 STA)</span></button>' +
-      '<button class="choice" id="w2"><span class="tag">KEEP NORTH</span>You have eleven kilometres and a tower and no time for archaeology.</button>' +
+      '<button class="choice" id="w2"><span class="tag">KEEP NORTH</span>You have a mast to reach and no time for archaeology.</button>' +
     '</div>'
   );
   document.getElementById('w2').onclick = ()=>{
@@ -573,7 +650,7 @@ function theOtherSkiff(){
     Engine.wire(traverse);
   };
   document.getElementById('w1').onclick = ()=>{
-    player.curSTA -= 5;
+    player.curSTA -= 5; spendHours(2);
     Engine.log('Down into the bowl: -5 STA', 'l-bad');
     Engine.refreshStatus();
     if(player.curSTA <= 0) return go(()=>endGame(false, 'wounded'));
@@ -608,8 +685,8 @@ function theOtherSkiff(){
             '<div class="story">The slate comes up amber and holds. Most of it is a cargo manifest. The last entry is four lines, and whoever wrote it wrote flat, the way people do when they have decided not to be frightened on the record.</div>' +
             '<div class="hereNote" style="font-family:var(--mono,monospace);font-size:0.78rem;">' +
               'DAY 3. WENT NORTH.<br>' +
-              'THE ' + g.name.toUpperCase() + ' WILL NOT HOLD. I PUT A FOOT THROUGH IT.<br>' +
-              'WENT DOWN AND AROUND INSTEAD. SIX HOURS. WORTH IT.<br>' +
+              'THE ' + g.name.replace(/^an? /, '').toUpperCase() + ' WILL NOT HOLD. I PUT A FOOT THROUGH IT.<br>' +
+              'WENT DOWN AND AROUND INSTEAD. TWO HOURS. WORTH IT.<br>' +
               'IF ANYONE READS THIS GO THE LONG WAY.' +
             '</div>' +
             thess("I am logging that. I am logging that twice. Somebody walked your route nineteen years ago and left you a note, and you are going to do the thing they said.") +
@@ -629,7 +706,7 @@ function scene2(){
   const g = RUN.gap;
   renderMain(
     '<div class="story">The trail ends at ' + g.name + ' — ' + g.span + '.</div>' +
-    '<div class="story">' + RUN.site.hazard + '</div>' +
+    '<div class="story">' + (g.hazard || RUN.site.hazard) + '</div>' +
     thess("I have that on the survey as passable. The survey is nineteen years old and was flown, not walked. Use your own eyes.") +
     saj({
       lucid:   'Put me down for this part. I am not going to be useful and I would rather not be a surprise.',
@@ -639,19 +716,19 @@ function scene2(){
     }) +
     '<div class="choices">' +
       '<button class="choice" id="c2a"><span class="tag">' + g.fast + '</span>' + g.fastDesc + tgt('RS',{gear:true},true) + '</button>' +
-      '<button class="choice" id="c2b"><span class="tag">CLIMB DOWN AND AROUND</span>Slower, safer, costs you daylight.' +
+      '<button class="choice" id="c2b"><span class="tag">CLIMB DOWN AND AROUND</span>Slower, safer, costs you daylight.' + (sajLeft() ? ' <span class="flavor">(2 h of his air)</span>' : '') +
         (player.priorLog ? ' <span class="flavor">They went this way. They said go the long way.</span>' : '') +
         tgt('STR',{full:true, prior:player.priorLog},true) + '</button>' +
     '</div>'
   );
-  const after = (text)=>{
-    sajDrain();
+  const after = (text, hours)=>{
+    sajDrain(); spendHours(hours);
     renderMain('<div class="story">' + text + '</div>' +
       thess(carrying()
         ? "Both of you still reading. I am going to keep saying that out loud because it is the only metric I have."
-        : "Still reading you. Keep north. There is a scrub belt next and I do not like what the thermal map does there.") +
+        : "Still reading you. Keep north. It is one long slope from there, and the mast is at the top of it.") +
       Engine.contBtn());
-    Engine.wire(afterGap);
+    Engine.wire(player.curSTA <= 0 ? ()=>endGame(false, 'wounded') : afterGap);
   };
   document.getElementById('c2a').onclick = ()=>{
     const target = Math.max(5, statTarget('RS', {gear:true}) - carryPenalty());   // the button never promises less than 5
@@ -661,9 +738,9 @@ function scene2(){
         player.curSTA -= dmg;
         refreshStatus();
         logLine('Fall damage: -' + dmg + ' STA', 'l-bad');
-        after('It goes wrong in the middle, where it always does. You catch yourself hard and something in your side gives — <span class="flavor">−' + dmg + ' STA.</span>');
+        after('It goes wrong in the middle, where it always does. You catch yourself hard and something in your side gives — <span class="flavor">−' + dmg + ' STA.</span>', 0);
       } else {
-        after('You are across in under a minute, boots finding every solid hold.');
+        after('You are across in under a minute, boots finding every solid hold.', 0);
       }
     }, {label:'Cross (REACTION SPEED)'});
   };
@@ -675,9 +752,9 @@ function scene2(){
         player.curSTA -= dmg;
         refreshStatus();
         logLine('Scramble mishap: -' + dmg + ' STA', 'l-bad');
-        after('The descent is rougher than it looked and you slide the last few metres — <span class="flavor">−' + dmg + ' STA.</span>');
+        after('The descent is rougher than it looked and you slide the last few metres — <span class="flavor">−' + dmg + ' STA.</span>', 2);
       } else {
-        after('Slow going, but you make the far rim without a scratch. The sun is lower now.');
+        after('Slow going, but you make the far rim without a scratch. The sun is lower now.', 2);
       }
     }, {label:'Climb route (STRENGTH)'});
   };
@@ -686,9 +763,10 @@ function scene2(){
 /* ---------------- SCENE 3: WHAT LIVES HERE ---------------- */
 function scene3(){
   setBadge('SCENE 3');
+  spendHours(1);
   const b = RUN.beast;
   renderMain(
-    '<div class="story">Something shifts in the scrub ahead — ' + b.desc + '. A <span class="flavor">' + b.name.toLowerCase() + '</span>, ' + b.trait + '. It has not spotted you yet.</div>' +
+    '<div class="story">Something shifts ' + ({scrub:'in the scrub', flat:'out on the pan', tubes:'in the broken glass', rim:'among the rocks'})[player.at || 'scrub'] + ' ahead — ' + b.desc + '. A <span class="flavor">' + b.name.toLowerCase() + '</span>, ' + b.trait + '. It has not spotted you yet.</div>' +
     thess("I see the mass on your suit return. I have nothing useful to tell you about it. Nobody has ever filed anything about this moon that was not a flight line.") +
     saj({
       lucid:   'If it comes, put me down and do not think about it. I am not being brave, I am being arithmetic.',
@@ -697,7 +775,7 @@ function scene3(){
       gone:    'He has gone quiet against your shoulder. You can feel him breathing and that is the whole of what you know.'
     }) +
     '<div class="choices">' +
-      '<button class="choice" id="c3a"><span class="tag">STAY LOW, SLIP PAST</span>Move quiet through the scrub.' + tgt('RS',{},true) + '</button>' +
+      '<button class="choice" id="c3a"><span class="tag">STAY LOW, SLIP PAST</span>Move quiet and give it nothing to look at.' + tgt('RS',{},true) + '</button>' +
       '<button class="choice" id="c3b"><span class="tag">STAND AND FIGHT</span>Draw whatever you have and engage.</button>' +
     '</div>'
   );
@@ -740,25 +818,36 @@ function scene4(){
   renderMain(
     '<div class="story">The relay tower leans against the sky, ' + RUN.tower +
     '. Its console still flickers with a thread of power — enough for one clean transmission, if you can route it correctly.</div>' +
-    thess("You are at the mast. I can hear your suit on the local loop now, which means you are close enough that I am going to stop pretending this is routine. " +
-          "Two ways to do this. Route it properly and it goes out clean and they come straight to you. Force it raw and it goes out as a smear and somebody picks it up in about three days.") +
+    thess("You are at the mast. I have you on its own loop now, which means it is awake enough to listen, and I am going to stop pretending this is routine. " +
+          "Two ways to do this. Route it properly and it reaches me clean, I pass it on clean, and they come straight to you. Force it raw and it reaches me as a smear, and I pass on the smear, and somebody works it out in about three days.") +
+    (carrying() ? saj({
+      lucid:   'Mark Six. What did I say. Prop me up where I can see it and do what I tell you, and the blue lead goes on last.',
+      thin:    'Up. Prop me up. Blue lead last. I will tell you when.',
+      looping: 'Blue lead last. Blue lead last.',
+      gone:    '…'
+    }) + (sajHelp() ? '' : '<div class="story">He knows this console and you do not, and he has stopped answering. You put him down where the wind is not.</div>') : '') +
     (player.saj === 'left'
-      ? '<div class="hereNote"><span class="danger">Saj is in the cargo bay with half a suit of air. Clean signal, they reach him. Raw signal, they do not.</span></div>'
+      ? '<div class="hereNote"><span class="danger">Saj has ' + airLeft() + ' hours of air. The console takes one of them and a ship takes ' + SHIP_OUT + '. ' +
+        (SAJ_AIR - (player.hours || 0) - 1 >= SHIP_OUT
+          ? 'Clean signal, they reach him. Raw signal, they do not.'
+          : 'You can both subtract. Send it clean anyway.') + '</span></div>'
       : '') +
     '<div class="choices">' +
-      '<button class="choice" id="c4a"><span class="tag">RE-ROUTE THE CONSOLE</span>Careful, methodical repair work.' + tgt('LOG',{skillBonus:'technological',gear:true}) + '</button>' +
+      '<button class="choice" id="c4a"><span class="tag">RE-ROUTE THE CONSOLE</span>Careful, methodical repair work.' + (sajHelp() ? ' <span class="flavor">Saj talks you through it.</span>' : '') + tgt('LOG',{skillBonus:'technological',gear:true,help:sajHelp()}) + '</button>' +
       '<button class="choice" id="c4b"><span class="tag">FORCE A RAW BROADCAST</span>Skip the repair. Blast it unrouted and hope.' + tgt('LDR',{skillBonus:'biosocial'}) + '</button>' +
     '</div>'
   );
   document.getElementById('c4a').onclick = ()=>{
-    const target = statTarget('LOG', {skillBonus:'technological', gear:true});
+    const target = statTarget('LOG', {skillBonus:'technological', gear:true, help:sajHelp()});
+    spendHours(1);
     runCheck(target, (success)=>{
       if(success) return go(()=>endGame(true, 'clean'));
       renderMain('<div class="story">The panel sparks and the thread of power gutters.</div>' +
         thess("Still there. Still there. You have one more in that console, I can hear it cycling. Breathe out first.") +
         '<button class="smallbtn primary-go" id="retry">TRY AGAIN →</button>');
       document.getElementById('retry').onclick = ()=>{
-        const t2 = Math.max(5, statTarget('LOG', {skillBonus:'technological', gear:true}) - 10);   // the button never promises less than 5
+        spendHours(2);
+        const t2 = Math.max(5, statTarget('LOG', {skillBonus:'technological', gear:true, help:sajHelp()}) - 10);   // the button never promises less than 5
         runCheck(t2, (s2)=>{ go(()=>endGame(s2, s2 ? 'clean' : failMode())); }, {label:'Re-route console (second attempt)'});
       };
     }, {label:'Re-route console (LOGIC)'});
@@ -831,7 +920,7 @@ function afterPlayerAction(){
     if(player.curSTA <= 0){
       renderMain(`<div class="story">Your legs give out. The last thing you see is the ${creature.name.toLowerCase()}'s shadow falling over you\u2026</div>
       <button class="smallbtn primary-go" id="n">CONTINUE →</button>`);
-      document.getElementById('n').onclick = ()=>go(()=>endGame(false,'wounded'));
+      document.getElementById('n').onclick = ()=>go(()=>endGame(false,'wounded','beast'));
       return;
     }
     combatRound();
@@ -839,7 +928,7 @@ function afterPlayerAction(){
 }
 
 /* ---------------- ENDINGS ----------------
-   Six of them. Whether you reached the tower, how clean the signal
+   Seven of them. Whether you reached the tower, how clean the signal
    was, and whether there was anybody in the cargo bay waiting on it. */
 /* How he arrived. The endings used to assume he was still talking when
    you got there, which stopped being true the moment he had a stamina of
@@ -857,14 +946,17 @@ function sajArrival(){
   }
 }
 
-function endGame(won, mode){
+/* The way back to the wreck, for the endings that have to say how far. */
+function kmBack(){ return player.at === 'mast' ? 11 : player.back || kmBetween(player.at, 'wreck'); }
+
+function endGame(won, mode, mode2){
   const withSaj = player.saj === 'carrying';
   const leftSaj = player.saj === 'left';
   let key, head, text, coda;
 
   if(won && mode === 'clean'){
     head = 'RESCUED';
-    text = "The console locks onto a carrier band and holds. Somewhere above, a relay satellite catches it and forwards it on, and twelve hours later a skiff’s running lights come up over the ridge.";
+    text = "The console locks onto a carrier band and holds. A long way over your head Thess catches it and passes it on, and twelve hours later a skiff’s running lights come up over the ridge.";
     if(withSaj){
       key = 'both-clean';
       coda = thess("Two heat signatures on the pad. I counted them twice. I am aware that I did not need to count them twice.") +
@@ -872,13 +964,20 @@ function endGame(won, mode){
              (sajState() === 'lucid'
                ? '<div class="story">Saj is unloaded onto the deck swearing steadily in two languages, which the medic says is an excellent sign.</div>'
                : '<div class="story">The medic says Dralasites come back from further than this. She says it the way people say a thing they have seen go both ways.</div>');
+    } else if(leftSaj && !sajInTime()){
+      key = 'alone-late';
+      const by = Math.max(1, Math.round(SHIP_OUT - (SAJ_AIR - (player.hours || 0))));
+      coda = thess("They have your position and I gave them the wreck first. I told them to go there first. I want you to know I said it twice.") +
+             '<div class="story">They get to the cargo bay ' + (by === 1 ? 'an hour' : by + ' hours') + ' after the air ran out.</div>' +
+             '<div class="story">The beacon had been switched off from the inside, some time before that, by hand. Thess had watched it go and had not told you. He had worked out that you were listening for it, and that you would run.</div>';
     } else if(leftSaj){
       key = 'alone-clean';
+      const spare = Math.round(SAJ_AIR - (player.hours || 0) - SHIP_OUT);
       coda = thess("They have your position and I have given them the wreck coordinates. Clean signal. They will be at that cargo bay before the air is.") +
-             '<div class="story">They reach him with four hours of suit air to spare. He does not thank you for leaving him, exactly. He thanks you for sending a clean one.</div>';
+             '<div class="story">They reach him with ' + (spare <= 0 ? 'minutes' : spare === 1 ? 'an hour' : spare + ' hours') + ' of suit air to spare. He does not thank you for leaving him, exactly. He thanks you for sending a clean one.</div>';
     } else {
       key = 'alone-clean';
-      coda = '<div class="story">You made it, and in one piece, and there was nobody else aboard to make it with you.</div>';
+      coda = '<div class="story">You made it, and in one piece.</div>';
     }
   }
   else if(won && mode === 'raw'){
@@ -901,26 +1000,37 @@ function endGame(won, mode){
   else if(mode === 'wounded'){
     key = 'lost-wounded';
     head = 'MISSION LOST';
-    text = "You are alive, but barely — stamina critical, the tower’s thread of power fading under your hands. You seal what you can and put your back to the mast.";
-    coda = thess("I am still here. I am going to keep this channel open and keep talking, and you do not have to answer. That is not a procedure. I checked.") +
-           (leftSaj ? '<div class="story">Somewhere eleven kilometres south there is a cargo bay with a beacon toggle in it.</div>' : '');
+    const atMast = player.at === 'mast';
+    text = atMast
+      ? "You are alive, but barely — stamina critical, the tower’s thread of power fading under your hands. You seal what you can and put your back to the mast."
+      : (mode2 === 'beast'
+          ? "It does not finish. Something starts shouting at full volume out of your own suit speaker, in clipped, furious Vrusk, and the " + (RUN.beast ? RUN.beast.name.toLowerCase() : 'animal') + " decides it would rather be somewhere else. You do not get up. "
+          : "You sit down for a minute, and it turns out not to be a minute. ") +
+        "From here you can see the mast light, on and off, " + (player.short || kmBetween(player.at, 'mast')).toFixed(1) + " kilometres north, and that is as close as you are going to get to it.";
+    coda = (!atMast && mode2 === 'beast'
+             ? thess("I put your speaker to maximum and I shouted at it. That is not a procedure either. I am going to keep this channel open and keep talking, and you do not have to answer.")
+             : thess("I am still here. I am going to keep this channel open and keep talking, and you do not have to answer. That is not a procedure. I checked.")) +
+           (leftSaj ? '<div class="story">Somewhere ' + (kmBack() < 1 ? 'just behind you' : Math.round(kmBack()) + ' kilometres south') + ' there is a cargo bay with a beacon toggle in it.</div>' : '') +
+           (withSaj ? '<div class="story">' + (sajState() === 'gone'
+               ? 'You got him this far. You have one hand on him and you leave it there.'
+               : '“All right,” Saj says, next to you. “All right. That was a good try. Move over.”') + '</div>' : '');
   }
   else {
     key = 'lost-signal';
     head = 'MISSION LOST';
     text = "The signal goes out thin and unrouted into a sky that may or may not be listening. You wrap the jacket tighter, ration what is left, and wait to find out.";
-    coda = thess("I have it. It is weak and it is not addressed to anyone, but I have it, and I am relaying it onward with my own callsign attached. That makes it mine as well as yours. Somebody will come. I do not know when.");
+    coda = thess("I have it. It is weak and it is not addressed to anyone, but I have it, and I am passing it on with my own callsign attached, which a relay is not supposed to do. That makes it mine as well as yours. Somebody will come. I do not know when.");
   }
 
   recordOutcome(key);
   const found = Engine.endingsFound();
   setBadge(head);
   renderMain(
-    '<div class="story"><span class="flavor">' + head + ' — ' + ENDING_NAMES[key] + '</span></div>' +
+    '<div class="story"><span class="flavor">' + head + ' — ' + (key === 'lost-wounded' && player.at !== 'mast' ? 'SHORT OF THE MAST' : ENDING_NAMES[key]) + '</span></div>' +
     '<div class="story">' + text + '</div>' +
     (coda || '') +
-    '<div class="thought">Endings found: <b>' + found + ' / 6</b>' +
-      (found < 6
+    '<div class="thought">Endings found: <b>' + found + ' / 7</b>' +
+      (found < 7
         ? ' — a different stock, a different specialization, and above all a different answer in the cargo bay will take you somewhere else.'
         : ' — you have seen every way this ends.') +
     '</div>' +
@@ -933,6 +1043,7 @@ const ENDING_NAMES = {
   'both-clean':   'BOTH OF YOU, CLEAN',
   'both-raw':     'BOTH OF YOU, THE LONG WAY',
   'alone-clean':  'CLEAN SIGNAL',
+  'alone-late':   'CLEAN, AND LATE',
   'alone-raw':    'THREE DAYS',
   'lost-signal':  'RELAYED ONWARD',
   'lost-wounded': 'AT THE MAST'
@@ -963,8 +1074,8 @@ Engine.init({
   lockBackOn: ['COMBAT', 'RESCUED', 'MISSION LOST'],
 
   state: () => {
-    player = {race:null, stats:{}, skill:null, maxSTA:0, curSTA:0, hasGear:false, saj:null, sajSTA:undefined, priorLog:false,
-    at:'wreck', km:0, sawSkiff:false, metBeast:false, crossedGap:false};
+    player = {race:null, stats:{}, skill:null, maxSTA:0, curSTA:0, hasGear:false, saj:null, sajSTA:undefined, hours:0, priorLog:false,
+    at:'wreck', km:0, stops:0, been:{}, sawSkiff:false, metBeast:false, crossedGap:false};
     rollRun();
     return player;
   },
@@ -977,9 +1088,10 @@ Engine.init({
       ['SPEC',      player.skill ? player.skill.toUpperCase() : '\u2014'],
       ['CO-PILOT',  player.saj === 'carrying'
                       ? ({lucid:'TALKING', thin:'QUIET', looping:'REPEATING', gone:'NOT ANSWERING'})[sajState()]
-                      : player.saj === 'left' ? 'AT THE WRECK' : '\u2014',
+                      : player.saj === 'left' ? airLeft() + ' H OF AIR' : '\u2014',
                     player.saj === 'carrying'
-                      ? (sajState() === 'lucid' ? 'int-val' : 'int-low') : 'int-val']
+                      ? (sajState() === 'lucid' ? 'int-val' : 'int-low')
+                      : (player.saj === 'left' && !sajInTime() ? 'int-low' : 'int-val')]
     ];
   },
 

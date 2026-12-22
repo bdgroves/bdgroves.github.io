@@ -94,7 +94,7 @@ function freshState(){ return {
   reviewed:null,
   partition:false,
   thinAccess:false,
-  opened:[]
+  opened:[], sawRecords:0, sawAnnex:false
 }; }
 let player;
 
@@ -321,7 +321,7 @@ function startCase(){
   B('BRIEF');
   R(`
     <div class="story">The underwriter's brief is four lines long, which is how you know what it wants. <span class="flavor">Chief engineer ${VICTIM.name}, decompression event in the reactor annex, Station Corvid-9 Relay. Death ruled accidental by on-site medic. Confirm and close.</span></div>
-    <div class="thought">Confirm and close. Not investigate. The policy pays out eleven million on misadventure and nothing at all on an act by a covered party, and everybody who wrote that brief knows which answer they are hoping I bring home.</div>
+    <div class="thought">Confirm and close. Not investigate. The policy pays out eleven million on misadventure and nothing at all on an act by a covered party, and everybody who wrote that brief knows which answer they are hoping I bring home.<br><br>It is the wrong one. I have worked for insurers for a long time and I have been asked to find a cheaper answer more often than I have been thanked. I have never once been hurried toward the answer that costs them eleven million. I write that at the top of the pad and I underline it.</div>
     <div class="thought">One thing worth holding on to before I land. Corvid-9 Relay Holdings is in administration. Whatever this policy pays does not go into anybody's pocket \u2014 it goes to creditors, in order, and the people on that station see none of it.<br><br>Which rules out the simplest motive and leaves the ones that are harder to look at. A licence. A career. A station that closes tidily instead of collapsing. Nobody out here is killing anybody to get rich, and that is never what it is anyway.</div>
     <div class="story">Nine hours until the return shuttle. ${RUN.weather}</div>
     <div class="story">How you work:</div>
@@ -475,8 +475,10 @@ function theAnnex(){
   B('ACT 1');
   const done = ['scuff','suit'].filter(has).length;
   R(`
-    <div class="story">The reactor annex has been cleaned, which is itself a finding. Eleven hours between the alarm and my arrival, and somebody used them.</div>
-    <div class="thought">The room reads as an accident because it has been arranged to read as an accident. That is not proof of anything. Plenty of honest people tidy up after a death because looking at it is unbearable.</div>
+    ${player.sawAnnex
+      ? '<div class="story">The annex again. It has not got any dirtier while you were reading.</div>'
+      : `<div class="story">The reactor annex has been cleaned, which is itself a finding. Eleven hours between the alarm and my arrival, and somebody used them.</div>
+    <div class="thought">The room reads as an accident because it has been arranged to read as an accident. That is not proof of anything. Plenty of honest people tidy up after a death because looking at it is unbearable.</div>`}
     ${done===2 ? '<div class="story"><span class="flavor">You have taken this room for everything it has.</span></div>' : ''}
     <div class="choices">
       <button class="choice" id="s0"><span class="tag">RE-READ THE POLICY</span>Clause 7.2 is the one that matters. It always is.</button>
@@ -485,6 +487,7 @@ function theAnnex(){
       <button class="choice" id="s3"><span class="tag">MOVE ON</span>Head up to records. The room's given you what it will.</button>
     </div>
   `);
+  player.sawAnnex = true;
   document.getElementById('s0').onclick = ()=> Engine.go(policyScene);
   if(document.getElementById('s1')) document.getElementById('s1').onclick = ()=>{
     spend(1);
@@ -519,8 +522,10 @@ function theRecords(){
   Engine.view('shelves');
   B('ACT 2');
   const done = ['badge','timeline','message'].filter(has).length;
-  R(`
-    <div class="story">Station records are a shared terminal in a corridor alcove, which means everything I pull is visible to anyone walking past, which I suspect is the point.</div>
+  const html = `
+    ${player.sawRecords
+      ? '<div class="story">The terminal in the alcove. ' + ['Somebody has been past while you were reading. They did not slow down, which is a way of stopping.','The screen has gone to sleep. It does that here, every four minutes, like everybody else.','The chair is still warm and the only person who has sat in it is you.'][player.sawRecords++ % 3] + '</div>'
+      : '<div class="story">Station records are a shared terminal in a corridor alcove, which means everything I pull is visible to anyone walking past, which I suspect is the point.</div>'}
     ${done===3 ? '<div class="story"><span class="flavor">The record system has nothing further to give.</span></div>' : ''}
     <div class="choices">
       ${!has('badge') ? `<button class="choice" id="r1"><span class="tag">DOOR LOGS</span>Who cycled the annex hatch, and when.${odds(10,'FORENSICS',DC.logs)}</button>` : ''}
@@ -531,7 +536,9 @@ function theRecords(){
       ${!player.schedule ? `<button class="choice" id="r5"><span class="tag">THE FULL POLICY SCHEDULE \u00b7 1 h</span>Your brief has six clauses. The real document has a schedule and endorsements attached, and it is filed here because it has to be.${odds(10,'PROCEDURE',DC.sched)}</button>` : ''}
       <button class="choice" id="r4"><span class="tag">GO TALK TO PEOPLE</span>You've got what the machines will give you.</button>
     </div>
-  `);
+  `;
+  player.sawRecords = player.sawRecords || 1;
+  R(html);
   if(document.getElementById('r7')) document.getElementById('r7').onclick = ()=>{
     spend(1);
     Engine.check({die:10, mod:mod('PROCEDURE'), dc:DC.sched, label:'Claim history (PROCEDURE)'}, (ok)=>{
@@ -578,7 +585,7 @@ function theRecords(){
         ${evidenceCard('message')}
         <div class="thought">Third request. He had asked twice before and filed neither. A man does not get to a third request quietly.</div>${C()}`);
       } else {
-        R(`<div class="story">His queue was purged on the standard decedent cycle. Convenient, entirely routine, and I cannot prove it was either.</div>${C()}`);
+        R(`<div class="story">His queue comes up empty. That means it is empty, or that this terminal is lazy, and from the outside those look the same.</div>${C()}`);
       }
       W(theRecords);
     });
@@ -591,6 +598,7 @@ function theRecords(){
         return W(theRecords);
       }
       player.schedule = true;
+      Engine.log('First in line for the payout: the company that owns your underwriter.', 'l-warn');
       findClause('9.1'); findClause('12.4'); findClause('15.2');
       gain('endorse');
       R(
@@ -599,6 +607,11 @@ function theRecords(){
         '<span class="cl-t">The Schedule is amended to add AUREL GANZ as a Scheduled Person under clause 3.1, with a Limit of Indemnity of USD 11,000,000.</span>' +
         '<span class="cl-note">Until six weeks ago, Ganz was worth nothing to this policy. Somebody made him worth eleven million, and then he died.</span></div>' +
         '<div class="story">And three clauses your brief did not include, which is a decision somebody made.</div>' +
+        '<div class="clause"><span class="cl-n">Loss payees \u00b7 page thirty-nine</span>' +
+        '<span class="cl-t">All proceeds to the administrators, for distribution to creditors in order of ranking. First-ranking creditor: GLR GROUP HOLDINGS.</span>' +
+        '<span class="cl-note">GLR. The same three letters are on the front of the policy number. They have been in front of you since the brief.</span></div>' +
+        '<div class="thought">So that is the thing you underlined. The company that owns your underwriter lent this station money it was never going to see again. The underwriter pays eleven million, its reinsurers hand most of that back to it, and the eleven million goes home to the parent. It leaves by one door and comes in by another, and the only person in the building who can stop it is you.</div>' +
+        '<div class="thought">None of that killed anybody. It only means that whoever signed page thirty-six knew what Ganz was worth dead, and knew that the people who would send somebody to ask about it would be hoping for an accident.</div>' +
         '<div class="thought">Clause 9.1 says they cannot seal a record from you. Clause 12.4 says a covered party who lies to you forfeits their own cover. Clause 15.2 says an endorsement is void unless an officer countersigned it <i>and recorded their designation</i>.</div>' +
         '<div class="story"><span class="flavor">There is a designation on Endorsement 4.</span></div>' +
         C()
@@ -652,6 +665,21 @@ const CITATIONS = {
   }
 };
 
+/* The signature was never the crime, and it was never about the money.
+   It is how they knew. Each of them signed page thirty-six for a dull
+   reason, weeks before they had any other kind. */
+const SIGNED = {
+  holt:  "Holt signs everything. That is the dull truth of it, and it is how Holt came to know, six weeks early, that an accident would pay off this station and an inspection would only close it.",
+  marek: "Marek signed it because Ganz was on leave and a form wanted an acting engineer. There was no note in his file then and no reason to hate anybody. The note came a month later. By then he already knew who would be hoping for an accident.",
+  vann:  "Vann signed it because key-person cover needs a medical officer to say the person is fit. It took her four minutes. Then he opened her dispensing records, and she was the one person on the station who knew how badly everybody above her wanted a simple death."
+};
+/* What happened down there. You only get told if you carried it. */
+const HAPPENED = {
+  holt:  "It comes out later, the way it does, in somebody else\u2019s paperwork. Holt went down at four in the morning to talk Ganz out of the filing, and he would not be talked out of it, and there was a hatch between them. Then nineteen minutes, with a hand on the alarm, deciding what kind of person to be about it.",
+  marek: "It comes out later, the way it does, in somebody else\u2019s paperwork. Marek had signed for a seal he had not touched, and he knew it, and he stood at the inner hatch and watched Ganz check everything except that. He could have said one word. The alarm took nineteen minutes because he was the one who was supposed to raise it.",
+  vann:  "It comes out later, the way it does, in somebody else\u2019s paperwork. Vann asked him to meet her in the annex, where nobody goes, and one of them came back through the inner door. Then she wrote down the true time of death out of nothing but habit, because she is a careful person, and the alarm she raised was nineteen minutes behind it."
+};
+
 function citeOptions(id){
   const out = [];
   Object.keys(CITATIONS).forEach(n=>{
@@ -672,7 +700,9 @@ function interviewHub(){
   const talked = RUN.order.filter(id=>player.confronted[id] !== undefined).length;
   if(talked >= 2 && !player.obstructed) return Engine.go(obstruction);
   R(`
-    <div class="story">Three people on this station had a reason to want ${VICTIM.name} to stop what he was doing. All three of them have had eleven hours to decide what kind of person they are going to be about it.</div>
+    ${talked === 0
+      ? `<div class="story">Three people on this station had a reason to want ${VICTIM.name} to stop what he was doing. All three of them have had eleven hours to decide what kind of person they are going to be about it.</div>`
+      : `<div class="story">${talked === 1 ? 'One down. The corridor is shorter than it was, and the other two have heard your boots on it.' : talked === 2 ? 'Two of three. By now they have all compared notes, or have all noticed that nobody is comparing notes.' : 'You have sat across from all three of them. Nobody on this station is surprised by your face any more.'}</div>`}
     ${player.hours<=3 ? '<div class="story"><span class="danger">' + hoursLeft() + ' to the shuttle. Whatever is not established by then goes in the report as unestablished.</span></div>' : ''}
     <div class="choices">
       ${RUN.order.map(id=>{
@@ -818,7 +848,8 @@ function interview(id){
         if(guilty && n === '12.4'){ player.confronted[id] = Math.max(player.confronted[id]||0, 2); }
         R('<div class="clause"><span class="cl-n">' + n + ' \u00b7 ' + POLICY.clauses[n].h + '</span>' +
           '<span class="cl-t">' + POLICY.clauses[n].t + '</span></div>' +
-          '<div class="story">' + hit + '</div>' + C());
+          '<div class="story">' + hit + '</div>' +
+          (guilty && n === '15.2' ? '<div class="thought">' + SIGNED[id] + '</div>' : '') + C());
         W(()=>interview(id));
       });
     };
@@ -868,7 +899,7 @@ const PARTITION = {
 
     "On page thirty-six, beside Endorsement 4:<br><br>" +
     "<b>\"When was this added? Nobody told me I was scheduled. Ask.\"</b><br><br>" +
-    "Four days before he died. He noticed. He made a note to ask somebody about it and he did not get round to it, because it was a small strange thing on page thirty-six of a document nobody reads, and he had a filing to finish.<br><br>" +
+    "Four days before he died. He noticed. He made a note to ask somebody about it, because it was a small strange thing on page thirty-six of a document nobody reads. Whether he ever got round to asking is not in this file.<br><br>" +
     "<span style=\"color:var(--rust);\">You are holding the only evidence that the victim saw it coming and did not recognise it.</span>"
   )},
 
@@ -902,7 +933,7 @@ const PARTITION = {
 
     "A meeting four days before he died. Forty minutes, no attendees, titled <i>ask re: sched</i>.<br><br>" +
     "It is marked as completed.<br><br>" +
-    "<span style=\"color:var(--rust);\">He asked somebody about the endorsement. Four days before the annex. And whoever he asked is on this station and has spoken to you today.</span>"
+    "<span style=\"color:var(--rust);\">He asked somebody about the endorsement. Four days before the annex. And whoever he asked is on this station, and " + (player.confronted[RUN.guilty] !== undefined ? "has sat across a table from you today" : "knows you have landed") + ".</span>"
   )},
 
   inquiry:{ label:"THE DISPENSING INQUIRY", t:()=>lens(
@@ -923,10 +954,13 @@ function terminalScene(){
   B('THE TERMINAL');
   if(player.partition) return Engine.go(partitionRoom);
   R(
-    '<div class="story">Ganz\'s station account is closed and his queue was purged on the standard decedent cycle, which is routine and which you have now been told three times by three people.</div>' +
+    (player.sawLogin
+      ? '<div class="story">The same login screen, in the same three typefaces, and a dead man\'s partition behind it. Still sitting there. Still locked.</div>'
+      :
+    '<div class="story">Ganz\'s station account was closed on the standard decedent cycle, which is routine, and which the login screen tells you three times in three different typefaces.</div>' +
     '<div class="hereNote">But a personal partition is not purged on the decedent cycle. A personal partition is not purged at all, because nobody has ever written a procedure for it and nobody wants to be the one who does.<br><br>' +
     'It is sitting there. It is locked.</div>' +
-    '<div class="thought">There is no code to guess and you would not guess it if there were. There is a clause, and an argument, and a man who is going to make the opposite argument well.</div>' +
+    '<div class="thought">There is no code to guess and you would not guess it if there were. There is a clause, and an argument, and a man who is going to make the opposite argument well.</div>') +
     '<div class="choices">' +
       (hasClause('9.1')
         ? '<button class="choice" id="t1"><span class="tag">DEMAND IT \u00b7 CLAUSE 9.1 \u00b7 1 h</span>All records howsoever held. Make Holt open it.' + odds(10,'PROCEDURE',reach(10,'PROCEDURE',DC.compel+1)) + '</button>'
@@ -935,6 +969,7 @@ function terminalScene(){
       '<button class="choice" id="t3"><span class="tag">LEAVE IT SHUT</span>It is a dead man\'s private correspondence and you have a job that does not require it.</button>' +
     '</div>'
   );
+  player.sawLogin = true;
   const open = (thin)=>{
     player.partition = true;
     player.thinAccess = thin;
@@ -983,7 +1018,7 @@ function partitionRoom(){
       (done ? 'Read it again.' : 'Open it.') + '</button>';
   }).join('');
   R(
-    '<div class="story">Thirty gigabytes, organised the way a competent person organises things, which is to say adequately and not well.</div>' +
+    (seen.length ? '' : '<div class="story">Thirty gigabytes, organised the way a competent person organises things, which is to say adequately and not well.</div>') +
     (player.thinAccess ? '<div class="thought">You are in here on an argument that would not survive a hearing. Every minute you spend is a minute somebody could describe accurately at a review.</div>' : '') +
     '<div class="choices">' + items +
       '<button class="choice" id="pq"><span class="tag">CLOSE IT</span></button>' +
@@ -1028,7 +1063,7 @@ function obstruction(){
     if(ok){
       player.compelled = true;
       Engine.sfxSuccess();
-      Engine.log('Access compelled under clause 9.1.', 'l-good');
+      Engine.log(hasClause('9.1') ? 'Access compelled under clause 9.1.' : 'Access restored.', 'l-good');
       R('<div class="story">The restriction comes off inside twenty minutes, which tells you it was placed by somebody who knew it would not hold and did it anyway to buy an afternoon.</div>' +
         '<div class="hereNote">And the audit trail on the restriction request carries a name, because audit trails do.<br><br>' +
         '<b>Requested by: ' + who.name + '</b></div>' +
@@ -1084,7 +1119,7 @@ function theReview(){
     (player.thinAccess
       ? '<div class="hereNote" style="border-color:var(--rust);">Further, and in the alternative, the Policyholder submits that the Adjuster obtained access to the personal partition of the deceased ' +
         'without contractual basis and in the absence of any instrument reaching the property of the estate, and that any finding resting upon material so obtained is tainted by <b>bad faith</b> within clause 11.6.</div>' +
-        '<div class="thought">There it is. You knew when you did it. You did it anyway and it was worth it and it is going to cost you a point on every argument you make from here.</div>'
+        '<div class="thought">There it is. You knew when you did it. You did it anyway and it was worth it and it is going to cost you on every argument you make from here.</div>'
       : '') +
     '<div class="story">You have one filing to answer it. What do you rest it on?</div>' +
     '<div class="choices">' +
@@ -1120,7 +1155,7 @@ function theCall(){
   B('ACT 4');
   R(`
     <div class="story">${player.hours > 0 ? hoursLeft() + " to the shuttle." : "The shuttle is on the pad."} The report needs a finding, and the finding needs to be one of exactly two words: <span class="flavor">misadventure</span>, or a name.</div>
-    <div class="thought">Eleven million on misadventure. Nothing on an act by a covered party. I have never once been told to find a particular answer and I have never once worked a file where I did not know which answer was wanted.</div>
+    <div class="thought">Eleven million on misadventure. Nothing on an act by a covered party. I have never once been told to find a particular answer and I have never once worked a file where I did not know which answer was wanted. ${player.schedule ? 'This is the first one where the wanted answer was the expensive one, and I know why now, and it does not make the box any bigger.' : 'This is the first one where the wanted answer was the expensive one, and I still do not know why.'}</div>
     <div class="story">Evidence established: <b>${player.evidence.length} of 8</b>.</div>
     <div class="choices">
       ${Object.keys(SUSPECTS).map(id=>
@@ -1182,17 +1217,17 @@ function endGame(right, proof, broke){
   if(player.accused === null){
     if(proof >= 5){
       key='complicit'; title='FILED \u2014 COMPLICIT';
-      text = "The finding stands. The payout clears in six weeks and the underwriter sends a note about efficient case handling, which you do not open.";
+      text = "The finding stands. The payout clears in six weeks and the underwriter sends a note about efficient case handling, which you do not open. The first creditor paid is the company that owns the underwriter.";
       coda = "You had " + proof + " of eight. You had a countersigned endorsement adding eleven million to a man's life six weeks before he lost it, and you filed the word that meant nobody had to explain it. " + guilty.name + " is still on that station.";
     } else {
       key='closed'; title='FILED \u2014 CLOSED';
       text = "The finding stands. On the evidence you actually established it is even defensible \u2014 a room that reads as an accident, a certificate signed by a licensed medic, and a man who worked alone.";
-      coda = "It was " + guilty.name + ". You do not know that. You will not ever know that. That is not the same as it not being true.";
+      coda = "It was " + guilty.name + ". You do not know that. You will not ever know that. That is not the same as it not being true.<br><br>" + (player.schedule ? "Eleven million goes out of one door and in at the other. Everybody who wrote that brief got the answer they wanted." : "The remittance copy reaches you in six weeks. It is made out to the first creditor in line, which is a company called GLR Group, and you look at that for a while, and then you look at the front of the policy number.");
     }
   }
   else if(rev === 'withdrawn'){
     key='withdrawn'; title='AMENDED \u2014 MISADVENTURE';
-    text = "Day eighty-four. You amend the finding, the challenge falls away, and eleven million moves inside a fortnight.";
+    text = "Day eighty-four. You amend the finding, the challenge falls away, and eleven million moves inside a fortnight, out of the underwriter and into the company that owns it.";
     coda = (right
       ? "You were right. You wrote the right name in the right box and then you took it out again, because the bundle was forty pages and the firm was in Reno and you were tired. " + guilty.name + " will never know how close it came, which is the part that will bother you."
       : "You were wrong anyway, so the amendment cost nobody anything except the person whose name was in that box for eighty-four days.");
@@ -1200,13 +1235,13 @@ function endGame(right, proof, broke){
   else if(right && broke && proof >= 5 && rev === 'held'){
     key='clean'; title='UPHELD \u2014 SOUND FINDING';
     text = "Named, contradicted on the record, resting on " + proof + " established facts and a countersigned material alteration. The challenge is withdrawn on day eighty-eight without a hearing.";
-    coda = guilty.name + " is off the station inside a cycle. The policy does not pay. Nobody thanks you \u2014 not the family, not the underwriter, certainly not the station \u2014 and it is still the correct file. " +
+    coda = HAPPENED[RUN.guilty] + "<br><br>" + guilty.name + " is off the station inside a cycle. The policy does not pay. Nobody thanks you \u2014 not the family, not the underwriter, certainly not the station \u2014 and it is still the correct file. " + (player.schedule ? "GLR Group does not get its eleven million back, and nobody from GLR Group ever says a word to you about it, which is how you know they noticed. " : "") +
            "Counsel in Reno reads your clause 15.2 argument twice and does not ask you a single question, which in eleven years has happened three times.";
   }
   else if(right && rev === 'held'){
     key='held'; title='UPHELD \u2014 THIN BUT SOUND';
     text = "It holds. Not comfortably \u2014 there is a paragraph in the determination about the adjuster having \"adequately, if narrowly, discharged the obligation under clause 14.3\" \u2014 but it holds.";
-    coda = "Adequately if narrowly. You are going to be reading that phrase back to yourself for a while. It is also the difference between a finding and a mistake, and you are on the right side of it.";
+    coda = HAPPENED[RUN.guilty] + "<br><br>Adequately, if narrowly. You are going to be reading that phrase back to yourself for a while. It is also the difference between a finding and a mistake, and you are on the right side of it.";
   }
   else if(right && rev === 'fell'){
     key='overturned'; title='OVERTURNED \u2014 RIGHT, UNPROVEN';
