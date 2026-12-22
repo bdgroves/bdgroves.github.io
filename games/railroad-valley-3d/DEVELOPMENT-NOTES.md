@@ -173,6 +173,6 @@ There may be a good case for a more powerful local development machine, a GPU-en
 | [README.txt](README.txt) | Stage 5 terrain, provenance, controls and data attribution. |
 | [SIGNAL-README.txt](SIGNAL-README.txt) | Stage 6/6.1 controls, feature notes and limitations. |
 
-The release commits are [Stage 6](https://github.com/bdgroves/bdgroves.github.io/commit/e6c628becef4c9ef89758ae77193c28d12844140) and [Stage 6.1](https://github.com/bdgroves/bdgroves.github.io/commit/5b5d0cd74df2efa02459891015f41734c4747f5f). New development should begin from the current repository, not an old downloaded prototype; preserve these playable checkpoints.
+The release commits are [Stage 6](https://github.com/bdgroves/bdgroves.github.io/commit/1a956d774b99b0016af2c38cd62a53554b010bce) and [Stage 6.1](https://github.com/bdgroves/bdgroves.github.io/commit/15c8446d9e9b3d06a3c6e143a1ab90dd313c39c0). New development should begin from the current repository, not an old downloaded prototype; preserve these playable checkpoints.
 
 **When we pick this back up:** run the regression suite, perform the P0 iPad/desktop playtest, capture a short list of actual defects, and choose the next vertical slice based on those results. Do not start with a new engine or a bigger world simply because we can.
