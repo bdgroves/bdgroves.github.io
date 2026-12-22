@@ -62,6 +62,8 @@ def door_for(rel: str) -> str | None:
         return "Work"
     if rel.startswith("live/"):
         return "Live data"
+    if rel.startswith("calculators/"):
+        return "Outside"
     return None
 
 
