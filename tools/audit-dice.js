@@ -177,6 +177,8 @@ function expandParamDC(c, src) {
   const clampM = new RegExp(
     '\\b' + c.dcExpr + '\\s*=\\s*Math\\.min\\(\\s*' + c.dcExpr + '\\s*,\\s*(\\d+)\\s*\\+\\s*mod\\(').exec(body);
   if (clampM) clampDie = +clampM[1];
+  // Adjuster's Report keeps its clamp in a function, so the button and the roll agree.
+  else if (new RegExp('\\b' + c.dcExpr + '\\s*=\\s*standing\\(').test(body)) clampDie = c.die;
 
   // Collect the difficulties passed at every call site, including simple
   // arithmetic on a named DC (resolved later) and ternary alternatives.

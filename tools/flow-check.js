@@ -25,8 +25,8 @@ const only = process.argv.find(a => /^--only=/.test(a)); const LIST = only ? onl
    out every roll (S), where you are, and one line for the replay. */
 const LOOK = {
   'kellaths-drift': { n: 3000, snap: P => ({ at: P.at, S: Object.assign({}, P.stats, { train: P.skill, gear: P.hasGear ? 1 : 0, saj: P.saj === 'carrying' ? 1 : 0, slate: P.priorLog ? 1 : 0 }), who: [P.race, P.skill], line: 'Stamina ' + Math.max(0, P.curSTA) + ' of ' + P.maxSTA + (P.saj === 'carrying' ? ' · carrying Saj' : '') + (P.hasGear ? ' · gear' : '') }) },
-  'offline-protocol': { n: 3000, snap: P => ({ S: Object.assign({}, P.stats, { core: P.priorLog ? 1 : 0 }), who: [P.loadout], line: 'Integrity ' + Math.max(0, P.curInt) + ' of 44 · ' + Object.values(P.crew).filter(c => c !== 'lost').length + ' of 5 alive' }) },
-  'adjusters-report': { n: 3000, snap: P => ({ S: Object.assign({}, P.stats, { facts: Math.max(3, Math.min(5, P.evidence.length)), thin: P.thinAccess ? 1 : 0 }), named: P.accused, who: [P.method], line: P.evidence.length + (P.evidence.length === 1 ? ' fact · ' : ' facts · ') + P.hours + ' h left' }) },
+  'offline-protocol': { n: 3000, keen: 400, player: 'kind', snap: (P, R) => ({ S: Object.assign({}, P.stats, { core: P.priorLog ? 1 : 0, medic: P.crew.oyelaran !== 'lost' && R.hurt !== 'oyelaran' ? 1 : 0 }), who: [P.loadout], line: 'Integrity ' + Math.max(0, P.curInt) + ' of 44 · ' + Object.values(P.crew).filter(c => c !== 'lost').length + ' of 5 alive · Latitude ' + P.bond }) },
+  'adjusters-report': { n: 3000, keen: 400, player: 'sharp', snap: P => ({ S: Object.assign({}, P.stats, { facts: Math.max(2, Math.min(5, P.evidence.length)), thin: P.thinAccess ? 1 : 0 }), named: P.accused, who: [P.method], line: P.evidence.length + (P.evidence.length === 1 ? ' fact · ' : ' facts · ') + P.hours + ' h left' }) },
   'jawbone-ridge': { n: 500, snap: (P, R, w) => ({ told: Math.abs(P.bias || 0) > .001 && (P.fixes || []).length >= 2 && !P.biasWarned, sized: !(P.pending && P.pending.size === undefined), S: P.bg ? w.eval('BACKGROUNDS')[P.bg].mods : {}, who: [P.bg], line: 'Credibility ' + P.credibility + ' · ' + (P.fixes || []).length + ' called in' + (P.now ? ' · ' + P.now.day.charAt(0) + P.now.day.slice(1).toLowerCase() : '') }) },
   'railroad-valley': { n: 2500, wander: 60, keen: 1500, snap: (P, R, w) => ({ at: P.at, S: Object.assign({}, P.stats, { ray: P.threads.indexOf('log') >= 0 || P.threads.indexOf('coords') >= 0 ? 1 : 0, open: ['ruin', 'mine', 'ridge'].indexOf(w.eval('N')[P.at].t) < 0 ? 1 : 0, fault: { belt: 8, hose: 9, tyre: 9 }[R.fault] }), who: [P.kit], line: 'Day ' + P.day + ', ' + String(Math.floor(P.clock)).padStart(2, '0') + ':00 · ' + P.water.toFixed(1) + ' L · ' + w.eval('N')[P.at].name }) }
 };
@@ -67,7 +67,7 @@ function check(id) {
     R = seeded(i * 7919 + 13);
     const free = i >= total && i < total + wander;   // these ones cannot die, so they see the far corners
     const nosy = i >= total + wander;                // and these can, but take whatever story is on offer: better to watch
-    const o = play(g, { snap: look.snap, max: free ? 700 : 2500, each: free ? P => roam(P, g.w, R) : null, choose: free || nosy ? curious : null });
+    const o = play(g, { snap: look.snap, max: free ? 700 : 2500, each: free ? P => roam(P, g.w, R) : null, choose: free ? curious : nosy ? PLAYERS[look.player || 'curious'] : null });
     if (free) g.errs = g.errs.filter(e => !/no ending/.test(e));
     if (!free && !nosy) ends[o.end] = (ends[o.end] || 0) + 1;
     const run = { who: null, s: [] }, met = new Set(), took = new Set(); let cur = null, p = null;
@@ -152,6 +152,39 @@ function curious(bs, { w, keyOf }) {
   if (story.length && w.Math.random() < .75) return story[Math.floor(w.Math.random() * story.length)];
   return null;
 }
+
+/* Two players who are actually trying, so that Watch a game can show the good
+   endings too. `kind` is decent to everybody in Offline Protocol. `sharp` works
+   out who is lying in Adjuster's Report and goes for the document that breaks them. */
+const one = (bs, ...ids) => { for (const i of ids) { const b = bs.find(b => b.id === i); if (b) return b; } return null; };
+const chance = (die, mod, dc) => Math.max(0, Math.min(1, (die - (dc - mod) + 1) / die));
+const PLAYERS = {
+  curious,
+  kind(bs, { P, w }) {
+    const s = P.stats, r = w.Math.random();
+    if (one(bs, 'atk')) return one(bs, s.ANALYSIS >= 4 ? 'disable' : 'atk');
+    if (one(bs, 'c2a')) return one(bs, s.ANALYSIS >= 4 ? 'c2a' : 'c2b');
+    if (one(bs, 'pboth')) return one(bs, P.curInt > 14 && (s.COMBAT >= 3 || P.priorLog) ? 'pboth' : r < .5 ? 'pa' : 'pb');
+    if (one(bs, 'c5a')) return one(bs, P.curInt > 11 - (P.bond >= 4 ? 5 : 0) ? 'c5a' : 'c5b');
+    if (one(bs, 'c6a')) return one(bs, r < .6 ? 'c6a' : 'c6b');
+    return one(bs, 'a1a', 'c1b', 'c3c', 'parley', 'pu1', 'q1') || (one(bs, 'm1') ? one(bs, r < .6 ? 'm1' : 'm2') : null);
+  },
+  sharp(bs, { P, R, w }) {
+    const by = i => bs.find(b => b.id === i), has = i => P.evidence.includes(i), s = P.stats, DC = w.eval('DC'), g = R.guilty, h = P.hours;
+    const doc = { holt: ['badge', 'r1'], marek: ['suit', 's2'], vann: ['timeline', 'r2'] }[g];
+    const p = { s1: chance(12, s.OBSERVATION, DC.scene), s2: chance(10, s.FORENSICS, DC.body), r1: chance(10, s.FORENSICS, DC.logs), r2: chance(12, s.OBSERVATION, DC.scene), r3: chance(12, s.OBSERVATION, DC.queue), r5: chance(10, s.PROCEDURE, DC.sched), r7: chance(10, s.PROCEDURE, DC.sched) };
+    if (by('s3')) return h > 6 && by('s2') || h > 6 && p.s1 > .5 && by('s1') || by('s3');
+    if (by('r4')) {
+      if (h <= 1 || P.evidence.length >= 5 && (has(doc[0]) || has('endorse'))) return by('r4');
+      if (has('endorse') && !has(doc[0]) && by(doc[1])) return by(doc[1]);
+      return ['r5', 'r1', 'r2', 'r3', 'r7'].map(by).filter(Boolean).sort((a, b) => p[b.id] - p[a.id])[0] || by('r4');
+    }
+    if (by('p4')) return by('p2') || bs.find(b => b.dataset.cite === '15.2') || by('p4');
+    if (by('i_' + g)) return P.confronted[g] === 3 || P.confronted[g] !== undefined && !has(doc[0]) ? by('i_done') || by('i_' + g) : by('i_' + g);
+    if (by('d2')) { const f = P.evidence.length, o = { d1: -3, d3: -2, d5: -1, d2: f >= 5 ? -3 : f >= 4 ? -1 : f >= 3 ? 0 : 2 }; return ['d1', 'd2', 'd3', 'd5'].map(by).filter(Boolean).sort((a, b) => o[a.id] - o[b.id])[0]; }
+    return by('o3') || by('t3') || by('acc_' + g) || null;
+  }
+};
 
 /* A dozen or two real games worth watching: some of every ending, the
    ones that saw the most, and nothing too long to sit through. */

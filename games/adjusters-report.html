@@ -90,6 +90,7 @@ function freshState(){ return {
   schedule:false,  // pulled the policy schedule
   obstructed:null, // who moved against you
   compelled:false,
+  called:false,    // the shuttle has come for you
   reviewed:null,
   partition:false,
   thinAccess:false,
@@ -271,10 +272,41 @@ function mod(s){ return player.stats[s]; }
 function reach(die, stat, dc){ return Math.min(dc, die + mod(stat)); }
 function odds(dieSize, stat, dc){ return Engine.odds({die:dieSize, mod:mod(stat), dc:dc}); }
 
+/* ---------------- THE CLOCK ----------------
+   The checklist has always said that running out files the report for you.
+   For a long time it did not: the counter sat at zero and you carried on.
+   Now every scene that could cost an hour looks at the clock first. */
+function outOfTime(){
+  if(player.hours > 0 || player.called) return false;
+  Engine.go(shuttleHere);
+  return true;
+}
+function hoursLeft(){
+  const W = ['No time','One hour','Two hours','Three hours','Four hours','Five hours','Six hours','Seven hours','Eight hours','Nine hours'];
+  return W[Math.max(0, Math.min(9, player.hours))];
+}
+function shuttleHere(){
+  player.called = true;
+  Engine.view('close');
+  B('THE SHUTTLE');
+  const met = RUN.order.filter(id=>player.confronted[id] !== undefined).length;
+  Engine.log('The shuttle is here. Nothing more can be established.', 'l-bad');
+  R('<div class="story">You feel it before you hear it. Two soft knocks through the deck, and then the lock lights at the far end of the ring go from amber to green.</div>' +
+    '<div class="story">The pilot is a voice on the wall. The voice says there is a forty-minute turnaround, that the window after this one is in eleven days, and that the underwriter has already been told you will be on it.</div>' +
+    (met === 0
+      ? '<div class="hereNote">You have not sat down with one of the three of them. You have spent nine hours with a dead man\'s paperwork, and you are about to put a word in a box about people whose voices you have never heard.</div>'
+      : met < 3
+        ? '<div class="hereNote">There ' + (met === 2 ? 'is one chair' : 'are two chairs') + ' on this station you never sat across from. Whatever was in ' + (met === 2 ? 'it' : 'them') + ' is staying here.</div>'
+        : '<div class="hereNote">There is a drawer you did not open and a question you did not ask. There always is. This time you know which ones.</div>') +
+    '<div class="thought">What you have is what you have. ' + player.evidence.length + ' fact' + (player.evidence.length === 1 ? '' : 's') + ', established. Everything else in your head right now is an opinion, and there is no box for those.</div>' +
+    C('WRITE THE FINDING \u2192'));
+  W(theCall);
+}
+
 function spend(h){
   player.hours = Math.max(0, player.hours - (h||1));
   Engine.refreshStatus();
-  if(player.hours <= 2) Engine.log('Shuttle departs in ' + player.hours + ' hours.', 'l-bad');
+  if(player.hours <= 3 && player.hours > 0) Engine.log(hoursLeft() + ' to the shuttle.', 'l-bad');
 }
 
 /* ---------------- HELPERS ---------------- */
@@ -340,7 +372,7 @@ function casePrimer(){
     <div class="diePrimer">
       <b>HOW A CHECK WORKS.</b> Roll the die, add the modifier, meet or beat the number. Every button tells you the die and the odds before you press it — nothing here is hidden from you.<br><br>
       <b>WHAT YOU ARE ACTUALLY COLLECTING.</b> Facts. Eight of them are findable; you will not find all eight. The report at the end is built from what you carry, not from what happened.<br><br>
-      <b>THE CLOCK.</b> Nine hours to the return shuttle, and nearly everything costs some of it. Running out does not kill you. It files the report for you, which is worse.<br><br>
+      <b>THE CLOCK.</b> Nine hours to the return shuttle, and nearly everything costs some of it. Running out does not kill you. The shuttle lands, and you file on whatever you have, which is worse.<br><br>
       <b>WHAT WINS.</b> One contradiction, named out loud to the right person, and one clause of the policy that actually covers it. Guessing who did it is not the same as proving it.
     </div>
     <div class="story">The culprit is drawn fresh every run. So is the weather, and what the station is willing to admit. Nothing you learned last time is evidence this time.</div>
@@ -410,6 +442,7 @@ const DESIGNATIONS = {
 };
 
 function policyScene(){
+  if(outOfTime()) return;
   Engine.view('desk');
   Engine.badge('THE WORDING');
   const have = player.clauses.slice().sort();
@@ -437,6 +470,7 @@ function policyScene(){
 
 /* ---------------- ACT 2: THE SCENE ---------------- */
 function theAnnex(){
+  if(outOfTime()) return;
   Engine.view('annex');
   B('ACT 1');
   const done = ['scuff','suit'].filter(has).length;
@@ -481,6 +515,7 @@ function theAnnex(){
 
 /* ---------------- ACT 3: RECORDS ---------------- */
 function theRecords(){
+  if(outOfTime()) return;
   Engine.view('shelves');
   B('ACT 2');
   const done = ['badge','timeline','message'].filter(has).length;
@@ -631,30 +666,34 @@ function citeOptions(id){
 
 /* ---------------- ACT 4: INTERVIEWS ---------------- */
 function interviewHub(){
+  if(outOfTime()) return;
   Engine.view('sheet');
   B('ACT 3');
   const talked = RUN.order.filter(id=>player.confronted[id] !== undefined).length;
   if(talked >= 2 && !player.obstructed) return Engine.go(obstruction);
   R(`
     <div class="story">Three people on this station had a reason to want ${VICTIM.name} to stop what he was doing. All three of them have had eleven hours to decide what kind of person they are going to be about it.</div>
-    ${player.hours<=3 ? '<div class="story"><span class="danger">The shuttle goes in ' + player.hours + ' hours. Whatever is not established by then goes in the report as unestablished.</span></div>' : ''}
+    ${player.hours<=3 ? '<div class="story"><span class="danger">' + hoursLeft() + ' to the shuttle. Whatever is not established by then goes in the report as unestablished.</span></div>' : ''}
     <div class="choices">
       ${RUN.order.map(id=>{
         const s = SUSPECTS[id];
         const seen = player.confronted[id] !== undefined;
         return `<button class="choice" id="i_${id}"><span class="tag">${s.role.toUpperCase()}${seen?' \u00b7 SPOKEN':''}</span>${s.name} \u2014 ${s.surface}</button>`;
       }).join('')}
+      ${player.compelled ? `<button class="choice" id="i_rec"><span class="tag">BACK TO THE RECORDS</span>You fought for that terminal. Use it.</button>` : ''}
       ${talked>=1 ? `<button class="choice" id="i_done"><span class="tag">MAKE THE CALL</span>You've heard enough. Name someone, or don't.</button>` : ''}
     </div>
   `);
   RUN.order.forEach(id=>{
     document.getElementById('i_' + id).onclick = ()=>Engine.go(()=>interview(id));
   });
+  if(document.getElementById('i_rec')) document.getElementById('i_rec').onclick = ()=>Engine.go(theRecords);
   if(document.getElementById('i_done'))
     document.getElementById('i_done').onclick = ()=>Engine.go(theCall);
 }
 
 function interview(id){
+  if(outOfTime()) return;
   Engine.view('sit-' + id);
   const s = SUSPECTS[id];
   const guilty = (RUN.guilty === id);
@@ -879,6 +918,7 @@ const PARTITION = {
 
 /* ---- the argument you have to win to get in at all ---- */
 function terminalScene(){
+  if(outOfTime()) return;
   Engine.view('screen');
   B('THE TERMINAL');
   if(player.partition) return Engine.go(partitionRoom);
@@ -933,6 +973,7 @@ function terminalScene(){
 
 /* ---- the partition itself, as a place ---- */
 function partitionRoom(){
+  if(outOfTime()) return;
   Engine.view('screen');
   B('THE PARTITION');
   const seen = player.opened || (player.opened = []);
@@ -965,6 +1006,7 @@ function partitionRoom(){
 /* ---------------- ACT 5: THE OBSTRUCTION ----------------
    Somebody notices you are good at this.                      */
 function obstruction(){
+  if(outOfTime()) return;
   Engine.view('office');
   B('ACT 4');
   const who = SUSPECTS[RUN.obstructor];
@@ -973,7 +1015,7 @@ function obstruction(){
     '<div class="story">The shared terminal in the corridor alcove asks you for a credential you did not need this morning.</div>' +
     '<div class="hereNote">ACCESS TO THIS RECORD SET HAS BEEN RESTRICTED AT THE REQUEST OF THE POLICYHOLDER. ' +
     'CONTACT THE STATION ADMINISTRATOR.</div>' +
-    '<div class="story">It is not everything. It is the personnel files, the dispensing log, and the maintenance sign-offs \u2014 which is to say the three record sets you were going to pull next.</div>' +
+    '<div class="story">It is not everything. It is the personnel files, the dispensing log, and the maintenance sign-offs \u2014 which is to say the three record sets you were going to pull next. Get it back and you can return to records. Leave it and you are done with paper.</div>' +
     '<div class="thought">Somebody has been watching which drawers you open. That is not the same as guilt. Plenty of people seal records for reasons that have nothing to do with a dead man and everything to do with not wanting a stranger in their business.</div>' +
     '<div class="choices">' +
       (hasClause('9.1')
@@ -990,13 +1032,14 @@ function obstruction(){
       R('<div class="story">The restriction comes off inside twenty minutes, which tells you it was placed by somebody who knew it would not hold and did it anyway to buy an afternoon.</div>' +
         '<div class="hereNote">And the audit trail on the restriction request carries a name, because audit trails do.<br><br>' +
         '<b>Requested by: ' + who.name + '</b></div>' +
+        '<div class="story">The terminal is yours again. If there was a drawer you left shut the first time, you can go back for it.</div>' +
         '<div class="thought">' + (RUN.obstructor === RUN.guilty
           ? 'Which is interesting, and is also exactly what a frightened innocent person does, and you have been doing this long enough to know the difference is not visible from here.'
           : 'Which is interesting, and is also almost certainly nothing. People seal their own files when a stranger arrives with a clipboard. It is the most human thing on this station.') + '</div>' +
         C());
     } else {
       R('<div class="story">The restriction holds. You get a polite line about policyholder discretion and a suggestion that you take it up with the underwriter, which is a suggestion you have heard before and will hear again.</div>' +
-        '<div class="thought">Two hours to the shuttle and three record sets you cannot open.</div>' + C());
+        '<div class="thought">' + hoursLeft() + ' to the shuttle and three record sets you cannot open.</div>' + C());
     }
     W(interviewHub);
   };
@@ -1014,6 +1057,14 @@ function obstruction(){
 /* ---------------- ACT 6: THE REVIEW ----------------
    Ninety days. Clause 11.6. This is the payoff and it is
    entirely made of paperwork.                                */
+/* What a defence really needs. Two harder if you opened his files on a thin
+   argument. Never past the top of the die: needing a natural 10 is brutal and
+   deserved, needing an 11 is a bug. Never a formality either. The buttons use
+   this too; they used to leave the penalty out. */
+function standing(dc){
+  const m = mod('PROCEDURE');
+  return Math.max(m + 2, Math.min(dc + (player.thinAccess ? 2 : 0), 10 + m));
+}
 function theReview(){
   Engine.view('office');
   B('DAY 90');
@@ -1038,30 +1089,24 @@ function theReview(){
     '<div class="story">You have one filing to answer it. What do you rest it on?</div>' +
     '<div class="choices">' +
       (has('endorse') && broke
-        ? '<button class="choice" id="d1"><span class="tag">THE ENDORSEMENT \u00b7 CLAUSE 15.2</span>A countersigned material alteration, the designation typed, and the countersignatory\'s own reaction on the record.' + odds(10,'PROCEDURE',DC.defend-2) + '</button>' : '') +
-      '<button class="choice" id="d2"><span class="tag">THE ESTABLISHED FACTS \u00b7 CLAUSE 14.3</span>All ' + proof + ' of them, set out in order, with the inferences shown.' + odds(10,'PROCEDURE',DC.defend + (proof>=5?-2:proof>=4?0:2)) + '</button>' +
+        ? '<button class="choice" id="d1"><span class="tag">THE ENDORSEMENT \u00b7 CLAUSE 15.2</span>A countersigned material alteration, the designation typed, and the countersignatory\'s own reaction on the record.' + odds(10,'PROCEDURE',standing(DC.defend-3)) + '</button>' : '') +
+      '<button class="choice" id="d2"><span class="tag">THE ESTABLISHED FACTS \u00b7 CLAUSE 14.3</span>All ' + proof + ' of them, set out in order, with the inferences shown.' + odds(10,'PROCEDURE',standing(DC.defend + (proof>=5?-3:proof>=4?-1:proof>=3?0:2))) + '</button>' +
       (has('annot')
-        ? '<button class="choice" id="d5"><span class="tag">THE VICTIM\'S OWN ANNOTATION</span>He read the policy four days before he died and wrote in the margin that nobody had told him he was scheduled.' + odds(10,'PROCEDURE',DC.defend-1) + '</button>' : '') +
-      (broke ? '<button class="choice" id="d3"><span class="tag">THE CONTRADICTION</span>What they said, and the document that says otherwise.' + odds(10,'PROCEDURE',DC.defend) + '</button>' : '') +
+        ? '<button class="choice" id="d5"><span class="tag">THE VICTIM\'S OWN ANNOTATION</span>He read the policy four days before he died and wrote in the margin that nobody had told him he was scheduled.' + odds(10,'PROCEDURE',standing(DC.defend-1)) + '</button>' : '') +
+      (broke ? '<button class="choice" id="d3"><span class="tag">THE CONTRADICTION</span>What they said, and the document that says otherwise.' + odds(10,'PROCEDURE',standing(DC.defend-2)) + '</button>' : '') +
       '<button class="choice" id="d4"><span class="tag">WITHDRAW THE FINDING</span>Amend to misadventure. The payout clears. Nobody asks you anything again.</button>' +
     '</div>'
   );
   const resolve = (dc, label)=>{
-    if(player.thinAccess) dc += 2;
-    // Two penalties can stack here — thin proof on 14.3 and the thin route
-    // into the partition — and PROCEDURE sits at +0 for two of the three
-    // methods. Unclamped, that put the defence at 14 on a d10: a button that
-    // could never be pressed successfully. Needing a natural 10 is brutal and
-    // deserved; needing an 11 is a bug, so the die's ceiling is the ceiling.
-    dc = Math.min(dc, 10 + mod('PROCEDURE'));
+    dc = standing(dc);
     Engine.check({die:10, mod:mod('PROCEDURE'), dc:dc, label:label}, (ok)=>{
       player.reviewed = ok ? 'held' : 'fell';
       Engine.go(()=>endGame(right, proof, broke));
     });
   };
-  if(document.getElementById('d1')) document.getElementById('d1').onclick = ()=> resolve(DC.defend-2, 'Defend on 15.2 (PROCEDURE)');
-  document.getElementById('d2').onclick = ()=> resolve(DC.defend + (proof>=5?-2:proof>=4?0:2), 'Defend on 14.3 (PROCEDURE)');
-  if(document.getElementById('d3')) document.getElementById('d3').onclick = ()=> resolve(DC.defend, 'Defend on the contradiction (PROCEDURE)');
+  if(document.getElementById('d1')) document.getElementById('d1').onclick = ()=> resolve(DC.defend-3, 'Defend on 15.2 (PROCEDURE)');
+  document.getElementById('d2').onclick = ()=> resolve(DC.defend + (proof>=5?-3:proof>=4?-1:proof>=3?0:2), 'Defend on 14.3 (PROCEDURE)');
+  if(document.getElementById('d3')) document.getElementById('d3').onclick = ()=> resolve(DC.defend-2, 'Defend on the contradiction (PROCEDURE)');
   if(document.getElementById('d5')) document.getElementById('d5').onclick = ()=> resolve(DC.defend-1, "Defend on the annotation (PROCEDURE)");
   document.getElementById('d4').onclick = ()=>{
     player.reviewed = 'withdrawn';
@@ -1074,7 +1119,7 @@ function theCall(){
   Engine.view('desk');
   B('ACT 4');
   R(`
-    <div class="story">Two hours to the shuttle. The report needs a finding, and the finding needs to be one of exactly two words: <span class="flavor">misadventure</span>, or a name.</div>
+    <div class="story">${player.hours > 0 ? hoursLeft() + " to the shuttle." : "The shuttle is on the pad."} The report needs a finding, and the finding needs to be one of exactly two words: <span class="flavor">misadventure</span>, or a name.</div>
     <div class="thought">Eleven million on misadventure. Nothing on an act by a covered party. I have never once been told to find a particular answer and I have never once worked a file where I did not know which answer was wanted.</div>
     <div class="story">Evidence established: <b>${player.evidence.length} of 8</b>.</div>
     <div class="choices">

@@ -19,7 +19,7 @@ function stats(){
   const s = Object.assign({}, C.base), p = pickOf[id] || (pickOf[id] = C.pick.map(() => 0)), f = flagOf[id] || (flagOf[id] = {});
   C.pick.forEach((g, i) => { const o = g.opts[p[i]]; s[g.id] = o[0]; Object.keys(o[2]).forEach(k => s[k] = (s[k] || 0) + o[2][k]); });
   (C.flags || []).forEach(([k]) => s[k] = f[k] ? 1 : 0);
-  (C.counts || []).forEach(([k, , v]) => s[k] = f[k] === undefined ? v[1] : f[k]);
+  (C.counts || []).forEach(([k, , v]) => s[k] = f[k] === undefined ? v[v.length-2] : f[k]);
   return s;
 }
 function chance(r){
@@ -168,7 +168,7 @@ const f1 = v => Math.round(v*10)/10, dist = (a, b) => Math.abs(a[0]-b[0]) + Math
 const pathsFor = (n, r, col, to) => $$('.ln,.ah', svg).filter(p => { const k = p.dataset.k.split('|'); return k[0] === n && +k[1] === r && (k[2] === 'any' || col === null || k[2] === col) && (!to || k.slice(3).join('|') === to); });
 
 /* ---------- where games go ---------- */
-async function data(){ if(runs && runs.id === id) return runs; const r = await (window.FLOW_RUNS = window.FLOW_RUNS || fetch('/games/flow/runs.json?v=1').then(r => r.json())); runs = Object.assign({id}, r[id]); return runs; }
+async function data(){ if(runs && runs.id === id) return runs; const r = await (window.FLOW_RUNS = window.FLOW_RUNS || fetch('/games/flow/runs.json?v=2').then(r => r.json())); runs = Object.assign({id}, r[id]); return runs; }
 function weigh(){
   $$('.ln', svg).forEach(p => { const k = p.dataset.k.split('|'); if(k[0] === 'un') return; const to = k.slice(3).join('|'); let v = 0; (k[2] === 'any' ? ['ok','no'] : [k[2]]).forEach(c => v += runs.flow[k[0] + '|' + k[1] + '|' + c + '|' + to] || 0); const q = v/runs.games; p.style.strokeWidth = (.8 + 9*Math.sqrt(q)).toFixed(1); p.style.opacity = q ? .75 : .18; });
 }

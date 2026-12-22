@@ -16,8 +16,8 @@ const DIR = path.join(__dirname, '..', 'games');
 /* Every named function that draws a scene gets one line at its top. */
 const SCENES = {
   'kellaths-drift': 'startChargen showStats chooseSkill dicePrimer scene1 sajChoice arrive traverse theOtherSkiff scene2 scene3 startCombat scene4 endGame'.split(' '),
-  'offline-protocol': 'startBoot chooseMedia diePrimer scene1 scene2 scene3 scene4 startCombat priorUnit collapse scene5 scene6 scene7 endGame'.split(' '),
-  'adjusters-report': 'startCase casePrimer theAnnex policyScene theRecords terminalScene partitionRoom interviewHub interview obstruction theCall theFiling theReview endGame'.split(' '),
+  'offline-protocol': 'startBoot chooseMedia diePrimer transit scene1 scene2 scene3 scene4 startCombat priorUnit collapse scene5 ninetyMinutes theQuestion scene6 crossing scene7 endGame'.split(' '),
+  'adjusters-report': 'startCase casePrimer theAnnex policyScene theRecords terminalScene partitionRoom interviewHub interview obstruction shuttleHere theCall theFiling theReview endGame'.split(' '),
   'jawbone-ridge': 'start primer2 pickBackground morningRitual sighting theDisagreement theStorm strike stormOver holdover readBearing tapeDistance callDuckwall linesLyingDown sizeUp callIt theSiege theEnd'.split(' '),
   'railroad-valley': 'startTrip whoKnows tripPrimer arrive jeepScene radioScene drinkScene cacheScene stashScene truckScene mineScene sensorScene lidScene enterRoom onwardScene calibScene homesteadScene boundaryScene glassScene nightScene strayed maybeSnake maybeTruck rescued ending'.split(' ')
 };
