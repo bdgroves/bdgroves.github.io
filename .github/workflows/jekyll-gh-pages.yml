@@ -59,15 +59,54 @@ jobs:
             --glob "{*.html,blog/*.html,topics/**/*.html,work/*.html,live/*.html,writing/*.html,learning/**/*.html,recipes/*.html${PROJECTS:+,$PROJECTS}}" \
             --exclude-selectors "header, nav, footer, .keep-reading, .post-toc, .topline, .weather-bar, .mobile-nav, .jump-bar, .lead-controls, script, style"
       - name: Upload artifact
+        id: upload
         uses: actions/upload-pages-artifact@v3
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact_id }}
 
   deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: https://brooksgroves.com/
     runs-on: ubuntu-latest
     needs: build
     steps:
+      # Not actions/deploy-pages: it names each deployment after the commit, and
+      # GitHub's own publish has already used that name, so GitHub answered
+      # "success" and changed nothing (Dec 2026: /search/ went missing). This
+      # makes the same call with a name of its own.
       - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/github-script@v7
+        env:
+          ARTIFACT_ID: ${{ needs.build.outputs.artifact_id }}
+        with:
+          script: |
+            const crypto = require('crypto');
+            const version = crypto.createHash('sha1')
+              .update(`${context.sha}-${context.runId}-${process.env.GITHUB_RUN_ATTEMPT}`).digest('hex');
+            const wait = ms => new Promise(r => setTimeout(r, ms));
+            const repo = {owner: context.repo.owner, repo: context.repo.repo};
+            let dep;
+            for (let i = 1; ; i++) {
+              try {
+                dep = (await github.request('POST /repos/{owner}/{repo}/pages/deployments', {
+                  ...repo, artifact_id: Number(process.env.ARTIFACT_ID),
+                  pages_build_version: version, oidc_token: await core.getIDToken()})).data;
+                break;
+              } catch (e) {
+                // 400 "in progress deployment": another publish is running. Wait it out.
+                if (i >= 10 || !/in progress/i.test(e.message)) throw e;
+                core.info(`Another publish is running; trying again (${i})`);
+                await wait(30000);
+              }
+            }
+            core.info(`Created deployment ${version}`);
+            for (let i = 0; i < 120; i++) {
+              await wait(5000);
+              const {status} = (await github.request('GET /repos/{owner}/{repo}/pages/deployments/{id}',
+                {...repo, id: version})).data;
+              core.info(status);
+              if (status === 'succeed') return;
+              if (/fail|error|cancel|lost/.test(status)) throw new Error(`Deployment ${status}`);
+            }
+            throw new Error('Gave up waiting for the deployment');
