@@ -40,8 +40,8 @@ SKIP = {"index.html", "404.html"}
 SKIP_DIRS = {".git", "node_modules", "_site", ".pixi", "tools", "hightimes-db"}
 
 WORK = {"meteorology.html", "hydrology.html", "geospatial.html", "volcanology.html", "paleontology.html",
-        "ecology.html", "geology.html", "archaeology.html", "fuelcast.html", "gisp-cheat-sheet.html"}
-OUTSIDE = {"outside.html", "concerts.html", "sports.html", "games.html", "dakar-2027.html", "giro-2026.html",
+        "ecology.html", "geology.html", "archaeology.html", "gisp-cheat-sheet.html"}
+OUTSIDE = {"outside.html", "fuelcast.html", "concerts.html", "sports.html", "games.html", "dakar-2027.html", "giro-2026.html",
            "tdf-2026.html", "vuelta-2026.html", "giro-2027.html", "tdf-2027.html"}
 
 
@@ -181,7 +181,7 @@ def main():
     """python3 scripts/site_nav.py [--other-site DIR]
 
     --other-site DIR runs it on one of the story sites (journal, memoir,
-    Y2K, Westin): links point at https://brooksgroves.com, "Writing" is the
+    Y2K, Westin), or on ../fuelcast/site: links point at https://brooksgroves.com, "Writing" is the
     current door, and each page's back link to its collection is kept.
     """
     import argparse
@@ -196,6 +196,9 @@ def main():
         name = {"brooks-memoir": "the memoir", "westin-stories": "Westin Stories", "y2k-journal": "the Y2K Journal",
                 "brooks-journal": "the Journal"}.get(ROOT.name, "this site")
         SEARCH_URL, SEARCH_PH, SEARCH_LABEL = "/search.html", "Search", f"Search {name}"
+        if ROOT.parent.name == "fuelcast":           # --other-site ../fuelcast/site: under Outside, main site's search
+            FIXED_DOOR, KEEP_BACK = "Outside", False
+            SEARCH_URL, SEARCH_LABEL = BASE + "/search/", "Search brooksgroves.com"
     changed, done, missed = 0, 0, []
     for f in sorted(ROOT.rglob("*.html")):
         rel = f.relative_to(ROOT).as_posix()

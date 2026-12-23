@@ -136,7 +136,8 @@ def page(path, title, desc, img, h1, blurb, sections, js=""):
 
 # /maps.html: picture cards under the map. Dashboards come from data/topics.json
 # (so a new one shows up on its own); these lists only say which go where.
-MAP_PROJECTS = ["https://brooksgroves.com/mono-lake/", "https://brooksgroves.com/crater-lake/",
+MAP_PROJECTS = ["https://brooksgroves.com/grenadines/",
+                "https://brooksgroves.com/mono-lake/", "https://brooksgroves.com/crater-lake/",
                 "https://brooksgroves.com/mother-lode/", "https://brooksgroves.com/project-kiva",
                 "https://brooksgroves.com/lidar-explore/", "https://brooksgroves.com/solstice",
                 "https://brooksgroves.com/cypress-dome-watch/", "https://brooksgroves.com/sentinel-stockpile/",
@@ -144,6 +145,8 @@ MAP_PROJECTS = ["https://brooksgroves.com/mono-lake/", "https://brooksgroves.com
                 "https://brooksgroves.com/30DayMapChallenge/2026/"]
 MAP_DASH_TOPICS = ["earth", "weather", "nature"]       # everything else in these topics counts as a dashboard
 FILMS = [  # flyovers, newest first
+    ("/grenadines/", "/grenadines/og.jpg", "✈️ Flight over the Grenadines",
+     "Fly it live in your browser: La Soufrière to Mustique at golden hour, on real satellite pictures."),
     ("/blog/to-have-and-have-not-post.html", "/blog/img/to-have-and-have-not/og-2.jpg", "🌊 Harry Morgan’s Sea",
      "Havana to Key West across a drained Florida Straits, the Gulf Stream lit from space."),
     ("/blog/pitons-flyover-post.html", "/blog/img/pitons-flyover/og.jpg", "🏝️ Between the Pitons",

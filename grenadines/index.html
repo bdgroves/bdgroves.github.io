@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flight over the Grenadines — Brooks Groves</title>
+<meta name="description" content="A real-time 3D flight from the La Soufrière crater past Bequia, Canouan and the Tobago Cays to a golden-hour tour of Mustique, on real satellite pictures and terrain. Ride along, or explore Mustique yourself.">
+<meta name="theme-color" content="#0b1622">
+<link rel="canonical" href="https://brooksgroves.com/grenadines/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Brooks Groves">
+<meta property="og:title" content="Flight over the Grenadines">
+<meta property="og:description" content="A real-time 3D flight from the La Soufrière crater past Bequia, Canouan and the Tobago Cays to a golden-hour tour of Mustique, on real satellite pictures and terrain. Ride along, or explore Mustique yourself.">
+<meta property="og:url" content="https://brooksgroves.com/grenadines/">
+<meta property="og:image" content="https://brooksgroves.com/grenadines/og.jpg">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="900">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://brooksgroves.com/grenadines/og.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏝️</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Plan: the picture is everything. Controls float on it in dusk ink and shell white, with one coral accent. Single dark theme. */
+:root{color-scheme:dark;--ink:#0b1622;--glass:#0b1622b8;--shell:#fdf6ea;--soft:#d3dbe0;--coral:#ff8a5c;--line:#ffffff2e;
+--display:"Cormorant Garamond","Palatino Linotype",Georgia,serif;--body:"Jost","Avenir Next",system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:#0b1622;color:var(--shell);font:17px/1.45 var(--body);overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}a{color:var(--coral)}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+</style>
+</head>
+<body>
+<style>
+#gl{position:fixed;inset:0;touch-action:none;cursor:grab}#gl:active{cursor:grabbing}#gl canvas{display:block;width:100%;height:100%}#gl:focus-visible{outline-offset:-4px}
+#shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(0deg,#07101ab8 0,#07101a00 30%)}
+#intro{position:fixed;inset:0;display:grid;align-content:end;padding:clamp(20px,5vw,72px);padding-bottom:clamp(28px,8vh,90px);background:radial-gradient(ellipse 75% 95% at 0 100%,#07101ad9 0,#07101a94 40%,#07101a33 72%,#07101a00 100%)}
+#intro h1{font:600 clamp(46px,7vw,104px)/.92 var(--display);letter-spacing:-.02em;margin:0 0 18px;max-width:9em;text-wrap:balance}
+#intro p{max-width:33em;margin:0 0 24px;color:var(--soft);font-size:19px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.btn{background:var(--glass);border:1px solid var(--line);border-radius:999px;min-height:48px;padding:8px 24px;font-weight:500}.btn:hover{border-color:var(--shell)}
+.btn.go{background:var(--coral);border-color:var(--coral);color:#25100a;font-weight:600}.btn:disabled{opacity:.6;cursor:wait}
+</style>
+<div id="gl" tabindex="0" role="application" aria-label="3D view of Saint Vincent and the Grenadines" aria-describedby="keys"></div>
+<p id="keys" class="sr">Space plays or pauses. Left and right arrows skip ten seconds. Drag to look around. In Mustique mode, arrow keys orbit and plus and minus zoom.</p>
+<div id="shade"></div>
+<section id="intro" aria-labelledby="ttl">
+  <h1 id="ttl">Flight over the Grenadines</h1>
+  <p>From a volcano that blew in 2021 to the island where Princess Margaret and David Bowie came to disappear. A five-minute flight on real terrain and satellite pictures.</p>
+  <div class="row"><button type="button" class="btn go" id="start" disabled>Loading the islands…</button><button type="button" class="btn" id="start-m" disabled>Go straight to Mustique</button></div>
+</section>
+
+<style>
+#cap{position:fixed;left:clamp(16px,4vw,56px);bottom:124px;max-width:min(560px,calc(100vw - 32px));pointer-events:none;transition:opacity .6s}
+#cap h2{font:600 clamp(34px,4.6vw,66px)/.98 var(--display);letter-spacing:-.01em;margin:0 0 8px;text-shadow:0 2px 24px #0009}
+#cap p{margin:0;font-size:18px;text-shadow:0 1px 10px #000,0 0 3px #000a;max-width:31em}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#labels button{position:absolute;left:0;top:0;pointer-events:auto;background:none;border:0;padding:0 0 26px;font-weight:500;font-size:15px;white-space:nowrap;text-shadow:0 0 4px #000,0 1px 8px #000;min-height:44px}
+#labels button::after{content:"";position:absolute;left:50%;bottom:2px;height:22px;border-left:1.5px solid var(--shell);box-shadow:0 0 4px #000}
+#labels button:hover{color:var(--coral)}
+#card{position:fixed;right:clamp(12px,3vw,40px);top:84px;width:min(370px,calc(100vw - 24px));max-height:calc(100vh - 220px);overflow:auto;background:#0b1622e8;border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+#card h2{font:600 32px/1 var(--display);margin:0 40px 10px 0}#card p{margin:0 0 10px}#card button.x{position:absolute;right:10px;top:10px;width:40px;height:40px;border:0;background:none;font-size:22px}
+#places{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}#places button{background:#ffffff14;border:1px solid var(--line);border-radius:999px;min-height:36px;padding:3px 13px;font-size:15px}#places button[aria-pressed=true]{background:var(--coral);color:#25100a;border-color:var(--coral)}
+#home{position:fixed;left:clamp(12px,3vw,40px);top:18px;min-height:42px;display:flex;align-items:center;color:var(--shell);text-decoration:none;font-size:15px;font-weight:500;text-shadow:0 1px 8px #000,0 0 3px #000}#home:hover{color:var(--coral)}
+#top{position:fixed;right:clamp(12px,3vw,40px);top:18px;display:flex;gap:8px}
+#top button{background:var(--glass);border:1px solid var(--line);border-radius:999px;min-height:42px;padding:4px 16px;font-size:15px}#top button:hover{border-color:var(--shell)}#top button[aria-pressed=true]{background:var(--shell);color:var(--ink)}
+#bar{position:fixed;left:clamp(12px,3vw,40px);right:clamp(12px,3vw,40px);bottom:18px;display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:14px;align-items:center}
+#play{width:54px;height:54px;border-radius:50%;border:0;background:var(--shell);color:var(--ink);font-size:18px}#play:hover{background:var(--coral)}
+#time{position:relative;height:44px}#time input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+#track{position:absolute;left:0;right:0;top:12px;display:flex;gap:3px;height:5px;pointer-events:none}#track i{background:#ffffff4d;border-radius:3px;position:relative;overflow:hidden}#track i b{position:absolute;inset:0;background:var(--coral);transform-origin:0 0}
+#names{position:absolute;left:0;right:0;top:22px;font-size:13px;color:var(--soft);pointer-events:none;height:20px}#names span{position:absolute;white-space:nowrap}
+#time:focus-within #track{outline:3px solid var(--coral);outline-offset:5px;border-radius:3px}
+#speed{background:var(--glass);border:1px solid var(--line);border-radius:999px;min-width:56px;height:42px}
+dialog{border:0;border-radius:14px;background:#fdf6ea;color:#1b2732;max-width:680px;width:calc(100% - 28px);max-height:86vh;padding:26px 30px;overflow:auto;color-scheme:light}dialog::backdrop{background:#07101aa8}dialog a{color:#a8431c}
+dialog h2{font:600 36px/1 var(--display);margin:0 0 12px}dialog h3{font-weight:600;font-size:18px;margin:18px 0 4px}dialog p{margin:0 0 9px}dialog .btn{background:#1b2732;color:#fff}
+@media (max-width:760px){#card{padding:14px 16px;font-size:16px}#card h2{font-size:28px;margin-bottom:6px}#places{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}#places button{flex:none}#cap{bottom:112px}#cap p{font-size:16px}#names span:nth-child(even){display:none}#card{top:auto;bottom:92px;max-height:44vh}#speed{display:none}#bar{grid-template-columns:54px minmax(0,1fr)}#top button{padding:4px 12px}}
+</style>
+<div id="labels"></div>
+<div id="cap" aria-live="polite" hidden><h2 id="c-t"></h2><p id="c-p"></p></div>
+<a id="home" href="https://brooksgroves.com/">← Brooks Groves</a>
+<div id="top"><button type="button" id="b-sound" aria-pressed="false">Sound</button><button type="button" id="b-must" aria-pressed="false" hidden>Explore Mustique</button><button type="button" id="b-about">About</button></div>
+<aside id="card" hidden aria-labelledby="k-t"><button type="button" class="x" id="k-x" aria-label="Back to the flight">×</button><h2 id="k-t"></h2><div id="k-p"></div><div id="places"></div></aside>
+<div id="bar" hidden>
+  <button type="button" id="play" aria-label="Pause">❚❚</button>
+  <div id="time"><div id="track"></div><div id="names"></div><label class="sr" for="seek">Position in the flight, in seconds</label><input type="range" id="seek" min="0" max="100" step="0.5" value="0"></div>
+  <button type="button" id="speed" aria-label="Flight speed">1×</button>
+</div>
+<dialog id="about" aria-labelledby="ab">
+  <h2 id="ab" tabindex="-1" style="outline:0">About this flight</h2>
+  <p>The islands, reefs and hills are real. The light, clouds, trees and boats are not.</p>
+  <h3>What is measured</h3>
+  <p>The picture is a blend of 12 to 13 clear Sentinel-2 satellite scenes per area from the winters of 2022 to 2026, at 10 m per pixel (40 m for open sea). Saint Vincent’s mountains and crater are rarely clear, so cloudy patches there were filled in from the ground beside them. Terrain is the Copernicus 30 m elevation model, stretched 1.25 times. It was measured before 2021, so the crater of La Soufrière shows its shape from before the last eruption, under colors from after it.</p>
+  <p>Building positions and sizes are from OpenStreetMap. Their heights, roofs and colors are made up.</p>
+  <h3>What is invented</h3>
+  <p>Clouds, sunlight, waves, trees and boats are drawn by the page. Trees stand where the satellite sees green. Boats are placed in well-known anchorages, but no particular boat is real. The sun sets faster than it should.</p>
+  <h3>People and privacy</h3>
+  <p>Mustique’s guests come for the quiet. The map names places that are public, historic or advertised for rent. It does not point out where anyone lives now.</p>
+  <h3>Where the stories come from</h3>
+  <p><a href="https://en.wikipedia.org/wiki/Mustique">Mustique</a> and <a href="https://en.wikipedia.org/wiki/SS_Antilles">SS Antilles</a> on Wikipedia, <a href="https://mustique-island.com/history">the Mustique Company</a>, <a href="https://www.surfacemag.com/?p=190745">Surface</a> on Basil Charles and Oliver Messel, <a href="https://www.marieclaire.co.uk/reports/princess-margaret-mustique-677261">Marie Claire</a> on Princess Margaret, <a href="https://mandalayestate.com/">Mandalay Estate</a> on David Bowie, <a href="https://www.countrylife.co.uk/travel/what-does-the-future-hold-for-the-exclusive-caribbean-island-that-shuns-shoes-spectacle-and-social-media">Country Life</a> on the villas, <a href="https://www.lonelyplanet.com/articles/bequia-a-beginners-guide">Lonely Planet</a> on Bequia, and the <a href="https://www.worldbank.org/en/news/feature/2026/01/20/building-back-better-and-stronger-in-saint-vincent-and-the-grenadines">World Bank</a> on recovery after Hurricane Beryl.</p>
+  <h3>Credits</h3>
+  <p>Contains modified Copernicus Sentinel data 2022 to 2026. Terrain: Copernicus DEM GLO-30, © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA. Buildings and names © OpenStreetMap contributors, ODbL. Drawn with three.js.</p>
+  <button type="button" class="btn" id="ab-x">Close</button>
+</dialog>
+<script src="vendor/three.min.js"></script>
+<script src="app.js"></script>
+<!-- ANALYTICS:START --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "6735f78105644b35a5b026c6e3c2b72a"}'></script><!-- ANALYTICS:END -->
+</body>
+</html>
