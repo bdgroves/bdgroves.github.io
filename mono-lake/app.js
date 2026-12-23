@@ -248,7 +248,7 @@ function placeLabels() {
     var on = l.v ? l.v === S.view : S.labels && !(lift && (l.id === 'negit' || l.id === 'paoha')), t = '';
     if (on && l.v) { t = l.txt(); on = !!t; if (on) { var q = l.pos(); l.x = q[0]; l.y = q[1]; l.z = q[2]; if (l.t !== t) { l.e.textContent = t; l.t = t; } } }
     if (on) { v.set(l.x, l.y, l.z); if (!l.v) for (var k = 1; k < 45 && on; k++) { var f = k / 46, x = l.x + (o.x - l.x) * f * .5, y = l.y + (o.y - l.y) * f * .5, z = l.z + (o.z - l.z) * f * .5, gx = x / .04 + W / 2, gy = z / .04 + H / 2; if (gx > 0 && gy > 0 && gx < W && gy < H && ftY(at(zft, gx, gy)) > y + .06) on = false; }
-      if (on && !l.v && deep() && at(jft, l.x / .04 + W / 2, l.z / .04 + H / 2) <= S.ice) { v.y = ftY(S.ice) + .1; } v.project(cam); var sx = (v.x + 1) / 2 * w, sy = (1 - v.y) / 2 * h; if (v.z > 1 || sx < 0 || sy < 0 || sx > w - 20 && !l.v || sy > h) on = false; if (on && l.v) sx = Math.min(sx, w - l.e.offsetWidth - 12);
+      if (on && !l.v && deep() && at(jft, l.x / .04 + W / 2, l.z / .04 + H / 2) <= S.ice) { v.y = ftY(S.ice) + .1; } v.project(cam); var sx = (v.x + 1) / 2 * w, sy = (1 - v.y) / 2 * h; if (v.z > 1 || sx < 0 || sy < 0 || sx > w - 20 && !l.v || sy > h) on = false; if (on && l.v) sx = Math.min(sx, w - l.e.offsetWidth - (sy < 130 && w > 820 ? 250 : 12)); // clear of the buttons
       if (on && !l.v) { for (var i = 0; i < used.length; i++) if (Math.abs(used[i][0] - sx) < 105 && Math.abs(used[i][1] - sy) < 19) on = false; if (on) used.push([sx, sy]); }
       if (on) l.e.style.transform = 'translate(' + sx.toFixed(1) + 'px,' + (sy - 11).toFixed(1) + 'px)'; }
     l.e.style.display = on ? '' : 'none';

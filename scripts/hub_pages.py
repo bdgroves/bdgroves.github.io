@@ -136,7 +136,8 @@ def page(path, title, desc, img, h1, blurb, sections, js=""):
 
 # /maps.html: picture cards under the map. Dashboards come from data/topics.json
 # (so a new one shows up on its own); these lists only say which go where.
-MAP_PROJECTS = ["https://brooksgroves.com/mother-lode/", "https://brooksgroves.com/project-kiva",
+MAP_PROJECTS = ["https://brooksgroves.com/mono-lake/", "https://brooksgroves.com/crater-lake/",
+                "https://brooksgroves.com/mother-lode/", "https://brooksgroves.com/project-kiva",
                 "https://brooksgroves.com/lidar-explore/", "https://brooksgroves.com/solstice",
                 "https://brooksgroves.com/cypress-dome-watch/", "https://brooksgroves.com/sentinel-stockpile/",
                 "https://brooksgroves.com/dipodomys", "https://brooksgroves.com/little-free-pantry",
@@ -414,7 +415,9 @@ def maps_cards(cfg) -> bool:
         print("hub pages: maps.html has no maps-cards markers, skipped")
         return False
     dash = {x["url"]: x for t in cfg["topics"] for x in t.get("dashboards", [])}
-    projects = [dash[u] for u in MAP_PROJECTS if u in dash]
+    # A map that isn't a dashboard borrows its card from the homepage's Featured list.
+    feat = {f["url"]: {"url": f["url"], "img": f["img"], "name": f["name"], "blurb": f["dek"]} for f in featured()}
+    projects = [dash.get(u) or feat[u] for u in MAP_PROJECTS if u in dash or u in feat]
     live = [x for t in cfg["topics"] if t["id"] in MAP_DASH_TOPICS for x in t.get("dashboards", [])
             if x["url"] not in MAP_PROJECTS]
     out = [a, MAPS_CSS, '  <section class="mp" aria-labelledby="mp-h">',
