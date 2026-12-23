@@ -71,7 +71,7 @@ The redesign (direction A, "Refined almanac") is **done and live**. Every card, 
    - **A new card type with its own `<img>` class:** add the class to the `CARD` regex in `scripts/web_images.py`.
 4. Run the generator chain from `scripts/`, in this order:
    `home_topics keep_reading topic_pages hub_pages site_nav og_tags post_polish analytics web_images`
-5. Push, wait for "Deploy Jekyll…" to succeed, then check the live page.
+5. Push, wait for "Deploy Jekyll…" to succeed (it starts after "pages build and deployment" ends, about six minutes in all), then check the live page.
    - "pages build and deployment: cancelled" is normal.
    - If the deploy fails with "in progress deployment", re-run the failed job.
 

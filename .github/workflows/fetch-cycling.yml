@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: '0 20 * * *'   # 8pm UTC daily — catches afternoon European race finishes
   workflow_dispatch:
+    inputs:
+      check_season:
+        description: 'Only print the winners Wikipedia has for this season (e.g. 2026); changes nothing'
+        required: false
+        default: ''
 
 jobs:
   fetch-cycling:
@@ -16,7 +21,14 @@ jobs:
       - name: Install dependencies
         run: pip install cloudscraper selectolax requests --break-system-packages
 
+      - name: Check a season's winners
+        if: ${{ github.event.inputs.check_season }}
+        env:
+          CHECK: ${{ github.event.inputs.check_season }}
+        run: python3 scripts/worldtour_winners.py "$CHECK"
+
       - name: Fetch cycling data and write cycling.json
+        if: ${{ !github.event.inputs.check_season }}
         run: |
           python3 << 'EOF'
           import json
@@ -119,7 +131,7 @@ jobs:
               """Scrape current GC standings from PCS for a live race."""
               try:
                   import cloudscraper
-                  from selectolax.parser import HTMLParser
+                  from selectolax.lexbor import LexborHTMLParser as HTMLParser
                   import re
                   scraper = cloudscraper.create_scraper()
                   headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
@@ -254,7 +266,7 @@ jobs:
                   return None, None
               try:
                   import cloudscraper
-                  from selectolax.parser import HTMLParser
+                  from selectolax.lexbor import LexborHTMLParser as HTMLParser
                   import re
                   scraper = cloudscraper.create_scraper()
                   headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
@@ -377,15 +389,41 @@ jobs:
                   print(f"  Live: {r['name']}")
 
           # ── AUTO-UPDATE RACE RESULTS ──
-          # For any race past its date still showing upcoming, try PCS.
+          # For any race that has finished and still shows upcoming: keep the winner
+          # we already had, else ask Wikipedia, else try PCS (it often blocks us).
           # SKIP Grand Tours — those are owned by fetch-race-results.yml (Wikipedia-based).
+          try:
+              with open("cycling.json", encoding="utf-8") as ef:
+                  had = {(r["name"], r["date"]): r for r in json.load(ef).get("races", [])}
+          except Exception as e:
+              had = {}
+              print(f"  No cached winners: {e}")
+          wiki = None
           for r in races:
               if r["status"] != "upcoming":
                   continue
               if r.get("category") == "Grand Tour":
                   continue
-              race_date = date.fromisoformat(r["date"])
-              if (today - race_date).days < 1:
+              if today <= date.fromisoformat(r.get("end_date") or r["date"]):
+                  continue
+              old = had.get((r["name"], r["date"]), {})
+              if old.get("winner"):
+                  r.update(status="final", winner=old["winner"], team=old.get("team"))
+                  continue
+              if wiki is None:
+                  try:
+                      import sys
+                      sys.path.insert(0, "scripts")
+                      from worldtour_winners import winners as wiki_winners
+                      wiki = wiki_winners(SEASON)
+                  except Exception as e:
+                      wiki = {}
+                      print(f"  Wikipedia: {type(e).__name__}: {e}")
+              if wiki.get(r["name"]):
+                  w = wiki[r["name"]]
+                  r["winner"], r["team"] = KNOWN_WINNERS.get(w, (w, None))
+                  r["status"] = "final"
+                  print(f"  Wikipedia: {r['name']}: {r['winner']}")
                   continue
               print(f"  Auto-fetching result for {r['name']} ({r['date']})...")
               winner, team = fetch_race_result(r["name"], r["date"])
@@ -499,6 +537,7 @@ jobs:
 
 
       - name: Commit cycling.json
+        if: ${{ !github.event.inputs.check_season }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"

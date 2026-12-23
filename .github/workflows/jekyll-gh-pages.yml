@@ -1,8 +1,14 @@
 name: Deploy Jekyll with GitHub Pages dependencies preinstalled
 
+# This is the full publish: canonical tags, sitemap and the site search index.
+# GitHub's own "pages build and deployment" also publishes every push, robots'
+# included, but without those extras. The two used to start together, collide,
+# and leave /search/ broken whenever the plain one finished last. So this one
+# starts when the plain one ends, and always has the last word.
 on:
-  push:
-    branches: ["main"]
+  workflow_run:
+    workflows: ["pages build and deployment", "pages-build-deployment"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -16,6 +22,8 @@ concurrency:
 
 jobs:
   build:
+    # A cancelled run means a newer push is already publishing; wait for that one.
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion != 'cancelled' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
