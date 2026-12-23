@@ -29,6 +29,9 @@ from garminconnect import (
     GarminConnectTooManyRequestsError,
 )
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import road_feed  # noqa: E402
+
 # ─── Load cached data as fallback ───
 cached = {}
 try:
@@ -531,6 +534,7 @@ def _slope_per_week(points):
     return sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / den * 7
 
 athlete_state = {}
+weigh_rows = []
 
 # ── 1. Body composition (Index scale) ─────────────────────────────────
 # Three weight numbers, because one day's reading is close to useless —
@@ -545,6 +549,7 @@ try:
     w_start = (date.today() - timedelta(days=90)).isoformat()
     body = client.get_body_composition(w_start, date.today().isoformat()) or {}
     rows = body.get('dateWeightList') or []
+    weigh_rows = rows
     per_day = {}
     for r in rows:
         g = r.get('weight')
@@ -599,9 +604,8 @@ try:
             'stale_days':        (date.today() - latest_d).days,
         }
         w_ = athlete_state['weight']
-        print(f"Weight: {w_['smoothed_lb']} lb ({w_['basis']}), trend "
-              f"{w_['trend_lb_per_week']} lb/wk, body fat {w_['body_fat_pct']}%, "
-              f"FFM {w_['ffm_kg']} kg, {w_['readings']} readings in 90 days")
+        # This repo's job logs are public, so log that it worked, not the numbers.
+        print(f"Weight: ok ({w_['basis']}), {w_['readings']} readings in 90 days")
         if w_['readings'] < 20:
             print(f"  NOTE: only {w_['readings']} weigh-ins in 90 days — the trend needs "
                   "roughly daily readings to mean anything")
@@ -688,9 +692,7 @@ try:
             'daily':            energy_rows,
         }
         e_ = athlete_state['energy']
-        print(f"Energy: TDEE {e_['tdee_7d']} kcal/day (7d), training {e_['training_kcal_7d']}, "
-              f"BMR {e_['bmr']}, from {e_['days']} complete days")
-        print(f"  net kcal/hr: " + ", ".join(f"{k} {v}" for k, v in rates.items()))
+        print(f"Energy: ok, from {e_['days']} complete days, rates for {', '.join(rates) or 'no sport'}")
     else:
         print("WARN: no complete days of energy data")
 except Exception as e:
@@ -724,6 +726,26 @@ try:
 except Exception as e:
     print(f"WARN: recent activities failed ({type(e).__name__}: {e})")
 
+# ── 2c. The private Road to Victoria page ─────────────────────────────
+# Weekly hours, the easy / hard split, sleep, weigh-ins and the latest
+# workouts, for the page behind FuelCast's login. Sealed with everything else
+# in athlete_state; nothing here is written in the clear. Each part fails on
+# its own, and FuelCast keeps what it already had for any part that's missing.
+road = {}
+try:
+    road['weeks'] = road_feed.weeks(window_raw, today_)
+    road['workouts'] = [road_feed.workout(a) for a in recent_raw]
+except Exception as e:
+    print(f"WARN: road weeks failed ({type(e).__name__}: {e})")
+try:
+    road['nights'], _bad = road_feed.nights(client.get_sleep_data, today_)
+except Exception as e:
+    print(f"WARN: sleep fetch failed ({type(e).__name__}: {e})")
+if weigh_rows:
+    road['weighins'] = road_feed.weighins(weigh_rows)
+athlete_state['road'] = road
+print("Road: " + ", ".join(f"{len(v)} {k}" for k, v in road.items()))
+
 # ── 3. Recovery signals ───────────────────────────────────────────────
 # Resting HR and overnight HRV, as context only. FuelCast shows them; it
 # does not prescribe from them. athlete.yaml records wrist optical HR as
@@ -754,8 +776,7 @@ try:
         print(f"WARN: HRV fetch failed ({type(e).__name__}: {e}) — keeping RHR")
     if len(rec) > 1:
         athlete_state['recovery'] = rec
-        print(f"Recovery: RHR {rec.get('rhr_7d')} (7d), HRV {rec.get('hrv_last_night')} "
-              f"last night, status {rec.get('hrv_status')}")
+        print("Recovery: ok" if rec.get('hrv_last_night') else "Recovery: ok, no HRV last night")
 except Exception as e:
     print(f"WARN: recovery fetch failed ({type(e).__name__}: {e})")
 
