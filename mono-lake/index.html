@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mono Lake, lifted: 177 years of a shrinking lake in 3D — Brooks Groves</title>
+<meta name="description" content="A 3D map of Mono Lake on USGS terrain and the lake-floor survey. Drag from 1850 to 2026, lift out the water that left, stack 177 shorelines, fill the basin to its Ice Age level, and watch the water bend the crust.">
+<meta name="theme-color" content="#d9dde3">
+<link rel="canonical" href="https://brooksgroves.com/mono-lake/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Brooks Groves">
+<meta property="og:title" content="Mono Lake, lifted">
+<meta property="og:description" content="Drag from 1850 to 2026, lift out the water that left, and watch an Ice Age lake bend the crust. Real terrain, real lake floor, real levels.">
+<meta property="og:url" content="https://brooksgroves.com/mono-lake/">
+<meta property="og:image" content="https://brooksgroves.com/mono-lake/og.jpg">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="900">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://brooksgroves.com/mono-lake/og.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪶</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Familjen+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Plan: pale alkali air, a relief block as the hero, controls at the edges.
+   Blue-green = water that is there. Rust = water that left. */
+:root{color-scheme:light;--air:#d9dde3;--paper:#f7f8f9;--ink:#17222d;--mute:#53616e;--line:#c9d0d7;--water:#145c6b;--lost:#b5432a;--wash:#dcebed;
+--display:"Familjen Grotesk","Avenir Next",system-ui,sans-serif;--body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--air);color:var(--ink);font:16px/1.45 var(--body);display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--lost);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.btn{background:var(--paper);border:1px solid var(--line);border-radius:6px;min-height:40px;padding:6px 14px;font-weight:700;font-size:15px}
+.btn:hover{border-color:var(--water)}.btn.solid{background:var(--ink);color:#fff;border-color:var(--ink)}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--paper);display:flex;align-items:center;gap:8px 20px;padding:8px 20px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+header h1 a{font:400 14px/1 var(--body);color:var(--mute);margin-left:8px;white-space:nowrap}
+@media (max-width:1100px){header h1 a{display:block;margin:5px 0 0}}
+header h1{font:700 20px/1 var(--display);margin:0;flex:1 1 130px}
+nav{display:flex;gap:4px}nav button{border:0;background:none;border-radius:6px;padding:8px 14px;min-height:40px;font-weight:700}
+nav button:hover{background:var(--wash)}nav button[aria-pressed=true]{background:var(--ink);color:#fff}
+header .r{flex:1 1 130px;text-align:right}header .r button{border:0;background:none;text-decoration:underline;text-underline-offset:3px;min-height:40px}
+</style>
+<header>
+  <h1>Mono Lake, lifted <a href="/">by Brooks Groves</a></h1>
+  <nav aria-label="Views">
+    <button type="button" data-view="lake" aria-pressed="true">Lake</button>
+    <button type="button" data-view="missing" aria-pressed="false">Missing water</button>
+    <button type="button" data-view="years" aria-pressed="false">Years</button>
+    <button type="button" data-view="ice-age" aria-pressed="false">Ice Age</button>
+    <button type="button" data-view="weight" aria-pressed="false">Weight</button>
+  </nav>
+  <div class="r"><button type="button" id="about-open">About the data</button></div>
+</header>
+
+<style>
+main{position:relative;min-height:0;overflow:hidden}
+#gl{position:absolute;inset:0;touch-action:none;cursor:grab}#gl:active{cursor:grabbing}#gl:focus-visible{outline-offset:-4px}
+#gl canvas{display:block;width:100%;height:100%}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#labels div{position:absolute;left:0;top:0;white-space:nowrap;font-weight:700;font-size:14px;color:#fff;text-shadow:0 0 3px #17222d,0 0 3px #17222d,0 1px 5px #17222d;padding-left:12px}
+#labels div::before{content:"";position:absolute;left:-4px;top:7px;width:8px;height:8px;border-radius:50%;background:#fff;border:2px solid var(--ink);box-sizing:border-box}
+#labels .tag{background:var(--paper);color:var(--ink);text-shadow:none;padding:4px 10px;border-radius:4px;box-shadow:0 2px 8px #17222d40}#labels .tag::before{display:none}
+#panel{position:absolute;left:20px;top:20px;width:330px;max-height:calc(100% - 40px);overflow:auto;background:var(--paper);border-radius:8px;padding:18px 20px;box-shadow:0 8px 30px #17222d2e}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+#when{color:var(--lost);font-weight:700;margin:0;font-variant-numeric:tabular-nums}
+#panel h2{font:700 25px/1.1 var(--display);margin:2px 0 6px;text-wrap:balance}
+#say{margin:0 0 12px;color:var(--mute);font-size:15px}
+dl{margin:0;border-top:1px solid var(--line)}dl div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1px solid var(--line);padding:7px 0}
+dt{color:var(--mute);font-size:14px}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}dd b{font:600 19px/1 var(--display)}dd small{color:var(--mute);font-size:13px;margin-left:5px}
+.pick{margin-top:12px}.pick label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+select{width:100%;min-height:40px;border:1px solid var(--line);border-radius:6px;background:#fff;padding:0 8px}
+#spot{margin-top:10px;font-size:14px}#spot p{margin:0 0 6px}#spot .strip{display:block;width:100%;height:16px;border-radius:3px}
+#spot .ends{display:flex;justify-content:space-between;color:var(--mute);font-size:13px}
+#tools{position:absolute;right:20px;top:20px;display:flex;background:var(--paper);border-radius:8px;overflow:hidden;box-shadow:0 2px 10px #17222d26}
+#tools button{border:0;border-right:1px solid var(--line);background:none;min-width:42px;height:42px;padding:0 12px;font-weight:700}#tools button:last-child{border:0}#tools button:hover{background:var(--wash)}
+#tools button[aria-pressed=true]{background:var(--wash);color:var(--water)}#tools :focus-visible{outline-offset:-3px}
+#north{position:absolute;right:30px;top:76px;width:30px;text-align:center;font-weight:700;font-size:13px}#north i{display:block;margin:2px auto;width:0;border:7px solid transparent;border-top:0;border-bottom:20px solid var(--ink)}
+#key{position:absolute;right:20px;bottom:14px;background:var(--paper);border-radius:6px;padding:7px 12px;font-size:14px;display:flex;gap:6px 16px;flex-wrap:wrap;align-items:center;max-width:60%}
+#key label{display:flex;gap:7px;align-items:center;font-weight:700}#key input{width:18px;height:18px;accent-color:var(--water)}
+#key span{display:inline-flex;gap:6px;align-items:center}#key span::before{content:"";width:18px;height:0;border-top:3px solid var(--c)}#key span.w::before{height:5px;border:1px solid var(--ink);background:#fff}#key span.f::before{height:12px;border:0;background:var(--c)}
+#msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:var(--mute)}
+</style>
+<main>
+  <div id="gl" tabindex="0" role="application" aria-label="3D map of the Mono Basin" aria-describedby="keys"></div>
+  <p id="keys" class="sr">Arrow keys rotate. Shift and arrows pan. Plus and minus zoom. Home resets. Enter inspects the ground at the center of the view.</p>
+  <div id="labels" aria-hidden="true"></div>
+  <p id="msg">Loading the terrain…</p>
+  <section id="panel" aria-label="What you are looking at">
+    <div class="acts"><button type="button" class="btn solid" id="tour">Take the tour</button><button type="button" class="btn" id="next" hidden>Next</button><button type="button" class="btn" id="end" hidden>End tour</button></div>
+    <p id="when">2026</p><h2 id="ttl">Mono Lake today</h2><p id="say"></p>
+    <dl id="stats"></dl>
+    <div id="stiff" hidden>
+      <label for="te">How stiff is the crust? <b id="te-v"></b></label>
+      <input type="range" id="te" min="15" max="40" step="1" value="23"><p id="te-n"></p>
+      <p class="cmp-h">Against a giant</p>
+      <div class="cmp"><span>Lake Bonneville, Utah</span><em><b>80</b> m</em><i style="width:100%"></i></div>
+      <div class="cmp"><span>This lake</span><em id="b-rv"></em><i id="b-r"></i></div>
+    </div>
+    <div class="pick" id="pick"><label for="place">Click the map, or pick a place</label><select id="place"><option value="">Choose a place</option></select></div>
+    <div id="spot" hidden></div>
+  </section>
+  <div id="tools" role="group" aria-label="Map tools">
+    <button type="button" id="t-lab" aria-pressed="true">Labels</button><button type="button" id="t-cut" aria-pressed="false" hidden>Cutaway</button>
+    <button type="button" id="t-reset" aria-label="Reset the view">↺</button><button type="button" id="t-in" aria-label="Zoom in">+</button><button type="button" id="t-out" aria-label="Zoom out">−</button>
+  </div>
+  <div id="north" aria-hidden="true">N<i></i></div>
+  <div id="key"></div>
+</main>
+
+<style>
+footer{background:var(--paper);border-top:1px solid var(--line);padding:10px 20px 14px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 18px}
+#play{width:50px;height:50px;border-radius:50%;border:0;background:var(--water);color:#fff;font-size:18px;margin-top:8px}#play:hover{background:var(--ink)}
+#chart{position:relative;height:66px}#chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#cur{position:absolute;top:0;bottom:0;width:0;border-left:2px solid var(--lost);pointer-events:none}#cur i{position:absolute;left:-9px;width:16px;height:16px;border-radius:50%;background:var(--lost);border:2px solid #fff;margin-top:-8px}
+#range{position:absolute;inset:0;width:calc(100% + 16px);left:-8px;height:100%;margin:0;opacity:0;cursor:ew-resize}#chart:focus-within{outline:3px solid var(--lost);outline-offset:3px;border-radius:4px}
+#tnote{position:absolute;left:8px;font-size:13px;color:var(--mute);pointer-events:none;transform:translateY(5%)}
+.ends2{grid-column:2;display:flex;justify-content:space-between;font-size:14px;color:var(--mute);gap:12px}
+#stages{grid-column:2;display:flex;gap:6px;overflow-x:auto;padding:3px}#stages button{flex:1 0 auto;white-space:nowrap}
+#stages button[aria-pressed=true]{background:var(--water);border-color:var(--water);color:#fff}
+dialog{border:0;border-radius:8px;max-width:680px;width:calc(100% - 32px);max-height:86vh;padding:24px 28px;background:var(--paper);color:var(--ink);overflow:auto}dialog::backdrop{background:#17222d99}
+dialog h2{font:700 26px/1.1 var(--display);margin:0 0 10px}dialog h3{font:700 18px/1.2 var(--display);margin:20px 0 4px}dialog p{margin:0 0 9px}dialog a{color:var(--water)}
+#stiff{margin-top:12px;font-size:14px}#stiff label{display:flex;justify-content:space-between}#stiff p{margin:2px 0 8px;color:var(--mute)}#te{width:100%;height:28px;accent-color:#ff8a4c}
+.cmp{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin-bottom:6px}.cmp i{grid-column:1/3;height:7px;border-radius:2px;background:#ff6b29}.cmp em{font-style:normal}#stiff .cmp-h{margin:10px 0 4px;color:var(--ink);font-weight:700}
+#key span.g::before{width:46px;height:12px;border:0;background:linear-gradient(90deg,#29336b,#9e1f8c,#ff6b29,#ffedb3)}
+body.night{--paper:#111524;--ink:#eef1fa;--mute:#a5afc9;--line:#2b334d;--wash:#1d2740;--air:#070914;--water:#5bdcff;--lost:#ff8a4c;color-scheme:dark}
+.night .btn.solid,.night nav button[aria-pressed=true]{background:#eef1fa;color:#111524;border-color:#eef1fa}.night #panel,.night #key,.night #tools{background:#111524e6}.night select{background:#1a2036}.night #play,.night #stages button[aria-pressed=true]{color:#07101c}.night #c-area{fill:#1a3350}.night #c-line{stroke:#5bdcff}.night #north i{border-bottom-color:var(--ink)}.night #north{color:var(--ink)}
+.night dialog{--paper:#f7f8f9;--ink:#17222d;--mute:#53616e;--line:#c9d0d7;--water:#145c6b;color-scheme:light}.night dialog .btn.solid{background:#17222d;color:#fff}
+@media (max-width:820px){
+ html,body{height:auto}body{display:block;overflow:auto}main{overflow:visible;display:flex;flex-direction:column}
+ #gl,#labels{position:absolute;inset:0 0 auto;height:56vh}#msg{inset:0 0 auto;height:56vh}#panel{position:static;width:auto;max-height:none;margin-top:56vh;border-radius:0;box-shadow:none}
+ #key{position:static;order:-1;max-width:none;border-radius:0;margin-top:56vh}#key+*{margin:0}#key ~ #panel,#panel{margin-top:0}
+ header{padding:8px 16px}header h1 a{font:400 14px/1 var(--body);color:var(--mute);margin-left:8px;white-space:nowrap}
+@media (max-width:1100px){header h1 a{display:block;margin:5px 0 0}}
+header h1{flex-basis:50%}header .r{order:1;flex:1 1 30%}nav{order:2;width:100%;overflow-x:auto}nav button{flex:1 0 auto;padding:8px 7px;font-size:14px}#tools{right:12px;top:12px}#north{right:20px;top:64px}
+ footer{position:sticky;bottom:0;padding:8px 16px 10px;z-index:3}}
+</style>
+<footer>
+  <button type="button" id="play" aria-label="Play the timeline">▶</button>
+  <div id="chart"><svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path id="c-area" fill="#dcebed"/><path id="c-line" fill="none" stroke="#145c6b" stroke-width="2" vector-effect="non-scaling-stroke"/><path id="c-goal" stroke="#17222d" stroke-dasharray="5 5" vector-effect="non-scaling-stroke"/></svg>
+    <span id="tnote"></span><div id="cur"><i></i></div><label class="sr" for="range" id="rlab">Year</label><input type="range" id="range" min="1850" max="2026" step="1" value="2026"></div>
+  <div class="ends2"><span id="e0"></span><span id="e1"></span></div>
+  <div id="stages" role="group" aria-label="Jump to a moment"></div>
+</footer>
+<div id="live" class="sr" aria-live="polite"></div>
+
+<dialog id="about" aria-labelledby="ab-h">
+  <h2 id="ab-h">About the data</h2>
+  <p>Everything here is drawn from surveys and lake readings. The shape of the ground is today’s, in every view.</p>
+  <h3>Using the map</h3>
+  <p>Drag to rotate. Use the right mouse button or two fingers to pan. With the map in focus, arrow keys rotate, Shift and arrows pan, plus and minus zoom, Home resets, and Enter inspects the center. Click the ground for its history. The striped pole at that spot reaches the Ice Age lake surface, and each stripe is 100 feet.</p>
+  <h3>The five views</h3>
+  <p><b>Lake</b> sets the water to its October 1 level for any year. Relief is stretched three times. The rust tint marks ground that was under water in 1941 and is dry in the year shown.</p>
+  <p><b>Missing water</b> lifts the lake out and stretches it 60 times. The rust slab is everything between the chosen year’s surface and the 1941 surface.</p>
+  <p><b>Years</b> stacks one lake surface per year, 1850 at the bottom. Height is time here, not depth. Cutaway removes the southern half.</p>
+  <p><b>Ice Age</b> fills the basin to any level up to 7,150 feet, where the water reaches the edge of this map. It has no timeline because the dated record has gaps. The marked levels come from published shorelines. Two have no date in the source I used. Paoha Island is only about 300 years old, so it did not exist then, although the terrain shows it.</p>
+  <h3>The Weight view</h3>
+  <p>A lake sitting on the crust bends it, and the soft hot rock underneath slowly flows out of the way. When the lake goes, the ground comes back up. Geologists see this in old beaches that are no longer level.</p>
+  <p>The sheet is a live calculation. It treats the crust as one elastic plate floating on the mantle and loads it with the water in each part of the lake. The starting thickness, 23 km, is what <a href="https://ui.adsabs.harvard.edu/abs/1987JGR....9211493B/abstract">Bills and May (1987)</a> found from Lake Bonneville’s shorelines. I found no measured value for Mono, where young volcanoes may make the crust weaker, so the slider runs from 15 to 40 km. Other settings: stiffness 100 GPa, Poisson’s ratio 0.25, mantle density 3,300 kg per cubic meter.</p>
+  <p>As a check, the same equation gives about 67 m for a flat-bottomed Lake Bonneville, against about 80 m from its <a href="https://ugspub.nr.utah.gov/publications/misc_pubs/mp-170/mp-170-2.pdf">bent shorelines</a>. The result assumes the lake stayed long enough for the mantle to finish moving. A short high stand would press less. The sag is stretched 8,000 times, and the drifting motes only show direction.</p>
+  <p>For the opposite case, where the ground rises because a mountain left, see <a href="/crater-lake/">Crater Lake, unmade</a>.</p>
+  <h3>Ground and lake floor</h3>
+  <p>Land is USGS 3DEP elevation sampled at 40 m. Below about 6,390 feet it is the <a href="https://pubs.usgs.gov/mf/2002/2393/">USGS digital bathymetric model of Mono Lake</a>, built from a 1986 echo-sounder survey. The two use different zero points. I lowered the land by 3.3 feet, the median gap where both cover dry shore. Individual spots there differ by a few feet, so flat shorelines can be off by a cell or more.</p>
+  <p>Water only fills ground connected to the lake. The 40 m grid can miss narrow channels: it joins Negit Island to shore at about 6,373 feet, while the real land bridge appeared in 1977, near 6,376 feet.</p>
+  <h3>Lake level, area and volume</h3>
+  <p>Levels are the yearly <a href="https://www.monobasinresearch.org/data/levelyearly.php">Mono Basin Clearinghouse record</a>, October 1 readings. Values before 1912 are estimates by Scott Stine. Most values before 1979 are rounded to a foot.</p>
+  <p>Up to 6,440 feet, area and volume come from the <a href="https://www.monobasinresearch.org/images/mbeir/dappendix/tablea-1.pdf">Pelagos survey table</a>. Above that they are counted on this map’s grid. At 6,382, 6,417 and 6,428 feet the grid agrees with the table to about 1%.</p>
+  <p>Not all of the fall since 1941 is due to diversion. Rain, snow and evaporation move the lake too.</p>
+  <h3>Ice Age levels</h3>
+  <p>The 2,155 m high stand follows Benson and others (1998). The 2,035 m and 2,095 m stands are from Benson and others (1990), as cited in <a href="https://en.wikipedia.org/wiki/Lake_Russell_(prehistoric)">Lake Russell</a>. Ground movement since then is not corrected.</p>
+  <h3>Surface and lines</h3>
+  <p>Ground color is USGS aerial imagery. I matched the colors across a photo seam, added shading, and painted the lake floor by depth because the photos show water there. US 395 is from Census TIGER. Creek lines are traced downhill on the terrain, so they are approximate.</p>
+  <p>The idea and the views owe a lot to <a href="https://buschbrian.github.io/projects/lake-bonneville/videos/">Brian Busch’s Lake Bonneville map</a>.</p>
+  <p>Made by <a href="/">Brooks Groves</a>. More maps are on the <a href="/work/">Work page</a>.</p>
+  <button type="button" class="btn solid" id="about-close">Close</button>
+</dialog>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="data.js"></script>
+<script src="weight.js"></script>
+<script src="app.js"></script>
+<!-- ANALYTICS:START --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "6735f78105644b35a5b026c6e3c2b72a"}'></script><!-- ANALYTICS:END -->
+</body>
+</html>
