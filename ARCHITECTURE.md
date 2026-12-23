@@ -352,3 +352,23 @@ If you ever want to lock it down like `brooks-anthropic-proxy`:
   multiple HTML files across brooksgroves.com and the learning site,
   and renaming would require a coordinated multi-file update. Docs are
   a better investment than a rename.
+
+## How the site gets published (since Dec 22, 2026)
+
+Every push, robots' included, starts GitHub's own "pages build and deployment", which puts up the plain
+files. When it ends, `jekyll-gh-pages.yml` runs and publishes again with the extras: canonical tags,
+sitemap and the `/search/` index. A push takes about seven minutes to settle.
+
+- The second publish names itself with a marker commit that is on no branch. With the same commit as the
+  first, GitHub says "success" and changes nothing, and search goes missing.
+- Between the two publishes (about three minutes) `/search/` can be missing. The clean cure is Settings →
+  Pages → Source → "GitHub Actions"; if that is ever switched, change this workflow's trigger too, or the
+  robots' commits won't publish.
+- The site is about 1.6 GB; GitHub warns over 1 GB. The 1080p films are about 670 MB of it.
+- To check: https://brooksgroves.com/pagefind/pagefind-entry.json should load.
+
+## New season checklist
+
+- Cycling: `SEASON` and the dates in `fetch-cycling.yml`; the races in `fetch-race-results.yml`; the PCS
+  links in `outside.html`. Winners come from Wikipedia (`scripts/worldtour_winners.py`).
+- Copyright years, EDGAR and the Garmin look-back numbers take care of themselves.
