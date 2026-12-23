@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Railroad Valley: The Drive In (test build)</title>
+<meta name="description" content="Test build. Drive the two-track into Railroad Valley, Nevada, until the engine quits.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d1214">
+<script type="importmap">
+{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}
+</script>
+<link rel="stylesheet" href="./src/drive.css?v=1">
+</head>
+<body class="ely">
+<div id="view"></div>
+<div id="bars" aria-hidden="true"></div>
+<div id="hud" hidden>
+ <div class="top">
+  <div id="clock" aria-live="off"><b>06:40</b><span id="speed"><b>0</b> mph, heading south</span></div>
+  <div class="tools"><button id="viewBtn">Cab view</button><button id="soundBtn">Sound on</button><button id="skip">Skip the drive</button></div>
+ </div>
+ <button id="back" hidden>Back to the track</button>
+ <div id="wheel" aria-label="Steering. Drag left or right."><svg viewBox="-100 -100 200 200" aria-hidden="true"><circle r="82" fill="none" stroke="#0c1011" stroke-width="21"/><circle r="82" fill="none" stroke="#3d4140" stroke-width="15"/><circle r="87" fill="none" stroke="#77736a" stroke-width="1.5"/><path d="M-76 6 L-22 -4 L22 -4 L76 6 L74 20 L22 17 L10 78 L-10 78 L-22 17 L-74 20Z" fill="#33383a" stroke="#0c1011" stroke-width="2"/><circle r="21" cy="6" fill="#23282a" stroke="#77736a" stroke-width="1.5"/><path d="M0 -89 v14" stroke="#ffb66a" stroke-width="5"/></svg></div>
+ <div id="pedals"><button id="brake">Brake</button><button id="gas">Gas</button></div>
+ <button id="cruise" aria-pressed="false">Cruise</button>
+ <div id="keys">W or ↑ gas · S brake · A D steer · C view · Q cruise · Drag to look</div>
+</div>
+<div id="title" aria-hidden="true"><span>Railroad Valley</span><b>The Drive In</b></div>
+<p id="cap" role="status"></p>
+<button id="out" hidden>Get out</button>
+<div id="fade"><p id="fadeText"></p></div>
+
+<main id="ely">
+ <section id="s-start" class="scene on">
+  <div class="brand">Railroad Valley</div>
+  <h1>The Drive In</h1>
+  <p>Everything that happens to you out there starts with a drive you have done a hundred times.</p>
+  <button id="go" class="main">Start in Ely</button>
+  <small>About five minutes. Best with sound on and the screen turned sideways.</small>
+ </section>
+ <section id="s-board" class="scene">
+  <div class="wall" aria-hidden="true"></div>
+  <p class="place">Ely, Nevada. Ten to five in the morning.</p>
+  <div class="board">
+   <button class="paper wood" data-say="Firewood. Split juniper, you haul. Half the tabs are gone."><b>FIRE&shy;WOOD</b><i>split juniper<br>you haul</i><span class="tabs"><u></u><u></u><u class="x"></u><u></u><u class="x"></u><u class="x"></u></span></button>
+   <button class="paper hay" data-say="Hay. Small bales, second cutting. No price."><b>Hay</b><i>small bales<br>2nd cutting</i></button>
+   <button class="paper trans" data-say="A man who will look at your transmission. He does not say he will fix it."><b>TRANSMISSIONS</b><i>I will look at it.</i></button>
+   <button class="paper card2" data-say="The back of a business card. Whatever was on it, somebody has already needed it."><i>&nbsp;</i></button>
+   <button class="paper flyer" data-flyer data-say="One sheet has been up so long that the sun has had the photograph and most of the name. The phone number has been gone over in fresh pen."><b>MISSING</b><span class="photo"><svg viewBox="0 0 200 120" aria-hidden="true"><g fill="#b98d78" opacity=".34"><path d="M22 78 q-2 -16 8 -18 l40 -3 q12 -24 22 -26 h34 q8 2 9 27 l40 2 q8 2 7 18z"/><circle cx="55" cy="80" r="13"/><circle cx="150" cy="80" r="13"/></g></svg></span><em>R<s>aymond H</s></em><i>Ford three-quarter ton, red</i><i>Last seen September 2004</i><i>Railroad Valley</i><strong>775 555 0142</strong></button>
+  </div>
+  <p id="say" class="say" role="status">There is a corkboard by the ice machine. You read it while the coffee drips, because it is there.</p>
+  <button id="coffee" class="main">Take the coffee</button>
+ </section>
+ <section id="s-kit" class="scene">
+  <h2>What is in the back of the Jeep?</h2>
+  <p>You packed last night. You always pack about the same.</p>
+  <div class="cards">
+   <button data-kit="country"><b>You know this country</b><span class="jugs" style="--n:9">9 litres</span><small>Fieldcraft +4, Mechanical −2.<br>The middle of the road.</small></button>
+   <button data-kit="wrench"><b>You work on your own vehicles</b><span class="jugs" style="--n:8">8 litres</span><small>Mechanical +4, Fieldcraft −2.<br>The hardest start.</small></button>
+   <button data-kit="careful"><b>You over-prepare</b><span class="jugs" style="--n:15">15 litres and a signal mirror</span><small>Improvise +2, Endurance +1.<br>The forgiving one.</small></button>
+  </div>
+ </section>
+ <section id="s-who" class="scene">
+  <h2>Did you tell anybody where you were going?</h2>
+  <p>The Jeep is running. The gravel is still cold through your boots.</p>
+  <div class="cards">
+   <button data-who="soon"><b>You called your sister</b><small>The safe one. Somebody will miss you, and soon.</small></button>
+   <button data-who="eventually"><b>You mentioned it to the motel guy</b><small>The gamble. Somebody might miss you. Eventually. Maybe.</small></button>
+   <button data-who="nobody"><b>You told nobody</b><small>The hard one. Nobody is coming to look for you.</small></button>
+  </div>
+ </section>
+ <section id="s-load" class="scene">
+  <p class="place">South and west out of Ely, then south, then no pavement.</p>
+  <div class="track"><div id="progress"></div></div>
+  <p id="loadText">Bringing in the valley</p><p id="err"></p>
+ </section>
+</main>
+<script type="module" src="./src/drive-main.js?v=1"></script>
+</body>
+</html>

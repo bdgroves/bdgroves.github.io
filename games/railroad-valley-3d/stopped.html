@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Railroad Valley: The Drive In, on foot (test build)</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Test build. The walking game, picked up where the drive in left you.">
+<!-- This page is walk.html with four modules swapped for the versions in src/drive-*.js. The files the live game uses are not changed. -->
+<script type="importmap">
+{"imports":{"three":"./vendor/three.module.js","three/webgpu":"./vendor/three.webgpu.js","three/tsl":"./vendor/three.tsl.js","three/addons/":"./vendor/addons/",
+"./src/field-story.js?v=7.2":"./src/drive-story.js","./src/field-trail.js?v=7":"./src/drive-trail.js","./src/field-route.js":"./src/drive-route.js","./src/terrain.js?v=5":"./src/drive-terrain.js"},
+"scopes":{"./src/field-trail.js?base":{"./src/field-route.js":"./src/field-route.js"}}}
+</script>
+<link rel="stylesheet" href="./src/story.css">
+<link rel="stylesheet" href="./src/signal.css?v=6.1">
+<link rel="stylesheet" href="./src/field.css?v=7.1">
+<style>#loading{background:#070808}#loading h1.stopped{font:400 clamp(24px,4.2vmin,40px)/1.3 Georgia,serif;letter-spacing:0}</style>
+</head>
+<body>
+<div id="view"></div><div id="perception" aria-hidden="true"></div>
+<div id="interface" aria-label="Landscape controls">
+ <div class="top">
+  <section class="location">
+   <div class="brand">Railroad Valley</div>
+   <h1>The Drive In</h1>
+   <div id="mode">Free walk</div>
+   <div id="meter"></div>
+  </section>
+  <div class="tools">
+   <button id="guide">How to play</button><button id="options" aria-label="Game settings">Settings</button>
+  </div>
+ </div>
+ <button id="compass" title="Choose a bearing (B)"><span id="degrees">N</span><b id="destination">Line pole</b><span id="turn"></span></button>
+ <div id="context"><button id="nearby" hidden></button></div>
+ <div id="storyBar"><button id="action">Play story</button></div>
+ <div id="stride"><button id="cruise">Auto-walk</button><button id="pace">Fast</button><button id="low">Crouch</button><button id="zoom" aria-pressed="false">Zoom</button></div>
+ <div class="controlsHint">WASD to walk · Drag to look<br>E actions · B bearings · F light</div>
+ <div id="joy" aria-label="Walk joystick"><div id="knob"></div></div>
+ <button id="restore" aria-label="Restore controls">Show controls</button>
+</div>
+<dialog id="folio" aria-label="Travel journal"></dialog>
+<dialog id="sheet" aria-label="Field guide">
+ <header><div class="brand">Railroad Valley</div><button id="done">Back to game</button></header>
+ <section id="learn">
+  <h2>How to play</h2>
+  <p>The Jeep just died. You have the water you packed: eight, nine or fifteen litres. Your job is to get out of the valley alive.</p>
+  <button id="practice">Face the line pole <small>Start a short walk from the Jeep</small></button>
+  <h3>First steps</h3>
+  <p>Start in <b>free walk</b> to explore without spending water. Tap the compass at the top, choose <b>Line pole</b>, then walk until the inspection button appears. Follow the gate and the test box back to the Jeep.</p>
+  <dl>
+   <dt>Move</dt><dd>Left thumb on the stick. On a keyboard, use WASD or the arrow keys.</dd>
+   <dt>Look</dt><dd>Drag anywhere on the landscape. Use two thumbs to look while walking. Drag up to look up.</dd>
+   <dt>Auto-walk</dt><dd>Tap once or press Q. Steer by looking. Tap again, use the stick or press a movement key to stop.</dd>
+   <dt>Fast</dt><dd>Tap Fast or hold Shift to cover ground faster. In story mode you pay for the whole distance.</dd>
+   <dt>Crouch</dt><dd>Tap Crouch or press C for a closer look. Tap again to stand.</dd>
+   <dt>Zoom</dt><dd>Tap Zoom or press Z for a closer view of the dial or a distant landmark. Tap Wide to pull back.</dd>
+   <dt>Bearings</dt><dd>Tap the compass or press B. Choose a landmark to turn toward it. Follow the arrow. You steer around obstacles.</dd>
+   <dt>Actions</dt><dd>Tap a nearby prompt or press Space. E opens the story or local actions. I opens water, N opens notes and F toggles the flashlight.</dd>
+  </dl>
+  <h3>Surviving the story</h3>
+  <p>Choose <b>Play story</b> and a traveller. Read who knows you came out here. A search takes time. If nobody knows, waiting at the Jeep won’t bring a search party.</p>
+  <p>At the Jeep, check the engine or tune the radio on the fender. Try <b>1530 kHz</b>. Five minutes of listening costs 1% battery. Save 20% to start the engine.</p>
+  <p>The cans by the Jeep are part of the water you packed (8, 9 or 15 L, depending on your traveller). They’re packed as you set out. Movement and timed actions use water automatically. <b>Water</b> lets you take an extra sip. Watch heat, shade and Clarity. When perception changes, you can still trust the numbers.</p>
+  <p>For long distances choose <b>Inspect / actions → Travel</b>. Review the cost before picking a destination. Try the cairn for Ray’s logbook. Read all three sections and look for stashes.</p>
+  <p>Trips save in this browser when storage is available. <b>Trip options → Free walk</b> pauses your story. Use Resume story to return. This edition has its own save.</p>
+  <p>Use Settings for sound, the flashlight, graphics and a clear camera view. H hides the controls. Press H again or tap Show controls to restore them.</p>
+  <small>Fictional game locations and survival rules. Use this landscape for play only.</small>
+ </section>
+ <section id="bearings" hidden>
+  <h2>Bearings</h2><p>Choose a landmark to face it. The compass tracks distance as you walk.</p>
+  <div id="targets"></div>
+ </section>
+ <section id="prefs" hidden>
+  <h2>Settings</h2>
+  <div id="preview">
+   <label for="places">Free walk · Jump to</label><select id="places"></select>
+   <label for="time">Local time &nbsp; <b id="timeText">14:30</b> &nbsp; <span id="sunText"></span></label><input id="time" type="range" min="0" max="1439" step="1" value="870">
+  </div>
+  <div class="choices">
+   <button id="lamp">Light off</button><button id="sound">Sound</button>
+   <button id="quality">Auto quality</button><button id="sway">Head motion</button>
+   <button id="reset">Return to Jeep</button><button id="hide">Hide controls</button>
+   <button class="desktop" id="lock">Capture mouse</button>
+  </div>
+  <div id="stats"></div>
+ </section>
+</dialog>
+<div id="loading"><div class="title"><h1 class="stopped">The Jeep stopped at 14:30.</h1><div class="track"><div id="progress"></div></div><p id="loadingText">Loading terrain and aerial imagery…</p><p id="err"></p></div></div>
+<script>window.RV_MODELS=true</script>
+<script type="module" src="./src/field-main.js?v=8"></script>
+</body>
+</html>
