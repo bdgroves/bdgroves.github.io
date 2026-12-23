@@ -9,7 +9,7 @@ import {trail} from './field-trail.js?v=7';
 import {scrub,stones,hardware,slab,props} from './drive-road.js';
 import {driveJeep} from './drive-jeep.js';
 import {dust} from './drive-dust.js';
-import {driveSound} from './drive-sound.js?v=2';
+import {driveSound} from './drive-sound.js?v=3';
 import {START,GUARD,WASHBOARD,roadX,roadHeading,across,clockAt,newCar,step,assist,coastDue,coastPath,bump,clamp,ss} from './drive-line.js';
 import {CAPTIONS,SIGNS,LAST,cardFor} from './drive-words.js';
 const $=id=>document.getElementById(id),rad=Math.PI/180,damp=T.MathUtils.damp,lerp=T.MathUtils.lerp;
@@ -189,7 +189,13 @@ function drive(w){
   jeep.steer(-c.steer*(.075+.5/(1+(v/5.2)**2)));jeep.roll(c.v*dt);
   pad.firstElementChild.style.transform='rotate('+(c.steer*118).toFixed(1)+'deg)';
   if(engine>0&&mode!=='rest'&&mode!=='out'){const j=.0011*(1-ss(0,9,v));jeep.chassis.position.y+=Math.sin(t*71)*j;jeep.chassis.rotation.z+=Math.sin(t*67)*j*.8}
-  if(shock>.42&&v>2&&t-(tick.hit||0)>.09){tick.hit=t;sound.thump(clamp(shock*.8,0,1)*ss(1,10,v));shake=Math.max(shake,shock*.32)}
+  /* what the suspension says about it: the odd rut, washboard, and the cattle guard under each axle */
+  if(v>2&&(mode==='drive'||mode==='coast')){
+   const board=ss(WASHBOARD[0],WASHBOARD[0]+20,c.z)*(1-ss(WASHBOARD[1]-20,WASHBOARD[1],c.z)),go=ss(2,12,v);
+   if(Math.random()<dt*go*(.75+8.5*board+5*c.rough)&&t-(tick.hit||0)>.075){tick.hit=t;const k=(.16+.32*Math.random()+.14*board+.3*c.rough)*go;sound.thump(k);shake=Math.max(shake,k*.3)}
+   const [fx,fz]=at(0,1.28),g=(fz-GUARD)*Math.cos(roadHeading(GUARD))+(fx-roadX(GUARD))*Math.sin(roadHeading(GUARD));
+   if(tick.g<-.96&&g>=-.96&&c.off<2.4){sound.guard(v);shake=Math.max(shake,.45)}tick.g=g;
+  }
   /* dust off the back wheels, and the part that catches you up when you stop */
   if(v>1.2){spawn+=dt*v*(phone?2.4:3.9)*(1+.4*c.rough);while(spawn>1){spawn--;const s=Math.random()<.5?-1:1,[x,z]=at(s*(.93+Math.random()*.14),-1.4-Math.random()*.7),k=ss(1,14,v);
     air.puff(t-Math.random()*dt,[x,H(x,z)+.05,z],[sh*c.v*.24+(Math.random()-.5)*1.5+ch*s*.5,.35+Math.random()*1.1*k,ch*c.v*.24+(Math.random()-.5)*1.5-sh*s*.5],2.2+Math.random()*3.8,.35+.3*Math.random(),2.2+Math.random()*3.6*k+c.rough,[.80,.66,.50],(.13+.23*k)*(.7+.5*Math.random()))}}

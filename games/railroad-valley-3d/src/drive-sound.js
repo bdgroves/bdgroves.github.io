@@ -31,6 +31,7 @@ export function driveSound(Ctx=globalThis.AudioContext||globalThis.webkitAudioCo
   async unlock(){if(!Ctx)return;try{if(!ctx){ctx=new Ctx();build()}await ctx.resume();ramp(out.gain,on?.8:0,.6)}catch(e){console.warn(e)}},
   toggle(){on=!on;if(ctx)ramp(out.gain,on?.8:0,.05);return on},get on(){return on},get ctx(){return ctx},
   thump(v){if(!ctx||v<.05)return;tone(74,38,.16,.42*clamp(v,0,1));burst(1500,.09,.16*clamp(v,0,1),'bandpass',1.4);if(Math.random()<v*.7)tone(1700+Math.random()*900,1500,.07,.03*v,'triangle')},
+  guard(v){if(!ctx)return;v=Math.max(3,v);for(const axle of [0,2.52/v])for(let i=0;i<9;i++){const at=axle+i*.24/v;tone(118,64,.06,.30,'triangle',out,at);tone(655+i*9,610,.045,.05,'square',out,at)}},
   bang(){if(!ctx)return;burst(700,.5,1);tone(120,34,.4,.9)},slap(){if(!ctx)return;for(const d of [0,.07,.13,.24])setTimeout(()=>burst(1800,.07,.5,'bandpass',1.1),d*1000)},
   hum(v){if(ctx)ramp(n.hum.gain,v,v?.5:.25)},
   crank(){if(!ctx)return;for(let i=0;i<6;i++){tone(92+i*3,70,.12,.24,'sawtooth',n.tone,i*.125);tone(410,330,.10,.035,'triangle',out,i*.125)}},
