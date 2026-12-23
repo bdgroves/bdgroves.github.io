@@ -174,7 +174,7 @@
     html[data-theme="dark"] .mics .mo i, html[data-theme="dark"] .mics .key .mo { background: #e0703f; } html[data-theme="dark"] .mics .mi i, html[data-theme="dark"] .mics .key .mi { background: #5b9fdb; }
     .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; margin: 2rem 0 0.6rem; }
     .cards img { width: 100%; height: auto; display: block; border-radius: 6px; }
-  .atlas,.post-cover{margin:2rem 0}.atlas svg,.post-cover img{display:block;width:100%;height:auto}.atlas figcaption{font: .8rem/1.6 'DM Mono',monospace;padding-top:.65rem}</style>
+  .atlas,.post-cover{margin:2rem 0}.atlas>svg,#locator>svg,.post-cover img{display:block;width:100%;height:auto}.atlas figcaption{font: .8rem/1.6 'DM Mono',monospace;padding-top:.65rem}</style>
   <link rel="stylesheet" href="/css/site-footer.css">
 <script>
   // Set the theme before first paint so there is no light flash on reload.
@@ -191,7 +191,38 @@
   })();
 </script>
   
-</head>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><style>.sources { margin:1.4rem 0 2rem; }
+    /* Source links carry the accent rather than the body-link red, so a box
+       that is almost entirely links doesn't read as a wall of colour. */
+    .sources a { color:var(--ink); text-decoration:underline; text-decoration-color:var(--sand,#c8b89a);
+      text-underline-offset:3px; transition:color .15s, text-decoration-color .15s; }
+    .sources a:hover { color:var(--desert,#8b3a2a); text-decoration-color:currentColor; }
+    .sources-head {
+      font-family:'DM Mono',monospace; font-size:0.58rem; letter-spacing:0.14em;
+      text-transform:uppercase; color:var(--stone);
+      margin:1.6rem 0 0.7rem; padding-top:0.9rem; border-top:1px solid var(--mist);
+    }
+    .sources-head:first-child { margin-top:0; padding-top:0; border-top:none; }
+    .sources p {
+      font-size:0.82rem; line-height:1.85; color:var(--stone);
+      margin:0 0 0.9rem; padding-left:1rem; border-left:2px solid var(--mist);
+    }
+    
+.field{border:1px solid var(--mist);padding:12px}
+.fieldtitle{background:#193e39;color:#fff3d9;padding:16px;font:700 1.45rem Georgia}
+.field small{display:block;font:12px/1.7 monospace}
+#terrain{height:clamp(300px,60vw,440px);isolation:isolate}
+.field [hidden]{display:none!important}
+.field button{border:1px solid #8c927c;background:#f6efd9;color:#193e39;padding:10px;font:bold 13px Georgia;cursor:pointer;border-radius:4px;min-height:42px}
+.field button:hover,.field button[aria-pressed=true]{background:#193e39;color:white}
+#views,#years{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+#years{border-top:1px solid var(--mist);padding-top:16px}
+#records>div{display:grid;grid-template-columns:minmax(122px,1fr) 1fr;align-items:center;border-bottom:1px solid var(--mist);padding:9px 0;font:16px Georgia}
+#records span{grid-area:1/2/3/3;display:flex;align-items:center;gap:3px;font:bold 19px monospace}
+#records i{background:#c66235;width:clamp(7px,2vw,15px);aspect-ratio:1;border-radius:50%}
+#terrain .leaflet-tooltip{font:bold 14px Georgia;color:#193e39}
+#terrain a{color:#193e39;text-decoration:none}
+</style></head>
 <body id="top">
 
 <div class="topline"></div>
@@ -333,7 +364,7 @@
 <p>The hole was for bugs.</p>
 <h2>Two ways to miss a mammal</h2>
 <p>Christy McCain and her crews were working their way up and down the mountains, keeping track of which mammals lived at which elevations. It’s the kind of work you need somebody to have done twenty years ago if you want to know today whether the animals are moving uphill.</p>
-<figure class="atlas"><svg role="img" aria-label="Haycamp Mesa in the southwest corner of Colorado" viewBox="0 0 600 440" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif"><defs><pattern id="grid84" width="65.28026076238555" height="84" x="42" y="382" patternUnits="userSpaceOnUse"><path d="M0 110V0H110" fill="none" stroke="#48695c" opacity=".23"/></pattern></defs><rect width="600" height="100%" fill="#eee6d3"/><rect x="39" y="46" width="456.9618253366989" height="336" fill="#cfdbc3" stroke="#33574f" stroke-width="2"/><rect width="600" height="100%" fill="url(#grid84)"/><text x="22" y="29" font-size="16" fill="#193e39">01   /   C O L O R A D O</text><text x="531" y="31" font-size="18" fill="#193e39">N ↑</text><circle cx="304" cy="152" r="5" fill="#193e39" stroke="white" stroke-width="2"/><text x="314" y="158" font-size="21" fill="#193e39">Denver</text><circle cx="72" cy="209" r="5" fill="#193e39" stroke="white" stroke-width="2"/><text x="82" y="215" font-size="21" fill="#193e39">Grand Junction</text><circle cx="329" cy="228" r="5" fill="#193e39" stroke="white" stroke-width="2"/><text x="166" y="251" font-size="21" fill="#193e39">Colorado Springs</text><text x="188" y="117" font-size="23" fill="#506b55">C O L O R A D O</text><circle cx="116" cy="359" r="5" fill="#193e39" stroke="white" stroke-width="2"/><text x="128" y="366" font-size="21" fill="#193e39">Durango</text><circle cx="87" cy="338" r="10" fill="#b34120" stroke="white" stroke-width="2"/><text x="98" y="326" font-size="21" fill="#993216">Haycamp Mesa</text><text x="365" y="420" font-size="15" fill="#193e39">N E W   M E X I C O</text><path d="M65 415h76" stroke="#193e39" stroke-width="4"/><text x="151" y="421" font-size="16" fill="#193e39">100 km</text></svg><figcaption>The San Juans, southwest Colorado. Both maps use a local equirectangular projection, north up. State lines are simplified.</figcaption></figure>
+<figure class="atlas"><svg role="img" aria-label="Haycamp Mesa in the southwest corner of Colorado" viewBox="0 0 600 440" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif"><defs><pattern id="grid84" width="65.28026076238555" height="84" x="42" y="382" patternUnits="userSpaceOnUse"><path d="M0 110V0H110" fill="none" stroke="#48695c" opacity=".23"/></pattern></defs><rect width="600" height="100%" fill="#eee6d3"/><rect x="39" y="46" width="456.9618253366989" height="336" fill="#cfdbc3" stroke="#33574f" stroke-width="2"/><rect width="600" height="100%" fill="url(#grid84)"/><text x="22" y="29" font-size="16" fill="#193e39">01   /   C O L O R A D O</text><text x="531" y="31" font-size="18" fill="#193e39">N ↑</text><circle cx="304" cy="152" r="5" fill="#193e39" stroke="white" stroke-width="2"/><text x="314" y="158" font-size="21" fill="#193e39">Denver</text><circle cx="72" cy="209" r="5" fill="#193e39" stroke="white" stroke-width="2"/><text x="82" y="215" font-size="21" fill="#193e39">Grand Junction</text><circle cx="329" cy="228" r="5" fill="#193e39" stroke="white" stroke-width="2"/><text x="166" y="251" font-size="21" fill="#193e39">Colorado Springs</text><text x="188" y="117" font-size="23" fill="#506b55">C O L O R A D O</text><circle cx="116" cy="359" r="5" fill="#193e39" stroke="white" stroke-width="2"/><text x="128" y="366" font-size="21" fill="#193e39">Durango</text><circle cx="87" cy="338" r="10" fill="#b34120" stroke="white" stroke-width="2"/><text x="98" y="326" font-size="21" fill="#993216">Haycamp Mesa</text><text x="365" y="420" font-size="15" fill="#193e39">N E W   M E X I C O</text><path d="M65 415h76" stroke="#193e39" stroke-width="4"/><text x="151" y="421" font-size="16" fill="#193e39">100 km</text></svg><figcaption>The San Juans, southwest Colorado. This locator uses a local equirectangular projection, north up. State lines are simplified.</figcaption></figure>
 <p>At the same places, they were sampling insects. For that you can sink a container into the ground with the rim flush with the surface. A beetle walking along through the litter runs out of ground. It’s called a pitfall trap.</p>
 <p>Here’s the part that got me. The crew had actual mammal traps out there. In 2012, at the very places where seven of these little mammals turned up in the insect traps, the Sherman live traps caught exactly zero of them.</p>
 <p>Imagine coming home with just the mammal data.</p>
@@ -351,7 +382,62 @@
 <p>Izabella Cloud of the Southern Ute Cultural Preservation Department and Dr. Stacey Oberly, Ute Language Manager, chose the Ute word for “tiny.” Both places where the animal has been found are in Ute homelands. You can see what happens to the spelling on its way into scientific Latin. The two barred vowels lose their bars. The silent <i>i</i> loses its underline. The authors kept the Ute spelling in the common name.</p>
 <p>When the description appeared this December, CU Boulder put the interval at 88 years. To find the previous case of a U.S. land mammal described from newly collected specimens, the university went back to a Texas pocket mouse in 1938. Other mammals have joined the list since then, including animals that DNA helped scientists distinguish inside what they’d thought was a single species.</p>
 <h2>The map I can’t make</h2>
-<figure class="atlas"><svg role="img" aria-label="Haycamp Mesa northeast of Cortez and northwest of Durango" viewBox="0 0 600 350" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif"><defs><pattern id="grid390" width="77.45542550220327" height="97.5" x="46" y="339" patternUnits="userSpaceOnUse"><path d="M0 110V0H110" fill="none" stroke="#48695c" opacity=".23"/></pattern></defs><rect width="600" height="100%" fill="#eee6d3"/><rect x="31" y="-1221" width="2168.7519140616914" height="1560" fill="#cfdbc3" stroke="#33574f" stroke-width="2"/><rect width="600" height="100%" fill="url(#grid390)"/><text x="22" y="29" font-size="16" fill="#193e39">02   /   S O U T H W E S T   C O L O R A D O</text><text x="531" y="31" font-size="18" fill="#193e39">N ↑</text><circle cx="175" cy="203" r="5" fill="#193e39" stroke="white" stroke-width="2"/><text x="103" y="210" font-size="21" fill="#193e39">Cortez</text><circle cx="200" cy="155" r="5" fill="#193e39" stroke="white" stroke-width="2"/><text x="118" y="149" font-size="21" fill="#193e39">Dolores</text><circle cx="266" cy="204" r="5" fill="#193e39" stroke="white" stroke-width="2"/><text x="276" y="211" font-size="21" fill="#193e39">Mancos</text><circle cx="393" cy="232" r="5" fill="#193e39" stroke="white" stroke-width="2"/><text x="404" y="239" font-size="21" fill="#193e39">Durango</text><text x="353" y="87" font-size="20" fill="#506b55">San Juan Mountains</text><circle cx="257" cy="133" r="10" fill="#b34120" stroke="white" stroke-width="2"/><text x="268" y="121" font-size="21" fill="#993216">Haycamp Mesa</text><text x="365" y="330" font-size="15" fill="#193e39">N E W   M E X I C O</text><path d="M65 325h88" stroke="#193e39" stroke-width="4"/><text x="163" y="331" font-size="16" fill="#193e39">25 km</text></svg><figcaption>The dot locates the mesa near Spruce Pond. The two survey sites are 8.55 km apart. No range boundary has been drawn.</figcaption></figure>
+<figure class="atlas field">
+<div class="fieldtitle">Haycamp Mesa <small>Montezuma County · Colorado</small></div>
+<div id="terrain" hidden aria-label="Explore the country around Haycamp Mesa"></div>
+<div id="locator"><svg role="img" aria-label="Haycamp Mesa northeast of Cortez and northwest of Durango" viewBox="0 0 600 350" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif"><defs><pattern id="grid390" width="77.45542550220327" height="97.5" x="46" y="339" patternUnits="userSpaceOnUse"><path d="M0 110V0H110" fill="none" stroke="#48695c" opacity=".23"/></pattern></defs><rect width="600" height="100%" fill="#eee6d3"/><rect x="31" y="-1221" width="2168.7519140616914" height="1560" fill="#cfdbc3" stroke="#33574f" stroke-width="2"/><rect width="600" height="100%" fill="url(#grid390)"/><text x="22" y="29" font-size="16" fill="#193e39">02   /   S O U T H W E S T   C O L O R A D O</text><text x="531" y="31" font-size="18" fill="#193e39">N ↑</text><circle cx="175" cy="203" r="5" fill="#193e39" stroke="white" stroke-width="2"/><text x="103" y="210" font-size="21" fill="#193e39">Cortez</text><circle cx="200" cy="155" r="5" fill="#193e39" stroke="white" stroke-width="2"/><text x="118" y="149" font-size="21" fill="#193e39">Dolores</text><circle cx="266" cy="204" r="5" fill="#193e39" stroke="white" stroke-width="2"/><text x="276" y="211" font-size="21" fill="#193e39">Mancos</text><circle cx="393" cy="232" r="5" fill="#193e39" stroke="white" stroke-width="2"/><text x="404" y="239" font-size="21" fill="#193e39">Durango</text><text x="353" y="87" font-size="20" fill="#506b55">San Juan Mountains</text><circle cx="257" cy="133" r="10" fill="#b34120" stroke="white" stroke-width="2"/><text x="268" y="121" font-size="21" fill="#993216">Haycamp Mesa</text><text x="365" y="330" font-size="15" fill="#193e39">N E W   M E X I C O</text><path d="M65 325h88" stroke="#193e39" stroke-width="4"/><text x="163" y="331" font-size="16" fill="#193e39">25 km</text></svg></div>
+<div id="views" hidden><button data-z="7">Colorado</button><button data-z="10">San Juans</button><button data-z="12">Mesa</button><button id="photo" aria-pressed="false">Aerial</button></div>
+<figcaption>The copper dot marks the vicinity of Spruce Pond. The paper describes Grouse Point by road directions. The two sites are 8.55 km apart as the crow flies.</figcaption>
+<div id="years" hidden><button aria-pressed="true">Both years</button><button aria-pressed="false">2012</button><button aria-pressed="false">2024</button></div>
+<div id="records" aria-live="polite">
+<div><b>Spruce Pond</b><small>2,577–2,581 m</small><span>7</span></div>
+<div><b>Grouse Point</b><small>2,338–2,342 m</small><span>2</span></div>
+</div>
+<figcaption id="note">Nine specimens in two field seasons. The totals include both years.</figcaption>
+</figure>
+<script>
+(()=>{
+const el=id=>document.getElementById(id);
+const counts=[[7,2],[5,2],[2,0]];
+const notes=['Nine specimens in two field seasons. Each mark stands for one animal collected.','Seven in insect traps. Five at the upper site and two at the lower.','Two in shrew traps at the upper site after the burn. A zero means none caught.'];
+const buttons=el('years').querySelectorAll('button');
+function select(i){
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ el('records').querySelectorAll('span').forEach((s,j)=>{
+ let n=counts[i][j];s.textContent=n;
+ for(let k=0;k<n;k++)s.append(document.createElement('i'));
+ });
+ el('note').textContent=notes[i];
+}
+buttons.forEach((b,i)=>b.onclick=()=>select(i));select(0);el('years').hidden=false;
+})();
+</script>
+<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ if(!window.L)return;
+ const el=id=>document.getElementById(id),point=[37.53,-108.32];
+ const box=el('terrain');box.hidden=false;
+ const map=L.map(box,{scrollWheelZoom:false,minZoom:5,maxZoom:13,zoomControl:true}).setView(point,10);
+ const views=el('views'),photo=el('photo');
+ L.control.scale({imperial:true}).addTo(map);
+ L.circleMarker(point,{radius:8,color:'#fff',weight:3,fillColor:'#b74119',fillOpacity:1}).addTo(map).bindTooltip('Haycamp Mesa',{permanent:true,direction:'top',offset:[0,-9]});
+ let layer;
+ function base(aerial){
+ if(layer)map.removeLayer(layer);
+ photo.setAttribute('aria-pressed',String(aerial));
+ let ok=false;
+ layer=L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGS'+(aerial?'ImageryTopo':'Topo')+'/MapServer/tile/{z}/{y}/{x}',{attribution:'USGS · The National Map',maxZoom:13});
+ layer.on('tileload',()=>{ok=true});
+ layer.on('load',()=>{if(!ok){if(aerial){base(false);return}box.hidden=true;views.hidden=true;el('locator').hidden=false}});
+ layer.addTo(map);
+ }
+ el('locator').hidden=true;views.hidden=false;
+ views.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>map.setView(b.dataset.z==='7'?[39,-105.55]:point,b.dataset.z==='7'?map.getBoundsZoom([[37,-109.05],[41,-102.05]]):+b.dataset.z));
+ photo.onclick=()=>base(photo.getAttribute('aria-pressed')!=='true');
+ base(false);
+});
+</script>
 <p>I wanted to give you a range map. Here’s what I have to work with.</p>
 <p>Down at Grouse Point, among ponderosa pine and quaking aspen, two animals. Up around Spruce Pond, where there’s also spruce and a ground cover that includes kinnikinnick and wild rose, seven. You could walk the straight-line distance between the two places in a little over five miles, if the country would let you walk a straight line.</p>
 <p>Connect those dots and you’ve got a line. How wide would you like me to make it?</p>
@@ -367,9 +453,20 @@
 <p>UCM 20893.</p>
 <p>They’re still next to each other in the catalog.</p>
 <hr>
-<h2>Look for yourself</h2>
-<p>Start with McCain and colleagues in the <a href="https://doi.org/10.1093/jmammal/gyag112">Journal of Mammalogy</a>. Figure 1 shows the survey sites, Figure 7 the skull, and the section headed “Paratypes” accounts for the other eight animals. The maps above use the paper’s Spruce Pond locality as a regional landmark.</p>
-<p><a href="https://www.colorado.edu/today/2026/12/15/cu-scientists-discover-first-new-land-mammal-us-8-decades">CU Boulder’s discovery account</a> puts the find in historical context. <a href="https://news.mongabay.com/2026/12/tiny-colorado-shrew-is-the-first-new-us-land-mammal-named-in-88-years/">Mongabay’s reporting</a> sent me looking for the paper. The cover is an AI-generated illustration based on the species description.</p></div></div>
+<h2>Go deeper</h2>
+<div class="sources">
+<div class="sources-head">🎧 Listen</div>
+<p><strong><a target="_blank" rel="noopener" href="https://maximumfun.org/episodes/just-the-zoo-of-us/356-shrews/">Just the Zoo of Us · 356 · Shrews</a></strong> — October 23, 2026. If you’re still thinking about that fourth tooth, start here. Ellen and Christian get into iron in shrew teeth and the peculiar engineering of a hero shrew’s spine. Both episodes here came out before the Colorado paper and take in the wider family.</p>
+<p><strong><a target="_blank" rel="noopener" href="https://podcasts.apple.com/us/podcast/episode-222-shrews/id1207586509?i=1000718109001">The Common Descent Podcast · 222 · Shrews</a></strong> — July 20, 2025. For the long drive home from the mountains. Derek den Ouden joins the hosts for two hours and 21 minutes on how shrews find enough food to keep those tiny bodies running, and what their anatomy tells us.</p>
+<div class="sources-head">🎬 Watch</div>
+<p><strong><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=aFBp-iNTwBc">The Life of Mammals · BBC Earth</a></strong> — Watch two shrews square off over mating rights. These are relatives of our Colorado animal. Try keeping your eye on just one nose.</p>
+<div class="sources-head">📖 Read</div>
+<p><strong><a target="_blank" rel="noopener" href="https://doi.org/10.1093/jmammal/gyag112">McCain and colleagues · Journal of Mammalogy</a></strong> — Start at Figure 1 for the survey sites. Jump to Figure 7 for the skull. Then find “Paratypes” and see if you can put the other eight shrews back in order.</p>
+<p><a target="_blank" rel="noopener" href="https://www.colorado.edu/today/2026/12/15/cu-scientists-discover-first-new-land-mammal-us-8-decades">CU Boulder</a> explains the 88-year interval. <a target="_blank" rel="noopener" href="https://news.mongabay.com/2026/12/tiny-colorado-shrew-is-the-first-new-us-land-mammal-named-in-88-years/">Mongabay</a> sent me looking for the paper in the first place.</p>
+<div class="sources-head">📊 Data &amp; maps</div>
+<p><a target="_blank" rel="noopener" href="https://doi.org/10.5061/dryad.6m905qgg7">Dryad</a> has the mitochondrial genomes, evolutionary trees and analysis scripts. The specimen counts and elevations above come from the paper’s type series. Terrain and imagery come from <a target="_blank" rel="noopener" href="https://www.usgs.gov/faqs/what-are-base-map-services-or-urls-used-national-map">The National Map, USGS</a>.</p>
+<p>The cover is an AI-generated illustration based on the published description.</p>
+</div></div></div>
 <div class="reactions-section">
     <p class="reactions-label">Reactions</p>
     <script src="https://giscus.app/client.js"
