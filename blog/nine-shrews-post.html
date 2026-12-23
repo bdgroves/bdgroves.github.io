@@ -191,7 +191,7 @@
   })();
 </script>
   
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><style>.sources { margin:1.4rem 0 2rem; }
+<style>.sources { margin:1.4rem 0 2rem; }
     /* Source links carry the accent rather than the body-link red, so a box
        that is almost entirely links doesn't read as a wall of colour. */
     .sources a { color:var(--ink); text-decoration:underline; text-decoration-color:var(--sand,#c8b89a);
@@ -208,20 +208,37 @@
       margin:0 0 0.9rem; padding-left:1rem; border-left:2px solid var(--mist);
     }
     
-.field{border:1px solid var(--mist);padding:12px}
-.fieldtitle{background:#193e39;color:#fff3d9;padding:16px;font:700 1.45rem Georgia}
-.field small{display:block;font:12px/1.7 monospace}
-#terrain{height:clamp(300px,60vw,440px);isolation:isolate}
-.field [hidden]{display:none!important}
-.field button{border:1px solid #8c927c;background:#f6efd9;color:#193e39;padding:10px;font:bold 13px Georgia;cursor:pointer;border-radius:4px;min-height:42px}
-.field button:hover,.field button[aria-pressed=true]{background:#193e39;color:white}
-#views,#years{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
-#years{border-top:1px solid var(--mist);padding-top:16px}
-#records>div{display:grid;grid-template-columns:minmax(122px,1fr) 1fr;align-items:center;border-bottom:1px solid var(--mist);padding:9px 0;font:16px Georgia}
-#records span{grid-area:1/2/3/3;display:flex;align-items:center;gap:3px;font:bold 19px monospace}
-#records i{background:#c66235;width:clamp(7px,2vw,15px);aspect-ratio:1;border-radius:50%}
-#terrain .leaflet-tooltip{font:bold 14px Georgia;color:#193e39}
-#terrain a{color:#193e39;text-decoration:none}
+.atlas{width:min(1000px,96vw);margin:2.4rem 0;position:relative;left:50%;transform:translateX(-50%);background:#f5edda;color:#183832;box-shadow:0 10px 26px #10272120;border:1px solid #b7ab91;isolation:isolate}
+.atlas [hidden]{display:none!important}
+.atlas .platehead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.65rem;padding:1.1rem 3%;background:#133633;color:#fff2d3}
+.platehead strong{font:700 clamp(22px,3.3vw,34px)/1.1 'Playfair Display',Georgia,serif}
+.platehead small,.atlas .eyebrow{display:block;font:12px/1.4 'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase}
+.platehead small{color:#f0bc79;margin-bottom:.35rem}
+.atlas button{color:#183832;background:#fff9ea;border:1px solid #9a967d;font:bold 14px/1.15 Georgia,serif;padding:10px 13px;min-height:42px;cursor:pointer;border-radius:4px}
+.atlas button:hover,.atlas button[aria-pressed=true]{background:#a83d1d;color:white}
+.atlas button:disabled{opacity:.55;cursor:default}
+.atlas .platehead button{background:transparent;color:#fff2d3;border-color:#bfaa7e}
+.atlas .platehead button:hover{background:#254e48}
+.atlas .viewport{overflow:auto;max-height:80vh;overscroll-behavior-x:contain}
+.atlas .art{position:relative;aspect-ratio:10/7;background-size:100% 100%;width:100%;overflow:hidden}
+.atlas .magnified .art{width:1600px;height:1120px}
+#mesa canvas,#mesa .lettering{position:absolute;inset:0;width:100%;height:100%;background-size:100% 100%;pointer-events:none}
+#mesa.bare .lettering{display:none}
+.atlas .legend{padding:14px 3% 8px;display:flex;gap:15px;align-items:center;flex-wrap:wrap}
+.legend div{flex:1;min-width:180px}
+.legend i{display:block;height:10px;background:linear-gradient(90deg,#c9a676,#e1be86 13%,#f1d7a4 25%,#bbc293 35%,#769e80 45%,#3e766c 60%,#4d7378 72%,#aebfb9 86%,#fffbee);border:1px solid #39473a40}
+.legend div span{display:flex;justify-content:space-between;font:12px/1.8 'DM Mono',monospace}
+.atlas figcaption,.atlas .mapnote{display:block;padding:8px 3% 18px;color:#324940;font:15px/1.55 Georgia,serif;text-align:left}
+.atlas .controls{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:12px 3%}
+.atlas .controls output{margin-left:auto;font:12px 'DM Mono',monospace}
+#years{border-top:1px solid #b9b198}
+#years .eyebrow{margin-right:auto}
+#records{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 3%}
+#records>div{display:grid;grid-template-columns:1fr auto;align-items:center;padding:.65rem .8rem;background:#fff9ea;border-left:3px solid #af4820;font:18px Georgia}
+#records small{font:12px/1.7 monospace}
+#records span{grid-area:1/2/3/3;display:flex;align-items:center;gap:4px;font:bold 19px monospace}
+#records i{background:#b7421f;width:clamp(8px,1.2vw,13px);aspect-ratio:1;border-radius:50%}
+@media(max-width:740px){#records{grid-template-columns:1fr}.atlas .controls output{width:100%}.atlas .platehead{gap:8px}.atlas .platehead button{font-size:12px;padding:7px}.atlas button{padding:9px}.atlas .eyebrow{font-size:10px}}
 </style></head>
 <body id="top">
 
@@ -364,7 +381,9 @@
 <p>The hole was for bugs.</p>
 <h2>Two ways to miss a mammal</h2>
 <p>Christy McCain and her crews were working their way up and down the mountains, keeping track of which mammals lived at which elevations. It’s the kind of work you need somebody to have done twenty years ago if you want to know today whether the animals are moving uphill.</p>
-<figure class="atlas"><svg role="img" aria-label="Haycamp Mesa in the southwest corner of Colorado" viewBox="0 0 600 440" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif"><defs><pattern id="grid84" width="65.28026076238555" height="84" x="42" y="382" patternUnits="userSpaceOnUse"><path d="M0 110V0H110" fill="none" stroke="#48695c" opacity=".23"/></pattern></defs><rect width="600" height="100%" fill="#eee6d3"/><rect x="39" y="46" width="456.9618253366989" height="336" fill="#cfdbc3" stroke="#33574f" stroke-width="2"/><rect width="600" height="100%" fill="url(#grid84)"/><text x="22" y="29" font-size="16" fill="#193e39">01   /   C O L O R A D O</text><text x="531" y="31" font-size="18" fill="#193e39">N ↑</text><circle cx="304" cy="152" r="5" fill="#193e39" stroke="white" stroke-width="2"/><text x="314" y="158" font-size="21" fill="#193e39">Denver</text><circle cx="72" cy="209" r="5" fill="#193e39" stroke="white" stroke-width="2"/><text x="82" y="215" font-size="21" fill="#193e39">Grand Junction</text><circle cx="329" cy="228" r="5" fill="#193e39" stroke="white" stroke-width="2"/><text x="166" y="251" font-size="21" fill="#193e39">Colorado Springs</text><text x="188" y="117" font-size="23" fill="#506b55">C O L O R A D O</text><circle cx="116" cy="359" r="5" fill="#193e39" stroke="white" stroke-width="2"/><text x="128" y="366" font-size="21" fill="#193e39">Durango</text><circle cx="87" cy="338" r="10" fill="#b34120" stroke="white" stroke-width="2"/><text x="98" y="326" font-size="21" fill="#993216">Haycamp Mesa</text><text x="365" y="420" font-size="15" fill="#193e39">N E W   M E X I C O</text><path d="M65 415h76" stroke="#193e39" stroke-width="4"/><text x="151" y="421" font-size="16" fill="#193e39">100 km</text></svg><figcaption>The San Juans, southwest Colorado. This locator uses a local equirectangular projection, north up. State lines are simplified.</figcaption></figure>
+<figure class="atlas" id="plate1">
+<div class="platehead"><div><small>01 &nbsp; / &nbsp; Colorado</small><strong>Where the Rockies meet the plateau</strong></div><button class="enlarge" hidden aria-pressed="false">＋ Enlarge</button></div>
+<div class="viewport" tabindex="0" aria-label="Map viewport"><div class="art" role="img" aria-label="Haycamp Mesa in southwestern Colorado, on the lower flanks of the San Juan Mountains west of Alamosa." style="background-image:url('/blog/img/nine-shrews/colorado-relief.webp')"></div></div><div class="legend"><span class="eyebrow">Elevation · meters</span><div><i></i><span><span>900</span><span>1,750</span><span>2,600</span><span>3,500</span><span>4,350</span></span></div></div><figcaption>Follow the mountains south from Boulder. Just before New Mexico, the high country swings west. Haycamp Mesa sits on the shoulder of that last great bend. <em>Lambert conformal conic · selected rivers · approximate state lines.</em></figcaption></figure>
 <p>At the same places, they were sampling insects. For that you can sink a container into the ground with the rim flush with the surface. A beetle walking along through the litter runs out of ground. It’s called a pitfall trap.</p>
 <p>Here’s the part that got me. The crew had actual mammal traps out there. In 2012, at the very places where seven of these little mammals turned up in the insect traps, the Sherman live traps caught exactly zero of them.</p>
 <p>Imagine coming home with just the mammal data.</p>
@@ -382,13 +401,13 @@
 <p>Izabella Cloud of the Southern Ute Cultural Preservation Department and Dr. Stacey Oberly, Ute Language Manager, chose the Ute word for “tiny.” Both places where the animal has been found are in Ute homelands. You can see what happens to the spelling on its way into scientific Latin. The two barred vowels lose their bars. The silent <i>i</i> loses its underline. The authors kept the Ute spelling in the common name.</p>
 <p>When the description appeared this December, CU Boulder put the interval at 88 years. To find the previous case of a U.S. land mammal described from newly collected specimens, the university went back to a Texas pocket mouse in 1938. Other mammals have joined the list since then, including animals that DNA helped scientists distinguish inside what they’d thought was a single species.</p>
 <h2>The map I can’t make</h2>
-<figure class="atlas field">
-<div class="fieldtitle">Haycamp Mesa <small>Montezuma County · Colorado</small></div>
-<div id="terrain" hidden aria-label="Explore the country around Haycamp Mesa"></div>
-<div id="locator"><svg role="img" aria-label="Haycamp Mesa northeast of Cortez and northwest of Durango" viewBox="0 0 600 350" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif"><defs><pattern id="grid390" width="77.45542550220327" height="97.5" x="46" y="339" patternUnits="userSpaceOnUse"><path d="M0 110V0H110" fill="none" stroke="#48695c" opacity=".23"/></pattern></defs><rect width="600" height="100%" fill="#eee6d3"/><rect x="31" y="-1221" width="2168.7519140616914" height="1560" fill="#cfdbc3" stroke="#33574f" stroke-width="2"/><rect width="600" height="100%" fill="url(#grid390)"/><text x="22" y="29" font-size="16" fill="#193e39">02   /   S O U T H W E S T   C O L O R A D O</text><text x="531" y="31" font-size="18" fill="#193e39">N ↑</text><circle cx="175" cy="203" r="5" fill="#193e39" stroke="white" stroke-width="2"/><text x="103" y="210" font-size="21" fill="#193e39">Cortez</text><circle cx="200" cy="155" r="5" fill="#193e39" stroke="white" stroke-width="2"/><text x="118" y="149" font-size="21" fill="#193e39">Dolores</text><circle cx="266" cy="204" r="5" fill="#193e39" stroke="white" stroke-width="2"/><text x="276" y="211" font-size="21" fill="#193e39">Mancos</text><circle cx="393" cy="232" r="5" fill="#193e39" stroke="white" stroke-width="2"/><text x="404" y="239" font-size="21" fill="#193e39">Durango</text><text x="353" y="87" font-size="20" fill="#506b55">San Juan Mountains</text><circle cx="257" cy="133" r="10" fill="#b34120" stroke="white" stroke-width="2"/><text x="268" y="121" font-size="21" fill="#993216">Haycamp Mesa</text><text x="365" y="330" font-size="15" fill="#193e39">N E W   M E X I C O</text><path d="M65 325h88" stroke="#193e39" stroke-width="4"/><text x="163" y="331" font-size="16" fill="#193e39">25 km</text></svg></div>
-<div id="views" hidden><button data-z="7">Colorado</button><button data-z="10">San Juans</button><button data-z="12">Mesa</button><button id="photo" aria-pressed="false">Aerial</button></div>
-<figcaption>The copper dot marks the vicinity of Spruce Pond. The paper describes Grouse Point by road directions. The two sites are 8.55 km apart as the crow flies.</figcaption>
-<div id="years" hidden><button aria-pressed="true">Both years</button><button aria-pressed="false">2012</button><button aria-pressed="false">2024</button></div>
+<figure class="atlas" id="plate2">
+<div class="platehead"><div><small>02 &nbsp; / &nbsp; Southwestern Colorado</small><strong>The woods above Dolores</strong></div><button class="enlarge" hidden aria-pressed="false">＋ Enlarge</button></div>
+<div class="viewport" tabindex="0" aria-label="Map viewport"><div class="art" id="mesa" role="img" aria-label="Spruce Pond vicinity on Haycamp Mesa, northeast of Dolores and west of the La Plata Mountains." style="background-image:url('/blog/img/nine-shrews/mesa-relief.webp')"><canvas id="relief" width="1600" height="1120"></canvas><div class="lettering" style="background-image:url('/blog/img/nine-shrews/mesa-names.webp')"></div></div></div>
+<div class="controls" id="maptools" hidden><button id="east" aria-pressed="false" disabled>East light</button><button id="isolines" aria-pressed="false" disabled>Contours</button><button id="aerial" aria-pressed="false">Aerial</button><button id="names" aria-pressed="false">Hide labels</button><output id="resolution">Regional relief · 1.9 km grid</output></div>
+<div class="legend"><span class="eyebrow">Elevation · meters</span><div><i></i><span><span>900</span><span>1,750</span><span>2,600</span><span>3,500</span><span>4,350</span></span></div></div>
+<div class="mapnote">The red dot locates the Spruce Pond area. Grouse Point is 8.55 km away. The paper describes it by road directions, so I’ve left its pin off the map. The scale is measured at the mesa.</div>
+<div class="controls" id="years" hidden><span class="eyebrow">Specimens by site</span><button aria-pressed="true">Both years</button><button aria-pressed="false">2012</button><button aria-pressed="false">2024</button></div>
 <div id="records" aria-live="polite">
 <div><b>Spruce Pond</b><small>2,577–2,581 m</small><span>7</span></div>
 <div><b>Grouse Point</b><small>2,338–2,342 m</small><span>2</span></div>
@@ -412,30 +431,96 @@ function select(i){
 buttons.forEach((b,i)=>b.onclick=()=>select(i));select(0);el('years').hidden=false;
 })();
 </script>
-<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-document.addEventListener('DOMContentLoaded',()=>{
- if(!window.L)return;
- const el=id=>document.getElementById(id),point=[37.53,-108.32];
- const box=el('terrain');box.hidden=false;
- const map=L.map(box,{scrollWheelZoom:false,minZoom:5,maxZoom:13,zoomControl:true}).setView(point,10);
- const views=el('views'),photo=el('photo');
- L.control.scale({imperial:true}).addTo(map);
- L.circleMarker(point,{radius:8,color:'#fff',weight:3,fillColor:'#b74119',fillOpacity:1}).addTo(map).bindTooltip('Haycamp Mesa',{permanent:true,direction:'top',offset:[0,-9]});
- let layer;
- function base(aerial){
- if(layer)map.removeLayer(layer);
- photo.setAttribute('aria-pressed',String(aerial));
- let ok=false;
- layer=L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGS'+(aerial?'ImageryTopo':'Topo')+'/MapServer/tile/{z}/{y}/{x}',{attribution:'USGS · The National Map',maxZoom:13});
- layer.on('tileload',()=>{ok=true});
- layer.on('load',()=>{if(!ok){if(aerial){base(false);return}box.hidden=true;views.hidden=true;el('locator').hidden=false}});
- layer.addTo(map);
+/* Cartographic plate 2. Same projected rectangle for the terrain, aerial and lettering. */
+(()=>{
+const $=id=>document.getElementById(id),plate=$('mesa'),canvas=$('relief'),ctx=canvas.getContext('2d'),status=$('resolution');
+const span=40075016.68557849, size=256*2**10, step=span/size;
+const left=(.5+(-12048665.08601-98000)/span)*size,top=(.5-(4511838.07198+68600)/span)*size;
+const width=196000/step,height=137200/step,x0=Math.floor(left/256),y0=Math.floor(top/256);
+const cols=Math.ceil((left+width)/256)-x0,rows=Math.ceil((top+height)/256)-y0;
+const ramp=[[900,201,166,118],[1350,225,190,134],[1750,241,215,164],[2100,187,194,147],[2450,118,158,128],[2950,62,118,108],[3380,77,115,120],[3850,174,191,185],[4350,255,251,238]];
+const palette=Array.from({length:5000},(_,i)=>{
+ let j=1;while(j<ramp.length-1&&i>ramp[j][0])j++;
+ const a=ramp[j-1],b=ramp[j],w=Math.min(1,Math.max(0,(i-a[0])/(b[0]-a[0])));
+ return a.slice(1).map((v,c)=>v*(1-w)+b[c+1]*w)
+});
+function draw(image){
+ const w=image.width,h=image.height,n=w*h,data=image.data,z=new Float32Array(n);
+ for(let i=0;i<n;i++)z[i]=data[i*4]*256+data[i*4+1]+data[i*4+2]/256-32768;
+ const sun=$('east').getAttribute('aria-pressed')==='true'?-1:1;
+ const lines=$('isolines').getAttribute('aria-pressed')==='true';
+ for(let i=w+1;i<n-w-1;i++){
+   const a=(z[i+1]-z[i-1])/242,b=(z[i+w]-z[i-w])/242;
+   const l=(.72+sun*a*1.58+b*1.34)/Math.sqrt(1+4.6*(a*a+b*b));
+   const wide=(i>5*w&&i<n-5*w)?((z[i+4]-z[i-4])*sun+z[i+4*w]-z[i-4*w])/1550:0;
+   const shade=Math.max(-.83,Math.min(.57,(l-.70)*.67+wide));
+   const line=lines&&(Math.floor(z[i]/200)!==Math.floor(z[i+1]/200)||Math.floor(z[i]/200)!==Math.floor(z[i+w]/200))?.36:0;
+   const p=palette[Math.max(0,Math.min(4999,Math.round(z[i])))];
+   data[i*4]=(p[0]+shade*154)*(1-line);data[i*4+1]=(p[1]+shade*141)*(1-line);data[i*4+2]=(p[2]+shade*115)*(1-line);
  }
- el('locator').hidden=true;views.hidden=false;
- views.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>map.setView(b.dataset.z==='7'?[39,-105.55]:point,b.dataset.z==='7'?map.getBoundsZoom([[37,-109.05],[41,-102.05]]):+b.dataset.z));
- photo.onclick=()=>base(photo.getAttribute('aria-pressed')!=='true');
- base(false);
+ return image;
+}
+async function mosaic(photo){
+ const sheet=document.createElement('canvas');sheet.width=cols*256;sheet.height=rows*256;
+ const c=sheet.getContext('2d',{willReadFrequently:true});
+ let next=0;
+ async function worker(){
+  while(next<cols*rows){
+   const k=next++,x=x0+k%cols,y=y0+Math.floor(k/cols);
+   const im=new Image();im.crossOrigin='anonymous';
+   im.src=photo?'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/10/'+y+'/'+x:'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/10/'+x+'/'+y+'.png';
+   await im.decode();c.drawImage(im,(x-x0)*256,(y-y0)*256);
+  }
+ }
+ await Promise.all(Array.from({length:5},worker));
+ if(!photo)return sheet;
+ const frame=document.createElement('canvas');frame.width=canvas.width;frame.height=canvas.height;
+ frame.getContext('2d').drawImage(sheet,left-256*x0,top-256*y0,width,height,0,0,canvas.width,canvas.height);
+ return frame;
+}
+let dem,air;
+function redraw(){
+ const photo=$('aerial').getAttribute('aria-pressed')==='true';
+ $('east').disabled=$('isolines').disabled=photo||!dem;
+ $('plate2').querySelector('.legend').hidden=photo&&!!air;
+ if(photo&&air){ctx.drawImage(air,0,0);status.textContent='Aerial imagery · USGS';return}
+ if(!dem){ctx.clearRect(0,0,canvas.width,canvas.height);status.textContent='Regional relief · 1.9 km grid';return}
+ const c=dem.getContext('2d');const frame=c.getImageData(0,0,dem.width,dem.height);
+ const tmp=document.createElement('canvas');tmp.width=dem.width;tmp.height=dem.height;
+ tmp.getContext('2d').putImageData(draw(frame),0,0);
+ ctx.drawImage(tmp,left-256*x0,top-256*y0,width,height,0,0,canvas.width,canvas.height);
+ status.textContent='Shaded relief · 121 m grid'+($('isolines').getAttribute('aria-pressed')==='true'?' · 200 m contours':'');
+}
+for(const id of ['east','isolines','aerial','names']){
+ const b=$(id);b.onclick=async()=>{
+ const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));
+ if(id==='names'){b.textContent=on?'Show labels':'Hide labels';plate.classList.toggle('bare',on);return}
+ if(id==='aerial'&&on&&!air){
+  b.disabled=true;status.textContent='Loading aerial imagery…';
+  try{air=await mosaic(true)}catch{b.setAttribute('aria-pressed','false');redraw();status.textContent='Aerial imagery unavailable · Relief retained';return}finally{b.disabled=false}
+ }
+ redraw();
+ }
+}
+$('maptools').hidden=false;
+async function start(){
+ try{dem=await mosaic(false);redraw()}catch{if(!air)status.textContent='Regional relief · 1.9 km grid'}
+}
+if('IntersectionObserver' in window){const io=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){io.disconnect();start()}},{rootMargin:'950px'});io.observe(plate)}else start();
+})();
+
+document.querySelectorAll('.enlarge').forEach(b=>{
+ b.hidden=false;
+ const vp=b.closest('figure').querySelector('.viewport');
+ b.onclick=()=>{
+ const big=vp.classList.toggle('magnified');
+ b.setAttribute('aria-pressed',String(big));b.textContent=big?'− Fit map':'＋ Enlarge';
+ const local=vp.querySelector('#mesa');
+ vp.scrollLeft=big?(local?725:252)-vp.clientWidth/2:0;
+ vp.scrollTop=big?(local?551:923)-vp.clientHeight/2:0;
+ if(big)vp.focus({preventScroll:true});
+ };
 });
 </script>
 <p>I wanted to give you a range map. Here’s what I have to work with.</p>
@@ -464,7 +549,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 <p><strong><a target="_blank" rel="noopener" href="https://doi.org/10.1093/jmammal/gyag112">McCain and colleagues · Journal of Mammalogy</a></strong> — Start at Figure 1 for the survey sites. Jump to Figure 7 for the skull. Then find “Paratypes” and see if you can put the other eight shrews back in order.</p>
 <p><a target="_blank" rel="noopener" href="https://www.colorado.edu/today/2026/12/15/cu-scientists-discover-first-new-land-mammal-us-8-decades">CU Boulder</a> explains the 88-year interval. <a target="_blank" rel="noopener" href="https://news.mongabay.com/2026/12/tiny-colorado-shrew-is-the-first-new-us-land-mammal-named-in-88-years/">Mongabay</a> sent me looking for the paper in the first place.</p>
 <div class="sources-head">📊 Data &amp; maps</div>
-<p><a target="_blank" rel="noopener" href="https://doi.org/10.5061/dryad.6m905qgg7">Dryad</a> has the mitochondrial genomes, evolutionary trees and analysis scripts. The specimen counts and elevations above come from the paper’s type series. Terrain and imagery come from <a target="_blank" rel="noopener" href="https://www.usgs.gov/faqs/what-are-base-map-services-or-urls-used-national-map">The National Map, USGS</a>.</p>
+<p><a target="_blank" rel="noopener" href="https://doi.org/10.5061/dryad.6m905qgg7">Dryad</a> has the mitochondrial genomes, evolutionary trees and analysis scripts. The specimen counts and elevations above come from the paper’s type series. Relief uses <a href="https://registry.opendata.aws/terrain-tiles/">Mapzen Terrain Tiles on AWS</a> with <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">source credits</a>. Selected rivers come from <a href="https://www.naturalearthdata.com/">Natural Earth</a>. The regional map is in Web Mercator. Aerial imagery comes from <a target="_blank" rel="noopener" href="https://www.usgs.gov/faqs/what-are-base-map-services-or-urls-used-national-map">The National Map, USGS</a>.</p>
 <p>The cover is an AI-generated illustration based on the published description.</p>
 </div></div></div>
 <div class="reactions-section">
