@@ -177,7 +177,7 @@ def nav_html(current="Writing"):
             end = " sn-end" if i >= len(NAV) - 2 else ""
             door = f'<div class="sn-item{end}">{door}<div class="sn-drop">{"".join(d)}</div></div>'
         out.append(door)
-    return "".join(out) + site_nav.search_form()
+    return "".join(out) + site_nav.menu_tail()
 
 
 def page_url(t):

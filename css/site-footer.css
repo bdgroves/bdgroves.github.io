@@ -262,10 +262,10 @@ html header nav.site-nav .theme-toggle { margin-left: .25rem; padding: 0; }
 
 /* Dropdowns under each door, the same lists as the homepage menu (written in
    by scripts/site_nav.py). They open on hover or keyboard focus, only where
-   there is a mouse and room; on phones the doors are plain links. */
+   there is a mouse and room; phones and tablets get the drawer below. */
 html header nav.site-nav .sn-item { position: relative; display: inline-block; }
 html header nav.site-nav .sn-drop { display: none; }
-@media (hover: hover) and (min-width: 721px) {
+@media (hover: hover) and (min-width: 1101px) {
   html header nav.site-nav .sn-item:hover > .sn-drop,
   html header nav.site-nav .sn-item:focus-within > .sn-drop {
     display: block; position: absolute; top: 100%; left: 0; z-index: 1100;   /* above Leaflet maps (controls are 1000) */
@@ -291,6 +291,78 @@ html header nav.site-nav .sn-drop .sn-label {
   text-transform: uppercase; color: #9a9183; padding: .75rem 1.15rem .25rem;
 }
 html[data-theme="dark"] header nav.site-nav .sn-drop { background: #211e17; }
+/* the little arrow that says a door opens; the homepage draws the same one */
+html header nav.site-nav .sn-item > a::after {
+  content: ""; display: inline-block; width: 8px; height: 5px; margin-left: .4rem; vertical-align: .12em;
+  background: currentColor; clip-path: polygon(0 0, 100% 0, 50% 100%); transition: transform .2s;
+}
+html header nav.site-nav .sn-item:hover > a::after,
+html header nav.site-nav .sn-item:focus-within > a::after { transform: rotate(180deg); }
+
+/* Phones and tablets: the ☰ button and its drawer (js/site-menu.js), the same
+   on every page, homepage included. */
+html .sm-btn { display: none; }
+/* Room for the name and all six doors on one line, however narrow the page's text. */
+@media (hover: hover) and (min-width: 1101px) {
+  html header .masthead-inner:has(> nav.site-nav), html header.top .wrap:has(> nav.site-nav) { max-width: 1180px; flex-wrap: nowrap; }
+  html header :has(> nav.site-nav) > a:first-child { white-space: nowrap; }
+  html header nav.site-nav { flex-wrap: nowrap; gap: .35rem 1.15rem; margin-left: auto; }
+}
+@media (max-width: 1100px), (hover: none) {
+  html.sm-on header :has(> nav.site-nav) { flex-wrap: nowrap; align-items: center; }
+  html.sm-on header .theme-toggle { display: none; }   /* it's in the drawer */
+  html.sm-on header nav.site-nav { width: auto; margin-left: auto; flex: 0 0 auto; }
+  html.sm-on header nav.site-nav > *:not(.sm-btn) { display: none; }
+  html.sm-on nav.section-nav { display: none; }
+  html.sm-on .sm-btn {
+    display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px;
+    width: 44px; height: 44px; margin: -10px -11px -10px 0; padding: 0;
+    background: none; border: 0; cursor: pointer; color: var(--ink);
+  }
+  html.sm-on .sm-btn span { display: block; width: 22px; height: 2px; background: var(--ink); }
+}
+html .sm-btn:focus-visible { outline: 2px solid var(--rust); outline-offset: -4px; }
+html.sm-open { overflow: hidden; }
+dialog.sm-drawer {
+  position: fixed; inset: 0 0 0 auto; margin: 0; width: min(330px, 88vw); height: 100%; max-height: none;
+  max-width: none; box-sizing: border-box; padding: 1rem 1.4rem 3rem; border: 0; border-left: 2px solid #8a3324;
+  overflow-y: auto; overscroll-behavior: contain; background: #1c1a16; color: #f5f0e8; text-align: left;
+}
+dialog.sm-drawer::backdrop { background: rgba(0,0,0,.5); }
+dialog.sm-drawer[open] { animation: sm-in .22s ease-out; }
+@keyframes sm-in { from { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { dialog.sm-drawer[open] { animation: none; } }
+.sm-drawer .sm-head { display: flex; align-items: center; justify-content: space-between; }
+.sm-drawer .sm-title { font: 400 .62rem/1 'DM Mono', monospace; letter-spacing: .2em; text-transform: uppercase; color: #9a9183; }
+.sm-drawer button { font: 400 .72rem/1 'DM Mono', monospace; color: #cfc7ba; background: none; border: 0; cursor: pointer; }
+.sm-drawer .sm-close { width: 44px; height: 44px; margin-right: -14px; font-size: 1.05rem; }
+.sm-drawer .sm-search { display: flex; margin: .3rem 0 .8rem; border: 1px solid #4a453c; }
+.sm-drawer .sm-search input {
+  flex: 1; min-width: 0; padding: .65rem .75rem; border: 0; outline: none; background: none; color: #f5f0e8;
+  font: 400 16px/1.2 'DM Mono', monospace;   /* 16px, or iPhones zoom the page in */
+}
+.sm-drawer .sm-search:focus-within { border-color: #d9a63f; }
+.sm-drawer .sm-search button { width: 44px; font-size: 1.1rem; }
+.sm-drawer .sm-sec { border-bottom: 1px solid #37322a; }
+.sm-drawer summary {
+  display: flex; align-items: center; justify-content: space-between; padding: .95rem 0; cursor: pointer; list-style: none;
+  font: 700 1.2rem/1.2 'Playfair Display', serif; color: #f5f0e8;
+}
+.sm-drawer summary::-webkit-details-marker { display: none; }
+.sm-drawer summary::after {
+  content: ""; width: 11px; height: 7px; background: #9a9183; clip-path: polygon(0 0, 100% 0, 50% 100%); transition: transform .2s;
+}
+.sm-drawer .sm-sec[open] summary::after { transform: rotate(180deg); background: #d9a63f; }
+.sm-drawer .sm-sec[open] { padding-bottom: .7rem; }
+.sm-drawer .sm-sec a {
+  display: block; padding: .68rem 0; border: 0; border-top: 1px solid #2a2a26; text-decoration: none; background: none;
+  font: 400 .72rem/1.35 'DM Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: #cfc7ba;
+}
+.sm-drawer .sm-sec a:hover, .sm-drawer .sm-sec a:active { color: #d9a63f; }
+.sm-drawer .sm-sec a.sm-contact { text-transform: none; letter-spacing: .02em; color: #d9a63f; }
+.sm-drawer .sm-label { display: block; padding: 1rem 0 .45rem; font: 400 .6rem/1 'DM Mono', monospace; letter-spacing: .2em; text-transform: uppercase; color: #9a9183; }
+.sm-drawer .sm-theme { padding: 1.1rem 0; letter-spacing: .08em; text-transform: uppercase; }
+.sm-drawer :focus-visible { outline: 2px solid #d9a63f; outline-offset: 2px; }
 
 /* ──────────────────────────────────────────────────────────────
    POSTS — cover picture, reading type, progress bar, contents

@@ -7,9 +7,10 @@ Work · Writing · Maps & films · Live data · Outside · About, with the page'
 own door marked (aria-current). Each door has the same dropdown as on the
 homepage: the lists are read from the homepage's own menu, so editing a
 dropdown there and re-running this changes it everywhere. Dropdowns open on
-hover or keyboard focus on screens with a mouse; on phones the doors are plain
-links to their hub pages. The homepage keeps its own menu and is left alone;
-so are the games (full-screen, their own chrome) and the 404 page.
+hover or keyboard focus on screens with a mouse; phones and tablets get a ☰
+button and a drawer with the same lists (js/site-menu.js), on the homepage too.
+The homepage's menu is the original and is left alone; so are the full-screen
+games (their own chrome) and the 404 page.
 
 Pages carry their header inline, in three shapes; each is handled:
 
@@ -36,7 +37,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DOORS = [("Work", "/work/"), ("Writing", "/writing/"), ("Maps &amp; films", "/maps.html"),
          ("Live data", "/live/"), ("Outside", "/outside.html"), ("About", "/about.html")]
 SKIP = {"index.html", "404.html"}
-SKIP_DIRS = {".git", "node_modules", "_site", ".pixi", "tools", "games", "hightimes-db"}
+SKIP_DIRS = {".git", "node_modules", "_site", ".pixi", "tools", "hightimes-db"}
 
 WORK = {"meteorology.html", "hydrology.html", "geospatial.html", "volcanology.html", "paleontology.html",
         "ecology.html", "geology.html", "archaeology.html", "fuelcast.html", "gisp-cheat-sheet.html"}
@@ -62,7 +63,7 @@ def door_for(rel: str) -> str | None:
         return "Work"
     if rel.startswith("live/"):
         return "Live data"
-    if rel.startswith("calculators/"):
+    if rel.startswith(("calculators/", "games/")):
         return "Outside"
     return None
 
@@ -85,6 +86,11 @@ def search_form() -> str:
     return (f'<form class="nav-search" action="{SEARCH_URL}" role="search"><input type="search" name="q" '
             f'placeholder="{SEARCH_PH}" aria-label="{SEARCH_LABEL}" autocomplete="off">'
             f'<button type="submit" aria-label="Search">⌕</button></form>')
+
+
+def menu_tail() -> str:
+    """The end of every menu: the search box, and the script for the phone drawer."""
+    return search_form() + f'<script src="{BASE}/js/site-menu.js"></script>'
 
 
 _MENUS: dict | None = None
@@ -126,7 +132,7 @@ def nav(rel: str, toggle: str, indent: str = "    ") -> str:
         inner = "".join(f"\n{indent}      {x}" for x in drop)
         links += (f'\n{indent}  <div class="sn-item{end}">{door}'
                   f'\n{indent}    <div class="sn-drop">{inner}\n{indent}    </div>\n{indent}  </div>')
-    links += f'\n{indent}  ' + search_form()
+    links += f'\n{indent}  ' + menu_tail()
     tog = f"\n{indent}  {toggle.strip()}" if toggle else ""
     return f'<nav class="site-nav" aria-label="Main">{links}{tog}\n{indent}</nav>'
 
@@ -134,6 +140,8 @@ def nav(rel: str, toggle: str, indent: str = "    ") -> str:
 TOGGLE = re.compile(r'<button[^>]*id="theme-toggle".*?</button>', re.S)
 A = re.compile(r'(<header>\s*<div class="masthead-inner">.*?)<nav(?:\s+class="site-nav"[^>]*)?>(.*?)</nav>', re.S)
 B = re.compile(r'(<header class="top">.*?)<nav class="(?:topnav|site-nav)"[^>]*>(.*?)</nav>', re.S)
+D = re.compile(r'(<header class="masthead">.*?|<header class="tp-header">\s*<div class="tp-header-in">\s*<a class="tp-name"[^>]*>[^<]*</a>\s*)'
+               r'<nav[^>]*>(.*?)</nav>', re.S)
 C = re.compile(r'(<header>\s*<div class="masthead-inner">.*?)<a [^>]*class="header-link"[^>]*>.*?</a>', re.S)
 
 
@@ -145,6 +153,11 @@ def fix(rel: str, s: str) -> str | None:
         return s[:m.start()] + new + s[m.end():]
     m = B.search(s)
     if m:
+        tog = TOGGLE.search(m.group(2))
+        new = m.group(1) + nav(rel, tog.group(0) if tog else "")
+        return s[:m.start()] + new + s[m.end():]
+    m = D.search(s)
+    if m and m.start(2) - m.start(0) < 1200:
         tog = TOGGLE.search(m.group(2))
         new = m.group(1) + nav(rel, tog.group(0) if tog else "")
         return s[:m.start()] + new + s[m.end():]
@@ -189,6 +202,10 @@ def main():
         if rel in SKIP or set(rel.split("/")[:-1]) & SKIP_DIRS or rel.startswith("google"):
             continue
         s = f.read_text(encoding="utf-8")
+        if rel.startswith("games/") and 'class="site-nav"' not in s:
+            continue                                 # full-screen games have their own chrome
+        if "tp-nav site-nav" in s:
+            continue                                 # written whole by topic_pages.py and hub_pages.py
         out = fix(rel, s)
         if out is None:
             missed.append(rel)
