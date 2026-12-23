@@ -26,6 +26,9 @@ Somewhere out there is a geocache nobody has signed since 2004.
 
 The 3D window shows the real valley: 3DEP elevation, the aerial photo, the sun and stars where they stand on 29 August at that latitude. Look around, tap the ground to step, tap a name on the horizon to walk there. Three scenes are played by hand, each with a dice option: glass the valley with binoculars, flash an aircraft with a mirror, and find Polaris before a night walk.
 
+### 🚙 [Railroad Valley: The Drive In](https://brooksgroves.com/games/railroad-valley-3d/drive.html)
+The way into the 3D game. A corkboard in Ely, three kilometres of two-track you drive yourself, one of five breakdowns, and then On Foot from the exact spot you stopped, with the slab sixty metres back. Files, saves and tests are in [`DRIVE-IN.md`](railroad-valley-3d/DRIVE-IN.md).
+
 ### 🥾 [Railroad Valley: On Foot](https://brooksgroves.com/games/railroad-valley-3d/walk.html)
 The walking version with the Blender models from Nine Litres: windmills, homestead, headframe, Ray's truck, and the corridor and bottle wall under the playa. It is `field.html` plus one extra module, `src/field-models.js`, and shares its saves.
 

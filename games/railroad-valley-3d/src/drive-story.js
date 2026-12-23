@@ -33,8 +33,11 @@ export function story(...args){
   add('Walk back to the slab','Turns you to face it. Use the stick, or tap Auto-walk.',()=>{D.close();document.dispatchEvent(new CustomEvent('field-bearing',{detail:'The slab'}))});
   add('Check the Jeep first','The engine, the radio and the water.',()=>api.menu());
   add('Look around','',()=>D.close());D.scrollTop=0;
-  q.delete('kit');q.delete('who');q.delete('fault');q.delete('flyer');history.replaceState(null,'',location.pathname+'?gl');
+  q.delete('kit');q.delete('resume');q.delete('who');q.delete('fault');q.delete('flyer');history.replaceState(null,'',location.pathname+'?gl');
  }
- api.ready=()=>{ready();setInterval(look,400);if(KIT[q.get('kit')]&&WHO[q.get('who')])setTimeout(()=>{try{arrive()}catch(e){console.error(e)}},1500)};
+ api.ready=()=>{ready();setInterval(look,400);
+  // Any page that offers a fresh trip can also start it from Ely.
+  new MutationObserver(()=>{const D=$('folio'),b=[...D.querySelectorAll('button')].find(b=>/^(New trip|Start another trip|Begin the story)/.test(b.textContent));if(!b||D.querySelector('.ely'))return;const a=document.createElement('button');a.type='button';a.className='ely';a.innerHTML='Drive in from Ely<small>The corkboard, the road and the breakdown · five minutes</small>';a.onclick=()=>{location.href='./drive.html'};b.after(a)}).observe($('folio'),{childList:true});
+  if(q.has('resume')&&player()===undefined)setTimeout(()=>{try{$('action').click();press(/Resume trip/);history.replaceState(null,'',location.pathname+'?gl')}catch(e){console.error(e)}},1300);if(KIT[q.get('kit')]&&WHO[q.get('who')])setTimeout(()=>{try{arrive()}catch(e){console.error(e)}},1500)};
  return api;
 }

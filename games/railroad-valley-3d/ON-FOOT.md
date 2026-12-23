@@ -1,6 +1,6 @@
 # Railroad Valley · The Signal · On Foot
 
-[Open On Foot with the new models](https://brooksgroves.com/games/railroad-valley-3d/walk.html) · [Same build without them](https://brooksgroves.com/games/railroad-valley-3d/field.html) · [Previous Signal build](signal.html) · [Development story](THE-SIGNAL.md)
+[Drive in from Ely first](https://brooksgroves.com/games/railroad-valley-3d/drive.html) · [Open On Foot with the new models](https://brooksgroves.com/games/railroad-valley-3d/walk.html) · [Same build without them](https://brooksgroves.com/games/railroad-valley-3d/field.html) · [Previous Signal build](signal.html) · [Development story](THE-SIGNAL.md)
 
 The first thing to try is a lap around the broken Jeep. Stand close enough to see the ribs in the headlamp glass. Crouch by the passenger fender. At dusk, the dial throws amber light across the metal. From there, find the pole with the blue glass on top. It takes a couple of minutes to walk the loop at a normal pace. You can always turn around and see where you came from.
 

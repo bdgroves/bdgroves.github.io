@@ -1,10 +1,10 @@
-# The Drive In (test build)
+# The Drive In
 
-Ely, the two-track, the breakdown, then the walking game. Not linked from anywhere and marked noindex until Brooks says it is good.
+[Play it](https://brooksgroves.com/games/railroad-valley-3d/drive.html). Ely, the two-track, the breakdown, then the walking game. Live on the games page since 22 December 2026, as the way into the 3D version.
 
 - `drive.html`: the corkboard in Ely, what you packed, who knows, then about three minutes of driving.
-- `stopped.html`: `walk.html` with four modules swapped by its import map. Opens on the exact shot `drive.html` ends on, so the cut does not show. Always WebGL, for the same reason.
-- `src/drive-*.js`, `src/drive.css`: all new. **No file the live game loads was changed.**
+- `stopped.html`: `walk.html` with four modules swapped by its import map. Opens on the exact shot `drive.html` ends on, so the cut does not show. Always WebGL, for the same reason. Marked noindex because it is the second half of `drive.html`, not a place to start.
+- `src/drive-*.js`, `src/drive.css`: all new. **No file that `walk.html` loads was changed**, so On Foot trips and saves carry on as they were.
 
 | File | What it holds |
 | --- | --- |
@@ -23,4 +23,4 @@ The clock runs from 06:52 to 14:30 over the drive, so it opens in gold light and
 
 Checks: `node drive-tests.mjs`.
 
-To make it live: link `drive.html` from the games page, drop the two noindex tags, and give both pages a proper description and picture.
+The first page offers to resume a trip already under way here, and points to `walk.html` if there is an older On Foot trip saved. Inside the walking half, any page that offers a new trip also offers to drive in from Ely.

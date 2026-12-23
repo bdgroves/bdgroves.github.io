@@ -9,7 +9,7 @@ import {trail} from './field-trail.js?v=7';
 import {scrub,stones,hardware,slab,props} from './drive-road.js';
 import {driveJeep} from './drive-jeep.js';
 import {dust} from './drive-dust.js';
-import {driveSound} from './drive-sound.js';
+import {driveSound} from './drive-sound.js?v=2';
 import {START,GUARD,WASHBOARD,roadX,roadHeading,across,clockAt,newCar,step,assist,coastDue,coastPath,bump,clamp,ss} from './drive-line.js';
 import {CAPTIONS,SIGNS,LAST,cardFor} from './drive-words.js';
 const $=id=>document.getElementById(id),rad=Math.PI/180,damp=T.MathUtils.damp,lerp=T.MathUtils.lerp;
@@ -22,12 +22,16 @@ const choice={kit:'country',who:'eventually',flyer:false,fault:['belt','fuel','h
 /* ---------- Ely ---------- */
 const scene_=id=>{for(const s of document.querySelectorAll('.scene'))s.classList.toggle('on',s.id===id)};
 let world=null;
+// A trip already under way, here or in the older walking game.
+try{const kept=k=>{const s=JSON.parse(localStorage.getItem(k));return s?.player&&!s.player.dead&&!s.player.saved?s.player:null},p=kept('railroad.valley.drivein.1');
+ if(p){const m=Math.floor((p.clock%24)*60);$('resume').hidden=false;$('resume').lastElementChild.textContent='Day '+p.day+' · '+String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')+' · '+p.water.toFixed(1)+' L left';$('go').textContent='Start again in Ely';$('go').nextElementSibling.textContent='Starting again replaces that trip once you are out there on foot.'}
+ if(kept('railroad.valley.signal.field.1'))$('foot').textContent='Carry on your On Foot trip'}catch{}
 const ely=new Promise(done=>{
- $('go').onclick=()=>{sound.unlock();scene_('s-board')};
- for(const p of document.querySelectorAll('.paper'))p.onclick=()=>{const up=p.classList.contains('up');document.querySelectorAll('.paper.up').forEach(o=>o.classList.remove('up'));if(!up)p.classList.add('up');$('say').textContent=p.dataset.say;if('flyer' in p.dataset)choice.flyer=true;$('coffee').textContent='Take the coffee and go'};
- $('coffee').onclick=()=>scene_('s-kit');
+ $('go').onclick=()=>{sound.unlock().then(()=>sound.hum(.8));scene_('s-board')};
+ for(const p of document.querySelectorAll('.paper'))p.onclick=()=>{sound.paper();const up=p.classList.contains('up');document.querySelectorAll('.paper.up').forEach(o=>o.classList.remove('up'));if(!up)p.classList.add('up');$('say').textContent=p.dataset.say;if('flyer' in p.dataset)choice.flyer=true;$('coffee').textContent='Take the coffee and go'};
+ $('coffee').onclick=()=>{sound.hum(.35);scene_('s-kit')};
  for(const b of document.querySelectorAll('[data-kit]'))b.onclick=()=>{choice.kit=b.dataset.kit;scene_('s-who')};
- for(const b of document.querySelectorAll('[data-who]'))b.onclick=()=>{choice.who=b.dataset.who;scene_('s-load');sound.unlock();done()};
+ for(const b of document.querySelectorAll('[data-who]'))b.onclick=()=>{choice.who=b.dataset.who;scene_('s-load');sound.hum(0);sound.unlock();done()};
 });
 
 function solar(minutes){ // the same sun as field-main.js
@@ -190,9 +194,9 @@ function drive(w){
   if(v>1.2){spawn+=dt*v*(phone?2.4:3.9)*(1+.4*c.rough);while(spawn>1){spawn--;const s=Math.random()<.5?-1:1,[x,z]=at(s*(.93+Math.random()*.14),-1.4-Math.random()*.7),k=ss(1,14,v);
     air.puff(t-Math.random()*dt,[x,H(x,z)+.05,z],[sh*c.v*.24+(Math.random()-.5)*1.5+ch*s*.5,.35+Math.random()*1.1*k,ch*c.v*.24+(Math.random()-.5)*1.5-sh*s*.5],2.2+Math.random()*3.8,.35+.3*Math.random(),2.2+Math.random()*3.6*k+c.rough,[.80,.66,.50],(.13+.23*k)*(.7+.5*Math.random()))}}
   if(mode==='coast'&&c.v<5||mode==='rest'&&rest<2.4){tick.w=(tick.w||0)+dt*(phone?12:22);while(tick.w>1){tick.w--;const a=(Math.random()-.5)*7,b=-5-Math.random()*8;const [x,z]=at(a,b);air.puff(t,[x,H(x,z)+.2,z],[(Math.random()-.5),.3+Math.random()*.4,2.6+Math.random()*2.6],3.4+Math.random()*3,1.6,5.5+Math.random()*3,[.82,.70,.55],.15)}}
-  const hot=choice.fault==='hose'?Math.max(steam,mode==='coast'||mode==='rest'||mode==='out'?1:0):0;
-  if(hot>.02){tick.s=(tick.s||0)+dt*(6+30*hot);while(tick.s>1){tick.s--;const [x,z]=at((Math.random()-.5)*1.1,1.5+Math.random()*.5);air.puff(t,[x,base+1.15,z],[sh*c.v*.72+(Math.random()-.5)*.7,1+Math.random(),ch*c.v*.72+(Math.random()-.5)*.7],.7+Math.random()*1.3,.16,1.1+hot,[1.5,1.55,1.6],.10+.20*hot)}}
-  sound.update(dt,{v:c.v,gas:gasNow,engine:stutter>0?.12:mode==='rest'||mode==='out'?0:engine,rough:c.rough,squeal,steam:hot,radio:mode==='wait'?0:clamp(1-(c.z+2560)/900,0,1)*ss(-2950,-2925,c.z),stopped:mode==='rest'||mode==='out'});
+  const hot=choice.fault==='hose'?Math.max(steam,mode==='coast'||mode==='rest'||mode==='out'?1:0)*(out?1-.95*ss(1.2,5.6,out.t):1):0;
+  if(hot>.02){tick.s=(tick.s||0)+dt*(phone?5+22*hot:8+48*hot);while(tick.s>1){tick.s--;const [x,z]=at((Math.random()-.5)*1.1,1.5+Math.random()*.5);air.puff(t,[x,base+1.15,z],[sh*c.v*.72+(Math.random()-.5)*.7,1+Math.random(),ch*c.v*.72+(Math.random()-.5)*.7],.7+Math.random()*1.3,.2,1.3+1.5*hot,[1.9,1.95,2],.15+.34*hot)}}
+  sound.update(dt,{v:c.v,gas:gasNow,engine:stutter>0?.12:mode==='rest'||mode==='out'?0:mode==='wait'?ss(.75,1.15,t):engine,rough:c.rough,squeal,steam:hot,radio:mode==='wait'?0:clamp(1-(c.z+2560)/900,0,1)*ss(-2950,-2925,c.z),stopped:mode==='rest'||mode==='out'});
   if(mode==='rest')rest+=dt;if(out)out.t+=dt;
  }
  function parked(){
@@ -257,7 +261,7 @@ function drive(w){
  async function begin(){
   tick(.001);draw(0);await renderer.compileAsync?.(scene,cam);
   renderer.setAnimationLoop(frame);$('hud').hidden=false;$('hud').classList.add('off');$('ely').classList.add('gone');document.body.classList.remove('ely');document.body.classList.add('cine');
-  $('title').classList.add('on');await wait(calm?3:6.3);look.yaw=look.pitch=0;$('title').classList.remove('on');document.body.classList.remove('cine');mode='drive';$('hud').classList.remove('off');
+  sound.crank();$('title').classList.add('on');await wait(calm?3:6.3);look.yaw=look.pitch=0;$('title').classList.remove('on');document.body.classList.remove('cine');mode='drive';$('hud').classList.remove('off');
   await wait(.5);$('ely').remove();if(touch&&!seen.has(CAPTIONS[choice.kit][0][0]))caption('Hold Gas. Drag the wheel to steer, or tap Cruise and look around.',6);setTimeout(()=>$('keys').classList.add('off'),9000);
  }
  addEventListener('pageshow',e=>{if(e.persisted)location.reload()});

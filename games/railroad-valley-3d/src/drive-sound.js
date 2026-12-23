@@ -17,6 +17,8 @@ export function driveSound(Ctx=globalThis.AudioContext||globalThis.webkitAudioCo
   n.wind=gain(0);n.windF=filt('lowpass',420,.4);loop(white,n.windF,n.wind).playbackRate.value=.6;n.wind.connect(out);
   n.hiss=gain(0);loop(white,filt('highpass',2600,.6),n.hiss);n.hiss.connect(out);
   n.squealO=ctx.createOscillator();n.squealO.type='sawtooth';n.squealO.frequency.value=2150;n.squeal=gain(0);n.squealO.connect(filt('bandpass',2350,5)).connect(n.squeal).connect(out);n.squealO.start();
+  // Ely: a tired tube light and an ice machine through the wall
+  n.hum=gain(0);for(const [f,v,q] of [[120,.030,'sawtooth'],[240,.016,'square'],[59.6,.10,'sine']]){const o=ctx.createOscillator(),g=gain(v);o.type=q;o.frequency.value=f;o.connect(filt('lowpass',900,.5)).connect(g).connect(n.hum);o.start()}loop(white,filt('bandpass',340,.8),gain(.05),n.hum).playbackRate.value=.4;n.hum.connect(out);
   // the radio: a small speaker, a station, and the static that wins
   n.radio=gain(0);const box=filt('bandpass',1250,.55);box.connect(n.radio).connect(out);n.static=gain(.05);loop(white,filt('bandpass',2100,.5),n.static);n.static.connect(box);n.station=gain(.5);n.station.connect(box);
  }
@@ -30,6 +32,9 @@ export function driveSound(Ctx=globalThis.AudioContext||globalThis.webkitAudioCo
   toggle(){on=!on;if(ctx)ramp(out.gain,on?.8:0,.05);return on},get on(){return on},get ctx(){return ctx},
   thump(v){if(!ctx||v<.05)return;tone(74,38,.16,.42*clamp(v,0,1));burst(1500,.09,.16*clamp(v,0,1),'bandpass',1.4);if(Math.random()<v*.7)tone(1700+Math.random()*900,1500,.07,.03*v,'triangle')},
   bang(){if(!ctx)return;burst(700,.5,1);tone(120,34,.4,.9)},slap(){if(!ctx)return;for(const d of [0,.07,.13,.24])setTimeout(()=>burst(1800,.07,.5,'bandpass',1.1),d*1000)},
+  hum(v){if(ctx)ramp(n.hum.gain,v,v?.5:.25)},
+  crank(){if(!ctx)return;for(let i=0;i<6;i++){tone(92+i*3,70,.12,.24,'sawtooth',n.tone,i*.125);tone(410,330,.10,.035,'triangle',out,i*.125)}},
+  paper(){burst(3200,.09,.10,'bandpass',.7)},
   creak(){if(!ctx)return;tone(310,470,.5,.05,'sawtooth');tone(520,360,.42,.035,'triangle',out,.45);setTimeout(()=>burst(900,.16,.4),980)},
   door(){if(!ctx)return;burst(420,.2,.7);burst(2200,.06,.22,'bandpass',2);tone(96,52,.18,.5)},
   update(dt,s){ // s: v gas engine(0..1) rough squeal steam radio(1..0) stopped
