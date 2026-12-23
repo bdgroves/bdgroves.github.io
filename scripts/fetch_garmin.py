@@ -20,6 +20,7 @@ a week and the secret has to be replaced constantly.
 """
 import base64, json, os, sys, tempfile
 from datetime import datetime, timezone, date, timedelta
+from zoneinfo import ZoneInfo
 
 from garminconnect import (
     Garmin,
@@ -290,19 +291,29 @@ recent_raw, _d = dedupe_rides(recent_raw)
 recent_raw = recent_raw[:10]   # fetched a few extra so the list still holds 10
 if _d: print(f"  Dropped {_d} watch copies of trainer rides from recent")
 
-# ─── Fetch YTD activities (Jan 1 -> today) for aggregation ───
+# ─── Fetch activities for aggregation ───
+# Two lists. window_raw goes back 181 days, or to January 1 if that is earlier,
+# and feeds everything that looks back a fixed number of days (30-day pints,
+# daily TSS, last week's energy, all-time totals). ytd_raw is the part of it
+# from this year and feeds only the year totals. They used to be one list, so
+# on January 1 the look-back numbers would have lost all of last year.
+# The year is Brooks's (Pacific), so it doesn't turn over at 4 pm on Dec 31.
+window_raw = []
 ytd_raw = []
+YEAR = datetime.now(ZoneInfo('America/Los_Angeles')).year
 try:
-    jan1 = date(datetime.now().year, 1, 1).isoformat()
+    jan1 = date(YEAR, 1, 1).isoformat()
+    from_str = min(jan1, (date.today() - timedelta(days=181)).isoformat())
     today_str = date.today().isoformat()
-    ytd_raw = client.get_activities_by_date(jan1, today_str) or []
-    ytd_raw, _d = dedupe_rides(ytd_raw)
-    if _d: print(f"  Dropped {_d} watch copies of trainer rides from YTD")
-    print(f"YTD activities: {len(ytd_raw)} fetched")
+    window_raw = client.get_activities_by_date(from_str, today_str) or []
+    window_raw, _d = dedupe_rides(window_raw)
+    if _d: print(f"  Dropped {_d} watch copies of trainer rides")
+    ytd_raw = [a for a in window_raw if (a.get('startTimeLocal') or '')[:10] >= jan1]
+    print(f"Activities: {len(window_raw)} since {from_str}, {len(ytd_raw)} of them in {YEAR}")
 except Exception as e:
     print(f"WARN: YTD activities fetch failed: {e}")
 
-if not recent_raw and not ytd_raw:
+if not recent_raw and not window_raw:
     print("ABORT: no fresh data acquired — leaving cached data/training.json untouched")
     sys.exit(0)
 
@@ -342,6 +353,19 @@ cal_by_month = {}
 # a walk or a hike burns real calories and should count toward the pint.
 cal_ytd_all = 0
 
+# Per-sport totals over the whole look-back window, for rates (calories per
+# mile and per hour), so they don't go blank every January.
+rate_buckets = {k: {'dist': 0, 'secs': 0, 'cal': 0} for k in buckets}
+
+for a in window_raw:
+    if (a.get('startTimeLocal') or '')[:10] >= cutoff_30d.isoformat():
+        cal_30d += a.get('calories', 0) or 0
+    cat = categorize((a.get('activityType') or {}).get('typeKey'))
+    if cat in rate_buckets:
+        rate_buckets[cat]['dist'] += a.get('distance', 0) or 0
+        rate_buckets[cat]['secs'] += a.get('duration', 0) or 0
+        rate_buckets[cat]['cal']  += a.get('calories', 0) or 0
+
 for a in ytd_raw:
     cal = a.get('calories', 0) or 0
     cal_ytd_all += cal
@@ -351,8 +375,6 @@ for a in ytd_raw:
     if started:
         try:
             d_ = datetime.strptime(started, '%Y-%m-%d').date()
-            if d_ >= cutoff_30d:
-                cal_30d += cal
             cal_by_month[f"{d_.year:04d}-{d_.month:02d}"] = \
                 cal_by_month.get(f"{d_.year:04d}-{d_.month:02d}", 0) + cal
         except ValueError:
@@ -375,7 +397,7 @@ ytd_block = {
 }
 
 MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
-today_ = date.today()
+today_ = datetime.now(ZoneInfo('America/Los_Angeles')).date()
 months = []
 for mo in range(1, today_.month + 1):
     c = round(cal_by_month.get(f"{today_.year:04d}-{mo:02d}", 0))
@@ -419,7 +441,7 @@ tss_by_day = {}
 tss_src = {'garmin': 0, 'estimated': 0, 'skipped': 0}
 tss_cutoff = date.today() - timedelta(days=TSS_WINDOW_DAYS)
 
-for a in ytd_raw:
+for a in window_raw:
     started = (a.get('startTimeLocal') or '')[:10]
     if not started:
         tss_src['skipped'] += 1
@@ -635,7 +657,7 @@ try:
         bmr_per_min = bmr_day / 1440.0
         window = {r['date'] for r in last7}
         train_by_day = {}
-        for a in ytd_raw:
+        for a in window_raw:
             dstr = (a.get('startTimeLocal') or '')[:10]
             if dstr not in window:
                 continue
@@ -650,9 +672,9 @@ try:
         # rate would overstate them badly; his own numbers don't.
         rates = {}
         for cat in ('run', 'ride', 'swim', 'strength', 'yoga'):
-            hrs = buckets[cat]['secs'] / 3600.0
+            hrs = rate_buckets[cat]['secs'] / 3600.0
             if hrs >= 2:
-                gross_hr = buckets[cat]['cal'] / hrs
+                gross_hr = rate_buckets[cat]['cal'] / hrs
                 rates[cat] = round(max(0, gross_hr - bmr_day / 24.0))
 
         athlete_state['energy'] = {
@@ -739,13 +761,13 @@ except Exception as e:
 
 
 # ─── What a pint costs, in your own units ───────────────────────────────
-# Derived from this athlete's actual YTD calories-per-mile, not a generic
+# Derived from this athlete's actual recent calories-per-mile, not a generic
 # table: run and ride rates differ by more than 2x, and both drift with
 # fitness over a season. Guarded against divide-by-zero in January.
-run_mi   = m_to_mi(buckets['run']['dist'])
-ride_mi  = m_to_mi(buckets['ride']['dist'])
-cal_mile_run  = round(buckets['run']['cal']  / run_mi, 1)  if run_mi  >= 1 else None
-cal_mile_ride = round(buckets['ride']['cal'] / ride_mi, 1) if ride_mi >= 1 else None
+run_mi   = m_to_mi(rate_buckets['run']['dist'])
+ride_mi  = m_to_mi(rate_buckets['ride']['dist'])
+cal_mile_run  = round(rate_buckets['run']['cal']  / run_mi, 1)  if run_mi  >= 1 else None
+cal_mile_ride = round(rate_buckets['ride']['cal'] / ride_mi, 1) if ride_mi >= 1 else None
 
 def _pints(miles, rate):
     return round(miles * rate / BEER_CAL, 1) if rate else None
@@ -808,8 +830,8 @@ if not cached_alltime or all(
 else:
     alltime_block = {k: dict(v) for k, v in cached_alltime.items()}  # copy, don't mutate cache in place
 
-    # Fold in any activity newer than the last counted one. YTD activities
-    # already cover the whole current year, which is always a superset of
+    # Fold in any activity newer than the last counted one. window_raw goes back
+    # at least 181 days, which is always a superset of
     # "since last run" in practice (workflow runs daily), so we reuse that
     # fetch rather than pulling a separate window.
     new_run_dist = new_ride_dist = new_swim_dist = 0
@@ -817,7 +839,7 @@ else:
     newest_seen_id = counted_through_id
     newest_seen_date = cached.get('all_time_counted_through_date', '')
 
-    for a in ytd_raw:
+    for a in window_raw:
         act_id = a.get('activityId')
         if counted_through_id is not None and act_id is not None and act_id <= counted_through_id:
             continue  # already counted in a previous run
