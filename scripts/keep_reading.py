@@ -52,6 +52,7 @@ IMAGE_OVERRIDES = {
     "/blog/dakar-diorama-post.html": "/blog/img/dakar-diorama/og.jpg",
     "/blog/little-reno-post.html": "/images/features/little-reno-hero.jpg",
     "/blog/elk-and-the-microphone-post.html": "/blog/img/elk-and-the-microphone/og-2.jpg",
+    "/blog/rapa-nui-flight-post.html": "/rapa-nui/og.jpg",
     "/blog/three-sisters-post.html": "/three-sisters/og.jpg",
     "/blog/grenadines-flight-post.html": "/grenadines/og.jpg",
     "/blog/two-lakes-post.html": "/mono-lake/og.jpg",

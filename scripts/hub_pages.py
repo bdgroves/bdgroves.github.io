@@ -136,7 +136,7 @@ def page(path, title, desc, img, h1, blurb, sections, js=""):
 
 # /maps.html: picture cards under the map. Dashboards come from data/topics.json
 # (so a new one shows up on its own); these lists only say which go where.
-MAP_PROJECTS = ["https://brooksgroves.com/three-sisters/", "https://brooksgroves.com/grenadines/",
+MAP_PROJECTS = ["https://brooksgroves.com/rapa-nui/", "https://brooksgroves.com/three-sisters/", "https://brooksgroves.com/grenadines/",
                 "https://brooksgroves.com/mono-lake/", "https://brooksgroves.com/crater-lake/",
                 "https://brooksgroves.com/mother-lode/", "https://brooksgroves.com/project-kiva",
                 "https://brooksgroves.com/lidar-explore/", "https://brooksgroves.com/solstice",
@@ -145,6 +145,8 @@ MAP_PROJECTS = ["https://brooksgroves.com/three-sisters/", "https://brooksgroves
                 "https://brooksgroves.com/30DayMapChallenge/2026/"]
 MAP_DASH_TOPICS = ["earth", "weather", "nature"]       # everything else in these topics counts as a dashboard
 FILMS = [  # flyovers, newest first
+    ("/rapa-nui/", "/rapa-nui/og.jpg", "🗿 Flight over Rapa Nui",
+     "Fly it live in your browser: Easter Island, with a real 3D scan of the quarry where the statues were carved."),
     ("/three-sisters/", "/three-sisters/og.jpg", "🌋 Flight over the Three Sisters",
      "Fly it live in your browser: Oregon’s big three on laser-measured ground, with a button that takes the trees off."),
     ("/grenadines/", "/grenadines/og.jpg", "✈️ Flight over the Grenadines",
