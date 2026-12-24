@@ -38,7 +38,7 @@ In `app.js`:
 
 Real: coastlines, reefs, land colors, terrain, building positions and sizes. Terrain is stretched 1.25 times and predates the 2021 eruption. Cloudy patches over Saint Vincent's mountains and crater were filled from the ground beside them.
 
-Invented: clouds, light, waves, trees, boats, building heights and roofs.
+Invented: clouds, light, waves, trees, boats, building heights and roofs. Also the fine grain in rock, sand and reef close to the camera (`HQ` in the shaders). It is on for tablets and computers and off for phones.
 
 The map does not mark where any living person's home is. Please keep it that way.
 
