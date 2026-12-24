@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flight over the Three Sisters — Brooks Groves</title>
+<meta name="description" content="A real-time 3D flight over Oregon’s Three Sisters on laser-measured ground: South Sister’s crater, Collier Glacier, and the lava at McKenzie Pass. Take the trees off with one button.">
+<meta name="theme-color" content="#0b1622">
+<link rel="canonical" href="https://brooksgroves.com/three-sisters/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Brooks Groves">
+<meta property="og:title" content="Flight over the Three Sisters">
+<meta property="og:description" content="A real-time 3D flight over Oregon’s Three Sisters on laser-measured ground: South Sister’s crater, Collier Glacier, and the lava at McKenzie Pass. Take the trees off with one button.">
+<meta property="og:url" content="https://brooksgroves.com/three-sisters/">
+<meta property="og:image" content="https://brooksgroves.com/three-sisters/og.jpg">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="900">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://brooksgroves.com/three-sisters/og.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌋</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Plan: the picture is everything. Controls float on it in dusk ink and shell white, with one coral accent. Single dark theme. */
+:root{color-scheme:dark;--ink:#101820;--glass:#101820b8;--shell:#f4f7f8;--soft:#ced8de;--coral:#ffb08a;--line:#ffffff2e;
+--display:"Fraunces","Palatino Linotype",Georgia,serif;--body:"Figtree","Avenir Next",system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:#101820;color:var(--shell);font:17px/1.45 var(--body);overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}a{color:var(--coral)}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+</style>
+</head>
+<body>
+<style>
+#gl{position:fixed;inset:0;touch-action:none;cursor:grab}#gl:active{cursor:grabbing}#gl canvas{display:block;width:100%;height:100%}#gl:focus-visible{outline-offset:-4px}
+#shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(0deg,#07101ab8 0,#07101a00 30%)}
+#intro{position:fixed;inset:0;display:grid;align-content:end;padding:clamp(20px,5vw,72px);padding-bottom:clamp(28px,8vh,90px);background:radial-gradient(ellipse 75% 95% at 0 100%,#07101ad9 0,#07101a94 40%,#07101a33 72%,#07101a00 100%)}
+#intro h1{font:400 clamp(46px,7vw,104px)/.92 var(--display);letter-spacing:-.02em;margin:0 0 18px;max-width:9em;text-wrap:balance}
+#intro p{max-width:33em;margin:0 0 24px;color:var(--soft);font-size:19px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.btn{background:var(--glass);border:1px solid var(--line);border-radius:999px;min-height:48px;padding:8px 24px;font-weight:500}.btn:hover{border-color:var(--shell)}
+.btn.go{background:var(--coral);border-color:var(--coral);color:#25100a;font-weight:600}.btn:disabled{opacity:.6;cursor:wait}
+</style>
+<div id="gl" tabindex="0" role="application" aria-label="3D view of the Three Sisters, Oregon" aria-describedby="keys"></div>
+<p id="keys" class="sr">Space plays or pauses. Left and right arrows skip ten seconds. Drag to look around. In Explore mode, arrow keys orbit and plus and minus zoom.</p>
+<div id="shade"></div>
+<section id="intro" aria-labelledby="ttl">
+  <h1 id="ttl">Flight over the Three Sisters</h1>
+  <p>Three Oregon volcanoes, measured by laser from the air. Craters, crevasses, and lava you can see right through the forest. Under five minutes.</p>
+  <div class="row"><button type="button" class="btn go" id="start" disabled>Loading the mountains…</button><button type="button" class="btn" id="start-m" disabled>Explore it yourself</button></div>
+</section>
+
+<style>
+#cap{position:fixed;left:clamp(16px,4vw,56px);bottom:124px;max-width:min(560px,calc(100vw - 32px));pointer-events:none;transition:opacity .6s}
+#cap h2{font:400 clamp(34px,4.6vw,66px)/.98 var(--display);letter-spacing:-.01em;margin:0 0 8px;text-shadow:0 2px 24px #0009}
+#cap p{margin:0;font-size:18px;text-shadow:0 1px 10px #000,0 0 3px #000a;max-width:31em}
+#cap::before{content:"";position:absolute;z-index:-1;inset:-50px -90px -60px -80px;background:radial-gradient(ellipse 50% 50% at 42% 52%,#07090cb8 0,#07090c80 45%,#07090c00 100%)}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#labels button{position:absolute;left:0;top:0;pointer-events:auto;background:none;border:0;padding:0 0 26px;font-weight:500;font-size:15px;white-space:nowrap;text-shadow:0 0 4px #000,0 1px 8px #000;min-height:44px}
+#labels button::after{content:"";position:absolute;left:50%;bottom:2px;height:22px;border-left:1.5px solid var(--shell);box-shadow:0 0 4px #000}
+#labels button:hover{color:var(--coral)}
+#card{position:fixed;right:clamp(12px,3vw,40px);top:84px;width:min(370px,calc(100vw - 24px));max-height:calc(100vh - 220px);overflow:auto;background:#101820e8;border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+#card h2{font:400 28px/1 var(--display);margin:0 40px 10px 0}#card p{margin:0 0 10px}#card button.x{position:absolute;right:10px;top:10px;width:40px;height:40px;border:0;background:none;font-size:22px}
+#places{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}#places button{background:#ffffff14;border:1px solid var(--line);border-radius:999px;min-height:36px;padding:3px 13px;font-size:15px}#places button[aria-pressed=true]{background:var(--coral);color:#25100a;border-color:var(--coral)}
+#home{position:fixed;left:clamp(12px,3vw,40px);top:18px;min-height:42px;display:flex;align-items:center;color:var(--shell);text-decoration:none;font-size:15px;font-weight:500;text-shadow:0 1px 8px #000,0 0 3px #000}#home:hover{color:var(--coral)}
+#top{position:fixed;right:clamp(12px,3vw,40px);top:18px;display:flex;gap:8px}
+#top button{background:var(--glass);border:1px solid var(--line);border-radius:999px;min-height:42px;padding:4px 16px;font-size:15px}#top button:hover{border-color:var(--shell)}#top button[aria-pressed=true]{background:var(--shell);color:var(--ink)}
+#bar{position:fixed;left:clamp(12px,3vw,40px);right:clamp(12px,3vw,40px);bottom:18px;display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:14px;align-items:center}
+#play{width:54px;height:54px;border-radius:50%;border:0;background:var(--shell);color:var(--ink);font-size:18px}#play:hover{background:var(--coral)}
+#time{position:relative;height:44px}#time input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+#track{position:absolute;left:0;right:0;top:12px;display:flex;gap:3px;height:5px;pointer-events:none}#track i{background:#ffffff4d;border-radius:3px;position:relative;overflow:hidden}#track i b{position:absolute;inset:0;background:var(--coral);transform-origin:0 0}
+#names{position:absolute;left:0;right:0;top:22px;font-size:13px;color:var(--soft);pointer-events:none;height:20px}#names span{position:absolute;white-space:nowrap}
+#time:focus-within #track{outline:3px solid var(--coral);outline-offset:5px;border-radius:3px}
+#speed{background:var(--glass);border:1px solid var(--line);border-radius:999px;min-width:56px;height:42px}
+dialog{border:0;border-radius:14px;background:#fdf6ea;color:#1b2732;max-width:680px;width:calc(100% - 28px);max-height:86vh;padding:26px 30px;overflow:auto;color-scheme:light}dialog::backdrop{background:#07101aa8}dialog a{color:#a8431c}
+dialog h2{font:400 32px/1 var(--display);margin:0 0 12px}dialog h3{font-weight:600;font-size:18px;margin:18px 0 4px}dialog p{margin:0 0 9px}dialog .btn{background:#1b2732;color:#fff}
+@media (max-width:760px){#names{display:none}#track{top:20px}#home{font-size:0;padding-right:20px}#home::before{content:"←";font-size:26px}#card{padding:14px 16px;font-size:16px}#card h2{font-size:28px;margin-bottom:6px}#places{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}#places button{flex:none}#cap{bottom:112px}#cap p{font-size:16px}#names span:nth-child(even){display:none}#card{top:auto;bottom:92px;max-height:44vh}#speed{display:none}#bar{grid-template-columns:54px minmax(0,1fr)}#top{gap:5px}#top button{padding:4px 10px;font-size:14px}}
+</style>
+<div id="labels"></div>
+<div id="cap" aria-live="polite" hidden><h2 id="c-t"></h2><p id="c-p"></p></div>
+<a id="home" href="https://brooksgroves.com/">← Brooks Groves</a>
+<div id="top"><button type="button" id="b-sound" aria-pressed="false">Sound</button><button type="button" id="b-must" aria-pressed="false" hidden>Explore</button><button type="button" id="b-bare" aria-pressed="false">Bare ground</button><button type="button" id="b-about">About</button></div>
+<aside id="card" hidden aria-labelledby="k-t"><button type="button" class="x" id="k-x" aria-label="Back to the flight">×</button><h2 id="k-t"></h2><div id="k-p"></div><div id="places"></div></aside>
+<div id="bar" hidden>
+  <button type="button" id="play" aria-label="Pause">❚❚</button>
+  <div id="time"><div id="track"></div><div id="names"></div><label class="sr" for="seek">Position in the flight, in seconds</label><input type="range" id="seek" min="0" max="100" step="0.5" value="0"></div>
+  <button type="button" id="speed" aria-label="Flight speed">1×</button>
+</div>
+<dialog id="about" aria-labelledby="ab">
+  <h2 id="ab" tabindex="-1" style="outline:0">About this flight</h2>
+  <p>The mountains here are measured, not modeled. Planes swept the ground with lasers, and each pulse was timed as it bounced back.</p>
+  <p>The story behind it: <a href="/blog/three-sisters-post.html">The Three Sisters, With the Trees Off</a>.</p>
+  <h3>What is measured</h3>
+  <p><strong>The ground.</strong> U.S. Geological Survey lidar at bare-earth, which means trees and buildings have been taken out. Much of the west side comes from a survey the USGS published in September 2026. Around the three peaks the shape comes from 1-meter data, thinned to about 7 meters for the 3D surface and about 1.6 meters for the light and shadow. One corner in the far northwest still uses an older, softer survey. Heights are not stretched.</p>
+  <p>As a check, the highest laser points on the three summits came out within 4 feet of the published heights.</p>
+  <p><strong>The picture.</strong> Aerial photos from the USDA’s National Agriculture Imagery Program, taken in summer. The laser survey removed the trees, so forest shows here as flat color on the ground. The photos came with a yellow cast, which I took out so gray lava looks gray.</p>
+  <h3>What is drawn by the page</h3>
+  <p>The sun, sky and clouds. The colors in the bare-ground view stand for height: dark in the valleys, pale at the summits.</p>
+  <h3>Where the stories come from</h3>
+  <p>The U.S. Geological Survey on <a href="https://www.usgs.gov/volcanoes/three-sisters">the Three Sisters</a>, <a href="https://www.usgs.gov/volcanoes/three-sisters/science/eruption-history-south-sister">South Sister’s eruptions</a> and <a href="https://www.usgs.gov/volcanoes/three-sisters/modern-deformation-and-uplift-sisters-region">the uplift</a>; <a href="https://glaciers.us/glaciers.research.pdx.edu/Collier-Glacier.html">Portland State University</a> on Collier Glacier; the <a href="https://www.fs.usda.gov/visit/destination/dee-wright-observatory">U.S. Forest Service</a> on the Dee Wright Observatory; and <a href="https://www.opb.org/television/programs/oregon-experience/article/central-oregon-moon-country-apollo-astronaut-training-nasa">OPB</a> on the astronauts.</p>
+  <h3>Credits</h3>
+  <p>Lidar: USGS 3D Elevation Program, including OR_Western_D23. Imagery: USDA NAIP, served by the USGS. Both are public domain. Drawn with three.js.</p>
+  <button type="button" class="btn" id="ab-x">Close</button>
+</dialog>
+<script src="vendor/three.min.js"></script>
+<script src="app.js"></script>
+<!-- ANALYTICS:START --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "6735f78105644b35a5b026c6e3c2b72a"}'></script><!-- ANALYTICS:END -->
+</body>
+</html>
