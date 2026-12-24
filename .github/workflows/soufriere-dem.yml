@@ -1,14 +1,14 @@
-name: Soufriere lidar
+name: Soufriere terrain
 
-# La Soufriere clip: the USGS lidar flown after the 2021 eruption.
-# Everything goes to the soufriere-lidar branch (the site is untouched).
+# La Soufriere clip: the mountain before it blew, 2 m, from 2014 Pleiades images.
+# Everything goes to the soufriere-dem branch (the site is untouched).
 on:
   workflow_dispatch:
 
 permissions:
   contents: write
 
-concurrency: soufriere-lidar
+concurrency: soufriere-dem
 
 jobs:
   data:
@@ -21,16 +21,15 @@ jobs:
         with: {python-version: "3.12"}
       - run: pip install -q rasterio numpy scipy
       - run: mkdir -p data && df -h /
-      - name: Lidar
-        if: always()
-        run: python -u fetch_lidar.py 2>&1 | tee data/lidar.log
-      - name: Push to the soufriere-lidar branch
+      - name: Terrain
+        run: python -u fetch_dem.py 690500 1469000 703500 1481400 2>&1 | tee data/dem.log
+      - name: Push to the soufriere-dem branch
         if: always()
         env: {GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}
         run: |
           find data -size +95M -print -delete
           ls -la data
-          cd data && git init -q -b soufriere-lidar
+          cd data && git init -q -b soufriere-dem
           git config user.name "soufriere bot"; git config user.email "actions@github.com"
-          git add -A && git commit -q -m "soufriere lidar (run ${GITHUB_RUN_ID})"
-          git push -f -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" soufriere-lidar
+          git add -A && git commit -q -m "soufriere terrain (run ${GITHUB_RUN_ID})"
+          git push -f -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" soufriere-dem
