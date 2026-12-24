@@ -623,6 +623,48 @@
     .beer-x-v { font-family:'DM Mono',monospace; font-size:0.52rem; color:var(--ink); text-align:right; }
     .beer-x-rule { grid-column:1/-1; border-top:1px dotted var(--mist); margin:0.25rem 0; }
     @media(max-width:500px) { .ts-grid { grid-template-columns:repeat(3,1fr); } .xt-grid { grid-template-columns:repeat(2,1fr); } }
+  
+    /* ── On now ── */
+    .page-header { padding-bottom:1rem; border-bottom:0; }
+    .now-cards { display:grid; grid-template-columns:minmax(0,1.9fr) minmax(0,1fr); gap:1.75rem; align-items:start; }
+    .now-big { display:block; background:#1c1a16; color:#f5f0e8; text-decoration:none; overflow:hidden; }
+    .now-pic { display:block; overflow:hidden; } .now-pic img { display:block; width:100%; aspect-ratio:16/8; object-fit:cover; transition:transform .6s ease; }
+    .now-big:hover .now-pic img { transform:scale(1.03); }
+    .now-body { display:block; padding:1.2rem 1.4rem 1.35rem; }
+    .now-top { display:flex; justify-content:space-between; gap:1rem; align-items:baseline; }
+    .now-k, .now-when, .now-date, .now-cta, .now-label { font-family:'DM Mono',monospace; font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; }
+    .now-k, .now-date { color:#b9b0a0; } .now-date { display:block; margin-top:.2rem; }
+    .now-when { color:var(--rust); white-space:nowrap; } .now-big .now-when { color:#f0c060; font-size:.8rem; }
+    .now-when.live::before { content:''; display:inline-block; width:.5em; height:.5em; border-radius:50%; background:currentColor; margin-right:.5em; vertical-align:.08em; }
+    .now-name { display:block; font-family:'Playfair Display',serif; font-weight:900; font-size:clamp(1.7rem,4vw,2.5rem); line-height:1.1; margin-top:.35rem; }
+    .now-text { display:block; margin-top:.75rem; font-size:.95rem; line-height:1.65; max-width:58ch; }
+    .now-line { display:block; margin-top:.8rem; padding-top:.7rem; border-top:1px solid #4a4438; font-family:'DM Mono',monospace; font-size:.78rem; line-height:1.6; color:#e4d9c4; }
+    .now-cta { display:block; margin-top:.9rem; color:#f0c060; }
+    .now-label { color:var(--stone); padding-bottom:.55rem; border-bottom:2px solid var(--ink); }
+    .now-small { display:grid; grid-template-columns:92px 1fr; gap:.9rem; align-items:center; padding:.95rem 0; border-bottom:1px solid var(--mist); text-decoration:none; color:var(--ink); }
+    .now-thumb { display:block; width:92px; height:68px; overflow:hidden; } .now-thumb img { display:block; width:100%; height:100%; object-fit:cover; transform:scale(1.5); transform-origin:60% 100%; }   /* past the title on the picture */
+    .now-sname { display:block; font-family:'Playfair Display',serif; font-weight:700; font-size:1.05rem; line-height:1.25; }
+    .now-small:hover .now-sname { color:var(--rust); }
+    .now-stext { display:block; font-size:.82rem; line-height:1.45; color:var(--stone); margin-top:.1rem; }
+    @media(max-width:800px) { .now-cards { grid-template-columns:1fr; gap:1.25rem; } }
+    /* resting teams, and "more" */
+    .rest-list { margin-top:2rem; }
+    .rest-row, .more-row { border-top:1px solid var(--mist); } .rest-row:last-child, .more-row { border-bottom:1px solid var(--mist); }
+    .more-row { margin-top:2rem; }
+    .rest-row > summary, .more-row > summary { display:flex; justify-content:space-between; gap:1rem; align-items:baseline; min-height:44px; padding:.7rem 0; cursor:pointer; list-style:none; font-size:.92rem; }
+    .rest-row > summary::-webkit-details-marker, .more-row > summary::-webkit-details-marker { display:none; }
+    .rest-row > summary:hover, .more-row > summary:hover { color:var(--rust); }
+    .rest-back { font-family:'DM Mono',monospace; font-size:.68rem; color:var(--stone); white-space:nowrap; } .rest-back::after, .more-row > summary::after { content:' ＋'; } .rest-row[open] .rest-back::after, .more-row[open] > summary::after { content:' －'; }
+    .rest-row > div { max-width:620px; padding:.75rem 0 1.5rem; } .more-row[open] > .zone-grid { padding:1rem 0 1.5rem; }
+    .teams-cols.solo { grid-template-columns:1fr !important; } .teams-cols.solo .teams-col:empty, .teams-cols.solo #teams-right { display:none; }
+    .teams-cols.solo #football-teams, .teams-cols.solo #baseball-teams { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:1.25rem; align-items:start; }
+    .teams-cols.solo .edgar-card { display:grid; grid-template-columns:minmax(0,280px) 1fr; } 
+    @media(max-width:600px) { .teams-cols.solo .edgar-card { display:block; } }
+    /* one row of books: six across, swipe on a phone */
+    .shelf { grid-template-columns:repeat(6,minmax(0,1fr)); }
+    @media(max-width:800px) { .shelf { display:flex; overflow-x:auto; gap:1rem; scroll-snap-type:x proximity; padding-bottom:.75rem; } .shelf-book { flex:0 0 132px; scroll-snap-align:start; } }
+    #taproom .edgar-card img { aspect-ratio:16/7; }
+    @media(max-width:700px) { .tour-cards { display:flex; overflow-x:auto; scroll-snap-type:x proximity; padding-bottom:.75rem; } .tour-card { flex:0 0 78%; scroll-snap-align:start; } }
   </style>
 <script>
   // Set the theme before first paint so there is no light flash on reload.
@@ -766,28 +808,87 @@
   <p class="page-eyebrow"><a href="/">Brooks Groves</a></p>
   <h1 class="page-title"><em>Outside</em></h1>
   <p class="page-sub">Baseball, cycling, running, triathlon, beer. Endurance athlete in my 50s — still chasing PRs and big horizons. Life outside the office.</p>
-  <div class="jump-cards">
-    <a class="jump-card" href="#season"><span class="jc-media"><img class="jc-img" src="/img-opt/images/features/outside.jpg.w640.webp" alt="" loading="lazy" decoding="async" width="640" height="360" srcset="/img-opt/images/features/outside.jpg.w640.webp 640w, /img-opt/images/features/outside.jpg.w1600.webp 1600w" sizes="(max-width: 600px) 92vw, 400px"></span><span class="jc-k">Racing · training · fueling</span><span class="jc-t">🏁 My Season</span><span class="jc-s" id="jc-race">Ironman 70.3 Victoria</span></a>
-    <a class="jump-card" href="#teams"><span class="jc-media"><img class="jc-img" src="/img-opt/images/features/outside-teams.jpg.w640.webp" alt="" loading="lazy" decoding="async" width="640" height="360" srcset="/img-opt/images/features/outside-teams.jpg.w640.webp 640w, /img-opt/images/features/outside-teams.jpg.w1600.webp 1600w" sizes="(max-width: 600px) 92vw, 400px"></span><span class="jc-k">Football · baseball · soccer</span><span class="jc-t">🏈 The Teams</span><span class="jc-s">Seahawks, Huskies, Nevada, Mariners, Sonora, PLU</span></a>
-    <a class="jump-card" href="#cycling"><span class="jc-media"><img class="jc-img" src="/img-opt/images/features/pro-cycling.jpg.w640.webp" alt="" loading="lazy" decoding="async" width="640" height="360" srcset="/img-opt/images/features/pro-cycling.jpg.w640.webp 640w, /img-opt/images/features/pro-cycling.jpg.w1600.webp 1600w" sizes="(max-width: 600px) 92vw, 400px"></span><span class="jc-k">Dakar · Giro · Tour · Vuelta</span><span class="jc-t">🏁 The Big Races</span><span class="jc-s" id="jc-races">Countdowns and live trackers</span></a>
-    <a class="jump-card" href="#taproom"><span class="jc-media"><img class="jc-img" src="/img-opt/images/features/outside-taproom.jpg.w640.webp" alt="" loading="lazy" decoding="async" width="640" height="360" srcset="/img-opt/images/features/outside-taproom.jpg.w640.webp 640w, /img-opt/images/features/outside-taproom.jpg.w1600.webp 1600w" sizes="(max-width: 600px) 92vw, 400px"></span><span class="jc-k">Untappd · Peaks &amp; Pints</span><span class="jc-t">🍺 The Taproom</span><span class="jc-s">What’s in the glass</span></a>
-    <a class="jump-card" href="#bookshelf"><span class="jc-media"><img class="jc-img" src="/img-opt/images/features/outside-bookshelf.jpg.w640.webp" alt="" loading="lazy" decoding="async" width="640" height="360" srcset="/img-opt/images/features/outside-bookshelf.jpg.w640.webp 640w, /img-opt/images/features/outside-bookshelf.jpg.w1600.webp 1600w" sizes="(max-width: 600px) 92vw, 400px"></span><span class="jc-k">Goodreads</span><span class="jc-t">📚 The Bookshelf</span><span class="jc-s">Reading now and just finished</span></a>
-  </div>
 </div>
 
 <nav class="jump-bar" aria-label="On this page">
   <div class="jump-bar-in">
-    <a href="#season">🏁 My Season</a><a href="#teams">🏈 The Teams</a><a href="#cycling">🏁 The Big Races</a><a href="#taproom">🍺 The Taproom</a><a href="#bookshelf">📚 The Bookshelf</a>
+    <a href="#now">📅 On now</a><a href="#taproom">🍺 The Taproom</a><a href="#bookshelf">📚 The Bookshelf</a><a href="#season">🏁 My Season</a><a href="#teams">🏈 The Teams</a><a href="#cycling">🏁 The Big Races</a>
   </div>
 </nav>
 
 <div class="page-content">
 
+  <!-- ========== ON NOW ==========
+       Filled by js/outside-season.js from its list of seasons. -->
+  <div class="zone" id="now">
+    <div class="zone-header">
+      <div class="zone-title"><span class="zone-emoji" aria-hidden="true">📅</span> <em>On now</em></div>
+      <div class="zone-sub">What the season has going</div>
+    </div>
+    <div class="now-cards" id="now-cards"></div>
+  </div>
+
+  <!-- ========== ZONE 3: THE TAPROOM ========== -->
+  <div class="zone" id="taproom">
+    <div class="zone-header">
+      <div class="zone-title"><span class="zone-emoji" aria-hidden="true">🍺</span> <em>The Taproom</em></div>
+      <div class="zone-sub">Untappd · Peaks &amp; Pints — what's in the glass</div>
+    </div>
+
+    <div class="zone-grid">
+      <div>
+        <div class="section-label">
+          <span>Recent Check-ins</span>
+          <a href="https://untappd.com/user/bdgroves" target="_blank">Untappd ↗</a>
+        </div>
+        <div class="quick-links">
+          <a href="https://untappd.com/user/bdgroves" target="_blank" class="quick-link">Untappd Profile ↗</a>
+          <a href="/hoplove/beers/" class="quick-link">What's in the can? HopLove →</a>
+          <a href="/blog/hoplove-post.html" class="quick-link">Why I built HopLove 🍺</a>
+        </div>
+        <div id="beer-list"><p class="loading">Loading from Untappd…</p></div>
+      </div>
+      <div>
+        <a class="edgar-card" href="/hoplove/">
+          <img src="/img-opt/images/features/hoplove-2.jpg.w1600.webp" alt="" loading="lazy" decoding="async" srcset="/img-opt/images/features/hoplove-2.jpg.w640.webp 640w, /img-opt/images/features/hoplove-2.jpg.w1600.webp 1600w" sizes="(max-width: 760px) 100vw, 760px">
+          <span class="edgar-body">
+            <span class="edgar-k">My hop database</span>
+            <span class="edgar-t">&#127866; HopLove: know your hops</span>
+            <span class="edgar-s">Every hop variety, what it smells like and where it grows, and what's in the cans I drink.</span>
+            <span class="edgar-go">Open HopLove &rarr;</span>
+          </span>
+        </a>
+        <div class="section-label" style="margin-top:1.5rem;">
+          <span>Peaks &amp; Pints</span>
+          <a href="https://www.peaksandpints.com/on-tap/" target="_blank">on tap ↗</a>
+        </div>
+        <div class="fort-george-badge" id="fort-george-alert">🍺 Fort George on tap right now</div>
+        <div class="fort-george-badge" id="kings-daughters-alert">🍺 Kings &amp; Daughters on tap right now</div>
+        <div class="peaks-card">
+          <div class="peaks-card-name">Peaks &amp; Pints — Proctor</div>
+          <div class="peaks-card-desc">28 taps — craft beer, cider, wine, cold brew, kombucha. Tacoma's best bottle shop and taproom.</div>
+          <div class="peaks-card-hours">3816 N. 26th St · 11am–11pm Sun–Thu · 11am–midnight Fri–Sat</div>
+          <a href="https://www.peaksandpints.com/on-tap/" target="_blank" class="peaks-btn">View Live Tap List ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== ZONE 4: THE BOOKSHELF (moved here from the homepage, Oct 2026) ========== -->
+  <div class="zone" id="bookshelf">
+    <div class="zone-header">
+      <div class="zone-title"><span class="zone-emoji" aria-hidden="true">📚</span> <em>The Bookshelf</em></div>
+      <div class="zone-sub">Goodreads · what I'm reading and what I just finished</div>
+    </div>
+    <div class="shelf" id="shelf"><p class="loading">Loading from Goodreads…</p></div>
+    <a href="https://www.goodreads.com/user/show/9579797" target="_blank" rel="noopener" class="shelf-more">Everything I've read, on Goodreads ↗</a>
+  </div>
+
   <!-- ========== ZONE 1: MY SEASON ========== -->
   <div class="zone" id="season">
     <div class="zone-header">
       <div class="zone-title"><span class="zone-emoji" aria-hidden="true">🏁</span> <em>My Season</em></div>
-      <div class="zone-sub">Racing · Training · Fueling — the year in motion</div>
+      <div class="zone-sub">Swim · bike · run — the road to Victoria</div>
     </div>
 
     <div class="zone-grid">
@@ -829,20 +930,36 @@
           <div class="rtv-sub" style="margin-top:0.9rem;"><a href="/calculators/race-day/" style="color:var(--rust);">Race day calculator: what would your 70.3 look like? &rarr;</a></div>
         </div>
 
-        <div class="section-label">
-          <span>Today's Fueling</span>
-          <a href="https://fuel.brooksgroves.com/" target="_blank">FuelCast 🔒</a>
-        </div>
-        <a href="https://fuel.brooksgroves.com/" target="_blank" class="fuelcast-card" id="fuelcast-card">
-          <img class="fuelcast-hero" src="/img-opt/images/features/fuelcast.jpg.w1600.webp" alt="" loading="lazy" decoding="async" srcset="/img-opt/images/features/fuelcast.jpg.w640.webp 640w, /img-opt/images/features/fuelcast.jpg.w1600.webp 1600w" sizes="(max-width: 760px) 100vw, 760px">
-          <div class="fuelcast-row">
-            <div class="fuelcast-name">Fuel<em>Cast</em></div>
-            <div class="fuelcast-day-badge">🔒 private</div>
-          </div>
-          <div class="fuelcast-session">Today's fueling plan lives behind a sign-in now: macros, energy balance and recovery, built fresh each morning.</div>
-          <div class="fuelcast-cta"><span>Personal athlete data</span><span>Sign in →</span></div>
-        </a>
+      </div>
 
+      <!-- RIGHT: Training Log -->
+      <div>
+        <div class="section-label">
+          <span>Training Log · <span id="current-year">2026</span></span>
+          <a href="https://connect.garmin.com/modern/" target="_blank" class="garmin-badge">
+            <span class="g-mark">G</span>
+            Garmin ↗
+          </a>
+        </div>
+        <div class="col-label">Year to Date</div>
+        <div id="ytd-grid" class="ts-grid">
+          <div class="ts-card"><p class="loading">…</p></div>
+          <div class="ts-card"></div>
+          <div class="ts-card"></div>
+        </div>
+        <!-- Beers burned. Sits below the sport cards and the cross-training
+             pair; renderYTD inserts .xt-grid between them at runtime, so this
+             stays last in source order and the JS never has to reposition it. -->
+        <div id="beer-burn" class="beer-burn" style="display:none"></div>
+
+        <div class="updated-note" id="updated-note"></div>
+      </div>
+
+    </div>
+    <details class="more-row">
+      <summary>More: recent workouts, badges and all-time totals</summary>
+      <div class="zone-grid">
+        <div>
         <!-- Daily motivation — rotates by day-of-year -->
         <div class="mo-card" id="mo-card">
           <div class="mo-label">Today's Push</div>
@@ -858,60 +975,30 @@
         </div>
         <div class="activity-list" id="activity-list"><p class="loading">Loading activities…</p></div>
         <a href="https://connect.garmin.com/modern/" target="_blank" class="garmin-btn">Full profile on Garmin ↗</a>
-      </div>
-
-      <!-- RIGHT: Training Log -->
-      <div>
-        <div class="section-label">
-          <span>Training Log · <span id="current-year">2026</span></span>
-          <a href="https://connect.garmin.com/modern/" target="_blank" class="garmin-badge">
-            <span class="g-mark">G</span>
-            Garmin ↗
-          </a>
         </div>
-        <div class="quick-links">
-          <a href="https://connect.garmin.com/modern/" target="_blank" class="quick-link">Profile ↗</a>
-          <a href="https://connect.garmin.com/modern/activities" target="_blank" class="quick-link">Activities ↗</a>
-          <a href="https://brooksgroves.com/EDGAR" target="_blank" class="quick-link">EDGAR ↗</a>
-        </div>
-
+        <div>
         <!-- Badges render only when there are recent ones — the section
              label is written by the JS along with the list, so an empty
              badge run leaves no orphan heading behind. -->
         <div id="badge-section"></div>
 
-        <div class="col-label">Year to Date</div>
-        <div id="ytd-grid" class="ts-grid">
-          <div class="ts-card"><p class="loading">…</p></div>
-          <div class="ts-card"></div>
-          <div class="ts-card"></div>
-        </div>
-        <!-- Beers burned. Sits below the sport cards and the cross-training
-             pair; renderYTD inserts .xt-grid between them at runtime, so this
-             stays last in source order and the JS never has to reposition it. -->
-        <div id="beer-burn" class="beer-burn" style="display:none"></div>
-
         <div class="col-label">All Time</div>
         <div class="alltime-grid" id="alltime-grid"><p class="loading">Loading…</p></div>
-        <div class="updated-note" id="updated-note"></div>
+        </div>
       </div>
-
-    </div>
+    </details>
   </div>
 
   <!-- ========== ZONE 2: THE TEAMS ========== -->
   <div class="zone" id="teams">
     <div class="zone-header">
       <div class="zone-title"><span class="zone-emoji" aria-hidden="true">🏈</span> <em>The Teams</em></div>
-      <div class="zone-sub">Football · Sonora Wildcats · PLU soccer · Mariners — what I'm following</div>
+      <div class="zone-sub">Whoever is playing right now. The rest are resting.</div>
     </div>
 
-    <!-- The Teams is two independent columns, so a short card never leaves a
-         gap beside a tall one: football over baseball on the left, Sonora over
-         Whitman on the right. Out of baseball season (this markup), baseball is
-         a compact off-season card with last season in a drawer. From spring
-         training on, initTeamsSeason() moves baseball to the top of the left
-         column and opens it. Dates live in BB_SEASON in the script. -->
+    <!-- js/outside-season.js decides who is playing: blocks in season share the
+         two columns, the rest fold into one line each in #teams-rest. -->
+    <p class="sport-note" id="teams-none" hidden>Nobody is playing right now. It won't last.</p>
     <div class="zone-grid teams-cols">
 
       <div class="teams-col" id="teams-left">
@@ -943,12 +1030,7 @@
               <span class="edgar-go">Open the dashboard &rarr;</span>
             </span>
           </a>
-          <div class="offseason-card" id="bb-offseason">
-            <div class="offseason-kicker">Off-season</div>
-            <div class="offseason-main">&#9918; Spring training in <span id="bb-countdown">—</span></div>
-            <div class="offseason-sub">The Mariners and Rainiers are back when pitchers and catchers report in mid-February. This card opens itself back up then.</div>
-          </div>
-          <details class="season-drawer" id="bb-drawer">
+          <details class="season-drawer" id="bb-drawer" open>
             <summary>Last season · final games &amp; standings</summary>
             <div class="quick-links">
             <a href="https://www.mlb.com/mariners" target="_blank" class="quick-link">Mariners ↗</a>
@@ -1007,6 +1089,8 @@
 
     </div>
 
+    <div class="rest-list" id="teams-rest" hidden><div class="col-label">Resting until next season</div></div>
+
   </div>
 
   <!-- ========== ZONE 3: THE BIG RACES ==========
@@ -1056,20 +1140,7 @@
     </div>
     <p class="races-note">The 2026 Giro, Tour and Vuelta trackers are in <a href="/archive/#events">the Attic</a>. The Giro and Tour stage guides are up now and turn into live trackers when the racing starts; the Vuelta's route comes out early in 2027. Everything on one page, with calendar files for every stage: <a href="/races-2027.html">The Big Races 2027</a>.</p>
 
-    <div class="zone-grid races-grid">
-      <div id="dakar-block">
-        <div class="section-label">
-          <span>Dakar Rally 2027</span>
-          <a href="https://www.dakar.com/en" target="_blank" rel="noopener">dakar.com ↗</a>
-        </div>
-        <div class="quick-links">
-          <a href="/dakar-2027.html" class="quick-link">Stage Tracker &rarr;</a>
-          <a href="https://www.dakar.com/en" target="_blank" rel="noopener" class="quick-link">Official Site &#8599;</a>
-          <a href="https://www.worldrallyraidchampionship.com/en" target="_blank" rel="noopener" class="quick-link">W2RC &#8599;</a>
-          <a href="https://en.wikipedia.org/wiki/Dakar_Rally" target="_blank" rel="noopener" class="quick-link">History &#8599;</a>
-        </div>
-        <div id="dakar-card"><p class="loading">Loading the Dakar&hellip;</p></div>
-      </div>
+    <div class="races-grid">
       <div id="cycling-block">
         <div class="section-label">
           <span>Pro Cycling</span>
@@ -1079,68 +1150,14 @@
           <a href="https://www.procyclingstats.com" target="_blank" class="quick-link">PCS Stats ↗</a>
           <a href="https://www.velonews.com" target="_blank" class="quick-link">VeloNews ↗</a>
         </div>
-        <div class="col-label" style="margin-top:0;">Recent Races</div>
-        <div id="cycling-races"><p class="loading">Loading races…</p></div>
-        <div class="col-label">Latest News</div>
-        <div id="cycling-news"><p class="loading">Loading news…</p></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========== ZONE 3: THE TAPROOM ========== -->
-  <div class="zone" id="taproom">
-    <div class="zone-header">
-      <div class="zone-title"><span class="zone-emoji" aria-hidden="true">🍺</span> <em>The Taproom</em></div>
-      <div class="zone-sub">Untappd · Peaks &amp; Pints — what's in the glass</div>
-    </div>
-
-    <div class="zone-grid">
-      <div>
-        <a class="edgar-card" href="/hoplove/">
-          <img src="/img-opt/images/features/hoplove-2.jpg.w1600.webp" alt="" loading="lazy" decoding="async" srcset="/img-opt/images/features/hoplove-2.jpg.w640.webp 640w, /img-opt/images/features/hoplove-2.jpg.w1600.webp 1600w" sizes="(max-width: 760px) 100vw, 760px">
-          <span class="edgar-body">
-            <span class="edgar-k">My hop database</span>
-            <span class="edgar-t">&#127866; HopLove: know your hops</span>
-            <span class="edgar-s">Every hop variety, what it smells like and where it grows, and what's in the cans I drink.</span>
-            <span class="edgar-go">Open HopLove &rarr;</span>
-          </span>
-        </a>
-        <div class="section-label">
-          <span>Recent Check-ins</span>
-          <a href="https://untappd.com/user/bdgroves" target="_blank">Untappd ↗</a>
-        </div>
-        <div class="quick-links">
-          <a href="https://untappd.com/user/bdgroves" target="_blank" class="quick-link">Untappd Profile ↗</a>
-          <a href="/hoplove/beers/" class="quick-link">What's in the can? HopLove →</a>
-          <a href="/blog/hoplove-post.html" class="quick-link">Why I built HopLove 🍺</a>
-        </div>
-        <div id="beer-list"><p class="loading">Loading from Untappd…</p></div>
-      </div>
-      <div>
-        <div class="section-label">
-          <span>Peaks &amp; Pints</span>
-          <a href="https://www.peaksandpints.com/on-tap/" target="_blank">on tap ↗</a>
-        </div>
-        <div class="fort-george-badge" id="fort-george-alert">🍺 Fort George on tap right now</div>
-        <div class="fort-george-badge" id="kings-daughters-alert">🍺 Kings &amp; Daughters on tap right now</div>
-        <div class="peaks-card">
-          <div class="peaks-card-name">Peaks &amp; Pints — Proctor</div>
-          <div class="peaks-card-desc">28 taps — craft beer, cider, wine, cold brew, kombucha. Tacoma's best bottle shop and taproom.</div>
-          <div class="peaks-card-hours">3816 N. 26th St · 11am–11pm Sun–Thu · 11am–midnight Fri–Sat</div>
-          <a href="https://www.peaksandpints.com/on-tap/" target="_blank" class="peaks-btn">View Live Tap List ↗</a>
+        <div class="zone-grid">
+        <div><div class="col-label" style="margin-top:0;">On the calendar</div>
+        <div id="cycling-races"><p class="loading">Loading races…</p></div></div>
+        <div id="cycling-news-box" hidden><div class="col-label" style="margin-top:0;">Big news</div>
+        <div id="cycling-news"></div></div>
         </div>
       </div>
     </div>
-  </div>
-
-  <!-- ========== ZONE 4: THE BOOKSHELF (moved here from the homepage, Oct 2026) ========== -->
-  <div class="zone" id="bookshelf">
-    <div class="zone-header">
-      <div class="zone-title"><span class="zone-emoji" aria-hidden="true">📚</span> <em>The Bookshelf</em></div>
-      <div class="zone-sub">Goodreads · what I'm reading and what I just finished</div>
-    </div>
-    <div class="shelf" id="shelf"><p class="loading">Loading from Goodreads…</p></div>
-    <a href="https://www.goodreads.com/user/show/9579797" target="_blank" rel="noopener" class="shelf-more">Everything I've read, on Goodreads ↗</a>
   </div>
 
 </div>
@@ -1193,7 +1210,9 @@
   </div>
 </footer>
 
+<script src="/js/outside-season.js"></script>
 <script>
+OS.start();
 
 function renderGames(el, games) {
   if (!games.length) { el.innerHTML='<p class="sport-note">No recent games.</p>'; return; }
@@ -1858,7 +1877,19 @@ async function loadFootball() {
     const recentByTeamId = Object.fromEntries(scheduleResults.map(s => [String(s.id), s.recentEvent]));
     const nextByTeamId   = Object.fromEntries(scheduleResults.map(s => [String(s.id), s.nextEvent]));
     const liveByTeamId   = Object.fromEntries(scheduleResults.map(s => [String(s.id), s.liveEvent]));
-    el.innerHTML = teamResults.map(({ cfg, team }) =>
+    // The Seahawks' next or live game goes on the On now card, and a game still
+    // to come keeps their season open through the playoffs.
+    const sea = String(FOOTBALL_TEAMS[0].id), seaLive = liveByTeamId[sea], seaNext = nextByTeamId[sea];
+    const vsName = e => { const o = (e.competitions?.[0]?.competitors || []).find(c => String(c.team?.abbreviation).toUpperCase() !== 'SEA'); return o ? (o.homeAway === 'home' ? 'at ' : 'vs ') + (o.team.shortDisplayName || o.team.displayName) : e.shortName; };
+    if (seaLive) { OS.extend('seahawks'); OS.line('seahawks', 'Playing now, ' + vsName(seaLive)); }
+    else if (seaNext && (new Date(seaNext.date) - Date.now()) < 15 * 86400000) {
+      OS.extend('seahawks'); OS.line('seahawks', 'Next: ' + vsName(seaNext) + ', ' + new Date(seaNext.date).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}));
+    }
+    // College teams leave the card once their season is over (nothing played in
+    // two weeks, nothing coming up). They come back in August on their own.
+    const mo = OS.today().getMonth(), over = cfg => cfg.league === 'college-football' && (mo === 11 || mo < 7) && !liveByTeamId[cfg.id] && !nextByTeamId[cfg.id]
+      && recentByTeamId[cfg.id] && Date.now() - new Date(recentByTeamId[cfg.id].date) > 14 * 86400000;
+    el.innerHTML = teamResults.filter(({ cfg }) => !over(cfg)).map(({ cfg, team }) =>
       renderFootballCard(cfg, team || teamFromSchedule[String(cfg.id)], standingsByLeague[cfg.league], recentByTeamId[String(cfg.id)], nextByTeamId[String(cfg.id)], liveByTeamId[String(cfg.id)])
     ).join('');
   } catch (e) {
@@ -1867,102 +1898,18 @@ async function loadFootball() {
   }
 }
 
-// Dakar Rally. Counts down before the event, reports progress during it, and
-// falls back to last year's result the rest of the time. Data in /dakar.json.
-//
-// The status field is set by hand, but the dates do the real work — a rally
-// that has clearly started is treated as running even if nobody updated the
-// file, which is the same self-correcting trick the cycling card uses.
+// Dakar: one line for the On now card. Before the start, the route in numbers;
+// during it, the latest stage's winners from dakar.json; then the winners.
 async function loadDakar() {
-  const el = document.getElementById('dakar-card');
-  if (!el) return;
   try {
-    const res = await fetch('/dakar.json?t=' + Date.now(), {cache:'no-store'});
-    if (!res.ok) throw new Error('http ' + res.status);
-    const d = await res.json();
-    const e = d.edition || {};
-    const esc = (s) => String(s == null ? '' : s)
-      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-
-    const today = new Date(); today.setHours(0,0,0,0);
-    const start = new Date(e.start_date + 'T12:00:00');
-    const end   = new Date(e.end_date   + 'T23:59:59');
-    let state = 'upcoming';
-    if (today > end) state = 'done';
-    else if (today >= new Date(e.start_date + 'T00:00:00')) state = 'running';
-
-    const days = Math.round((new Date(e.start_date + 'T00:00:00') - today) / 86400000);
-    let badge;
-    if (state === 'upcoming') badge = days === 1 ? 'Tomorrow' : days + ' days out';
-    else if (state === 'running') badge = e.stages_done ? `Stage ${e.stages_done} of ${e.stages}` : 'Under way';
-    else badge = 'Finished';
-
-    const fmt = (iso) => new Date(iso + 'T12:00:00')
-      .toLocaleDateString('en-US', {month:'short', day:'numeric'});
-    const sameCity = e.start_city === e.finish_city;
-    const route = sameCity
-      ? `${esc(e.start_city)} &mdash; out and back`
-      : `${esc(e.start_city)} &rarr; ${esc(e.finish_city)}`;
-
-    const stats = [
-      [e.stages, 'Stages'],
-      [e.special_km ? e.special_km.toLocaleString() + ' km' : null, 'Of specials'],
-      [e.longest_stage_km ? e.longest_stage_km + ' km' : null, `Longest (S${e.longest_stage_number})`],
-    ].filter(x => x[0]).map(([n,l]) =>
-      `<div><div class="dakar-stat-n">${esc(n)}</div><div class="dakar-stat-l">${esc(l)}</div></div>`
-    ).join('');
-
-    // Categories. Trucks are pinned to the top regardless of file order.
+    const d = await (await fetch('/dakar.json?t=' + Date.now(), {cache:'no-store'})).json();
+    const e = d.edition || {}, sw = d.stage_winners || [], last = sw[sw.length - 1], t = OS.today();
     const cats = [...(d.categories || [])].sort((a,b) => (b.featured?1:0) - (a.featured?1:0));
-    // Before the start: last year's winners. During the rally: who won the
-    // latest stage (from dakar.json stage_winners). After: this year's winners.
-    const sw = d.stage_winners || [];
-    const latest = sw.length ? sw[sw.length - 1] : null;
-    let winners = d.last_edition?.winners || {};
-    let winLabel = d.last_edition?.year ? d.last_edition.year + ' winners' : 'Categories';
-    if (state === 'done' && d.rally_winners) { winners = d.rally_winners; winLabel = e.year + ' winners'; }
-    else if (state !== 'upcoming' && latest) {
-      winners = latest.winners;
-      winLabel = (latest.stage === 'P' ? 'Prologue' : 'Stage ' + latest.stage) + ' winners';
-    }
-    const catRows = cats.map(c => {
-      const w = winners[c.key];
-      const who = w
-        ? `${esc(w.name)}${w.team ? ' &middot; ' + esc(w.team) : ''}`
-        : '&mdash;';
-      return `
-        <div class="dakar-cat${c.featured ? ' feat' : ''}">
-          <span class="dakar-cat-ico" aria-hidden="true">${c.icon || ''}</span>
-          <span class="dakar-cat-l">${esc(c.label)}</span>
-          <span class="dakar-cat-w">${who}</span>
-        </div>${c.featured && c.blurb ? `<p class="dakar-blurb">${esc(c.blurb)}</p>` : ''}`;
-    }).join('');
-
-    const note = (e.notes && e.notes.length)
-      ? `<p class="dakar-note">${esc(e.notes[0])}</p>` : '';
-
-    el.innerHTML = `
-      <div class="dakar">
-        <img class="dakar-hero" src="/img-opt/images/features/dakar-2027.jpg.w640.webp" alt="" loading="lazy" decoding="async" width="640" height="360" srcset="/img-opt/images/features/dakar-2027.jpg.w640.webp 640w, /img-opt/images/features/dakar-2027.jpg.w1600.webp 1600w" sizes="(max-width: 600px) 92vw, 400px">
-        <div class="dakar-top">
-          <div>
-            <div class="dakar-name">${esc(e.name)}</div>
-            <div class="dakar-when">${fmt(e.start_date)} &ndash; ${fmt(e.end_date)} &middot; ${esc(e.country)}</div>
-          </div>
-          <span class="dakar-count">${esc(badge)}</span>
-        </div>
-        <p class="dakar-route">${route}${e.number ? ' &middot; ' + esc(e.number) + 'th edition' : ''}</p>
-        <div class="dakar-stats">${stats}</div>
-        ${note}
-        <div class="dakar-cats">
-          <div class="dakar-stat-l" style="margin-bottom:0.2rem;">${esc(winLabel)}</div>
-          ${catRows}
-        </div>
-      </div>`;
-  } catch (err) {
-    console.warn('dakar load failed', err);
-    el.innerHTML = '<p class="loading">Dakar data unavailable.</p>';
-  }
+    const who = w => cats.filter(c => w[c.key]).slice(0,3).map(c => `${c.label}: ${w[c.key].name}`).join(' · ');
+    if (d.rally_winners && t > new Date(e.end_date + 'T00:00:00')) OS.line('dakar', 'Winners · ' + who(d.rally_winners));
+    else if (last && t >= new Date(e.start_date + 'T00:00:00')) OS.line('dakar', (last.stage === 'P' ? 'Prologue' : `Stage ${last.stage} of ${e.stages}`) + ' · ' + who(last.winners));
+    else OS.line('dakar', `${e.stages} stages · ${e.special_km.toLocaleString()} km against the clock · longest day ${e.longest_stage_km} km`);
+  } catch (err) { console.warn('dakar load failed', err); }
 }
 
 async function loadCycling() {
@@ -1999,7 +1946,7 @@ async function loadCycling() {
     const upcoming = data.races
       .filter(r=>r.status==='upcoming')
       .sort((a,b) => new Date(a.date) - new Date(b.date))
-      .slice(0,4);
+      .slice(0,3);
     const mono = "font-family:'DM Mono',monospace;font-size:0.46rem;color:var(--stone);font-weight:normal;";
 
     const RACE_URLS = {
@@ -2065,6 +2012,7 @@ async function loadCycling() {
       ? `<div style="font-family:'DM Mono',monospace;font-size:0.5rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--stone);padding:0.75rem 0 0.25rem;border-top:1px solid var(--mist);margin-top:0.25rem;">Upcoming</div>`
       : '';
 
+    if (OS.today().getMonth() === 3 && (live[0] || upcoming[0])) OS.line('classics', live[0] ? 'Racing now: ' + live[0].name : 'Next: ' + upcoming[0].name + ', ' + new Date(upcoming[0].date + 'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}));
     el.innerHTML = [...live,...finals].map(renderRace).join('') + divider + upcoming.map(renderRace).join('') || '<p class="sport-note">No results yet.</p>';
   } catch(e) { el.innerHTML='<p class="sport-note">Cycling data loading…</p>'; }
 }
@@ -2076,30 +2024,16 @@ async function loadCyclingNews() {
     if (!res.ok) throw new Error();
     const data = await res.json();
     if (!data.articles?.length) throw new Error();
-    el.innerHTML = data.articles.slice(0,8).map(item => {
-      const sourceTag = item.source !== 'CyclingNews'
-        ? `<span style="font-family:'DM Mono',monospace;font-size:0.45rem;color:var(--stone);margin-left:0.35rem;">${item.source}</span>`
-        : '';
-      return `<a href="${item.link}" target="_blank" class="news-item">
-        <div class="news-date">${item.date}${sourceTag}</div>
-        <div class="news-title">${item.title}</div>
-      </a>`;
-    }).join('');
-  } catch(e) {
-    el.innerHTML = `
-      <a href="https://www.cyclingnews.com" target="_blank" class="news-item">
-        <div class="news-date">Latest</div>
-        <div class="news-title">CyclingNews ↗</div>
-      </a>
-      <a href="https://www.velonews.com" target="_blank" class="news-item">
-        <div class="news-date">Latest</div>
-        <div class="news-title">VeloNews ↗</div>
-      </a>
-      <a href="https://www.procyclingstats.com" target="_blank" class="news-item">
-        <div class="news-date">Latest</div>
-        <div class="news-title">ProCyclingStats ↗</div>
-      </a>`;
-  }
+    // The robot only keeps big names, big races and real news. Three at most,
+    // and only fresh ones; on a quiet day the whole box stays hidden.
+    const esc = t => String(t || '').replace(/&(?!#?\w+;)/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+    const fresh = data.articles.filter(a => !a.iso || Date.now() - new Date(a.iso) < 6 * 86400000).slice(0,3);
+    if (!fresh.length) return;
+    el.innerHTML = fresh.map(a => `<a href="${esc(a.link)}" target="_blank" rel="noopener" class="news-item">
+        <div class="news-date">${esc(a.date)} · ${esc(a.source)}</div>
+        <div class="news-title">${esc(a.title)}</div></a>`).join('');
+    document.getElementById('cycling-news-box').hidden = false;
+  } catch(e) { /* no news box */ }
 }
 
 async function loadBeers() {
@@ -2108,7 +2042,7 @@ async function loadBeers() {
     const res=await fetch('/beers.json?t='+Date.now());
     if(!res.ok) throw new Error();
     const data=await res.json();
-    const beers=data.checkins.slice(0,5);
+    const beers=data.checkins.slice(0,4);
     if(!beers.length) throw new Error();
     el.innerHTML=beers.map(b=>{
       const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -2478,10 +2412,6 @@ async function checkKingsDaughters() {
   } catch(e) {}
 }
 
-// FuelCast moved to fuel.brooksgroves.com behind Cloudflare Access (Sep 2026).
-// The card above is a static locked link: this public page never fetches
-// athlete data. The old loader read today.json from the (now private) repo.
-async function loadFuelcast() {}
 
 // ═══════════════════════════════════════════════════════════════════
 // TODAY'S PUSH — rotating sports/endurance quote, changes at midnight
@@ -2544,7 +2474,7 @@ document.getElementById('current-year').textContent=new Date().getFullYear();
     const d = await res.json();
     const reading = (d.currently_reading || []).map(b => ({...b, s:'reading'}));
     const books = [...reading,
-                   ...(d.recently_read || []).slice(0, Math.max(0, 12 - reading.length)).map(b => ({...b, s:'done'}))];   // 12 on the shelf
+                   ...(d.recently_read || []).slice(0, Math.max(0, 6 - reading.length)).map(b => ({...b, s:'done'}))];   // one row of six
     if (!books.length) throw new Error('empty');
     el.innerHTML = books.map(b => {
       const img = b.image ? b.image.replace(/\._S[XY]\d+_\./, '._SX300_.') : '';
@@ -2611,7 +2541,7 @@ document.getElementById('current-year').textContent=new Date().getFullYear();
   const el = document.getElementById('race-countdown');
   if (!el) return;
   const race = new Date('2027-05-30T00:00:00');
-  const now = new Date();
+  const now = OS.today();
   const days = Math.ceil((race - now) / (1000 * 60 * 60 * 24));
   el.textContent = days > 0 ? days + ' days to go' : days === 0 ? 'Race day' : 'Past';
   const jc = document.getElementById('jc-race');
@@ -2619,36 +2549,14 @@ document.getElementById('current-year').textContent=new Date().getFullYear();
 })();
 
 // ── The Teams follows the calendar ──
-// Baseball is "in season" from spring training (pitchers and catchers report,
-// mid-February) through the end of the regular season. Out of season it folds
-// into a compact card under the football and only loads if the drawer is
-// opened; in season it returns to the top of the left column, open, and refreshes as before.
-// Month-day strings, so this works every year without edits.
-const BB_SEASON = { start: '02-15', end: '09-28' };
+// Which blocks are open lives in js/outside-season.js. Resting baseball only
+// loads if its row is opened.
 let BB_IN_SEASON = false;
 function initTeamsSeason() {
-  const now = new Date();
-  const md = String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
-  BB_IN_SEASON = md >= BB_SEASON.start && md <= BB_SEASON.end;
-  const bb = document.getElementById('baseball-block'), drawer = document.getElementById('bb-drawer');
-  const left = document.getElementById('teams-left');
-  const sub = left?.closest('.zone')?.querySelector('.zone-sub');
-  if (!bb || !drawer || !left) return;
-  if (BB_IN_SEASON) {
-    bb.classList.add('in-season'); drawer.open = true;
-    left.insertBefore(bb, left.firstElementChild);      // Baseball over Football
-    if (sub) sub.textContent = "Mariners · Football · Sonora Wildcats · PLU soccer — what I'm following";
-    loadBaseball();
-  } else {
-    const y = now.getFullYear() + (md > BB_SEASON.start ? 1 : 0);
-    const st = new Date(`${y}-${BB_SEASON.start}T00:00:00`);
-    const days = Math.ceil((st - now) / 86400000);
-    const cd = document.getElementById('bb-countdown');
-    if (cd) cd.textContent = days + (days === 1 ? ' day' : ' days');
-    if (sub) sub.textContent = "Football · Sonora Wildcats · PLU soccer · Mariners in the off-season — what I'm following";
-    let loaded = false;
-    drawer.addEventListener('toggle', () => { if (drawer.open && !loaded) { loaded = true; loadBaseball(); } });
-  }
+  BB_IN_SEASON = OS.inSeason('baseball-block');
+  const bb = document.getElementById('baseball-block'), row = document.getElementById('baseball-block-rest');
+  if (BB_IN_SEASON) { bb?.classList.add('in-season'); loadBaseball(); }
+  else row?.addEventListener('toggle', () => { if (row.open) loadBaseball(); }, { once: true });
 }
 initTeamsSeason();
 loadFootball();
@@ -2657,7 +2565,6 @@ loadCycling();
 loadCyclingNews();
 loadBeers();
 loadTraining();
-loadFuelcast();
 checkFortGeorge();
 checkKingsDaughters();
 // Theme toggle — the initial state is set in <head> to avoid a flash.
@@ -2681,7 +2588,7 @@ checkKingsDaughters();
   const delay = (typeof LIVE_GAME_ACTIVE !== 'undefined' && LIVE_GAME_ACTIVE) ? 60*1000 : 5*60*1000;
   setTimeout(() => {
     if (!document.hidden) {
-      if (BB_IN_SEASON || document.getElementById('bb-drawer')?.open) loadBaseball();
+      if (BB_IN_SEASON || document.getElementById('baseball-block-rest')?.open) loadBaseball();
       loadFootball();
     }
     scheduleSportsRefresh();
@@ -3068,9 +2975,11 @@ loadSonoraFootball();
 // forward to next year's edition and land at the back until the calendar
 // comes round again.
 (function(){
-  const today = new Date(); today.setHours(0,0,0,0);
+  const today = OS.today();
   const container = document.querySelector('.tour-cards');
   if(!container) return;
+  const BIG = { dakar:'.tc-dakar', giro:'.giro', tour:'.tdf', vuelta:'.vuelta' }[OS.big];
+  if(BIG && OS.big !== 'vuelta'){ container.querySelector(BIG)?.remove(); container.classList.remove('tour-cards-4'); }   // it's at the top of the page already
 
   const MONTHS = ['January','February','March','April','May','June','July',
                   'August','September','October','November','December'];

@@ -57,7 +57,18 @@ jobs:
           SKIP = re.compile(r'\b(punch\w*|assault\w*|police|arrest\w*|court|sues?|sued|lawsuit|'
                             r'killed|kills?|dies|died|death|fatal\w*|brain damage|injur\w*|'
                             r'jail\w*|prison|charged|convicted|murder\w*|hit[- ]and[- ]run|hit by|dangers? of)\b', re.I)
-          TOTAL_LIMIT    = 12    # final cap on articles written
+          TOTAL_LIMIT    = 6     # the page shows three
+
+          # Dec 2026: Brooks wants the big stories only. A headline has to name a
+          # star, a top team or a major race (or be a KOM or the hour record), and gear
+          # stories are out even when they do. Add a rider here when one breaks out.
+          BIG = re.compile(r"\b(poga[cč]ar|vingegaard|evenepoel|van der poel|van aert|del toro|rogli[cč]|pidcock|seixas|almeida|ayuso|"
+                           r"philipsen|milan|ganna|jorgenson|kuss|mcnulty|simmons|vollering|ferrand|kopecky|niewiadoma|longo borghini|"
+                           r"uae|visma|ineos|red bull|lidl|soudal|alpecin|decathlon|ef education|"
+                           r"tour de france|giro|vuelta|roubaix|flanders|san ?remo|li[eè]ge|lombardia|strade|world champion\w*|worlds|olympic\w*|monument|"
+                           r"kom|hour record)\b", re.I)
+          GEAR = re.compile(r"\b(review|reviews|top \d+|\d+ best|nominees?|products?|tech|helmet|lights?|tyres?|tires?|wheels?|groupset|e-?mtb|e-?bike|"
+                            r"deals?|gift|gear|kit|shoes|saddle|computer|live blog|podcast)\b", re.I)
 
           def fetch_feed(url, retries=3, backoff=5):
               last_err = None
@@ -87,7 +98,7 @@ jobs:
                   for entry in feed.entries[:PER_FEED_LIMIT * 3]:
                       title = entry.get('title', '').strip()
                       link  = entry.get('link', '').strip()
-                      if not title or SKIP.search(title):
+                      if not title or SKIP.search(title) or not BIG.search(title) or GEAR.search(title) or '/road-gear/' in link or '/review' in link:
                           continue
                       pub = entry.get('published_parsed') or entry.get('updated_parsed')
                       date_str = datetime(*pub[:6], tzinfo=timezone.utc).strftime('%b %d') if pub else ''
@@ -95,6 +106,7 @@ jobs:
                           'title':  title,
                           'link':   link,
                           'date':   date_str,
+                          'iso':    datetime(*pub[:6], tzinfo=timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ') if pub else '',
                           'source': source,
                       })
                   per_feed[source] = bucket[:PER_FEED_LIMIT]
@@ -130,8 +142,7 @@ jobs:
               sys.exit(1)
 
           if not articles:
-              print("ERROR: feeds returned but no articles parsed — leaving existing JSON in place")
-              sys.exit(1)
+              print("Quiet day: nothing big enough. The page hides the news box.")
 
           os.makedirs('data', exist_ok=True)
           with open(out_path, 'w') as f:
