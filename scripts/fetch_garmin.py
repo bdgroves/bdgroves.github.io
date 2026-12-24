@@ -808,7 +808,30 @@ exchange = {
     ],
 }
 
+# Calories by day for the last 45 days, so the page can say what that day's
+# training had earned when a beer was logged.
+cal_by_day = {}
+for a in window_raw:
+    d_ = (a.get('startTimeLocal') or '')[:10]
+    if d_ >= (date.today() - timedelta(days=45)).isoformat():
+        cal_by_day[d_] = cal_by_day.get(d_, 0) + (a.get('calories', 0) or 0)
+
+# The page shows a rolling twelve months, so last year's months are carried
+# over in the file when the year turns.
+last_year = None
+try:
+    with open('data/training.json', encoding='utf-8') as f:
+        old_beers = json.load(f).get('beers') or {}
+    old_year = old_beers.get('year') or 2026
+    last_year = ({'year': old_year, 'by_month': old_beers.get('by_month')}
+                 if old_year < today_.year else old_beers.get('last_year'))
+except Exception as e:
+    print(f"WARN: no earlier beer months to carry over ({type(e).__name__})")
+
 beer_block = {
+    'year':          today_.year,
+    'last_year':     last_year,
+    'by_day':        {k: round(v) for k, v in sorted(cal_by_day.items())},
     'cal_per_pint':  BEER_CAL,
     'calories_ytd':  round(cal_ytd_all),
     'pints_ytd':     round(cal_ytd_all / BEER_CAL, 1),

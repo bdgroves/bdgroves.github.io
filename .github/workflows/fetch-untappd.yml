@@ -71,13 +71,34 @@ jobs:
               json.dump(output, f, indent=2)
 
           print(f"beers.json written with {len(checkins)} checkins")
+
+          # The feed only holds the last 20, so data/beer-log.json keeps every
+          # check-in ever seen: id, Pacific date, beer and brewery. No venues.
+          from email.utils import parsedate_to_datetime
+          from zoneinfo import ZoneInfo
+          log_path = "data/beer-log.json"
+          log = json.load(open(log_path, encoding="utf-8"))
+          seen = {c["id"]: c for c in log["checkins"]}
+          for c in checkins:
+              m_id = re.search(r"/checkin/(\d+)", c["link"])
+              m = re.search(r"drinking an? (.+?) by\s+(.+?)(?:\s+at\s+.+)?$", c["title"], re.I)
+              if not m_id or not m or int(m_id[1]) in seen:
+                  continue
+              when = parsedate_to_datetime(c["date"]).astimezone(ZoneInfo("America/Los_Angeles"))
+              seen[int(m_id[1])] = {"id": int(m_id[1]), "date": when.date().isoformat(),
+                                    "beer": m[1].strip(), "brewery": m[2].strip()}
+          if len(seen) > len(log["checkins"]):
+              log["checkins"] = sorted(seen.values(), key=lambda c: -c["id"])
+              with open(log_path, "w", encoding="utf-8") as f:
+                  json.dump(log, f, ensure_ascii=False, indent=0)
+          print(f"beer log: {len(seen)} check-ins")
           EOF
 
       - name: Commit beers.json
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add beers.json
+          git add beers.json data/beer-log.json
           git diff --staged --quiet || git commit -m "chore: update beers.json [skip ci]"
           # Other jobs push to main too: catch up before pushing, and retry if one lands in between
           for i in 1 2 3; do git pull -q --rebase origin main && git push -q && exit 0; sleep 5; done; exit 1
