@@ -1,0 +1,3 @@
+La Soufriere, Saint Vincent, before the 2021 eruption: 2 m surface heights in decimetres, UTM 20N.
+Resampled and cropped from Grandin, R. & Delorme, A. (2021), "La Soufriere volcano (Saint Vincent): Fusion of Pleiades (2014, 2 m) and Copernicus (2018, 30 m) digital elevation models", https://doi.org/10.5281/zenodo.4668734, CC BY-NC 4.0 (attribution, non-commercial).
+The underlying dataset from which this work has been derived includes Pleiades material (c) CNES (2014), distributed by AIRBUS DS, and EO material (c) CCME (2018), provided under COPERNICUS by the European Union and ESA, all rights reserved.
