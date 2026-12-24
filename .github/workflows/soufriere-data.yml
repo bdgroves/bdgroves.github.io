@@ -1,0 +1,38 @@
+name: Soufriere data
+
+# La Soufriere clip: the USGS lidar flown after the 2021 eruption, and Sentinel-2 year by year.
+# Everything goes to the soufriere-data branch (the site is untouched).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: soufriere-data
+
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    defaults: {run: {working-directory: scripts/soufriere}}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q rasterio numpy scipy
+      - run: mkdir -p data && df -h /
+      - name: Satellite pictures
+        run: python -u fetch_sat.py 690500 1469000 703500 1481400 2>&1 | tee data/sat.log
+      - name: Lidar
+        if: always()
+        run: python -u fetch_lidar.py 2>&1 | tee data/lidar.log
+      - name: Push to the soufriere-data branch
+        if: always()
+        env: {GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}
+        run: |
+          find data -size +95M -print -delete
+          ls -la data
+          cd data && git init -q -b soufriere-data
+          git config user.name "soufriere bot"; git config user.email "actions@github.com"
+          git add -A && git commit -q -m "soufriere data (run ${GITHUB_RUN_ID})"
+          git push -f -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" soufriere-data
