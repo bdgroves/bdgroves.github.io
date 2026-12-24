@@ -1,6 +1,6 @@
 name: Soufriere data
 
-# La Soufriere clip: the USGS lidar flown after the 2021 eruption, and Sentinel-2 year by year.
+# La Soufriere clip: Sentinel-2 year by year (the lidar has its own job).
 # Everything goes to the soufriere-data branch (the site is untouched).
 on:
   workflow_dispatch:
@@ -23,9 +23,6 @@ jobs:
       - run: mkdir -p data && df -h /
       - name: Satellite pictures
         run: python -u fetch_sat.py 690500 1469000 703500 1481400 2>&1 | tee data/sat.log
-      - name: Lidar
-        if: always()
-        run: python -u fetch_lidar.py 2>&1 | tee data/lidar.log
       - name: Push to the soufriere-data branch
         if: always()
         env: {GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}
