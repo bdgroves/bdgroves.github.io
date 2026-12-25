@@ -581,6 +581,19 @@
     .now-small:hover .now-sname { color:var(--rust); }
     .now-stext { display:block; font-size:.82rem; line-height:1.45; color:var(--stone); margin-top:.1rem; }
     @media(max-width:800px) { .now-cards { grid-template-columns:1fr; gap:1.25rem; } }
+    /* live score, see js/outside-live.js */
+    .now-live { display:grid; gap:1rem; margin-bottom:1.5rem; } .now-live[hidden] { display:none; }
+    .nl { display:block; background:#0e1c2f; color:#f5f0e8; text-decoration:none; padding:1.1rem 1.4rem 1.2rem; border-top:4px solid #69be28; }
+    .nl .now-when { color:#8fdc4a; font-size:.85rem; white-space:normal; } .nl .now-when.live::before { animation:blink 1.4s infinite; }
+    .nl-top, .nl-foot { display:flex; justify-content:space-between; gap:1rem; align-items:baseline; font-size:.85rem; line-height:1.5; } .nl-tv, .nl-foot span + span { color:#b3bdca; text-align:right; white-space:nowrap; }
+    .nl-score { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:.75rem; align-items:center; padding:.9rem 0 .8rem; text-align:center; } .nl-score i { font-size:.9rem; color:#b3bdca; }
+    .nl-name { display:flex; align-items:center; justify-content:center; gap:.55rem; font-weight:700; font-size:clamp(1rem,4.2vw,1.35rem); line-height:1.2; } .nl-name img { width:1.9em; height:1.9em; object-fit:contain; }
+    .nl b { display:block; font-family:'Playfair Display',serif; font-weight:900; font-size:clamp(4.6rem,21vw,8rem); line-height:1.05; font-variant-numeric:lining-nums tabular-nums; } .nl small { display:block; font-size:.82rem; color:#b3bdca; }
+    .nl-lost b, .nl-lost .nl-name { opacity:.62; } .nl-new { animation:nlnew 2.4s ease-out; } @keyframes nlnew { from { color:#8fdc4a; } }
+    .nl-foot { border-top:1px solid #2f415a; padding-top:.7rem; } .nl-foot span:first-child { font-weight:600; }
+    @media (prefers-reduced-motion:reduce) { .nl-new, .nl .now-when.live::before { animation:none; } }
+    /* the day's quote, across the page under On now */
+    #now .mo-card { margin-top:1.75rem; padding:1.3rem 1.5rem; } #now .mo-label { font-size:.68rem; } #now .mo-quote { font-size:clamp(1.15rem,3.4vw,1.45rem); } #now .mo-attrib { font-size:.76rem; border-top:0; padding-top:0; text-align:left; } #now .mo-attrib strong { font-size:.74rem; }
     /* resting teams, and "more" */
     .rest-list { margin-top:2rem; }
     .rest-row, .more-row { border-top:1px solid var(--mist); } .rest-row:last-child, .more-row { border-bottom:1px solid var(--mist); }
@@ -761,7 +774,15 @@
       <div class="zone-title"><span class="zone-emoji" aria-hidden="true">📅</span> <em>On now</em></div>
       <div class="zone-sub">What the season has going</div>
     </div>
+    <!-- Big live score while one of my teams plays: js/outside-live.js -->
+    <div class="now-live" id="now-live" role="region" aria-label="Live score" hidden></div>
     <div class="now-cards" id="now-cards"></div>
+    <!-- The day's quote, a new one each midnight -->
+    <div class="mo-card" id="mo-card">
+      <div class="mo-label">Today's Push</div>
+      <div class="mo-quote" id="mo-quote">…</div>
+      <div class="mo-attrib" id="mo-attrib">—</div>
+    </div>
   </div>
 
   <!-- ========== ZONE 3: THE TAPROOM ========== -->
@@ -873,15 +894,8 @@
       <summary>More: recent workouts, badges and all-time totals</summary>
       <div class="zone-grid">
         <div>
-        <!-- Daily motivation — rotates by day-of-year -->
-        <div class="mo-card" id="mo-card">
-          <div class="mo-label">Today's Push</div>
-          <div class="mo-quote" id="mo-quote">…</div>
-          <div class="mo-attrib" id="mo-attrib">—</div>
-        </div>
-
         <!-- Recent activities sit with the day-to-day things on the left
-             (race, fuel, today's push); the right column keeps the totals. -->
+             (race, fuel); the right column keeps the totals. -->
         <div class="section-label">
           <span>Recent Activities</span>
           <a href="https://connect.garmin.com/modern/activities" target="_blank">Garmin ↗</a>
@@ -1124,6 +1138,7 @@
 </footer>
 
 <script src="/js/outside-season.js"></script>
+<script src="/js/outside-live.js"></script>
 <script>
 OS.start();
 
@@ -1646,11 +1661,12 @@ async function loadBaseball() {
   try {
     const cards = await Promise.all(BASEBALL_TEAMS.map(async cfg => {
       const [schedRes, standRes] = await Promise.all([
-        fetch(`https://statsapi.mlb.com/api/v1/schedule?teamId=${cfg.teamId}&sportId=${cfg.sportId}&startDate=${fmt(start)}&endDate=${fmt(end)}`)
+        fetch(`https://statsapi.mlb.com/api/v1/schedule?teamId=${cfg.teamId}&sportId=${cfg.sportId}&startDate=${fmt(start)}&endDate=${fmt(end)}&hydrate=linescore`)
           .then(r => r.ok ? r.json() : null).catch(() => null),
         fetch(`https://statsapi.mlb.com/api/v1/standings?leagueId=${cfg.leagueId}&season=${MLB_SEASON_YEAR}&standingsTypes=regularSeason&sportId=${cfg.sportId}`)
           .then(r => r.ok ? r.json() : null).catch(() => null),
       ]);
+      LIVE.mlb(cfg, schedRes);
       return bbRenderCard(cfg, schedRes, standRes);
     }));
     el.innerHTML = cards.join('');
@@ -1736,6 +1752,7 @@ async function loadFootball() {
       Promise.all(standingsPromises),
       Promise.all(scoreboardPromises),
     ]);
+    scoreboardResults.forEach(({ league, events }) => LIVE.espn(league, events));   // big score at the top while a game is on
     const standingsByLeague = Object.fromEntries(standingsResults.map(s => [s.league, s.root]));
 
     // event id -> freshest known copy, pooled from every league's scoreboard
@@ -2231,7 +2248,7 @@ const MOTIVATION_QUOTES = [
   // — Running & Triathlon —
   { q: "To give anything less than your best is to sacrifice the gift.", by: "Steve Prefontaine", ctx: "American distance runner" },
   { q: "Somebody may beat me, but they are going to have to bleed to do it.", by: "Steve Prefontaine", ctx: "American distance runner" },
-  { q: "No human is limited.", by: "Eliud Kipchoge", ctx: "Marathon world record" },
+  { q: "No human is limited.", by: "Eliud Kipchoge", ctx: "Two-time Olympic marathon champion" },
   { q: "Pain is inevitable. Suffering is optional.", by: "Haruki Murakami", ctx: "What I Talk About When I Talk About Running" },
   { q: "The obsession with running is really an obsession with the potential for more and more life.", by: "George Sheehan", ctx: "Running writer & cardiologist" },
   { q: "Anything is possible.", by: "Jan Frodeno", ctx: "3× Ironman World Champion" },
@@ -2241,13 +2258,13 @@ const MOTIVATION_QUOTES = [
   { q: "You can observe a lot by just watching.", by: "Yogi Berra", ctx: "Yankees catcher, 3× MVP" },
   { q: "Baseball is ninety percent mental. The other half is physical.", by: "Yogi Berra", ctx: "Yankees catcher, 3× MVP" },
   // — Football —
-  { q: "The dictionary is the only place where success comes before work.", by: "Vince Lombardi", ctx: "Packers head coach" },
-  { q: "Always compete.", by: "Pete Carroll", ctx: "Seahawks head coach" },
+  { q: "The dictionary is the only place where success comes before work.", by: "Old saying", ctx: "usually pinned on Vince Lombardi" },
+  { q: "Always compete.", by: "Pete Carroll", ctx: "Coached the Seahawks to Super Bowl XLVIII" },
   { q: "Winners never quit and quitters never win.", by: "Vince Lombardi", ctx: "Packers head coach" },
   // — Grit / age / endurance mindset —
   { q: "It's not the mountain we conquer, but ourselves.", by: "Sir Edmund Hillary", ctx: "First to summit Everest" },
-  { q: "The best time to plant a tree was twenty years ago. The second best time is now.", by: "Chinese proverb" },
-  { q: "Do not go where the path may lead, go instead where there is no path and leave a trail.", by: "Ralph Waldo Emerson" },
+  { q: "The best time to plant a tree was twenty years ago. The second best time is now.", by: "Old saying" },
+  { q: "I will not follow where the path may lead, but I will go where there is no path, and I will leave a trail.", by: "Muriel Strode", ctx: "1903, usually pinned on Emerson" },
 ];
 
 (function renderMotivation() {
@@ -2387,6 +2404,7 @@ checkKingsDaughters();
   const delay = (typeof LIVE_GAME_ACTIVE !== 'undefined' && LIVE_GAME_ACTIVE) ? 60*1000 : 5*60*1000;
   setTimeout(() => {
     if (!document.hidden) {
+      LIVE_GAME_ACTIVE = false;   // set again below if a game is on
       if (BB_IN_SEASON || document.getElementById('baseball-block-rest')?.open) loadBaseball();
       loadFootball();
     }
