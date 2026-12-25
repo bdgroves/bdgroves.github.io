@@ -59,6 +59,8 @@ The redesign (direction A, "Refined almanac") is **done and live**. Every card, 
 - **Beer note picture:** a watercolor pint with Rainier and the Port of Tacoma (`images/thumbs/beer-note.webp`, full size in `images/features/beer-note.jpg`) sits above the beer note on the homepage, the Writing page and the memoir home page. Clicking it opens Ko-fi. The Games hub and every game (including Flag Atlas and Plate Hunter) have a "Beer money for the game maker" box above the footer, styled once in `css/beer-note.css`. A stronger fade in dark mode hides the paper edge.
 - **Branches:** cleaned up. The website repo has `main` plus `link-report` (the link checker's output). secchi's `dotnet-stream` is work in progress, so leave it.
 
+- **Learning courses fact-checked (Dec 25, 2026):** all ten courses read line by line and about 300 corrections made, the shakiest against sources (USGS, NPS, WDFW, Billboard, obituaries), the rest from general knowledge. Found and removed: made-up quotes credited to Abbey and Powell, and an unverifiable book. Rule for new lessons: no quote without a source, no "still alive/current" claims without a date. Not checked: the ham radio and GISP cheat sheets and the two reading companions.
+
 ## Open items (pick from here)
 
 1. **Keep writing stories.** Published so far: *Hurricane Gilbert* and *The Math Gods of Brenham* (both Blinn). 33 ideas are left.
