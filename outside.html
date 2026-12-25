@@ -426,6 +426,7 @@
     .tour-card.tc-dakar:hover .tour-card-name { color:#f0a948; }
     .tour-card.tc-tdu { border-left-color:#ff9f2e; } .tour-card.tc-tdu .tour-card-status, .tour-card.tc-tdu .tour-card-cta, .tour-card.tc-tdu:hover .tour-card-name { color:#ffb45c; }
     .tour-card.tc-classics { border-left-color:#5fbdf5; } .tour-card.tc-classics .tour-card-status, .tour-card.tc-classics .tour-card-cta, .tour-card.tc-classics:hover .tour-card-name { color:#8fd6ff; }
+    .tour-card.tc-week { border-left-color:#ffcf4a; } .tour-card.tc-week .tour-card-status, .tour-card.tc-week .tour-card-cta, .tour-card.tc-week:hover .tour-card-name { color:#ffd763; }
     .tour-card-dates { line-height:1.6; }
     .races-note { font-family:'DM Mono',monospace; font-size:0.58rem; letter-spacing:0.04em; color:var(--stone); margin:0.9rem 0 0; }
     .races-note a { color:var(--rust); }
@@ -596,6 +597,18 @@
     .nl-lost b, .nl-lost .nl-name { opacity:.62; } .nl-new { animation:nlnew 2.4s ease-out; } @keyframes nlnew { from { color:#8fdc4a; } }
     .nl-foot { border-top:1px solid #2f415a; padding-top:.7rem; } .nl-foot span:first-child { font-weight:600; }
     @media (prefers-reduced-motion:reduce) { .nl-new, .nl .now-when.live::before { animation:none; } }
+    /* the race desk: one box, three columns */
+    .desk { margin-top:1.75rem; background:var(--white,#fdfaf4); border:2px solid var(--ink); padding:1.1rem 1.4rem 1.2rem; }
+    .desk-head { display:flex; justify-content:space-between; align-items:baseline; gap:1rem; flex-wrap:wrap; padding-bottom:.7rem; border-bottom:2px solid var(--ink); }
+    .desk-title { font-family:'Playfair Display',serif; font-weight:900; font-size:1.3rem; }
+    .desk-head a { font-family:'DM Mono',monospace; font-size:.72rem; letter-spacing:.04em; color:var(--rust); }
+    .desk-cols { display:grid; grid-template-columns:repeat(auto-fit,minmax(235px,1fr)); gap:1.1rem 2rem; padding-top:1rem; }
+    .desk-label { font-family:'DM Mono',monospace; font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; color:var(--stone); margin-bottom:.2rem; }
+    .desk-item { display:block; padding:.65rem 0; border-bottom:1px solid var(--mist); text-decoration:none; color:var(--ink); } .desk-item:last-child { border-bottom:0; padding-bottom:0; }
+    .desk-item b { display:block; font-family:'Playfair Display',serif; font-weight:700; font-size:1.05rem; line-height:1.3; } a.desk-item:hover b { color:var(--rust); }
+    .desk-item span { display:block; font-size:.86rem; line-height:1.5; color:var(--stone); } .desk-item .desk-when { font-family:'DM Mono',monospace; font-size:.7rem; }
+    .desk-item .desk-live { color:var(--rust); } .desk-live::before { content:''; display:inline-block; width:.5em; height:.5em; border-radius:50%; background:currentColor; margin-right:.45em; }
+    .desk-quiet { font-size:.92rem; line-height:1.6; color:var(--stone); padding:.6rem 0 0; }
     /* the day's quote, across the page under On now */
     #now .mo-card { margin-top:1.75rem; padding:1.3rem 1.5rem; } #now .mo-label { font-size:.68rem; } #now .mo-quote { font-size:clamp(1.15rem,3.4vw,1.45rem); } #now .mo-attrib { font-size:.76rem; border-top:0; padding-top:0; text-align:left; } #now .mo-attrib strong { font-size:.74rem; }
     /* resting teams, and "more" */
@@ -781,6 +794,16 @@
     <!-- Big live score while one of my teams plays: js/outside-live.js -->
     <div class="now-live" id="now-live" role="region" aria-label="Live score" hidden></div>
     <div class="now-cards" id="now-cards"></div>
+    <!-- The race desk: results, what's next and the news, in one box.
+         Results and dates come from cycling.json and dakar.json, news from data/cycling-news.json. -->
+    <section class="desk" id="desk" aria-label="Bike racing results and news">
+      <div class="desk-head"><span class="desk-title">🚴 The race desk</span><a href="/races-2027.html">The whole season →</a></div>
+      <div class="desk-cols">
+        <div id="desk-results-box"><div class="desk-label">Results</div><div id="desk-results"><p class="desk-quiet">Loading…</p></div></div>
+        <div id="cycling-news-box" hidden><div class="desk-label">In the news</div><div id="cycling-news"></div></div>
+        <div><div class="desk-label">Up next</div><div id="desk-next"></div></div>
+      </div>
+    </section>
     <!-- The day's quote, a new one each midnight -->
     <div class="mo-card" id="mo-card">
       <div class="mo-label">Today's Push</div>
@@ -1052,13 +1075,21 @@
         <div class="tour-card-status">Upcoming</div>
         <div class="tour-card-cta">Stage guide →</div>
       </a>
-      <a href="/classics-2027.html" class="tour-card tc-classics" data-start="2027-03-06" data-end="2027-03-06" data-dates="Strade Bianche 2027-03-06|Milan–San Remo 2027-03-20|Tour of Flanders 2027-04-04|Paris–Roubaix 2027-04-11|Liège–Bastogne–Liège 2027-04-25|Il Lombardia 2027-10-09" data-tracker="/classics-2027.html">
+      <a href="/classics-2027.html" class="tour-card tc-classics" data-start="2027-02-27" data-end="2027-02-27" data-dates="Omloop 2027-02-27|Strade Bianche 2027-03-06|Milan–San Remo 2027-03-20|E3 2027-03-26|In Flanders Fields 2027-03-28|Dwars door Vlaanderen 2027-03-31|Tour of Flanders 2027-04-04|Paris–Roubaix 2027-04-11|Amstel Gold Race 2027-04-18|Flèche Wallonne 2027-04-21|Liège–Bastogne–Liège 2027-04-25|Eschborn–Frankfurt 2027-05-02|Hamburg 2027-08-15|Québec 2027-09-10|Montréal 2027-09-12|Il Lombardia 2027-10-09" data-tracker="/classics-2027.html">
         <img class="tour-card-img" src="/img-opt/images/features/classics-2027.jpg.w640.webp" alt="" loading="lazy" decoding="async" srcset="/img-opt/images/features/classics-2027.jpg.w640.webp 640w, /img-opt/images/features/classics-2027.jpg.w1600.webp 1600w" sizes="(max-width: 600px) 92vw, 400px">
         <div class="tour-card-country">Italy · Belgium · France</div>
         <div class="tour-card-name">The Classics</div>
-        <div class="tour-card-dates">Strade Bianche and the five Monuments · Mar–Oct</div>
+        <div class="tour-card-dates">Sixteen one-day races · Feb–Oct</div>
         <div class="tour-card-status">Upcoming</div>
         <div class="tour-card-cta">Race maps →</div>
+      </a>
+      <a href="/races-2027.html#week-tours" class="tour-card tc-week" data-start="2027-03-07" data-end="2027-03-14" data-dates="Paris–Nice 2027-03-07 2027-03-14 /paris-nice-2027.html|Tirreno–Adriatico 2027-03-08 2027-03-14 /tirreno-2027.html|Volta a Catalunya 2027-03-22 2027-03-28 /catalunya-2027.html|Itzulia 2027-04-05 2027-04-10 /itzulia-2027.html|Romandie 2027-04-27 2027-05-02 /romandie-2027.html|Tour de Suisse 2027-06-16 2027-06-20 /suisse-2027.html">
+        <img class="tour-card-img" src="/img-opt/images/features/paris-nice-2027.jpg.w640.webp" alt="" loading="lazy" decoding="async" srcset="/img-opt/images/features/paris-nice-2027.jpg.w640.webp 640w, /img-opt/images/features/paris-nice-2027.jpg.w1600.webp 1600w" sizes="(max-width: 600px) 92vw, 400px">
+        <div class="tour-card-country">France · Italy · Spain · Switzerland</div>
+        <div class="tour-card-name">The Week-Long Tours</div>
+        <div class="tour-card-dates">Paris–Nice, Tirreno, Catalunya, Itzulia, Romandie and Suisse · Mar–Jun</div>
+        <div class="tour-card-status">Upcoming</div>
+        <div class="tour-card-cta">Stage guides →</div>
       </a>
       <a href="/giro-2027.html" class="tour-card giro" data-start="2027-05-08" data-end="2027-05-30" data-edition="110th Edition" data-tracker="/giro-2027.html">
         <img class="tour-card-img" src="/img-opt/images/features/giro-2026.jpg.w640.webp" alt="" loading="lazy" decoding="async" srcset="/img-opt/images/features/giro-2026.jpg.w640.webp 640w, /img-opt/images/features/giro-2026.jpg.w1600.webp 1600w" sizes="(max-width: 600px) 92vw, 400px">
@@ -1085,26 +1116,7 @@
         <div class="tour-card-cta">Route →</div>
       </a>
     </div>
-    <p class="races-note">The 2026 Giro, Tour and Vuelta trackers are in <a href="/archive/#events">the Attic</a>. The Giro and Tour stage guides are up now and turn into live trackers when the racing starts; the Vuelta's route comes out early in 2027. Everything on one page, with calendar files for every stage: <a href="/races-2027.html">The Big Races 2027</a>.</p>
-
-    <div class="races-grid">
-      <div id="cycling-block">
-        <div class="section-label">
-          <span>Pro Cycling</span>
-          <a href="https://www.cyclingnews.com" target="_blank">Cyclingnews ↗</a>
-        </div>
-        <div class="quick-links">
-          <a href="https://www.procyclingstats.com" target="_blank" class="quick-link">PCS Stats ↗</a>
-          <a href="https://www.velonews.com" target="_blank" class="quick-link">VeloNews ↗</a>
-        </div>
-        <div class="zone-grid">
-        <div><div class="col-label" style="margin-top:0;">On the calendar</div>
-        <div id="cycling-races"><p class="loading">Loading races…</p></div></div>
-        <div id="cycling-news-box" hidden><div class="col-label" style="margin-top:0;">Big news</div>
-        <div id="cycling-news"></div></div>
-        </div>
-      </div>
-    </div>
+    <p class="races-note">The 2026 Giro, Tour and Vuelta trackers are in <a href="/archive/#events">the Attic</a>. The stage guides are up now, and winners fill in when the racing starts; the Vuelta's route comes out early in 2027. Every race on one page: <a href="/races-2027.html">The Big Races 2027</a>.</p>
   </div>
 
 </div>
@@ -1857,117 +1869,78 @@ async function loadDakar() {
     const cats = [...(d.categories || [])].sort((a,b) => (b.featured?1:0) - (a.featured?1:0));
     const who = w => cats.filter(c => w[c.key]).slice(0,3).map(c => `${c.label}: ${w[c.key].name}`).join(' · ');
     if (d.rally_winners && t > new Date(e.end_date + 'T00:00:00')) OS.line('dakar', 'Winners · ' + who(d.rally_winners));
-    else if (last && t >= new Date(e.start_date + 'T00:00:00')) OS.line('dakar', (last.stage === 'P' ? 'Prologue' : `Stage ${last.stage} of ${e.stages}`) + ' · ' + who(last.winners));
+    if (last && t >= new Date(e.start_date + 'T00:00:00')) {
+      deskDakar.done = d.rally_winners && t > new Date(e.end_date + 'T00:00:00'); deskDakar.live = !deskDakar.done;
+      deskDakar.text = who(deskDakar.done ? d.rally_winners : last.winners); deskDakar.when = deskDakar.done ? 'Won ' + new Date(e.end_date + 'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}) : (last.stage === 'P' ? 'Prologue' : `Stage ${last.stage} of ${e.stages}`);
+      drawDesk();
+    }
+    if (deskDakar.done) return;
+    if (last && t >= new Date(e.start_date + 'T00:00:00')) OS.line('dakar', (last.stage === 'P' ? 'Prologue' : `Stage ${last.stage} of ${e.stages}`) + ' · ' + who(last.winners));
     else OS.line('dakar', `${e.stages} stages · ${e.special_km.toLocaleString()} km against the clock · longest day ${e.longest_stage_km} km`);
   } catch (err) { console.warn('dakar load failed', err); }
 }
 
+// The race desk under On now: who won, who leads, what's next.
+// cycling.json is kept by two robots: fetch-cycling.yml (one-day winners) and
+// fetch-race-results.yml (stage races). Each race links to its own map.
+const RACE_PAGE = {
+  "Santos Tour Down Under": "/tdu-2027.html",
+  "Paris-Nice": "/paris-nice-2027.html",
+  "Tirreno-Adriatico": "/tirreno-2027.html",
+  "Volta a Catalunya": "/catalunya-2027.html",
+  "Itzulia Basque Country": "/itzulia-2027.html",
+  "Tour de Romandie": "/romandie-2027.html",
+  "Giro d'Italia": "/giro-2027.html",
+  "Tour de Suisse": "/suisse-2027.html",
+  "Tour de France": "/tdf-2027.html",
+  "Vuelta a España": "https://www.lavuelta.es/en/",
+  "Omloop Het Nieuwsblad": "/classics-2027.html?stage=omloop",
+  "Strade Bianche": "/classics-2027.html?stage=strade",
+  "Milan–San Remo": "/classics-2027.html?stage=sanremo",
+  "E3 Saxo Classic": "/classics-2027.html?stage=e3",
+  "In Flanders Fields": "/classics-2027.html?stage=fields",
+  "Dwars door Vlaanderen": "/classics-2027.html?stage=dwars",
+  "Ronde van Vlaanderen": "/classics-2027.html?stage=flanders",
+  "Paris–Roubaix": "/classics-2027.html?stage=roubaix",
+  "Amstel Gold Race": "/classics-2027.html?stage=amstel",
+  "La Flèche Wallonne": "/classics-2027.html?stage=fleche",
+  "Liège–Bastogne–Liège": "/classics-2027.html?stage=liege",
+  "Eschborn-Frankfurt": "/classics-2027.html?stage=eschborn",
+  "ADAC Cyclassics": "/classics-2027.html?stage=cyclassics",
+  "GP Québec": "/classics-2027.html?stage=quebec",
+  "GP Montréal": "/classics-2027.html?stage=montreal",
+  "Il Lombardia": "/classics-2027.html?stage=lombardia"
+};
+const RACE_CARD = {"Santos Tour Down Under": "tdu", "Paris-Nice": "parisnice", "Tirreno-Adriatico": "tirreno", "Volta a Catalunya": "catalunya", "Itzulia Basque Country": "itzulia", "Tour de Romandie": "romandie", "Giro d'Italia": "giro", "Tour de Suisse": "suisse", "Tour de France": "tour", "Vuelta a España": "vuelta", "Omloop Het Nieuwsblad": "omloop", "Strade Bianche": "strade", "Milan–San Remo": "sanremo", "E3 Saxo Classic": "e3", "In Flanders Fields": "fields", "Dwars door Vlaanderen": "dwars", "Ronde van Vlaanderen": "flanders", "Paris–Roubaix": "roubaix", "Amstel Gold Race": "amstel", "La Flèche Wallonne": "fleche", "Liège–Bastogne–Liège": "liege", "Eschborn-Frankfurt": "eschborn", "ADAC Cyclassics": "cyclassics", "GP Québec": "quebec", "GP Montréal": "montreal", "Il Lombardia": "lombardia"};   // cycling.json name -> On now card
+const RACE_SAY = { 'Santos Tour Down Under':'Tour Down Under', 'Ronde van Vlaanderen':'Tour of Flanders', 'Paris-Nice':'Paris–Nice', 'Tirreno-Adriatico':'Tirreno–Adriatico', 'Eschborn-Frankfurt':'Eschborn–Frankfurt', 'ADAC Cyclassics':'Cyclassics Hamburg' };
+const deskDakar = {};
+let deskRaces = null;
+function drawDesk() {
+  const box = document.getElementById('desk-results'); if (!box || !deskRaces) return;
+  const esc = t => String(t == null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+  const say = r => RACE_SAY[r.name] || r.name, end = r => r.end_date || r.date;
+  const md = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month:'short', day:'numeric' });
+  const link = r => { const u = RACE_PAGE[r.name] || '/races-2027.html'; return `href="${u}"${u[0] === '/' ? '' : ' target="_blank" rel="noopener"'}`; };
+  const item = (h, b, line, when, live) => `<a class="desk-item" ${h}><b>${esc(b)}</b>${line ? `<span>${esc(line)}</span>` : ''}<span class="desk-when${live ? ' desk-live' : ''}">${esc(when)}</span></a>`;
+  const T = OS.today(), at = d => new Date(d + 'T00:00:00');
+  const live = deskRaces.filter(r => !r.winner && at(r.date) <= T && at(end(r)) >= T);
+  const done = deskRaces.filter(r => r.winner && at(end(r)) <= T).sort((a, b) => at(end(b)) - at(end(a)));
+  const rows = live.map(r => item(link(r), say(r), r.gc_leader ? r.gc_leader + ' leads' + (r.stages_done ? ' after stage ' + r.stages_done : '') : r.end_date ? 'First result tonight or tomorrow' : 'Winner goes up tonight', 'Racing now', true));
+  if (deskDakar.live) rows.unshift(item('href="/dakar-2027.html"', 'Dakar Rally', deskDakar.text, deskDakar.when, true));
+  if (deskDakar.done) rows.push(item('href="/dakar-2027.html"', 'Dakar Rally', deskDakar.text, deskDakar.when));
+  rows.push(...done.map(r => item(link(r), say(r), r.winner + (r.team ? ' · ' + r.team : ''), 'Won ' + md(end(r)))));
+  box.innerHTML = rows.slice(0, 4).join('') || '<p class="desk-quiet">Quiet until January 9, when Dakar starts. Winners show up here on their own.</p>';
+  const next = deskRaces.filter(r => at(r.date) > T).sort((a, b) => at(a.date) - at(b.date)).slice(0, 4);
+  document.getElementById('desk-next').innerHTML = next.map(r => item(link(r), say(r), '', md(r.date) + (r.end_date ? ' – ' + md(r.end_date) : ''))).join('') || '<p class="desk-quiet">That’s the season. See you in January.</p>';
+}
 async function loadCycling() {
-  const el = document.getElementById('cycling-races');
   try {
-    const res = await fetch('/cycling.json?t='+Date.now());
-    if (!res.ok) throw new Error();
-    const data = await res.json();
-    // Self-correct stale statuses: a race whose date is well in the past can't be 'upcoming'.
-    // If the data pipeline lags, fix the label here based on today's date.
-    const today = new Date(); today.setHours(0,0,0,0);
-    data.races.forEach(r=>{
-      const d = new Date(r.date+'T12:00:00');
-      // Single-day races: if date has passed and still flagged upcoming, treat as final.
-      // (Grand tours/stage races get a ~24-day window before we call them past.)
-      const isStage = (r.category||'').toLowerCase().includes('grand tour') || (r.stages && r.stages>1);
-      // Prefer explicit end_date if provided; fall back to a rough window
-      // (24 days for stage races, 1 day for one-day races).
-      let endApprox;
-      if (r.end_date) {
-        endApprox = new Date(r.end_date+'T23:59:59');
-      } else {
-        endApprox = new Date(d); endApprox.setDate(endApprox.getDate() + (isStage ? 24 : 1));
-      }
-      if(r.status==='upcoming' && d < today){
-        // race start is in the past
-        r.status = (today <= endApprox) ? 'live' : 'final';
-      }
-    });
-    const live = data.races.filter(r=>r.status==='live');
-    const finals = data.races.filter(r=>r.status==='final')
-      .sort((a,b) => new Date(b.date) - new Date(a.date))
-      .slice(0,1);
-    const upcoming = data.races
-      .filter(r=>r.status==='upcoming')
-      .sort((a,b) => new Date(a.date) - new Date(b.date))
-      .slice(0,3);
-    const mono = "font-family:'DM Mono',monospace;font-size:0.46rem;color:var(--stone);font-weight:normal;";
-
-    const RACE_URLS = {
-      'Santos Tour Down Under':'/tdu-2027.html',
-      'Omloop Het Nieuwsblad':'https://www.procyclingstats.com/race/omloop-het-nieuwsblad/2027',
-      'Strade Bianche':'/classics-2027.html?stage=strade',
-      'Paris-Nice':'https://www.procyclingstats.com/race/paris-nice/2027',
-      'Tirreno-Adriatico':'https://www.procyclingstats.com/race/tirreno-adriatico/2027',
-      'Milan–San Remo':'/classics-2027.html?stage=sanremo',
-      'Volta a Catalunya':'https://www.procyclingstats.com/race/volta-a-catalunya/2027',
-      'E3 Saxo Classic':'https://www.procyclingstats.com/race/e3-saxo-classic/2027',
-      'In Flanders Fields':'https://www.procyclingstats.com/race/in-flanders-fields-uci/2027',
-      'Dwars door Vlaanderen':'https://www.procyclingstats.com/race/dwars-door-vlaanderen/2027',
-      'Ronde van Vlaanderen':'/classics-2027.html?stage=flanders',
-      'Itzulia Basque Country':'https://www.procyclingstats.com/race/itzulia-basque-country/2027',
-      'Paris–Roubaix':'/classics-2027.html?stage=roubaix',
-      'Amstel Gold Race':'https://www.procyclingstats.com/race/amstel-gold-race/2027',
-      'La Flèche Wallonne':'https://www.procyclingstats.com/race/la-fleche-wallonne/2027',
-      'Liège–Bastogne–Liège':'/classics-2027.html?stage=liege',
-      'Tour de Romandie':'https://www.procyclingstats.com/race/tour-de-romandie/2027',
-      'Eschborn-Frankfurt':'https://www.procyclingstats.com/race/eschborn-frankfurt/2027',
-      "Giro d'Italia":'https://www.procyclingstats.com/race/giro-d-italia/2027',
-      'Tour de Suisse':'https://www.procyclingstats.com/race/tour-de-suisse/2027',
-      'Tour de France':'https://www.procyclingstats.com/race/tour-de-france/2027',
-      'ADAC Cyclassics':'https://www.procyclingstats.com/race/cyclassics-hamburg/2027',
-      'Vuelta a España':'https://www.procyclingstats.com/race/vuelta-a-espana/2027',
-      'GP Québec':'https://www.procyclingstats.com/race/gp-quebec/2027',
-      'GP Montréal':'https://www.procyclingstats.com/race/gp-montreal/2027',
-      'Il Lombardia':'/classics-2027.html?stage=lombardia',
-    };
-
-    const renderRace = r => {
-      const dateStr = new Date(r.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
-      let leader='', statusClass='sched', statusLabel='Upcoming';
-      if(r.status==='final'){
-        statusClass='final'; statusLabel='Final';
-        if(r.winner) leader=`<p class="race-winner">${r.winner}</p>${r.team?'<p class="race-team">'+r.team+'</p>':''}`;
-      } else if(r.status==='live'){
-        const stagesDone = r.stages_done || 0;
-        const stagesTotal = r.stages || 0;
-        statusClass='live';
-        statusLabel = stagesTotal ? `<span class="live-dot"></span>S${stagesDone}/${stagesTotal}` : `<span class="live-dot"></span>Live`;
-        if(r.gc_leader){
-          leader=`<p class="race-leader" style="color:var(--rust);">\uD83C\uDF08 ${r.gc_leader}${r.gc_leader_team?' <span style="color:var(--stone);font-size:0.7rem;">· '+r.gc_leader_team+'</span>':''} leads GC</p>`;
-        } else {
-          leader=`<p class="race-leader" style="color:var(--rust);">Racing now</p>`;
-        }
-      }
-      const url = RACE_URLS[r.name];
-      const nameHtml = url
-        ? `<a href="${url}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;border-bottom:1px solid var(--mist);transition:border-color 0.15s;" onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='var(--mist)'">${r.name}</a>`
-        : r.name;
-      return `<div class="race-row">
-        <div style="min-width:0;">
-          <p class="race-name">${nameHtml} <span style="${mono}">${r.category}</span></p>
-          ${leader}
-        </div>
-        <div class="race-meta"><span>${dateStr}</span><span class="score-status ${statusClass}">${statusLabel}</span></div>
-      </div>`;
-    };
-
-    const divider = upcoming.length
-      ? `<div style="font-family:'DM Mono',monospace;font-size:0.5rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--stone);padding:0.75rem 0 0.25rem;border-top:1px solid var(--mist);margin-top:0.25rem;">Upcoming</div>`
-      : '';
-
-    const tdu = data.races.find(r => r.name === 'Santos Tour Down Under');
-    if (tdu && tdu.winner) OS.line('tdu', 'Winner: ' + tdu.winner); else if (tdu && tdu.gc_leader) OS.line('tdu', tdu.gc_leader + ' leads after stage ' + tdu.stages_done);
-    [['strade','Strade Bianche'],['sanremo','Milan–San Remo'],['flanders','Ronde van Vlaanderen'],['roubaix','Paris–Roubaix'],['liege','Liège–Bastogne–Liège'],['lombardia','Il Lombardia']].forEach(([id, n]) => { const x = data.races.find(r => r.name === n); if (x && x.winner && x.date.startsWith('2027')) OS.line(id, 'Winner: ' + x.winner); });
-    if (OS.today().getMonth() === 3 && (live[0] || upcoming[0])) OS.line('classics', live[0] ? 'Racing now: ' + live[0].name : 'Next: ' + upcoming[0].name + ', ' + new Date(upcoming[0].date + 'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}));
-    el.innerHTML = [...live,...finals].map(renderRace).join('') + divider + upcoming.map(renderRace).join('') || '<p class="sport-note">No results yet.</p>';
-  } catch(e) { el.innerHTML='<p class="sport-note">Cycling data loading…</p>'; }
+    const res = await fetch('/cycling.json?t=' + Date.now()); if (!res.ok) throw new Error();
+    deskRaces = (await res.json()).races || [];
+    deskRaces.forEach(r => { const id = RACE_CARD[r.name]; if (!id) return;
+      if (r.winner) OS.line(id, 'Winner: ' + r.winner); else if (r.gc_leader) OS.line(id, r.gc_leader + ' leads' + (r.stages_done ? ' after stage ' + r.stages_done : '')); });
+    drawDesk();
+  } catch (e) { const b = document.getElementById('desk-results'); if (b) b.innerHTML = '<p class="desk-quiet">Results didn’t load. Try again in a minute.</p>'; }
 }
 
 async function loadCyclingNews() {
@@ -1982,9 +1955,7 @@ async function loadCyclingNews() {
     const esc = t => String(t || '').replace(/&(?!#?\w+;)/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
     const fresh = data.articles.filter(a => !a.iso || Date.now() - new Date(a.iso) < 6 * 86400000).slice(0,3);
     if (!fresh.length) return;
-    el.innerHTML = fresh.map(a => `<a href="${esc(a.link)}" target="_blank" rel="noopener" class="news-item">
-        <div class="news-date">${esc(a.date)} · ${esc(a.source)}</div>
-        <div class="news-title">${esc(a.title)}</div></a>`).join('');
+    el.innerHTML = fresh.map(a => `<a href="${esc(a.link)}" target="_blank" rel="noopener" class="desk-item"><b>${esc(a.title)}</b><span class="desk-when">${esc(a.source)}, ${esc(a.date)}</span></a>`).join('');
     document.getElementById('cycling-news-box').hidden = false;
   } catch(e) { /* no news box */ }
 }
@@ -2818,11 +2789,13 @@ loadSonoraFootball();
   const today = OS.today();
   const container = document.querySelector('.tour-cards');
   if(!container) return;
-  // The Classics are six separate days: count to the next one, by name.
+  // Cards that hold several races count to the next one, by name: "Name start [end] [page]|…"
   container.querySelectorAll('.tour-card[data-dates]').forEach(card => {
-    const all = card.dataset.dates.split('|').map(x => ({ name: x.slice(0, -11), day: x.slice(-10) }));
-    const nx = all.find(x => new Date(x.day + 'T23:59:59') >= today) || all[all.length - 1];
-    card.dataset.start = card.dataset.end = nx.day; card.dataset.edition = nx.name;
+    const all = card.dataset.dates.split('|').map(x => { const m = x.match(/^(.+?) (\d{4}-\d\d-\d\d)(?: (\d{4}-\d\d-\d\d))?(?: (\/\S+))?$/); return { name: m[1], a: m[2], b: m[3] || m[2], url: m[4] }; });
+    const nx = all.find(x => new Date(x.b + 'T23:59:59') >= today) || all[all.length - 1];
+    card.dataset.start = nx.a; card.dataset.end = nx.b; card.dataset.edition = nx.name;
+    if (nx.a === nx.b) card.dataset.oneday = '1';
+    if (nx.url && new Date(nx.b + 'T23:59:59') >= today) card.setAttribute('href', nx.url);
   });
   const BIG = { dakar:'.tc-dakar', tdu:'.tc-tdu', giro:'.giro', tour:'.tdf', vuelta:'.vuelta' }[OS.big];
   if(BIG && OS.big !== 'vuelta'){ container.querySelector(BIG)?.remove(); }   // it's at the top of the page already
@@ -2840,7 +2813,7 @@ loadSonoraFootball();
 
     if(live){
       const stageDay = Math.floor((today - start) / 86400000) + 1;
-      label = card.dataset.dates ? 'Racing today' : `Racing now \u00b7 day ${stageDay}`;
+      label = card.dataset.oneday ? 'Racing today' : `Racing now \u00b7 day ${stageDay}`;
       sortKey = -1;                       // always leftmost
       if(ed) label += ` \u00b7 ${ed}`;
     } else if(today < start){

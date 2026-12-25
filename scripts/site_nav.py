@@ -42,7 +42,8 @@ SKIP_DIRS = {".git", "node_modules", "_site", ".pixi", "tools", "hightimes-db"}
 WORK = {"meteorology.html", "hydrology.html", "geospatial.html", "volcanology.html", "paleontology.html",
         "ecology.html", "geology.html", "archaeology.html", "gisp-cheat-sheet.html"}
 OUTSIDE = {"outside.html", "fuelcast.html", "concerts.html", "sports.html", "games.html", "dakar-2027.html", "giro-2026.html",
-           "tdf-2026.html", "vuelta-2026.html", "giro-2027.html", "tdf-2027.html", "tdu-2027.html", "classics-2027.html"}
+           "tdf-2026.html", "vuelta-2026.html", "giro-2027.html", "tdf-2027.html", "tdu-2027.html", "classics-2027.html",
+           "paris-nice-2027.html", "tirreno-2027.html", "catalunya-2027.html", "itzulia-2027.html", "romandie-2027.html", "suisse-2027.html"}
 
 
 def door_for(rel: str) -> str | None:

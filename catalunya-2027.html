@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Volta a Catalunya 2027 — Brooks Groves</title>
+ <meta name="description" content="Volta a Catalunya 2027 on relief maps, stage by stage, with race notes, and winners and standings as they come in.">
+ <meta property="og:description" content="Volta a Catalunya 2027 on relief maps, stage by stage, with race notes, and winners and standings as they come in.">
+ <meta property="og:image" content="https://brooksgroves.com/images/features/catalunya-2027.jpg">
+ <meta name="twitter:card" content="summary_large_image">
+ <link rel="canonical" href="https://brooksgroves.com/catalunya-2027.html">
+ <link rel="preconnect" href="https://fonts.googleapis.com">
+ <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+ <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+ <style>
+ :root {
+ --ink:#1c1a16; --parchment:#f5f0e8; --cream:#ede8dc;
+ --stone:#7a7268; --gold:#c8922a; --mist:#d6d0c4;
+ --white:#fdfaf4; --rust:#8b3a2a; --sage:#4a5c45;
+ --pink:#2b7030; --pink-light:#a5ec9f; --pink-muted:#e2f5e0;
+ --green:#2d6a4f; --summit:#8b1a2e; --sprint:#1d4e89; --itt:#4a5240; --hilly:#5c4a2a;
+ }
+ *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+ body { background:var(--parchment); color:var(--ink); font-family:'Libre Baskerville',Georgia,serif; font-size:16px; line-height:1.7; overflow-x:hidden; }
+ body::before { content:''; position:fixed; inset:0; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E"); pointer-events:none; z-index:9999; opacity:0.5; }
+ .topline { height:4px; background:linear-gradient(90deg,var(--rust) 0%,var(--gold) 50%,var(--sage) 100%); }
+
+ header { border-bottom:2px solid var(--ink); padding:0 clamp(1.5rem,5vw,4rem); position:sticky; top:0; background:var(--parchment); z-index:100; }
+ .masthead-inner { display:flex; align-items:center; justify-content:space-between; gap:1rem; max-width:1000px; margin:0 auto; padding:0.75rem 0; }
+ .site-name { font-family:'Playfair Display',serif; font-size:clamp(1.1rem,2.5vw,1.5rem); font-weight:900; text-decoration:none; color:var(--ink); }
+ nav { display:flex; gap:1.5rem; align-items:center; }
+ nav a { font-family:'DM Mono',monospace; font-size:0.68rem; letter-spacing:0.12em; text-transform:uppercase; text-decoration:none; color:var(--stone); }
+ nav a:hover { color:var(--rust); }
+
+ /* HERO */
+ .hero { background:var(--ink); color:var(--white); padding:3rem clamp(1.5rem,5vw,4rem) 2.5rem; border-bottom:3px solid var(--pink); }
+ .hero { background:linear-gradient(rgba(14,13,11,.62),rgba(14,13,11,.84)),url('/races/maps/base_vc.webp') center/cover no-repeat var(--ink); }
+ .hero-inner { max-width:1000px; margin:0 auto; }
+ .hero-eyebrow { font-family:'DM Mono',monospace; font-size:0.65rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--pink-light); margin-bottom:0.5rem; }
+ .hero-title { font-family:'Playfair Display',serif; font-size:clamp(2rem,5vw,3.5rem); font-weight:900; line-height:1.05; }
+ .hero-title span { color:var(--pink); }
+ .hero-sub { font-family:'DM Mono',monospace; font-size:0.65rem; letter-spacing:0.1em; color:#888; margin-top:0.75rem; }
+ .hero-stats { display:flex; gap:2rem; flex-wrap:wrap; margin-top:1.5rem; padding-top:1.5rem; border-top:1px solid #333; }
+ .hero-stat-val { font-family:'Playfair Display',serif; font-size:1.6rem; font-weight:700; color:var(--white); }
+ .hero-stat-label { font-family:'DM Mono',monospace; font-size:0.52rem; letter-spacing:0.12em; text-transform:uppercase; color:#666; margin-top:0.15rem; }
+
+ /* MAIN LAYOUT */
+ .main { max-width:1000px; margin:0 auto; padding:2rem clamp(1.5rem,5vw,4rem); display:grid; grid-template-columns:1fr 300px; gap:2.5rem; align-items:start; }
+ @media(max-width:750px) { .main { grid-template-columns:1fr; } }
+
+ /* SECTION HEADERS */
+ .section-head { font-family:'DM Mono',monospace; font-size:0.6rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--pink); border-bottom:2px solid var(--pink); padding-bottom:0.4rem; margin-bottom:1.25rem; }
+
+ /* STAGE LIST */
+ .stage-list { display:flex; flex-direction:column; }
+ .stage-item { border-bottom:1px solid var(--mist); padding:1rem 0; display:grid; grid-template-columns:40px 80px 1fr auto; gap:0.75rem; align-items:start; cursor:pointer; transition:background 0.1s; }
+ .stage-item:hover { background:var(--cream); margin:0 -0.5rem; padding-left:0.5rem; padding-right:0.5rem; }
+ .stage-item:last-child { border-bottom:none; }
+ .stage-item.rest { opacity:0.4; cursor:default; }
+ .stage-item.rest:hover { background:transparent; margin:0; padding:1rem 0; }
+ .stage-num { font-family:'DM Mono',monospace; font-size:0.7rem; font-weight:500; color:var(--stone); padding-top:0.1rem; }
+ .stage-date { font-family:'DM Mono',monospace; font-size:0.58rem; color:var(--stone); padding-top:0.15rem; }
+ .stage-route { font-family:'Playfair Display',serif; font-weight:700; font-size:0.9rem; color:var(--ink); }
+ .stage-desc-short { font-size:0.78rem; color:var(--stone); margin-top:0.2rem; line-height:1.5; font-family:'Libre Baskerville',serif; }
+ .stage-climbs { display:flex; flex-wrap:wrap; gap:0.3rem; margin-top:0.4rem; }
+ .climb-tag { font-family:'DM Mono',monospace; font-size:0.5rem; letter-spacing:0.06em; background:var(--cream); border:1px solid var(--mist); border-radius:3px; color:var(--stone); padding:0.15rem 0.45rem; }
+ .stage-right { text-align:right; }
+ .stage-km { font-family:'DM Mono',monospace; font-size:0.65rem; color:var(--stone); }
+ .stage-elev { font-family:'DM Mono',monospace; font-size:0.58rem; color:var(--stone); margin-top:0.15rem; }
+ .stage-type { display:inline-block; font-family:'DM Mono',monospace; font-size:0.5rem; letter-spacing:0.08em; text-transform:uppercase; padding:0.18rem 0.45rem; margin-top:0.3rem; border-radius:3px; }
+ .type-sprint { background:#dbeafe; color:var(--sprint); }
+ .type-hilly { background:#fef3c7; color:var(--hilly); }
+ .type-mountain { background:#fee2e2; color:var(--summit); }
+ .type-summit { background:var(--pink-muted); color:var(--pink); }
+ .type-itt { background:#dcfce7; color:var(--green); }
+ .stage-winner { font-family:'DM Mono',monospace; font-size:0.58rem; color:var(--green); margin-top:0.3rem; font-weight:500; }
+ .stage-counter { font-family:'DM Mono',monospace; font-size:0.6rem; letter-spacing:0.1em; color:var(--stone); margin-bottom:1rem; }
+ .stage-pcs-link { display:inline-block; margin-top:0.75rem; font-family:'DM Mono',monospace; font-size:0.58rem; letter-spacing:0.1em; text-transform:uppercase; text-decoration:none; color:var(--pink); border:1px solid var(--pink); padding:0.25rem 0.6rem; }
+ .stage-pcs-link:hover { background:var(--pink); color:white; }
+
+ /* SIDEBAR */
+ .sidebar { display:flex; flex-direction:column; gap:1.5rem; }
+ .sidebar-card { background:var(--white); border:1px solid var(--mist); padding:1.25rem; }
+
+ /* GC TABLE */
+ .gc-table { width:100%; border-collapse:collapse; }
+ .gc-table th { font-family:'DM Mono',monospace; font-size:0.52rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--stone); padding:0.3rem 0; border-bottom:1px solid var(--mist); text-align:left; }
+ .gc-table td { font-size:0.82rem; padding:0.5rem 0; border-bottom:1px solid var(--mist); }
+ .gc-table tr:last-child td { border-bottom:none; }
+ .gc-pos { font-family:'DM Mono',monospace; font-size:0.65rem; color:var(--stone); width:24px; }
+ .gc-name { font-weight:700; font-family:'Playfair Display',serif; }
+ .gc-team { font-family:'DM Mono',monospace; font-size:0.52rem; color:var(--stone); display:block; font-weight:400; }
+ .gc-time { font-family:'DM Mono',monospace; font-size:0.62rem; color:var(--stone); text-align:right; }
+ .gc-empty { font-family:'DM Mono',monospace; font-size:0.6rem; color:var(--stone); padding:1rem 0; text-align:center; }
+
+ /* JERSEYS */
+ .jerseys { display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; }
+ .jersey-card { background:var(--cream); padding:0.75rem; text-align:center; }
+ .jersey-icon { font-size:1.4rem; }
+ .jersey-label { font-family:'DM Mono',monospace; font-size:0.48rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--stone); margin-top:0.2rem; }
+ .jersey-holder { font-family:'Playfair Display',serif; font-size:0.78rem; font-weight:700; margin-top:0.2rem; color:var(--ink); }
+ .jersey-holder.empty { color:var(--stone); font-weight:400; font-style:italic; }
+
+ /* KEY STAGES */
+ .key-stage { padding-bottom:0.75rem; border-bottom:1px solid var(--mist); margin-bottom:0.75rem; }
+ .key-stage:last-child { border-bottom:none; margin-bottom:0; padding-bottom:0; }
+ .key-stage-label { font-family:'DM Mono',monospace; font-size:0.52rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--pink); }
+ .key-stage-name { font-family:'Playfair Display',serif; font-weight:700; font-size:0.88rem; margin-top:0.15rem; }
+ .key-stage-desc { font-size:0.75rem; color:var(--stone); margin-top:0.1rem; line-height:1.5; }
+
+ footer { background:var(--ink); color:var(--stone); padding:2rem clamp(1.5rem,5vw,4rem); margin-top:4rem; }
+ .footer-inner { max-width:1000px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:2rem; flex-wrap:wrap; }
+ .footer-name { font-family:'Playfair Display',serif; font-size:0.95rem; font-weight:700; color:var(--white); }
+ .footer-tagline { font-family:'DM Mono',monospace; font-size:0.52rem; color:var(--stone); margin-top:0.2rem; }
+ .footer-links { display:flex; gap:1.5rem; }
+ .footer-links a { font-family:'DM Mono',monospace; font-size:0.6rem; letter-spacing:0.1em; text-transform:uppercase; text-decoration:none; color:var(--stone); }
+ .footer-links a:hover { color:var(--gold); }
+  .stage-list:empty { min-height:100vh; } /* holds the sidebar in place until the stages load */
+.stage-item > .stage-expand{grid-column:1/-1}
+.stage-hint{font-family:'DM Mono',monospace;font-size:.58rem;color:var(--stone);margin:-.6rem 0 .8rem}
+.stage-media{display:grid;grid-template-columns:minmax(0,13rem) minmax(0,1fr);gap:.9rem;align-items:center;margin:0 0 .8rem}
+.stage-film{all:unset;box-sizing:border-box;display:block;position:relative;cursor:pointer;background:#0a1115;line-height:0}
+.stage-film img,.stage-film video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.stage-film::after{content:'\25B6';position:absolute;right:.45rem;top:.45rem;width:1.6rem;height:1.6rem;border-radius:50%;background:rgba(10,17,21,.78);color:#ff5fa2;font-size:.65rem;display:flex;align-items:center;justify-content:center;line-height:1}
+.stage-film.playing::after{display:none}
+.stage-film:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.stage-prof svg{display:block;width:100%;height:4.2rem}
+.stage-prof .cap{font-family:'DM Mono',monospace;font-size:.52rem;letter-spacing:.06em;color:var(--stone);text-transform:uppercase;margin-top:.25rem;line-height:1.5}
+.stage-kit-head{font-family:'Playfair Display',serif;font-weight:700;font-size:.95rem;margin:0 0 .2rem;color:var(--ink)}
+.stage-kit-note{font-size:.84rem;line-height:1.65;margin:0 0 .5rem}
+.stage-maplink{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;color:var(--pink);text-decoration:underline}
+.stage-item.rest.has-more{opacity:.75;cursor:pointer}
+.stage-item.rest.has-more:hover{background:var(--cream);margin:0 -0.5rem;padding:1rem .5rem}
+@media(max-width:640px){.stage-media{grid-template-columns:1fr}}
+.stage-place{background:var(--cream);border-top:1px solid var(--mist);padding:.6rem .75rem .2rem;margin:.2rem 0 .7rem}
+#race-about .stage-place{margin:0 0 1rem}
+.stage-place .place-label{font-family:'DM Mono',monospace;font-size:.55rem;letter-spacing:.12em;text-transform:uppercase;color:var(--pink);margin-bottom:.35rem}
+.stage-place ul{margin:0;padding-left:1.05rem}
+.stage-place li{font-size:.84rem;line-height:1.6;margin:0 0 .45rem}
+.fact-src{font-family:'DM Mono',monospace;font-size:.62rem;color:var(--stone);text-decoration:none}
+.share-row{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:.7rem 0 .2rem}
+.share-k{font-family:'DM Mono',monospace;font-size:.55rem;letter-spacing:.12em;text-transform:uppercase;color:var(--stone);margin-right:.2rem}
+.share-btn{all:unset;cursor:pointer;font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.06em;padding:.3rem .65rem;border:1px solid var(--ink);color:var(--ink);text-decoration:none}
+.share-btn:hover,.share-btn:focus-visible{background:var(--ink);color:var(--parchment)}
+.share-btn.done{background:var(--ink);color:var(--parchment)}
+.stage-item.today{box-shadow:inset 4px 0 0 var(--pink)}
+.stage-item.today .stage-num::after{content:' · today';color:var(--pink)}
+#race-status{color:var(--pink-light,#ff6b95)}
+</style>
+  <link rel="stylesheet" href="/css/site-footer.css">
+<script>
+  // Set the theme before first paint so there is no light flash on reload.
+  // Shared key across every brooksgroves.com page and subdomain, so the
+  // choice follows you from the homepage into the memoir and back.
+  (function(){
+    try {
+      var saved = localStorage.getItem('bg_theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (saved === 'dark' || (!saved && prefersDark)) {
+        document.documentElement.setAttribute('data-theme','dark');
+      }
+    } catch(e) { /* private mode / storage blocked — stay light */ }
+  })();
+</script>
+<style>
+.hero-title span{color:var(--pink-light)} .hero-sub{color:#b9b3a8} .hero-stat-label{color:#9b958b}
+html[data-theme="dark"]{--pink:#a5ec9f}
+.stage-item{grid-template-columns:40px 80px minmax(0,1fr) auto;cursor:default} .stage-item:hover{background:transparent;margin:0;padding:1rem 0}
+.stage-item .map-jump{white-space:nowrap} .stage-kit{font-size:.86rem;line-height:1.65;margin:.25rem 0 .35rem}
+.stage-more{font-family:'DM Mono',monospace;font-size:.6rem;color:var(--stone);line-height:1.7;margin:.2rem 0 .45rem}
+.maps-note{max-width:1000px;margin:0 auto;padding:1rem clamp(1.5rem,5vw,4rem) 0;font-size:.86rem;line-height:1.7;color:var(--stone)}
+.side-p{font-size:.84rem;line-height:1.7;color:var(--stone)} .side-p+.side-p{margin-top:.7rem} .side-p a{color:var(--pink)}
+@media(max-width:560px){.stage-item{grid-template-columns:34px minmax(0,1fr) auto}.stage-date{grid-column:1/3;grid-row:1;padding-left:42px;padding-top:.2rem}.stage-num{grid-column:1;grid-row:1}.stage-body{grid-column:1/-1}.stage-right{grid-column:3;grid-row:1}}
+</style>
+</head>
+<body id="top">
+<div class="topline"></div>
+<header>
+ <div class="masthead-inner">
+ <a href="/" class="site-name">Brooks Groves</a>
+ <nav class="site-nav" aria-label="Main">
+      <div class="sn-item"><a href="/work/">Work</a>
+        <div class="sn-drop">
+          <span class="sn-label">By field</span>
+          <a href="/meteorology.html">🌩 Meteorology</a>
+          <a href="/hydrology.html">💧 Hydrology</a>
+          <a href="/geospatial.html">🗺 Geospatial</a>
+          <a href="/volcanology.html">🌋 Volcanology</a>
+          <a href="/paleontology.html">🦕 Paleontology</a>
+          <a href="/ecology.html">🌿 Ecology</a>
+          <a href="/geology.html">🪨 Geology</a>
+          <a href="/archaeology.html">🏺 Archaeology</a>
+          <span class="sn-label">Projects</span>
+          <a href="https://brooksgroves.com/mother-lode/" target="_blank" rel="noopener">⛏️ Mother Lode</a>
+          <a href="https://brooksgroves.com/project-kiva" target="_blank" rel="noopener">🏺 Project Kiva</a>
+          <a href="https://brooksgroves.com/lidar-explore/" target="_blank" rel="noopener">🌲 LiDAR Explore</a>
+          <a href="/hoplove/">🍺 HopLove</a>
+          <a href="/matchalove/">🍵 MatchaLove</a>
+          <a href="https://brooksgroves.com/little-free-pantry" target="_blank" rel="noopener">🏠 Little Free Pantry</a>
+          <a href="/radio/">📡 Ham radio: On the Air</a>
+          <a href="/outpost/">🛰️ OUTPOST (a sensor station, in planning)</a>
+          <a href="https://github.com/bdgroves" target="_blank" rel="noopener">The code, on GitHub ↗</a>
+          <a href="/archive/">🗄️ The Attic: past events &amp; parked projects</a>
+        </div>
+      </div>
+      <div class="sn-item"><a href="/writing/">Writing</a>
+        <div class="sn-drop">
+          <a href="/blog/">📝 Blog</a>
+          <a href="/writing/">📖 All writing</a>
+          <a href="/tags.html">🏷️ Posts by topic</a>
+          <a href="/trips/">🧳 Trips</a>
+          <a href="/quotes.html">📜 A Commonplace Book (quotes)</a>
+          <span class="sn-label">Learning</span>
+          <a href="/learning/">📚 All curricula</a>
+          <a href="/learning/math-garden/">🌀 The Math Garden</a>
+          <a href="/learning/quantum-physics/">⚛️ Quantum Physics</a>
+          <a href="/learning/volcanology/">🌋 Volcanology</a>
+          <a href="/learning/desert-montane-ecosystems/">🌵 Desert &amp; Montane Ecosystems</a>
+          <a href="/learning/ecogeomorphology/">🌊 Ecogeomorphology</a>
+          <a href="/learning/grunge/">🎸 Grunge</a>
+          <a href="/learning/reggae/">🎵 Reggae</a>
+          <a href="/learning/afropop/">🌍 Afropop</a>
+          <a href="/learning/punk/">🎸 Punk Rock</a>
+          <a href="/learning/newwave/">🎹 New Wave</a>
+          <a href="/learning/#study-guides">📖 Study guides</a>
+          <span class="sn-label">Stories 🔒</span>
+          <a href="https://memoir.brooksgroves.com">📜 Memoir</a>
+          <a href="https://westin.brooksgroves.com">🏨 Westin Stories</a>
+          <a href="https://journal.brooksgroves.com">✈️ Journal</a>
+          <a href="https://y2k.brooksgroves.com" target="_blank" rel="noopener">💾 Y2K Archive</a>
+          <a href="/recipes.html">🍳 Recipes</a>
+        </div>
+      </div>
+      <div class="sn-item"><a href="/maps.html">Maps &amp; films</a>
+        <div class="sn-drop">
+          <a href="/maps.html">🧭 All the maps</a>
+          <a href="/films/">🎬 All the films</a>
+          <a href="https://brooksgroves.com/30DayMapChallenge/2026/" target="_blank" rel="noopener">🗺️ #30DayMapChallenge 2026</a>
+          <a href="https://brooksgroves.com/30DayChartChallenge/2026/" target="_blank" rel="noopener">📊 #30DayChartChallenge 2026</a>
+          <span class="sn-label">Newest films</span>
+          <a href="/blog/la-soufriere-before-and-after-post.html">🌋 La Soufrière, before and after</a>
+          <a href="/rapa-nui/">🗿 Flight over Rapa Nui</a>
+          <a href="/three-sisters/">🌋 Flight over the Three Sisters</a>
+          <a href="/grenadines/">✈️ Flight over the Grenadines</a>
+          <a href="/blog/to-have-and-have-not-post.html">🌊 Harry Morgan&rsquo;s Sea: the Florida Straits</a>
+          <a href="/blog/pitons-flyover-post.html">🏝️ Between the Pitons</a>
+          <a href="/blog/torres-del-paine-post.html">🏔️ Torres del Paine, Twice</a>
+          <a href="/blog/athabasca-melt-post.html">🧊 The Athabasca Glacier, 1844 to 2100</a>
+          <a href="/blog/little-reno-post.html">🐺 Little Reno</a>
+          <a href="/films/">🎬 All films &amp; miniatures &rarr;</a>
+        </div>
+      </div>
+      <div class="sn-item"><a href="/live/">Live data</a>
+        <div class="sn-drop">
+          <span class="sn-label">Updating on their own</span>
+          <a href="/secchi/">🔵 secchi: Lake Tahoe</a>
+          <a href="https://brooksgroves.com/rainier-snowpack" target="_blank" rel="noopener">❄️ Rainier Snowpack</a>
+          <a href="https://brooksgroves.com/PELE" target="_blank" rel="noopener">🌋 PELE: Kīlauea</a>
+          <a href="https://brooksgroves.com/lahar-watch" target="_blank" rel="noopener">🌋 lahar-watch</a>
+          <a href="https://brooksgroves.com/aftershock" target="_blank" rel="noopener">🌍 AFTERSHOCK</a>
+          <a href="https://brooksgroves.com/sierra-streamflow" target="_blank" rel="noopener">💧 Sierra Streamflow</a>
+          <a href="https://brooksgroves.com/puget-tides/" target="_blank" rel="noopener">🌊 PUGET-TIDES</a>
+          <a href="https://brooksgroves.com/fog-watch/" target="_blank" rel="noopener">🌫️ FOG-WATCH</a>
+          <a href="https://brooksgroves.com/solstice" target="_blank" rel="noopener">☀️ SOLSTICE</a>
+          <a href="https://brooksgroves.com/weather-station" target="_blank" rel="noopener">🌡️ Weather Station</a>
+          <a href="https://brooksgroves.com/Alpine-watch/" target="_blank" rel="noopener">🏔️ ALPINE-WATCH</a>
+          <a href="https://brooksgroves.com/cypress-dome-watch/" target="_blank" rel="noopener">🌳 Cypress Domes</a>
+          <a href="https://brooksgroves.com/sentinel-stockpile/" target="_blank" rel="noopener">🛰️ Sentinel Stockpile</a>
+          <a href="https://brooksgroves.com/EDGAR" target="_blank" rel="noopener">⚾ EDGAR</a>
+        </div>
+      </div>
+      <div class="sn-item sn-end"><a href="/outside.html" aria-current="page">Outside</a>
+        <div class="sn-drop">
+          <a href="/outside.html">🏔 Outside</a>
+          <a href="/concerts.html">🎫 Concerts</a>
+          <a href="/games.html">🎲 Games</a>
+          <a href="/calculators/">🧮 Race calculators</a>
+          <a href="https://fuel.brooksgroves.com/" target="_blank" rel="noopener">⛽ FuelCast 🔒</a>
+          <a href="https://www.goodreads.com/user/show/9579797" target="_blank" rel="noopener">📕 Reading</a>
+        </div>
+      </div>
+      <div class="sn-item sn-end"><a href="/about.html">About</a>
+        <div class="sn-drop">
+          <a href="/about.html">👤 About me</a>
+          <span class="sn-label">Connect</span>
+          <a href="mailto:contact@brooksgroves.com" class="sn-contact">✉︎ contact@brooksgroves.com</a>
+          <a href="https://github.com/bdgroves" target="_blank" rel="noopener">GitHub ↗</a>
+          <a href="https://x.com/bdgroves" target="_blank" rel="noopener">X / Twitter ↗</a>
+          <a href="https://www.linkedin.com/in/brooks-groves-gisp-137219139/" target="_blank" rel="noopener">LinkedIn ↗</a>
+          <a href="https://bsky.app/profile/bdgroves.bsky.social" target="_blank" rel="noopener">Bluesky ↗</a>
+          <a href="https://www.strava.com/athletes/59148" target="_blank" rel="noopener">Strava ↗</a>
+          <a href="https://untappd.com/user/bdgroves" target="_blank" rel="noopener">Untappd ↗</a>
+          <a href="https://www.goodreads.com/user/show/9579797" target="_blank" rel="noopener">Goodreads ↗</a>
+        </div>
+      </div>
+      <form class="nav-search" action="/search/" role="search"><input type="search" name="q" placeholder="Search" aria-label="Search brooksgroves.com" autocomplete="off"><button type="submit" aria-label="Search">⌕</button></form><script src="/js/site-menu.js"></script>
+      <button id="theme-toggle" class="theme-toggle" aria-label="Switch to dark mode" title="Switch to dark mode">&#9681;</button>
+    </nav>
+ </div>
+</header>
+
+<div class="hero">
+ <div class="hero-inner">
+ <div class="hero-eyebrow">March 22–28, 2027 · Catalonia</div>
+ <h1 class="hero-title">Volta a Catalunya <span>2027</span></h1>
+ <p class="hero-sub">Sant Feliu de Guíxols → Barcelona · three uphill finishes<span id="race-status"></span></p>
+ <div class="hero-stats"><div class="hero-stat"><div class="hero-stat-val">7</div><div class="hero-stat-label">Stages</div></div><div class="hero-stat"><div class="hero-stat-val">3</div><div class="hero-stat-label">Uphill finishes</div></div><div class="hero-stat"><div class="hero-stat-val">106th</div><div class="hero-stat-label">Edition</div></div></div>
+ </div>
+</div>
+<section id="stage-maps" aria-label="Volta a Catalunya 2027 relief maps" style="margin:0 auto;max-width:1160px;scroll-margin-top:18px;background:#0a1115">
+  <iframe id="bg-cycle" title="Volta a Catalunya 2027 relief maps" src="Volta-a-Catalunya-2027-Stage-Guide.html?embed=1" width="100%" height="820" allowfullscreen style="display:block;width:100%;border:0"></iframe>
+</section>
+<script>
+(function(){
+  const frame=document.getElementById('bg-cycle'), here=new URL('Volta-a-Catalunya-2027-Stage-Guide.html?embed=1',document.baseURI), ok=/^(?:1|2|3|4|5|6|7|all)$/i;
+  const q=new URLSearchParams(location.search).get('stage');
+  if(q && ok.test(q)) frame.src=here+'#'+q.toLowerCase();
+  window.addEventListener('message',ev=>{ if(ev.source===frame.contentWindow && ev.origin===location.origin && ev.data?.kind==='bg-cycle-height' && Number.isFinite(ev.data.height)) frame.height=Math.max(380,Math.min(5400,Math.ceil(ev.data.height)+1)); });
+  document.addEventListener('click',ev=>{
+    const a=ev.target.closest('.map-jump'); if(!a || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
+    ev.preventDefault(); frame.src=here+'#'+a.dataset.day;
+    frame.style.scrollMarginTop=((document.querySelector('header')?.offsetHeight||0)+8)+'px';
+    frame.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
+  });
+})()
+</script>
+<div class="main">
+ <div>
+ <div class="section-head">Stage by stage</div>
+ <div class="stage-counter" id="stage-counter">Starts March 22</div>
+ <div class="stage-list"><div class="stage-item" data-date="2027-03-22" id="stage-1">
+ <div class="stage-num">S1</div><div class="stage-date">22 Mar<br><span style="color:var(--stone);font-size:.5rem">Mon</span></div>
+ <div class="stage-body"><div class="stage-route">Sant Feliu de Guíxols (loop)</div>
+ <p class="stage-kit"><b>The usual beginning.</b> The Volta opens in Sant Feliu de Guíxols again, on the Costa Brava, with a stage that comes back to where it started.</p>
+ <div class="stage-climbs"></div>
+ <div class="stage-winner" data-win="1" hidden></div>
+ <a class="map-jump stage-maplink" href="Volta-a-Catalunya-2027-Stage-Guide.html#1" data-day="1">See it on the map ↑</a></div>
+ <div class="stage-right"><div class="stage-km">km to come</div><div><span class="stage-type type-hilly">Loop</span></div></div></div><div class="stage-item" data-date="2027-03-23" id="stage-2">
+ <div class="stage-num">S2</div><div class="stage-date">23 Mar<br><span style="color:var(--stone);font-size:.5rem">Tue</span></div>
+ <div class="stage-body"><div class="stage-route">Terrassa → La Molina</div>
+ <p class="stage-kit"><b>Straight to the ski hill.</b> Day two and already up in the Pyrenees. La Molina is a finish this race knows well.</p>
+ <div class="stage-climbs"></div>
+ <div class="stage-winner" data-win="2" hidden></div>
+ <a class="map-jump stage-maplink" href="Volta-a-Catalunya-2027-Stage-Guide.html#2" data-day="2">See it on the map ↑</a></div>
+ <div class="stage-right"><div class="stage-km">km to come</div><div><span class="stage-type type-summit">Uphill finish</span></div></div></div><div class="stage-item" data-date="2027-03-24" id="stage-3">
+ <div class="stage-num">S3</div><div class="stage-date">24 Mar<br><span style="color:var(--stone);font-size:.5rem">Wed</span></div>
+ <div class="stage-body"><div class="stage-route">Sant Vicenç de Castellet → Espot</div>
+ <p class="stage-kit"><b>Back to Espot.</b> Two mountain finishes in a row. Espot hasn’t been one in almost forty years.</p>
+ <div class="stage-climbs"></div>
+ <div class="stage-winner" data-win="3" hidden></div>
+ <a class="map-jump stage-maplink" href="Volta-a-Catalunya-2027-Stage-Guide.html#3" data-day="3">See it on the map ↑</a></div>
+ <div class="stage-right"><div class="stage-km">km to come</div><div><span class="stage-type type-summit">Uphill finish</span></div></div></div><div class="stage-item" data-date="2027-03-25" id="stage-4">
+ <div class="stage-num">S4</div><div class="stage-date">25 Mar<br><span style="color:var(--stone);font-size:.5rem">Thu</span></div>
+ <div class="stage-body"><div class="stage-route">Les Borges Blanques → Granollers</div>
+ <p class="stage-kit"><b>Granollers after 34 years.</b> From the olive country in the west to Granollers, where the race hasn’t finished in 34 years.</p>
+ <div class="stage-climbs"></div>
+ <div class="stage-winner" data-win="4" hidden></div>
+ <a class="map-jump stage-maplink" href="Volta-a-Catalunya-2027-Stage-Guide.html#4" data-day="4">See it on the map ↑</a></div>
+ <div class="stage-right"><div class="stage-km">km to come</div><div><span class="stage-type type-hilly">Road stage</span></div></div></div><div class="stage-item" data-date="2027-03-26" id="stage-5">
+ <div class="stage-num">S5</div><div class="stage-date">26 Mar<br><span style="color:var(--stone);font-size:.5rem">Fri</span></div>
+ <div class="stage-body"><div class="stage-route">Tortosa → Paüls</div>
+ <p class="stage-kit"><b>Down on the Ebro.</b> A day in the far south of Catalonia, from Tortosa to the hill village of Paüls.</p>
+ <div class="stage-climbs"></div>
+ <div class="stage-winner" data-win="5" hidden></div>
+ <a class="map-jump stage-maplink" href="Volta-a-Catalunya-2027-Stage-Guide.html#5" data-day="5">See it on the map ↑</a></div>
+ <div class="stage-right"><div class="stage-km">km to come</div><div><span class="stage-type type-hilly">Road stage</span></div></div></div><div class="stage-item" data-date="2027-03-27" id="stage-6">
+ <div class="stage-num">S6</div><div class="stage-date">27 Mar<br><span style="color:var(--stone);font-size:.5rem">Sat</span></div>
+ <div class="stage-body"><div class="stage-route">Viladecans → Queralt</div>
+ <p class="stage-kit"><b>The last mountain.</b> One more finish at the top, at the sanctuary of Queralt above Berga, the day before Barcelona.</p>
+ <div class="stage-climbs"></div>
+ <div class="stage-winner" data-win="6" hidden></div>
+ <a class="map-jump stage-maplink" href="Volta-a-Catalunya-2027-Stage-Guide.html#6" data-day="6">See it on the map ↑</a></div>
+ <div class="stage-right"><div class="stage-km">km to come</div><div><span class="stage-type type-summit">Uphill finish</span></div></div></div><div class="stage-item" data-date="2027-03-28" id="stage-7">
+ <div class="stage-num">S7</div><div class="stage-date">28 Mar<br><span style="color:var(--stone);font-size:.5rem">Sun</span></div>
+ <div class="stage-body"><div class="stage-route">Barcelona (loop)</div>
+ <p class="stage-kit"><b>Around Montjuïc.</b> It always comes down to this: laps of Montjuïc in the middle of the city, and hardly anywhere to rest.</p>
+ <div class="stage-climbs"></div>
+ <div class="stage-winner" data-win="7" hidden></div>
+ <a class="map-jump stage-maplink" href="Volta-a-Catalunya-2027-Stage-Guide.html#7" data-day="7">See it on the map ↑</a></div>
+ <div class="stage-right"><div class="stage-km">km to come</div><div><span class="stage-type type-hilly">Circuit</span></div></div></div></div>
+ </div>
+ <div class="sidebar">
+ <div class="sidebar-card"><div class="section-head">General Classification</div><div id="gc-content"><div class="gc-empty">The race starts March 22</div></div></div>
+ <div class="sidebar-card"><div class="section-head">Who’s leading what</div><div class="jerseys">
+ <div class="jersey-card"><div class="jersey-label">Overall</div><div class="jersey-holder empty" id="j-gc">—</div></div>
+ <div class="jersey-card"><div class="jersey-label">Points</div><div class="jersey-holder empty" id="j-points_leader">—</div></div>
+ <div class="jersey-card"><div class="jersey-label">Mountains</div><div class="jersey-holder empty" id="j-kom_leader">—</div></div>
+ <div class="jersey-card"><div class="jersey-label">Young rider</div><div class="jersey-holder empty" id="j-young_rider">—</div></div></div></div>
+ <div class="sidebar-card"><div class="section-head">Last year</div><p class="side-p">Jonas Vingegaard won in 2026, with Lenny Martinez second and Florian Lipowitz third.</p></div><div class="sidebar-card"><div class="section-head">About these maps</div><p class="side-p">The towns are set, but the exact roads aren’t out yet. A dashed line only joins the start to the finish. I’ll draw the real route when it’s published.</p></div>
+ <div class="sidebar-card"><div class="section-head">More races</div><p class="side-p"><a href="/tdu-2027.html">Tour Down Under →</a> January<br><a href="/paris-nice-2027.html">Paris–Nice →</a> March<br><a href="/tirreno-2027.html">Tirreno–Adriatico →</a> March<br><a href="/itzulia-2027.html">Itzulia →</a> April<br><a href="/romandie-2027.html">Tour de Romandie →</a> April<br><a href="/giro-2027.html">Giro d’Italia →</a> May<br><a href="/suisse-2027.html">Tour de Suisse →</a> June<br><a href="/tdf-2027.html">Tour de France →</a> July<br><a href="/classics-2027.html">The Classics →</a> February to October<br><a href="/races-2027.html">The whole season →</a></p></div>
+ </div>
+</div>
+<footer>
+  <div class="footer-inner">
+    <div>
+      <p class="footer-name">Brooks Groves</p>
+      <p class="footer-tagline">&#127794; Made in the Pacific Northwest &middot; &#10084;&#65039; Born in <a href="https://en.wikipedia.org/wiki/Tuolumne_County,_California" target="_blank" rel="noopener">Tuolumne County, CA</a></p>
+    </div>
+
+    <div class="footer-connect">
+      <div class="fc-label">Connect</div>
+      <div class="social-row">
+          <a class="social-btn" href="mailto:contact@brooksgroves.com" aria-label="Email" title="Email"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M1.5 4.5h21v15h-21v-15Zm1.8 1.8v.4L12 12.9l8.7-6.2v-.4H3.3Zm0 2.6v9.1h17.4V8.9L12 15.1 3.3 8.9Z"/></svg></a>
+          <a class="social-btn" href="https://github.com/bdgroves" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
+          <a class="social-btn" href="https://x.com/bdgroves" target="_blank" rel="noopener" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg></a>
+          <a class="social-btn" href="https://www.linkedin.com/in/brooks-groves-gisp-137219139/" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><span class="social-word" aria-hidden="true">in</span></a>
+          <a class="social-btn" href="https://bsky.app/profile/bdgroves.bsky.social" target="_blank" rel="noopener" aria-label="Bluesky" title="Bluesky"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.202 2.857C7.954 4.922 10.913 9.11 12 11.358c1.087-2.247 4.046-6.436 6.798-8.501C20.783 1.366 24 .213 24 3.883c0 .732-.42 6.156-.667 7.037-.856 3.061-3.978 3.842-6.755 3.37 4.854.826 6.089 3.562 3.422 6.299-5.065 5.196-7.28-1.304-7.847-2.97-.104-.305-.152-.448-.153-.327 0-.121-.05.022-.153.327-.568 1.666-2.782 8.166-7.847 2.97-2.667-2.737-1.432-5.473 3.422-6.3-2.777.473-5.899-.308-6.755-3.369C.42 10.04 0 4.615 0 3.883c0-3.67 3.217-2.517 5.202-1.026"/></svg></a>
+          <a class="social-btn" href="https://www.strava.com/athletes/59148" target="_blank" rel="noopener" aria-label="Strava" title="Strava"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169"/></svg></a>
+          <a class="social-btn" href="https://untappd.com/user/bdgroves" target="_blank" rel="noopener" aria-label="Untappd" title="Untappd"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 13.299l-5.824 8.133c-.298.416-.8.635-1.308.572-.578-.072-1.374-.289-2.195-.879S.392 19.849.139 19.323a1.402 1.402 0 0 1 .122-1.425l5.824-8.133a3.066 3.066 0 0 1 1.062-.927l1.146-.604c.23-.121.436-.283.608-.478.556-.631 2.049-2.284 4.696-4.957l.046-.212a.134.134 0 0 1 .096-.1l.146-.037a.135.135 0 0 0 .101-.141l-.015-.18a.13.13 0 0 1 .125-.142c.176-.005.518.046 1.001.393s.64.656.692.824a.13.13 0 0 1-.095.164l-.175.044a.133.133 0 0 0-.101.141l.012.15a.131.131 0 0 1-.063.123l-.186.112c-1.679 3.369-2.764 5.316-3.183 6.046a2.157 2.157 0 0 0-.257.73l-.205 1.281A3.074 3.074 0 0 1 11 13.3zm12.739 4.598l-5.824-8.133a3.066 3.066 0 0 0-1.062-.927l-1.146-.605a2.138 2.138 0 0 1-.608-.478 50.504 50.504 0 0 0-.587-.654.089.089 0 0 0-.142.018 97.261 97.261 0 0 1-1.745 3.223 1.42 1.42 0 0 0-.171.485 3.518 3.518 0 0 0 0 1.103l.01.064c.075.471.259.918.536 1.305l5.824 8.133c.296.413.79.635 1.294.574a4.759 4.759 0 0 0 2.209-.881 4.762 4.762 0 0 0 1.533-1.802 1.4 1.4 0 0 0-.122-1.425zM8.306 3.366l.175.044a.134.134 0 0 1 .101.141l-.012.15a.13.13 0 0 0 .063.123l.186.112c.311.623.599 1.194.869 1.721.026.051.091.06.129.019.437-.469.964-1.025 1.585-1.668a.137.137 0 0 0 .003-.19c-.315-.322-.645-.659-1.002-1.02l-.046-.212a.13.13 0 0 0-.096-.099l-.146-.037a.135.135 0 0 1-.101-.141l.015-.18a.13.13 0 0 0-.123-.142c-.175-.005-.518.045-1.002.393-.483.347-.64.656-.692.824a.13.13 0 0 0 .095.164z"/></svg></a>
+          <a class="social-btn" href="https://www.goodreads.com/user/show/9579797" target="_blank" rel="noopener" aria-label="Goodreads" title="Goodreads"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17.346.026c.422-.083.859.037 1.179.325.346.284.55.705.557 1.153-.023.457-.247.88-.612 1.156l-2.182 1.748a.601.601 0 0 0-.255.43.52.52 0 0 0 .11.424 5.886 5.886 0 0 1 .832 6.58c-1.394 2.79-4.503 3.99-7.501 2.927a.792.792 0 0 0-.499-.01c-.224.07-.303.18-.453.383l-.014.02-.941 1.254s-.792.985.457.935c3.027-.119 3.817-.119 5.439-.01 2.641.18 3.806 1.903 3.806 3.275 0 1.623-1.036 3.383-3.809 3.383a117.46 117.46 0 0 0-5.517-.03c-.31.005-.597.013-.835.02-.228.006-.41.011-.52.011-.712 0-1.648-.186-1.66-1.068-.008-.729.624-1.12 1.11-1.172.43-.045.815.007 1.24.064.252.034.518.07.815.088.185.011.366.025.552.038.53.038 1.102.08 1.926.087.427.005.759.01 1.025.015.695.012.941.016 1.28-.015 1.248-.112 1.832-.61 1.832-1.376 0-.805-.584-1.264-1.698-1.414-1.564-.213-2.33-.163-3.72-.074a87.66 87.66 0 0 1-1.669.095c-.608.029-2.449.026-2.682-1.492-.053-.416-.073-1.116.807-2.325l.75-1.003c.36-.49.582-.898.053-1.559 0 0-.39-.468-.52-.638-1.215-1.587-1.512-4.08-.448-6.114 1.577-3.011 5.4-4.26 8.37-2.581.253.143.438.203.655.163.201-.032.27-.167.363-.344.02-.04.042-.082.067-.126.004-.01.241-.465.535-1.028l.734-1.41a1.493 1.493 0 0 1 1.041-.785ZM9.193 13.243c1.854.903 3.912.208 5.254-2.47 1.352-2.699.827-5.11-1.041-6.023C10.918 3.537 8.81 5.831 8.017 7.41c-1.355 2.698-.717 4.886 1.147 5.818Z"/></svg></a>
+          <a class="social-btn" href="https://ko-fi.com/brooksgroves" target="_blank" rel="noopener" aria-label="Tip Jar" title="Tip Jar"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11.351 2.715c-2.7 0-4.986.025-6.83.26C2.078 3.285 0 5.154 0 8.61c0 3.506.182 6.13 1.585 8.493 1.584 2.701 4.233 4.182 7.662 4.182h.83c4.209 0 6.494-2.234 7.637-4a9.5 9.5 0 0 0 1.091-2.338C21.792 14.688 24 12.22 24 9.208v-.415c0-3.247-2.13-5.507-5.792-5.87-1.558-.156-2.65-.208-6.857-.208m0 1.947c4.208 0 5.09.052 6.571.182 2.624.311 4.13 1.584 4.13 4v.39c0 2.156-1.792 3.844-3.87 3.844h-.935l-.156.649c-.208 1.013-.597 1.818-1.039 2.546-.909 1.428-2.545 3.064-5.922 3.064h-.805c-2.571 0-4.831-.883-6.078-3.195-1.09-2-1.298-4.155-1.298-7.506 0-2.181.857-3.402 3.012-3.714 1.533-.233 3.559-.26 6.39-.26m6.547 2.287c-.416 0-.65.234-.65.546v2.935c0 .311.234.545.65.545 1.324 0 2.051-.754 2.051-2s-.727-2.026-2.052-2.026m-10.39.182c-1.818 0-3.013 1.48-3.013 3.142 0 1.533.858 2.857 1.949 3.897.727.701 1.87 1.429 2.649 1.896a1.47 1.47 0 0 0 1.507 0c.78-.467 1.922-1.195 2.623-1.896 1.117-1.039 1.974-2.364 1.974-3.897 0-1.662-1.247-3.142-3.039-3.142-1.065 0-1.792.545-2.338 1.298-.493-.753-1.246-1.298-2.312-1.298"/></svg></a>
+      </div>
+    </div>
+
+    <div class="footer-pagelinks">
+      <div class="fc-label">More here</div>
+      <div class="pagelink-row">
+        <a href="/outside.html">Outside</a>
+      </div>
+    </div>
+
+    <div class="footer-contact">
+      <div class="fc-item">
+        <div class="fc-label">Email</div>
+        <a href="mailto:contact@brooksgroves.com">contact@brooksgroves.com</a>
+      </div>
+      <div class="fc-item">
+        <div class="fc-label">Based in</div>
+        <div class="fc-value">Lakewood, Washington</div>
+      </div>
+      <div class="fc-item">
+        <div class="fc-label">Timezone</div>
+        <div class="fc-value">Pacific &middot; UTC&minus;8 / &minus;7</div>
+      </div>
+      <div class="fc-item">
+        <div class="fc-label">Replies</div>
+        <div class="fc-value">Usually within a few days</div>
+      </div>
+    </div>
+
+    <p class="footer-bottom">
+      <span>&copy; <span>2026</span><script>document.currentScript.previousElementSibling.textContent=new Date().getFullYear()</script> Brooks Groves &middot; Lakewood, WA &middot; <a href="/about.html">About</a> &middot; <a href="/tags.html">Tags</a></span>
+      <a href="#top">&uarr; Back to top</a>
+    </p>
+  </div>
+</footer>
+
+<script>
+const nowIn=tz=>new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const gap=(a,b)=>Math.round((Date.UTC(...b.split('-').map((v,i)=>i===1?v-1:+v))-Date.UTC(...a.split('-').map((v,i)=>i===1?v-1:+v)))/864e5);
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+(async()=>{
+ const t=nowIn('Europe/Paris'), n=gap('2027-03-22',t), st=document.getElementById('race-status');
+ if(n<0) st.textContent=' · starts in '+(-n)+(n===-1?' day':' days'); else if(n<7) st.textContent=' · day '+(n+1)+' of 7';
+ document.querySelector('.stage-item[data-date="'+t+'"]')?.classList.add('today');
+ let d; try{ d=await (await fetch('/data/catalunya-2027.json?t='+Date.now())).json(); }catch(e){ return; }
+ const done=d.stages.filter(s=>s.winner); if(done.length) document.getElementById('stage-counter').textContent=done.length+' of 7 days raced';
+ done.forEach(s=>{ const el=document.querySelector('[data-win="'+s.num+'"]'); el.hidden=false; el.textContent='Winner: '+s.winner+(s.winner_team?' ('+s.winner_team+')':''); });
+ if(d.gc && d.gc.length){
+  document.getElementById('gc-content').innerHTML='<table class="gc-table"><thead><tr><th>#</th><th>Rider</th><th style="text-align:right">Gap</th></tr></thead><tbody>'+d.gc.map((r,i)=>'<tr><td class="gc-pos">'+(i+1)+'</td><td class="gc-name">'+esc(r.name)+'<span class="gc-team">'+esc(r.team)+'</span></td><td class="gc-time">'+(i?esc(r.gap):'Leader')+'</td></tr>').join('')+'</tbody></table>';
+  d.leader=d.gc[0].name; }
+ [['j-gc','leader'],['j-points_leader','points_leader'],['j-kom_leader','kom_leader'],['j-young_rider','young_rider']].forEach(([id,k])=>{ if(d[k]){ const el=document.getElementById(id); el.textContent=d[k]; el.classList.remove('empty'); } });
+})();
+</script>
+<script>
+// Dark mode toggle. The no-flash script in <head> sets the initial state;
+// this handles clicks and keeps the button's label truthful.
+(function(){
+  var root = document.documentElement;
+  var btn  = document.getElementById('theme-toggle');
+  if (!btn) return;
+  function sync(){
+    var dark = root.getAttribute('data-theme') === 'dark';
+    btn.textContent = dark ? '\u25D0' : '\u25D1';
+    // Describe what the button will DO, not what the page currently is —
+    // a screen reader user needs the action, not the status.
+    var label = dark ? 'Switch to light mode' : 'Switch to dark mode';
+    btn.setAttribute('aria-label', label);
+    btn.setAttribute('title', label);
+  }
+  sync();
+  btn.addEventListener('click', function(){
+    var dark = root.getAttribute('data-theme') === 'dark';
+    if (dark) root.removeAttribute('data-theme'); else root.setAttribute('data-theme','dark');
+    try { localStorage.setItem('bg_theme', dark ? 'light' : 'dark'); } catch(e) {}
+    sync();
+  });
+})();
+</script>
+<!-- ANALYTICS:START --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "6735f78105644b35a5b026c6e3c2b72a"}'></script><!-- ANALYTICS:END -->
+</body>
+</html>

@@ -104,8 +104,8 @@ def main():
     frame = open(ROOT / 'tdf-2027.html', encoding='utf-8').read()
     head = frame[:frame.index('<div class="hero">')]
     title = 'The Big Races 2027 — Brooks Groves'
-    desc = ("Dakar, the Giro d'Italia and the Tour de France on one page: the 2027 season on a timeline, every stage in "
-            "your calendar, and the Giro and Tour compared climb by climb.")
+    desc = ("The 2027 season on one page: Dakar, the Giro, the Tour, six week-long tours and sixteen classics, each with "
+            "relief maps, plus calendars for every stage of the big ones.")
     head = re.sub(r'<title>.*?</title>', f'<title>{title}</title>', head, count=1)
     head = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{e(desc)}">', head, count=1)
     head = re.sub(r'<meta property="og:description" content="[^"]*">', f'<meta property="og:description" content="{e(desc)}">', head, count=1)
@@ -204,12 +204,12 @@ def main():
   </div>
  </article>
  <article class="rc" style="--c:#1667b7">
-  <a class="rc-img" href="/classics-2027.html" aria-label="Open the maps"><img src="/images/features/classics-2027.jpg" alt="Strade Bianche and the five Monuments on a relief map of Europe" loading="lazy" width="640" height="360"></a>
+  <a class="rc-img" href="/classics-2027.html" aria-label="Open the maps"><img src="/images/features/classics-2027.jpg" alt="The big one-day races on a relief map of Europe" loading="lazy" width="640" height="360"></a>
   <div class="rc-body">
-   <div class="rc-k">6 March to 9 October</div>
+   <div class="rc-k">27 February to 9 October</div>
    <h3><a href="/classics-2027.html">The Classics</a></h3>
-   <div class="rc-stats"><span><b>6</b> races</span><span><b>5</b> Monuments</span></div>
-   <p>Strade Bianche, Milan–San Remo, Flanders, Roubaix, Liège and Il Lombardia. One day each, no second chances.</p>
+   <div class="rc-stats"><span><b>16</b> races</span><span><b>5</b> Monuments</span></div>
+   <p>Every big one-day race, from the first cobbles in Belgium to the falling leaves in Lombardy. One day each, no second chances.</p>
    
    <div class="rc-links"><a class="primary" href="/classics-2027.html">Maps</a></div>
   </div>
@@ -243,14 +243,14 @@ def main():
  <div class="hero-inner">
  <div class="hero-eyebrow">The 2027 season</div>
  <h1 class="hero-title">The Big Races <span>2027</span></h1>
- <p class="hero-sub">Dakar · Giro d'Italia · Tour de France · Vuelta<span id="next-up"></span></p>
+ <p class="hero-sub">Every race that matters, from Dakar to Il Lombardia<span id="next-up"></span></p>
  </div>
 </div>
 
 <main class="bg-wrap">
  <section>
   <h2 class="sh">The year at a glance</h2>
-  <p class="lede">Three races with a stage guide each: a relief map, a film and a profile for every day. Tap a bar for its tracker.</p>
+  <p class="lede">The biggest four on a timeline. Tap a bar for its tracker.</p>
   {timeline()}
   <div class="tl-pad"></div>
  </section>
@@ -258,6 +258,78 @@ def main():
  <section>
   <h2 class="sh">The races</h2>
   {cards}
+ </section>
+
+ <section id="week-tours">
+  <h2 class="sh">The week-long tours</h2>
+  <div class="race-cards">
+ <article class="rc" style="--c:#c98a00">
+  <a class="rc-img" href="/paris-nice-2027.html" aria-label="Open the maps"><img src="/images/features/paris-nice-2027.jpg" alt="Paris–Nice 2027 on a relief map of France" loading="lazy" width="640" height="360"></a>
+  <div class="rc-body">
+   <div class="rc-k">7–14 March</div>
+   <h3><a href="/paris-nice-2027.html">Paris–Nice</a></h3>
+   <div class="rc-stats"><span><b>1,201</b> km</span><span><b>16,120</b> m up</span><span><b>8</b> stages</span></div>
+   <p>The Race to the Sun, with the Col d’Èze time trial back on the last weekend.</p>
+   <div class="rc-count" data-start="2027-03-07" data-end="2027-03-14"></div>
+   <div class="rc-links"><a class="primary" href="/paris-nice-2027.html">Maps</a></div>
+  </div>
+ </article>
+ <article class="rc" style="--c:#0b7f93">
+  <a class="rc-img" href="/tirreno-2027.html" aria-label="Open the maps"><img src="/images/features/tirreno-2027.jpg" alt="Tirreno–Adriatico 2027 on a relief map of Italy" loading="lazy" width="640" height="360"></a>
+  <div class="rc-body">
+   <div class="rc-k">8–14 March</div>
+   <h3><a href="/tirreno-2027.html">Tirreno–Adriatico</a></h3>
+   <div class="rc-stats"><span><b>1,107</b> km</span><span><b>15,250</b> m up</span><span><b>7</b> stages</span></div>
+   <p>Sea to sea across Italy, with gravel at San Gimignano and a finish in San Marino.</p>
+   <div class="rc-count" data-start="2027-03-08" data-end="2027-03-14"></div>
+   <div class="rc-links"><a class="primary" href="/tirreno-2027.html">Maps</a></div>
+  </div>
+ </article>
+ <article class="rc" style="--c:#2f7d32">
+  <a class="rc-img" href="/catalunya-2027.html" aria-label="Open the maps"><img src="/images/features/catalunya-2027.jpg" alt="The Volta a Catalunya 2027 towns on a relief map" loading="lazy" width="640" height="360"></a>
+  <div class="rc-body">
+   <div class="rc-k">22–28 March</div>
+   <h3><a href="/catalunya-2027.html">Volta a Catalunya</a></h3>
+   <div class="rc-stats"><span><b>7</b> stages</span><span><b>3</b> uphill finishes</span></div>
+   <p>The Costa Brava to Barcelona. The towns are set; the exact roads are still to come.</p>
+   <div class="rc-count" data-start="2027-03-22" data-end="2027-03-28"></div>
+   <div class="rc-links"><a class="primary" href="/catalunya-2027.html">Maps</a></div>
+  </div>
+ </article>
+ <article class="rc" style="--c:#c2500f">
+  <a class="rc-img" href="/itzulia-2027.html" aria-label="Open the maps"><img src="/images/features/itzulia-2027.jpg" alt="The Itzulia 2027 towns on a relief map of the Basque Country" loading="lazy" width="640" height="360"></a>
+  <div class="rc-body">
+   <div class="rc-k">5–10 April</div>
+   <h3><a href="/itzulia-2027.html">Itzulia Basque Country</a></h3>
+   <div class="rc-stats"><span><b>6</b> stages</span></div>
+   <p>Six short, steep days. The towns are being announced one at a time.</p>
+   <div class="rc-count" data-start="2027-04-05" data-end="2027-04-10"></div>
+   <div class="rc-links"><a class="primary" href="/itzulia-2027.html">Maps</a></div>
+  </div>
+ </article>
+ <article class="rc" style="--c:#a08a00">
+  <a class="rc-img" href="/romandie-2027.html" aria-label="Open the maps"><img src="/images/features/romandie-2027.jpg" alt="The Tour de Romandie 2027 towns on a relief map of Switzerland" loading="lazy" width="640" height="360"></a>
+  <div class="rc-body">
+   <div class="rc-k">27 April – 2 May</div>
+   <h3><a href="/romandie-2027.html">Tour de Romandie</a></h3>
+   <div class="rc-stats"><span><b>693</b> km</span><span><b>13,551</b> m up</span><span><b>6</b> days</span></div>
+   <p>A last hard week in western Switzerland before the Giro.</p>
+   <div class="rc-count" data-start="2027-04-27" data-end="2027-05-02"></div>
+   <div class="rc-links"><a class="primary" href="/romandie-2027.html">Maps</a></div>
+  </div>
+ </article>
+ <article class="rc" style="--c:#c22a2f">
+  <a class="rc-img" href="/suisse-2027.html" aria-label="Open the maps"><img src="/images/features/suisse-2027.jpg" alt="The Tour de Suisse 2027 towns on a relief map of Switzerland" loading="lazy" width="640" height="360"></a>
+  <div class="rc-body">
+   <div class="rc-k">16–20 June</div>
+   <h3><a href="/suisse-2027.html">Tour de Suisse</a></h3>
+   <div class="rc-stats"><span><b>5</b> stages</span></div>
+   <p>West to east, finishing in Liechtenstein, less than two weeks before the Tour.</p>
+   <div class="rc-count" data-start="2027-06-16" data-end="2027-06-20"></div>
+   <div class="rc-links"><a class="primary" href="/suisse-2027.html">Maps</a></div>
+  </div>
+ </article>
+  </div>
  </section>
 
  <section>

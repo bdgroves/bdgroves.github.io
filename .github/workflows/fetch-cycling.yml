@@ -2,6 +2,7 @@ name: Fetch Cycling
 
 on:
   schedule:
+    - cron: '15 17 * * *'  # late morning Pacific: one-day winners the same day
     - cron: '0 20 * * *'   # 8pm UTC daily — catches afternoon European race finishes
   workflow_dispatch:
     inputs:
@@ -400,11 +401,15 @@ jobs:
               print(f"  No cached winners: {e}")
           wiki = None
           for r in races:
-              if r["status"] != "upcoming":
-                  continue
               if r.get("category") == "Grand Tour":
                   continue
-              if today <= date.fromisoformat(r.get("end_date") or r["date"]):
+              # A one-day race is over by late afternoon in Europe: look the same day.
+              # (GP Québec and Montréal finish later; the next run gets them.)
+              same_day = (not r.get("end_date") and today == date.fromisoformat(r["date"])
+                          and datetime.now(timezone.utc).hour >= 15)
+              if r["status"] != "upcoming" and not same_day:
+                  continue
+              if not same_day and today <= date.fromisoformat(r.get("end_date") or r["date"]):
                   continue
               old = had.get((r["name"], r["date"]), {})
               if old.get("winner"):
@@ -424,6 +429,9 @@ jobs:
                   r["winner"], r["team"] = KNOWN_WINNERS.get(w, (w, None))
                   r["status"] = "final"
                   print(f"  Wikipedia: {r['name']}: {r['winner']}")
+                  continue
+              if same_day:
+                  print(f"  {r['name']}: no winner on Wikipedia yet, trying again later")
                   continue
               print(f"  Auto-fetching result for {r['name']} ({r['date']})...")
               winner, team = fetch_race_result(r["name"], r["date"])
@@ -467,7 +475,8 @@ jobs:
                   print(f"    GC: {r.get('gc_leader','?')} leads, {r.get('stages_done','?')} stages done")
 
           # ── Preserve cached Grand Tour rows ──
-          # GT rows are owned by fetch-race-results.yml (Wikipedia). We always
+          # GT rows, and every other race with stages (they have an end_date),
+          # are owned by fetch-race-results.yml (Wikipedia). We always
           # preserve status/winner/team/gc_leader/gc_leader_team/live_gc/stages_done
           # from the cached cycling.json so PCS-side updates don't clobber them.
           try:
@@ -481,7 +490,7 @@ jobs:
                       "gc_leader", "gc_leader_team", "live_gc", "stages_done",
                   )
                   for r in races:
-                      if r.get("category") != "Grand Tour":
+                      if r.get("category") != "Grand Tour" and not r.get("end_date"):
                           continue
                       cached_row = cached_by_name.get(r.get("name"))
                       if not cached_row:

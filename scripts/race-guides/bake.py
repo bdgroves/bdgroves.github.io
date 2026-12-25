@@ -26,10 +26,10 @@ def raster(fn,k,v,W,H,bb):
 def bake(n):
     m=M[n];k=m['k'];v=m['view'];a=np.load(D+f'dem/{n}.npz')['a'].astype(np.float32);H,W=a.shape;px=v[2]*1000/W
     bb=[m['bm'][0],m['bm'][1],m['bm'][2],m['bm'][3]]
-    if k=='tdu':
-        sea=(a<=0.5).astype(np.uint8);c,l,s,_=cv2.connectedComponentsWithStats(sea);keep=np.zeros_like(sea)
+    if k in('tdu','quebec'):
+        sea=(a<=(0.5 if k=='tdu' else 6)).astype(np.uint8);c,l,s,_=cv2.connectedComponentsWithStats(sea);keep=np.zeros_like(sea)
         for i in range(1,c):
-            if s[i,4]*px*px/1e6>6:keep[l==i]=1
+            if s[i,4]*px*px/1e6>(6 if k=='tdu' else 1.5):keep[l==i]=1
         land=1-cv2.GaussianBlur(keep.astype(np.float32),(0,0),.8)
     else:
         land=raster('ne_10m_land.geojson',k,v,W,H,bb)
