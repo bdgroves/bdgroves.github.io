@@ -550,6 +550,7 @@
     .ms-small { font-size:.78rem; line-height:1.55; color:var(--stone); margin-top:.25rem; }
     .ms-big { margin-top:.55rem; font-size:.92rem; line-height:1.4; } .ms-big b { font-family:'Playfair Display',serif; font-weight:900; font-size:2.6rem; line-height:1; margin-right:.15rem; }
     .ms-line { margin-top:.6rem; font-size:.92rem; line-height:1.5; } .ms-line b { font-weight:700; }
+    .ms-how { margin-top:.7rem; font-size:.78rem; line-height:1.55; color:var(--stone); } .ms-how summary { cursor:pointer; padding:.35rem 0; text-decoration:underline; text-underline-offset:3px; } .ms-how p { margin:.35rem 0 0; } .ms-how b { color:var(--ink, inherit); }
     .ms-rule { border-top:1px solid var(--mist); margin-top:.9rem; padding-top:.8rem; }
     .ms-days { text-align:right; flex-shrink:0; } .ms-days b { display:block; font-family:'Playfair Display',serif; font-weight:900; font-size:2.3rem; line-height:1; color:var(--rust); } .ms-days span { font-size:.76rem; color:var(--stone); }
     .rtv-top { align-items:flex-start; } .rtv-legend { font-size:.72rem; flex-wrap:wrap; gap:.2rem 1rem; } .rtv-row { font-size:.76rem; grid-template-columns:3.4rem 1fr auto; } .rtv-bar { height:9px; }
@@ -1983,42 +1984,57 @@ async function loadBeers() {
 }
 
 // The beer bank: what training earned against what actually got poured, month
-// by month, for a rolling year. Earned is Garmin's calories at 300 to the pint
-// (BEER_CAL in fetch_garmin.py). Poured is every Untappd check-in, from
-// data/beer-log.json, so it counts what I log and nothing I forgot to.
+// by month, for a rolling year. Both sides are calories, shown as beers.
+// Earned: Garmin's workout calories less 100 an hour for resting, which
+// fetch_garmin.py takes off. Poured: every Untappd check-in, as a 16 oz pint
+// at its own strength (scripts/beer_strength.py). One "beer" is the average
+// of the ones logged, so nothing here is a made-up pint.
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+// The usual rule of thumb is ounces x ABV x 2.5. It runs far too low for
+// alcohol-free beer, where the calories are all malt, so those are a flat 85.
+const beerCal = c => c.abv < 1 ? 85 : 16 * c.abv * 2.5;
 function renderBeerBank(b, log) {
   const el = document.getElementById('beer-bank');
-  if (!el || !b || !b.by_month || !log || !log.length) return;
+  if (!el || !b || !b.by_month || !b.rest_cal_per_hour || !log || !log.length) return;
   const esc = t => String(t || '').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  log = log.filter(c => c.abv != null);
   const year = b.year || new Date().getFullYear();
   const rows = [...(((b.last_year || {}).by_month) || []).map(m => ({...m, y: b.last_year.year})), ...b.by_month.map(m => ({...m, y: year}))].slice(-12)
-    .map(m => { const key = m.y + '-' + String(MON.indexOf(m.month) + 1).padStart(2,'0'); return {...m, poured: log.filter(c => c.date.startsWith(key)).length}; });
-  const earned = Math.round(rows.reduce((t, m) => t + m.pints, 0)), poured = rows.reduce((t, m) => t + m.poured, 0);
+    .map(m => { const key = m.y + '-' + String(MON.indexOf(m.month) + 1).padStart(2,'0'); return {...m, beers: log.filter(c => c.date.startsWith(key))}; });
+  const all = rows.flatMap(m => m.beers);
+  if (!all.length) return;
+  const drunk = all.reduce((t, c) => t + beerCal(c), 0), one = drunk / all.length;
+  const earnedCal = rows.reduce((t, m) => t + m.calories, 0), earned = Math.round(earnedCal / one), ratio = earnedCal / drunk;
+  const free = all.filter(c => c.abv < 1).length, known = all.filter(c => c.abv_from === 'brewery' || c.abv_from === 'listed').length;
+  rows.forEach(m => { m.up = m.calories / one; m.down = m.beers.reduce((t, c) => t + beerCal(c), 0) / one; });
   const oneYear = rows.every(m => m.y === year);
-  const max = Math.max(...rows.map(m => Math.max(m.pints, m.poured)), 1), H = 72, W = 320, cw = W / rows.length;
+  const max = Math.max(...rows.map(m => Math.max(m.up, m.down)), 1), H = 72, W = 320, cw = W / rows.length;
   let g = '';
   rows.forEach((m, i) => {
-    const x = i * cw, w = Math.min(cw * .38, 14), h1 = m.pints / max * H, h2 = m.poured / max * H, c = x + cw / 2;
-    g += `<g><title>${m.month} ${m.y}: ${Math.round(m.pints)} earned, ${m.poured} poured</title><rect x="${x}" y="0" width="${cw}" height="${H + 14}" fill="transparent"/>`
+    const x = i * cw, w = Math.min(cw * .38, 14), h1 = m.up / max * H, h2 = m.down / max * H, c = x + cw / 2;
+    g += `<g><title>${m.month} ${m.y}: ${Math.round(m.up)} earned, ${m.beers.length} poured</title><rect x="${x}" y="0" width="${cw}" height="${H + 14}" fill="transparent"/>`
        + `<rect x="${c - w - .75}" y="${H - h1}" width="${w}" height="${h1}" rx="1.5" fill="var(--bank-in)"/><rect x="${c + .75}" y="${H - h2}" width="${w}" height="${h2}" rx="1.5" fill="var(--bank-out)"/>`
        + `<text x="${c}" y="${H + 11}" font-size="8.5" text-anchor="middle" fill="var(--stone)" font-family="DM Mono, monospace">${m.month[0]}</text></g>`;
   });
-  const x = b.exchange || {}, last = log[0];
-  const day = last && (b.by_day || {})[last.date];
-  const when = last && new Date(last.date + 'T12:00:00').toLocaleDateString('en-US', {month:'short', day:'numeric'});
-  const p = day ? day / (b.cal_per_pint || 300) : 0;
+  const last = log[0], day = (b.by_day || {})[last.date];
+  const when = new Date(last.date + 'T12:00:00').toLocaleDateString('en-US', {month:'short', day:'numeric'});
+  const p = day ? day / beerCal(last) : 0;
+  const miles = r => (one / r).toFixed(1);
   el.innerHTML = `
     <div class="ms-title">🍺 The beer bank</div>
     <div class="ms-two">
-      <div><b>${earned.toLocaleString()}</b><span><i style="background:var(--bank-in)"></i>pints earned</span></div>
-      <div><b>${poured.toLocaleString()}</b><span><i style="background:var(--bank-out)"></i>beers poured</span></div>
+      <div><b>${earned.toLocaleString()}</b><span><i style="background:var(--bank-in)"></i>beers earned</span></div>
+      <div><b>${all.length.toLocaleString()}</b><span><i style="background:var(--bank-out)"></i>beers poured${free ? `, ${free} alcohol-free` : ''}</span></div>
     </div>
-    <div class="ms-line">${oneYear ? 'This year I’ve' : 'In twelve months I’ve'} ${earned >= poured
-      ? `earned <b>${(earned / Math.max(poured, 1)).toFixed(earned / Math.max(poured, 1) < 3 ? 1 : 0)} pints for every one</b> I drank.` : `drunk ${poured - earned} more than I earned. Time for a run.`}</div>
-    <svg class="ms-chart" viewBox="0 0 ${W} ${H + 14}" role="img" aria-label="Pints earned and beers poured, month by month"><line x1="0" x2="${W}" y1="${H}" y2="${H}" stroke="var(--mist)"/>${g}</svg>
-    ${last ? `<div class="ms-line ms-rule">Last one: <b>${esc(last.beer)}</b>, ${when}.${p >= 1 ? ` I’d earned ${p.toFixed(1)} pints that day.` : p > 0 ? ` I’d only earned ${p.toFixed(1)} of a pint that day. Worth it.` : ''}</div>` : ''}
-    ${x.run_miles_per_pint && x.ride_miles_per_pint ? `<div class="ms-small">A pint costs me ${x.run_miles_per_pint} miles of running or ${x.ride_miles_per_pint} on the bike. Earned is Garmin’s calories at ${b.cal_per_pint || 300} a pint. Poured is what I logged.</div>` : ''}`;
+    <div class="ms-line">${oneYear ? 'This year I’ve' : 'In twelve months I’ve'} ${ratio >= 1
+      ? `earned <b>${ratio.toFixed(1)} beers for every one</b> I drank.` : `drunk ${Math.round((drunk - earnedCal) / one)} more than I earned. Time for a run.`}</div>
+    <svg class="ms-chart" viewBox="0 0 ${W} ${H + 14}" role="img" aria-label="Beers earned and beers poured, month by month"><line x1="0" x2="${W}" y1="${H}" y2="${H}" stroke="var(--mist)"/>${g}</svg>
+    <div class="ms-line ms-rule">Last one: <b>${esc(last.beer)}</b>, ${when}.${p >= 1 ? ` I’d earned ${p.toFixed(1)} of them that day.` : p > 0 ? ` I’d only earned ${p.toFixed(1)} of it that day. Worth it.` : ''}</div>
+    ${b.cal_per_mile_run > 0 && b.cal_per_mile_ride > 0 ? `<div class="ms-small">My average beer costs ${miles(b.cal_per_mile_run)} miles on foot or ${miles(b.cal_per_mile_ride)} on the bike.</div>` : ''}
+    <details class="ms-how"><summary>How it’s counted</summary>
+      <p><b>Earned</b> is Garmin’s calories for every workout, less ${b.rest_cal_per_hour} an hour, because the couch would have burned that much anyway.</p>
+      <p><b>Poured</b> is every beer I check in on Untappd, each counted as a full 16 oz pint at its own strength. ${known} of the ${all.length} strengths are the real figure. The rest are estimates, mostly the usual strength for the style. If I forgot to log it, it isn’t here.</p>
+      <p>My average comes to ${Math.round(one / 5) * 5} calories, and that’s what one beer means above.</p></details>`;
   el.hidden = false;
 }
 

@@ -330,39 +330,35 @@ buckets = {
 }
 
 # ─── Beers burned ───────────────────────────────────────────────────────
-# A pint of IPA, in calories. 300 is deliberately on the high side: the
-# formula (oz x ABV% x 2.5) puts a 16oz 6.5% West Coast IPA nearer 260,
-# and 300 matches a 7.5-8% fresh-hop or hazy. Erring high means the pint
-# count is conservative — better to under-claim than over-claim.
-# Change this one number to re-scale every beer figure on the site.
-BEER_CAL = 300
+# What training earned for the beer bank on outside.html. Garmin's calories
+# for a workout include what sitting on the couch would have burned over the
+# same time, and the couch doesn't earn beer, so that part comes off.
+#
+# A flat, ordinary 100 an hour on purpose. Garmin's own resting figure is
+# personal (it follows from body weight) and sealed further down; taking the
+# real one off here would let anyone work it out from the public totals.
+# The page turns calories into beers, using the beers actually logged.
+REST_CAL_PER_HOUR = 100
 
-# Calories are summed from two windows: the full year, and a rolling 30
-# days. The 30-day figure exists so the page can compare burned against
-# Untappd check-ins over the SAME period — Untappd's RSS feed only carries
-# the last 20 check-ins, so a year-long drinking total doesn't exist and
-# comparing it against a year of exercise would be meaningless.
-cal_30d = 0
-cutoff_30d = date.today() - timedelta(days=30)
+def earned_cal(a):
+    return max(0, (a.get('calories') or 0) - REST_CAL_PER_HOUR * (a.get('duration') or 0) / 3600)
 
 # Per-month totals, so the card can show the shape of the year rather
 # than one lump sum. Keyed "YYYY-MM" and emitted in calendar order with
 # no gaps — a month with no training still gets a zero row, because a
 # missing bar and a zero bar mean different things and only one of them
 # is true.
+# Every activity counts, not just the five categorised sports.
 cal_by_month = {}
-
-# Every activity with calories, not just the five categorised sports —
-# a walk or a hike burns real calories and should count toward the pint.
-cal_ytd_all = 0
 
 # Per-sport totals over the whole look-back window, for rates (calories per
 # mile and per hour), so they don't go blank every January.
 rate_buckets = {k: {'dist': 0, 'secs': 0, 'cal': 0} for k in buckets}
 
 for a in window_raw:
-    if (a.get('startTimeLocal') or '')[:10] >= cutoff_30d.isoformat():
-        cal_30d += a.get('calories', 0) or 0
+    started = (a.get('startTimeLocal') or '')[:10]
+    if started:
+        cal_by_month[started[:7]] = cal_by_month.get(started[:7], 0) + earned_cal(a)
     cat = categorize((a.get('activityType') or {}).get('typeKey'))
     if cat in rate_buckets:
         rate_buckets[cat]['dist'] += a.get('distance', 0) or 0
@@ -371,17 +367,6 @@ for a in window_raw:
 
 for a in ytd_raw:
     cal = a.get('calories', 0) or 0
-    cal_ytd_all += cal
-
-    # startTimeLocal looks like "2026-09-21 13:53:29"
-    started = (a.get('startTimeLocal') or '')[:10]
-    if started:
-        try:
-            d_ = datetime.strptime(started, '%Y-%m-%d').date()
-            cal_by_month[f"{d_.year:04d}-{d_.month:02d}"] = \
-                cal_by_month.get(f"{d_.year:04d}-{d_.month:02d}", 0) + cal
-        except ValueError:
-            pass
 
     cat = categorize((a.get('activityType') or {}).get('typeKey'))
     if not cat:
@@ -407,7 +392,6 @@ for mo in range(1, today_.month + 1):
     months.append({
         'month':    MONTH_NAMES[mo - 1],
         'calories': c,
-        'pints':    round(c / BEER_CAL, 1),
     })
 
 # ─── Daily TSS series, for FuelCast's training-load model ───────────────
@@ -781,32 +765,13 @@ except Exception as e:
     print(f"WARN: recovery fetch failed ({type(e).__name__}: {e})")
 
 
-# ─── What a pint costs, in your own units ───────────────────────────────
-# Derived from this athlete's actual recent calories-per-mile, not a generic
-# table: run and ride rates differ by more than 2x, and both drift with
-# fitness over a season. Guarded against divide-by-zero in January.
-run_mi   = m_to_mi(rate_buckets['run']['dist'])
-ride_mi  = m_to_mi(rate_buckets['ride']['dist'])
-cal_mile_run  = round(rate_buckets['run']['cal']  / run_mi, 1)  if run_mi  >= 1 else None
-cal_mile_ride = round(rate_buckets['ride']['cal'] / ride_mi, 1) if ride_mi >= 1 else None
-
-def _pints(miles, rate):
-    return round(miles * rate / BEER_CAL, 1) if rate else None
-
-exchange = {
-    'cal_per_mile_run':  cal_mile_run,
-    'cal_per_mile_ride': cal_mile_ride,
-    # Miles of each sport that buy exactly one pint.
-    'run_miles_per_pint':  round(BEER_CAL / cal_mile_run, 1)  if cal_mile_run  else None,
-    'ride_miles_per_pint': round(BEER_CAL / cal_mile_ride, 1) if cal_mile_ride else None,
-    'races': [
-        {'name': '5K',        'pints': _pints(3.1,  cal_mile_run)},
-        {'name': '10K',       'pints': _pints(6.2,  cal_mile_run)},
-        {'name': 'Half',      'pints': _pints(13.1, cal_mile_run)},
-        {'name': 'Marathon',  'pints': _pints(26.2, cal_mile_run)},
-        {'name': 'Century',   'pints': _pints(100,  cal_mile_ride)},
-    ],
-}
+# ─── What a mile earns ──────────────────────────────────────────────────
+# From this athlete's own recent miles, not a generic table, with the resting
+# share off as above. Guarded against divide-by-zero in January.
+def _per_mile(cat):
+    b = rate_buckets[cat]
+    mi = m_to_mi(b['dist'])
+    return round((b['cal'] - REST_CAL_PER_HOUR * b['secs'] / 3600) / mi, 1) if mi >= 1 else None
 
 # Calories by day for the last 45 days, so the page can say what that day's
 # training had earned when a beer was logged.
@@ -814,7 +779,7 @@ cal_by_day = {}
 for a in window_raw:
     d_ = (a.get('startTimeLocal') or '')[:10]
     if d_ >= (date.today() - timedelta(days=45)).isoformat():
-        cal_by_day[d_] = cal_by_day.get(d_, 0) + (a.get('calories', 0) or 0)
+        cal_by_day[d_] = cal_by_day.get(d_, 0) + earned_cal(a)
 
 # The page shows a rolling twelve months, so last year's months are carried
 # over in the file when the year turns.
@@ -828,26 +793,25 @@ try:
 except Exception as e:
     print(f"WARN: no earlier beer months to carry over ({type(e).__name__})")
 
+# December's last workouts can land after the last run of the year, so any of
+# last year's months the window covers in full are added up again.
+if last_year:
+    window_start = (date.today() - timedelta(days=181)).isoformat()
+    for m in last_year.get('by_month') or []:
+        k = f"{last_year['year']:04d}-{MONTH_NAMES.index(m['month']) + 1:02d}"
+        if f"{k}-01" >= window_start and k in cal_by_month:
+            m['calories'] = round(cal_by_month[k])
+
 beer_block = {
-    'year':          today_.year,
-    'last_year':     last_year,
-    'by_day':        {k: round(v) for k, v in sorted(cal_by_day.items())},
-    'cal_per_pint':  BEER_CAL,
-    'calories_ytd':  round(cal_ytd_all),
-    'pints_ytd':     round(cal_ytd_all / BEER_CAL, 1),
-    'calories_30d':  round(cal_30d),
-    'pints_30d':     round(cal_30d / BEER_CAL, 1),
-    'window_days':   30,
-    'by_month':      months,
-    'exchange':      exchange,
-    # Pints burned per day over the rolling window — the figure the page
-    # compares against actual drinking rate.
-    'pints_per_day': round(cal_30d / 30 / BEER_CAL, 2),
+    'year':               today_.year,
+    'last_year':          last_year,
+    'by_day':             {k: round(v) for k, v in sorted(cal_by_day.items())},
+    'by_month':           months,
+    'rest_cal_per_hour':  REST_CAL_PER_HOUR,
+    'cal_per_mile_run':   _per_mile('run'),
+    'cal_per_mile_ride':  _per_mile('ride'),
 }
-print(f"Beers burned: {beer_block['pints_ytd']} pints YTD "
-      f"({beer_block['calories_ytd']:,} cal @ {BEER_CAL}/pint), "
-      f"{beer_block['pints_30d']} in last 30d")
-print("  by month: " + " · ".join(f"{m['month']} {m['pints']}" for m in months))
+print("Beer bank, calories earned: " + " · ".join(f"{m['month']} {m['calories']:,}" for m in months))
 
 # ─── All-time totals: incremental, not recomputed from scratch ───
 # A one-time backfill (garmin_backfill_alltime.py) establishes the true
