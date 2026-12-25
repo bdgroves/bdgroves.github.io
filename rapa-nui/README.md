@@ -8,7 +8,7 @@ Serve this folder and open it:
 
     python -m http.server 8000
 
-three.js r128 is in `vendor/`. `og.jpg` is a frame of the flight with the title added.
+three.js r128 is in `vendor/`. `og-2.jpg` is a frame of the flight with a new sky, flight line and title.
 Live at https://brooksgroves.com/rapa-nui/.
 
 ## Files

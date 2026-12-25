@@ -145,9 +145,9 @@ MAP_PROJECTS = ["https://brooksgroves.com/rapa-nui/", "https://brooksgroves.com/
                 "https://brooksgroves.com/30DayMapChallenge/2026/"]
 MAP_DASH_TOPICS = ["earth", "weather", "nature"]       # everything else in these topics counts as a dashboard
 FILMS = [  # flyovers, newest first
-    ("/rapa-nui/", "/rapa-nui/og.jpg", "🗿 Flight over Rapa Nui",
+    ("/rapa-nui/", "/rapa-nui/og-2.jpg", "🗿 Flight over Rapa Nui",
      "Fly it live in your browser: Easter Island, with a real 3D scan of the quarry where the statues were carved."),
-    ("/three-sisters/", "/three-sisters/og.jpg", "🌋 Flight over the Three Sisters",
+    ("/three-sisters/", "/three-sisters/og-2.jpg", "🌋 Flight over the Three Sisters",
      "Fly it live in your browser: Oregon’s big three on laser-measured ground, with a button that takes the trees off."),
     ("/grenadines/", "/grenadines/og.jpg", "✈️ Flight over the Grenadines",
      "Fly it live in your browser: La Soufrière to Mustique at golden hour, on real satellite pictures."),

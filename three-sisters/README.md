@@ -8,7 +8,7 @@ Serve this folder and open it:
 
     python -m http.server 8000
 
-three.js r128 is in `vendor/`. `og.jpg` is two frames of the flight joined down the middle.
+three.js r128 is in `vendor/`. `og-2.jpg` blends two frames of the flight, with the sky, light points and title added.
 Live at https://brooksgroves.com/three-sisters/.
 
 ## Files
