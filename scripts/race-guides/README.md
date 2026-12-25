@@ -39,4 +39,13 @@ Natural Earth `ne_10m_land`, `ne_10m_lakes`, `ne_10m_lakes_europe` GeoJSON (nvke
 - `loose=True` marks a race whose laps are drawn once, so the profile has no km scale.
 - Say what is approximate, and use the organiser's figures.
 
+## Route watch
+Checked Dec 25, 2026: nothing new to draw. What to expect:
+- **Vuelta:** route presentation January 14, 2027, in Lugo. Stage towns in the press before then are not official.
+- **Catalunya:** full stages, with distances and climbs, at the official presentation in February (ciclo21, Dec 22).
+- **Itzulia:** no distances, and no days yet for Durango or Amorebieta. EITB says Durango has two finishes.
+- **Suisse:** towns for stages 2 and 3 to be announced later, no date given.
+- **Romandie:** the organiser's towns, distances and climbing match the page; exact roads still to come.
+- **Omloop, Strade Bianche:** no 2027 course found yet.
+
 Road lines come from OpenStreetMap data through the FOSSGIS cycling router: keep the credit.
