@@ -1,0 +1,5 @@
+const L=require('./lib.js'),T=require('./tl.js'),fs=require('fs');const C=eval('('+fs.readFileSync('k3.txt','utf8')+')');
+(async()=>{const {p,b,s}=await L.open(540,675,{K:C.K,sun:C.sun,cf:C.cf});const q=[];for(let t=0;t<=57.5;t+=.4)q.push([t,T.fr(t)]);
+const r=await p.evaluate(q=>{const F=__fly,V=F.VU,R=F.R;F.S.play=false;const seen={};let f,mn=1e9,at=0;for(const [t,fr] of q){V.uFr.value=fr;F.set(t);F.S.play=false;__step(33);const w=V.rp.width,h=V.rp.height;f=f||new Float32Array(w*h*4);R.readRenderTargetPixels(V.rp,0,0,w,h,f);const c=F.cam.position;for(let i=0;i<f.length;i+=4)if(f[i+3]>.5){seen[Math.floor(f[i]*10)+','+Math.floor(f[i+2]*10)]=1;if(i%64===0){const d=Math.hypot(f[i]-c.x,f[i+1]-c.y,f[i+2]-c.z);if(d<mn){mn=d;at=t;}}}}
+const out={};for(const k in seen){const [x,z]=k.split(',').map(Number);for(let a=-2;a<3;a++)for(let c=-2;c<3;c++)out[(x+a)+','+(z+c)]=1;}return [mn,at,Object.keys(out)];},q);
+fs.writeFileSync('seen3.json',JSON.stringify(r[2]));console.log('closest ground km',r[0].toFixed(3),'at',r[1],'blocks',r[2].length);await b.close();s.close();})();

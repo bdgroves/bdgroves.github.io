@@ -1,0 +1,2 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch();for(const n of ['world','west']){const s=fs.readFileSync(n+'.svg','utf8');const [,w,h]=s.match(/width="(\d+)" height="(\d+)"/);const p=await b.newPage({viewport:{width:+w,height:+h}});await p.setContent('<style>*{margin:0}svg{display:block}</style>'+s);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(300);await p.screenshot({path:n+'.png'});await p.close();}await b.close();})();

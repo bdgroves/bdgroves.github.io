@@ -145,6 +145,10 @@ MAP_PROJECTS = ["https://brooksgroves.com/rapa-nui/", "https://brooksgroves.com/
                 "https://brooksgroves.com/30DayMapChallenge/2026/"]
 MAP_DASH_TOPICS = ["earth", "weather", "nature"]       # everything else in these topics counts as a dashboard
 FILMS = [  # flyovers, newest first
+    ("/blog/la-soufriere-before-and-after-post.html", "/blog/img/la-soufriere/crater-after.jpg", "🌋 La Soufrière, Before and After",
+     "The old lava dome, the crater that replaced it in 2021, and the green climbing back."),
+    ("/blog/grenadines-flight-post.html#mustique-film", "/blog/img/grenadines/mustique-dusk.jpg", "🌅 Mustique at Dusk",
+     "Low along the beaches until the lights come on."),
     ("/rapa-nui/", "/rapa-nui/og-2.jpg", "🗿 Flight over Rapa Nui",
      "Fly it live in your browser: Easter Island, with a real 3D scan of the quarry where the statues were carved."),
     ("/three-sisters/", "/three-sisters/og-2.jpg", "🌋 Flight over the Three Sisters",
@@ -161,6 +165,10 @@ FILMS = [  # flyovers, newest first
      "One view from the Icefield Centre lookout, 256 years of ice."),
     ("/blog/icefields-flyover-post.html", "/blog/img/icefields-flyover/og.jpg", "🏔️ The Icefields Parkway",
      "Lake Louise to the Columbia Icefield in 95 seconds."),
+    ("/blog/mother-lode-post.html", "/images/features/mother-lode-hero.jpg", "⛏️ Columbia and the Mother Lode",
+     "Low over the old diggings and the limestone they left standing."),
+    ("/blog/solstice-revisited-post.html", "/images/features/solstice-hero.jpg", "☀️ Chaco Canyon at Dawn",
+     "Down the canyon at sunrise on the summer solstice."),
     ("/blog/ruby-flyover-post.html", "/images/features/ruby-flyover.jpg", "💎 The Ruby Mountains",
      "Up Lamoille Canyon to Liberty Lake on 1 m lidar."),
     ("/blog/mono-flyover-post.html", "/blog/img/mono-flyover/og.jpg", "🌋 Mono Basin",
@@ -186,10 +194,28 @@ MINIATURES = [  # tabletop dioramas
     ("/blog/yosemite-diorama-post.html", "/blog/img/yosemite-diorama/og.jpg", "🧗 Yosemite in Miniature",
      "The valley, its waterfalls and Camp 4, as a tabletop diorama."),
 ]
+WEATHER = [  # Washington weather films
+    ("/blog/wa-water-year-post.html", "/blog/img/wa-water-year/og.jpg", "💧 Washington’s Water Year",
+     "Rain instead of snow, day by day, over 276 river gauges."),
+    ("/blog/wa-floods-post.html", "/blog/img/wa-floods/og.jpg", "🌊 The December Floods",
+     "December 2025, hour by hour, as the rivers broke their records."),
+    ("/blog/wa-smoke-post.html", "/blog/img/wa-smoke/og.jpg", "🌫️ Washington’s Summer of Smoke",
+     "Seven weeks of 2026 wildfire smoke, hour by hour."),
+    ("/blog/wa-heat-dome-post.html", "/blog/img/wa-heat-dome/og.jpg", "🔥 The Week Seattle Hit 108",
+     "The June 2021 heat dome, hour by hour."),
+]
 # /films/: a short silent preview (films/previews/<slug>.mp4, about 6 s at 480 px,
 # cut from the post's film with ffmpeg) and the running time, by post url.
 PREVIEWS = {
-    "/blog/little-reno-post.html": ("little-reno", "0:52"),
+    "/blog/la-soufriere-before-and-after-post.html": ("la-soufriere", "0:57"),
+    "/blog/grenadines-flight-post.html#mustique-film": ("mustique", "0:45"),
+    "/blog/mother-lode-post.html": ("columbia", "1:48"),
+    "/blog/solstice-revisited-post.html": ("chaco", "0:55"),
+    "/blog/wa-heat-dome-post.html": ("heat-dome", "0:31"),
+    "/blog/wa-smoke-post.html": ("wa-smoke", "0:52"),
+    "/blog/wa-floods-post.html": ("wa-floods", "0:43"),
+    "/blog/wa-water-year-post.html": ("water-year", "1:04"),
+    "/blog/little-reno-post.html": ("little-reno", "0:32 + 0:52"),
     "/blog/to-have-and-have-not-post.html": ("harry", "2:28"),
     "/blog/pitons-flyover-post.html": ("pitons", "1:51"),
     "/blog/torres-del-paine-post.html": ("torres", "1:51 + 1:07"),
@@ -285,7 +311,7 @@ def films_page():
                 f'<img src="{esc(img)}" alt="" loading="lazy" decoding="async">{badge}</span>'
                 f'<b>{esc(n)}</b><span class="d">{esc(d)}</span></a>')
     sec = ['  <section class="tp-sec" aria-labelledby="fl-h">', '    <h2 class="tp-label" id="fl-h">Flyover films</h2>',
-           '    <p class="fm-note">Camera flights over real terrain, built in forge3d on open elevation and satellite data. Newest first.</p>',
+           '    <p class="fm-note">Camera flights over real terrain, on open elevation and satellite data. Most are built in forge3d; the newest are drawn live in the browser.</p>',
            '    <div class="fm-grid">']
     sec += [fcard(*f) for f in FILMS]
     sec += ['    </div>', '  </section>',
@@ -294,15 +320,20 @@ def films_page():
             '    <div class="fm-grid">']
     sec += [fcard(*f) for f in MINIATURES]
     sec += ['    </div>', '  </section>',
+            '  <section class="tp-sec" aria-labelledby="wx-h">', '    <h2 class="tp-label" id="wx-h">Washington weather</h2>',
+            '    <p class="fm-note">Heat, smoke, floods and snow over 3D terrain, hour by hour or day by day.</p>',
+            '    <div class="fm-grid">']
+    sec += [fcard(*f) for f in WEATHER]
+    sec += ['    </div>', '  </section>',
             '  <section class="tp-sec">',
-            '    <p class="tp-blurb">The maps behind them, and the dashboards, are on <a href="/maps.html">the Maps page</a>. '
+            '    <p class="tp-blurb">The maps behind them, and the dashboards, are on <a href="/maps.html">the Maps page</a>, and <a href="/blog/every-flight-so-far-post.html">the story of the whole set</a> is on the blog. '
             'Every film is open source: <a href="https://github.com/bdgroves" target="_blank" rel="noopener">the code is on GitHub</a>.</p>',
             '  </section>']
-    n = len(FILMS) + len(MINIATURES)
+    n = len(FILMS) + len(MINIATURES) + len(WEATHER)
     html = page("/films/", "Films · Brooks Groves",
                 f"{n} short films by Brooks Groves: flyovers of the Rockies, the Sierra, Patagonia and the Caribbean, and real places as tabletop dioramas.",
                 FILMS[0][1], "🎬 Films",
-                f"{len(FILMS)} flyovers and {len(MINIATURES)} miniatures. Hover over one (or scroll, on a phone) for a few seconds of it; click through for the film and the story behind it.",
+                f"{len(FILMS)} flyovers, {len(MINIATURES)} miniatures and {len(WEATHER)} weather films. Hover over one (or scroll, on a phone) for a few seconds of it; click through for the film and the story behind it.",
                 sec, FILMS_JS).replace("</head>", FILMS_CSS + "</head>", 1)
     return write(ROOT / "films" / "index.html", html), n
 

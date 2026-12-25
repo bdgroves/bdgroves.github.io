@@ -83,3 +83,81 @@ IMPORTANT CONSTRAINTS:
 - If I attached my Grenadines hero, match its look: a sibling in the same series, not a copy.
 - Generate the finished image directly without asking follow-up questions.
 ```
+
+## 3. La Soufrière, before and after
+
+Save as `blog/img/la-soufriere/og-2.jpg`.
+
+```
+Create a wide, cinematic website hero image for my project.
+
+PROJECT TITLE: "LA SOUFRIÈRE, BEFORE AND AFTER"
+
+PROJECT SUMMARY:
+A short 3D film of the volcano on Saint Vincent in the Caribbean: the grassy lava dome that sat in its crater for four decades, the new crater that replaced it in 2021, and the forest growing back since.
+
+KEY VISUAL IDEAS:
+- ANCHOR: a wide aerial view into a broad summit crater on a green Caribbean volcano, blue sea beyond the far rim, in warm late light.
+- THE MEMORABLE IDEA: time passes across the picture. On the left, the crater holds a rounded, grass-covered lava dome and everything is green. Moving right, the dome gives way to a deep, stepped, pale gray crater, and at the far right young green is climbing back up the gray slopes.
+- One tall, narrow pillar of old rock stands against the new crater's far wall.
+- A few fine points of light settle on the bare ground, like laser returns from a survey.
+
+DESIRED HOUSE STYLE:
+Create a sophisticated scientific-editorial illustration that blends cinematic landscape photography, realistic natural textures, geospatial visualization, and restrained data art. It should feel technically credible and atmospheric. Use a panoramic 16:9 composition for a website hero and social sharing. Any data elements should feel embedded in the landscape, not pasted on as a user interface. Strong depth, a clear visual path, one memorable idea, and breathing room around the title.
+
+TITLE:
+Add only the exact title "LA SOUFRIÈRE, BEFORE AND AFTER" in the upper-left, in restrained uppercase with generous tracking, in a refined editorial serif, small enough to leave the sky open, with one short, thin copper accent rule beneath it.
+
+COLOR AND MOOD:
+Deep navy sky fading to soft copper at the horizon, rich tropical greens, pale warm gray for the ash, deep blue sea. Calm and hopeful.
+
+IMPORTANT CONSTRAINTS:
+- The volcano is quiet: no eruption, smoke, steam, ash cloud or glowing lava.
+- The changes from left to right are gradual and natural, not hard split-screen lines.
+- Keep the accent on the E in SOUFRIÈRE.
+- Spell the title exactly.
+- Add no other words, labels, numbers, logos, signs or watermarks.
+- Do not create a dashboard, screenshot, infographic panel, legend or fake chart interface.
+- No people, aircraft or drones.
+- Avoid generic stock-photo composition, neon cyberpunk styling and disaster imagery.
+- If I attached my Grenadines hero, match its look: a sibling in the same series, not a copy.
+- Generate the finished image directly without asking follow-up questions.
+```
+
+## 4. Every Flight So Far
+
+Save as `blog/img/every-flight/cover-2.jpg`.
+
+```
+Create a wide, cinematic website hero image for my project.
+
+PROJECT TITLE: "EVERY FLIGHT SO FAR"
+
+PROJECT SUMMARY:
+A roundup of 27 short 3D films, live flights and miniatures of real places, from Arizona to Easter Island, all built on open map data.
+
+KEY VISUAL IDEAS:
+- ANCHOR: one continuous, dreamlike landscape seen from high in the air at dusk, where very different real places flow into each other: a granite valley with a tall half dome, a snowy volcano, a turquoise reef with small green islands, and a far ocean with one row of stone statues on a low platform.
+- THE MEMORABLE IDEA: a single hairline copper flight path loops through all of it, from the near foreground to the far horizon, touching each place once.
+- In one corner of the foreground, part of the land is a small tabletop model with a clean cut edge.
+
+DESIRED HOUSE STYLE:
+Create a sophisticated scientific-editorial illustration that blends cinematic landscape photography, realistic natural textures, geospatial visualization, and restrained data art. It should feel technically credible and atmospheric. Use a panoramic 16:9 composition for a website hero and social sharing. Any data elements should feel embedded in the landscape, not pasted on as a user interface. Strong depth, a clear visual path, one memorable idea, and breathing room around the title.
+
+TITLE:
+Add only the exact title "EVERY FLIGHT SO FAR" in the upper-left, in restrained uppercase with generous tracking, in a refined editorial serif, small enough to leave the sky open, with one short, thin copper accent rule beneath it.
+
+COLOR AND MOOD:
+Deep navy and slate sky fading to copper at the horizon, evergreen, pale granite, turquoise water. Curious, warm and a little playful.
+
+IMPORTANT CONSTRAINTS:
+- The places blend smoothly, like one wide country. No panels, frames or collage tiles.
+- No eruptions or storms.
+- Spell the title exactly.
+- Add no other words, labels, numbers, logos, signs or watermarks.
+- Do not create a dashboard, screenshot, infographic panel, legend or fake chart interface.
+- No people, aircraft or drones.
+- Avoid generic stock-photo composition, neon cyberpunk styling and disaster imagery.
+- If I attached my Grenadines hero, match its look: a sibling in the same series, not a copy.
+- Generate the finished image directly without asking follow-up questions.
+```

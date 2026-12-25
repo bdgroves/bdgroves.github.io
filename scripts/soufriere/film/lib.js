@@ -1,0 +1,15 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+const http=require('http'),fs=require('fs'),path=require('path');
+const ROOT=process.env.ROOT||'/home/claude/souf/v2/site';
+const T={'.html':'text/html','.js':'text/javascript','.json':'application/json','.png':'image/png','.jpg':'image/jpeg'};
+exports.serve=()=>new Promise(r=>{const s=http.createServer((q,a)=>{let p=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(p.endsWith('/'))p+='index.html';fs.readFile(p,(e,d)=>{if(e){a.writeHead(404);a.end();}else{a.writeHead(200,{'content-type':T[path.extname(p)]||'application/octet-stream'});a.end(d);}});}).listen(0,()=>r(s));});
+exports.open=async(w,h,cfg)=>{const s=await exports.serve();const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+ const p=await b.newPage({viewport:{width:w,height:h},deviceScaleFactor:+(process.env.DSF||1)});
+ p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>{if(m.type()==='error'&&!/Failed to load/.test(m.text()))console.log('CON',m.text());});
+ await p.route(/googleapis|cloudflareinsights/,r=>r.abort());
+ await p.addInitScript((K0)=>{window.__q=null;window.__K=K0.K;window.__sun=t=>K0.sun;window.__cloudfree=K0.cf;window.requestAnimationFrame=f=>{window.__q=f;return 1;};window.__now=1000;
+  window.__step=(ms)=>{const f=window.__q;window.__q=null;window.__K=K0.K;window.__sun=t=>K0.sun;window.__cloudfree=K0.cf;window.__now+=ms;f(window.__now);};
+  window.__shot=(q)=>document.querySelector('#gl canvas').toDataURL('image/jpeg',q||.95).slice(23);},cfg);
+ await p.goto(`http://localhost:${s.address().port}/vol/`);
+ await p.waitForFunction(()=>window.__fly&&window.__q,null,{timeout:45000,polling:250});
+ return {p,b,s};};
