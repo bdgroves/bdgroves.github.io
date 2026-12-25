@@ -418,12 +418,14 @@
     .tour-card.tour-finished .tour-card-dates, .tour-card.tour-finished .tour-card-country { opacity:0.75; }
     .tour-card.tour-live { box-shadow:0 0 0 2px var(--rust); }
     /* The Big Races: four countdown cards, then Dakar beside cycling */
-    .tour-cards-4 { grid-template-columns:repeat(4,1fr); }
+    .tour-cards-4 { grid-template-columns:repeat(3,1fr); }
     @media(max-width:1000px) { .tour-cards-4 { grid-template-columns:repeat(2,1fr); } }
     @media(max-width:600px) { .tour-cards-4 { grid-template-columns:1fr; } .tour-cards-4 .tour-card-img { aspect-ratio:21/9; } }
     .tour-card.tc-dakar { border-left-color:#d98a2b; }
     .tour-card.tc-dakar .tour-card-status, .tour-card.tc-dakar .tour-card-cta { color:#f0a948; }
     .tour-card.tc-dakar:hover .tour-card-name { color:#f0a948; }
+    .tour-card.tc-tdu { border-left-color:#ff9f2e; } .tour-card.tc-tdu .tour-card-status, .tour-card.tc-tdu .tour-card-cta, .tour-card.tc-tdu:hover .tour-card-name { color:#ffb45c; }
+    .tour-card.tc-classics { border-left-color:#5fbdf5; } .tour-card.tc-classics .tour-card-status, .tour-card.tc-classics .tour-card-cta, .tour-card.tc-classics:hover .tour-card-name { color:#8fd6ff; }
     .tour-card-dates { line-height:1.6; }
     .races-note { font-family:'DM Mono',monospace; font-size:0.58rem; letter-spacing:0.04em; color:var(--stone); margin:0.9rem 0 0; }
     .races-note a { color:var(--rust); }
@@ -1023,14 +1025,14 @@
   </div>
 
   <!-- ========== ZONE 3: THE BIG RACES ==========
-       Four countdown cards, soonest first. Each counts down to its start, says
+       Countdown cards, soonest first. Each counts down to its start, says
        "Racing now" while it runs, and points at its tracker (data-tracker)
        once that page exists; until then it links to the organiser's site.
        Dakar lives here too: it's the first big race of the year. -->
   <div class="zone" id="cycling">
     <div class="zone-header">
       <div class="zone-title"><span class="zone-emoji" aria-hidden="true">🏁</span> <em>The Big Races</em></div>
-      <div class="zone-sub">Dakar · Giro · Tour · Vuelta — countdowns now, live trackers when the racing starts</div>
+      <div class="zone-sub">From Dakar to Il Lombardia: countdowns now, live trackers when the racing starts</div>
     </div>
 
     <div class="tour-cards tour-cards-4">
@@ -1041,6 +1043,22 @@
         <div class="tour-card-dates">Jan 9–23 · Algarve → Marrakech · 12 stages</div>
         <div class="tour-card-status">Upcoming</div>
         <div class="tour-card-cta">Stage Tracker →</div>
+      </a>
+      <a href="/tdu-2027.html" class="tour-card tc-tdu" data-start="2027-01-19" data-end="2027-01-24" data-tracker="/tdu-2027.html">
+        <img class="tour-card-img" src="/img-opt/images/features/tdu-2027.jpg.w640.webp" alt="" loading="lazy" decoding="async" srcset="/img-opt/images/features/tdu-2027.jpg.w640.webp 640w, /img-opt/images/features/tdu-2027.jpg.w1600.webp 1600w" sizes="(max-width: 600px) 92vw, 400px">
+        <div class="tour-card-country">South Australia</div>
+        <div class="tour-card-name">Tour Down Under</div>
+        <div class="tour-card-dates">Jan 19–24 · around Adelaide · six stages, Willunga Hill twice</div>
+        <div class="tour-card-status">Upcoming</div>
+        <div class="tour-card-cta">Stage guide →</div>
+      </a>
+      <a href="/classics-2027.html" class="tour-card tc-classics" data-start="2027-03-06" data-end="2027-03-06" data-dates="Strade Bianche 2027-03-06|Milan–San Remo 2027-03-20|Tour of Flanders 2027-04-04|Paris–Roubaix 2027-04-11|Liège–Bastogne–Liège 2027-04-25|Il Lombardia 2027-10-09" data-tracker="/classics-2027.html">
+        <img class="tour-card-img" src="/img-opt/images/features/classics-2027.jpg.w640.webp" alt="" loading="lazy" decoding="async" srcset="/img-opt/images/features/classics-2027.jpg.w640.webp 640w, /img-opt/images/features/classics-2027.jpg.w1600.webp 1600w" sizes="(max-width: 600px) 92vw, 400px">
+        <div class="tour-card-country">Italy · Belgium · France</div>
+        <div class="tour-card-name">The Classics</div>
+        <div class="tour-card-dates">Strade Bianche and the five Monuments · Mar–Oct</div>
+        <div class="tour-card-status">Upcoming</div>
+        <div class="tour-card-cta">Race maps →</div>
       </a>
       <a href="/giro-2027.html" class="tour-card giro" data-start="2027-05-08" data-end="2027-05-30" data-edition="110th Edition" data-tracker="/giro-2027.html">
         <img class="tour-card-img" src="/img-opt/images/features/giro-2026.jpg.w640.webp" alt="" loading="lazy" decoding="async" srcset="/img-opt/images/features/giro-2026.jpg.w640.webp 640w, /img-opt/images/features/giro-2026.jpg.w1600.webp 1600w" sizes="(max-width: 600px) 92vw, 400px">
@@ -1882,22 +1900,22 @@ async function loadCycling() {
     const mono = "font-family:'DM Mono',monospace;font-size:0.46rem;color:var(--stone);font-weight:normal;";
 
     const RACE_URLS = {
-      'Santos Tour Down Under':'https://www.procyclingstats.com/race/tour-down-under/2027',
+      'Santos Tour Down Under':'/tdu-2027.html',
       'Omloop Het Nieuwsblad':'https://www.procyclingstats.com/race/omloop-het-nieuwsblad/2027',
-      'Strade Bianche':'https://www.procyclingstats.com/race/strade-bianche/2027',
+      'Strade Bianche':'/classics-2027.html?stage=strade',
       'Paris-Nice':'https://www.procyclingstats.com/race/paris-nice/2027',
       'Tirreno-Adriatico':'https://www.procyclingstats.com/race/tirreno-adriatico/2027',
-      'Milan–San Remo':'https://www.procyclingstats.com/race/milano-sanremo/2027',
+      'Milan–San Remo':'/classics-2027.html?stage=sanremo',
       'Volta a Catalunya':'https://www.procyclingstats.com/race/volta-a-catalunya/2027',
       'E3 Saxo Classic':'https://www.procyclingstats.com/race/e3-saxo-classic/2027',
       'In Flanders Fields':'https://www.procyclingstats.com/race/in-flanders-fields-uci/2027',
       'Dwars door Vlaanderen':'https://www.procyclingstats.com/race/dwars-door-vlaanderen/2027',
-      'Ronde van Vlaanderen':'https://www.procyclingstats.com/race/ronde-van-vlaanderen/2027',
+      'Ronde van Vlaanderen':'/classics-2027.html?stage=flanders',
       'Itzulia Basque Country':'https://www.procyclingstats.com/race/itzulia-basque-country/2027',
-      'Paris–Roubaix':'https://www.procyclingstats.com/race/paris-roubaix/2027',
+      'Paris–Roubaix':'/classics-2027.html?stage=roubaix',
       'Amstel Gold Race':'https://www.procyclingstats.com/race/amstel-gold-race/2027',
       'La Flèche Wallonne':'https://www.procyclingstats.com/race/la-fleche-wallonne/2027',
-      'Liège–Bastogne–Liège':'https://www.procyclingstats.com/race/liege-bastogne-liege/2027',
+      'Liège–Bastogne–Liège':'/classics-2027.html?stage=liege',
       'Tour de Romandie':'https://www.procyclingstats.com/race/tour-de-romandie/2027',
       'Eschborn-Frankfurt':'https://www.procyclingstats.com/race/eschborn-frankfurt/2027',
       "Giro d'Italia":'https://www.procyclingstats.com/race/giro-d-italia/2027',
@@ -1907,7 +1925,7 @@ async function loadCycling() {
       'Vuelta a España':'https://www.procyclingstats.com/race/vuelta-a-espana/2027',
       'GP Québec':'https://www.procyclingstats.com/race/gp-quebec/2027',
       'GP Montréal':'https://www.procyclingstats.com/race/gp-montreal/2027',
-      'Il Lombardia':'https://www.procyclingstats.com/race/il-lombardia/2027',
+      'Il Lombardia':'/classics-2027.html?stage=lombardia',
     };
 
     const renderRace = r => {
@@ -1944,6 +1962,9 @@ async function loadCycling() {
       ? `<div style="font-family:'DM Mono',monospace;font-size:0.5rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--stone);padding:0.75rem 0 0.25rem;border-top:1px solid var(--mist);margin-top:0.25rem;">Upcoming</div>`
       : '';
 
+    const tdu = data.races.find(r => r.name === 'Santos Tour Down Under');
+    if (tdu && tdu.winner) OS.line('tdu', 'Winner: ' + tdu.winner); else if (tdu && tdu.gc_leader) OS.line('tdu', tdu.gc_leader + ' leads after stage ' + tdu.stages_done);
+    [['strade','Strade Bianche'],['sanremo','Milan–San Remo'],['flanders','Ronde van Vlaanderen'],['roubaix','Paris–Roubaix'],['liege','Liège–Bastogne–Liège'],['lombardia','Il Lombardia']].forEach(([id, n]) => { const x = data.races.find(r => r.name === n); if (x && x.winner && x.date.startsWith('2027')) OS.line(id, 'Winner: ' + x.winner); });
     if (OS.today().getMonth() === 3 && (live[0] || upcoming[0])) OS.line('classics', live[0] ? 'Racing now: ' + live[0].name : 'Next: ' + upcoming[0].name + ', ' + new Date(upcoming[0].date + 'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}));
     el.innerHTML = [...live,...finals].map(renderRace).join('') + divider + upcoming.map(renderRace).join('') || '<p class="sport-note">No results yet.</p>';
   } catch(e) { el.innerHTML='<p class="sport-note">Cycling data loading…</p>'; }
@@ -2797,8 +2818,14 @@ loadSonoraFootball();
   const today = OS.today();
   const container = document.querySelector('.tour-cards');
   if(!container) return;
-  const BIG = { dakar:'.tc-dakar', giro:'.giro', tour:'.tdf', vuelta:'.vuelta' }[OS.big];
-  if(BIG && OS.big !== 'vuelta'){ container.querySelector(BIG)?.remove(); container.classList.remove('tour-cards-4'); }   // it's at the top of the page already
+  // The Classics are six separate days: count to the next one, by name.
+  container.querySelectorAll('.tour-card[data-dates]').forEach(card => {
+    const all = card.dataset.dates.split('|').map(x => ({ name: x.slice(0, -11), day: x.slice(-10) }));
+    const nx = all.find(x => new Date(x.day + 'T23:59:59') >= today) || all[all.length - 1];
+    card.dataset.start = card.dataset.end = nx.day; card.dataset.edition = nx.name;
+  });
+  const BIG = { dakar:'.tc-dakar', tdu:'.tc-tdu', giro:'.giro', tour:'.tdf', vuelta:'.vuelta' }[OS.big];
+  if(BIG && OS.big !== 'vuelta'){ container.querySelector(BIG)?.remove(); }   // it's at the top of the page already
 
   const MONTHS = ['January','February','March','April','May','June','July',
                   'August','September','October','November','December'];
@@ -2813,7 +2840,7 @@ loadSonoraFootball();
 
     if(live){
       const stageDay = Math.floor((today - start) / 86400000) + 1;
-      label = `Racing now \u00b7 day ${stageDay}`;
+      label = card.dataset.dates ? 'Racing today' : `Racing now \u00b7 day ${stageDay}`;
       sortKey = -1;                       // always leftmost
       if(ed) label += ` \u00b7 ${ed}`;
     } else if(today < start){

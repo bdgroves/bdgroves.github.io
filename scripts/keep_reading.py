@@ -130,6 +130,8 @@ IMAGE_OVERRIDES = {
     "/learning/volcanology/": "/learning/img/volcanology-og.jpg",
     "/giro-2026.html": "/images/features/giro-2026.jpg",
     "/tdf-2026.html": "/images/features/tdf-2026.jpg",
+    "/tdu-2027.html": "/images/features/tdu-2027.jpg",
+    "/classics-2027.html": "/images/features/classics-2027.jpg",
     "/giro-2027.html": "/images/features/giro-2026.jpg",
     "/tdf-2027.html": "/images/features/tdf-2026.jpg",
     "/vuelta-2026.html": "/images/features/vuelta-2026.jpg",

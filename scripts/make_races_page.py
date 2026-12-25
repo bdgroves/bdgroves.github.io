@@ -192,6 +192,28 @@ def main():
    <div class="rc-links"><a class="primary" href="/dakar-2027.html">Tracker</a><a href="/races/dakar-2027.ics" download>Add to calendar</a></div>
   </div>
  </article>
+ <article class="rc" style="--c:#d2601a">
+  <a class="rc-img" href="/tdu-2027.html" aria-label="Open the maps"><img src="/images/features/tdu-2027.jpg" alt="The Tour Down Under 2027 route on a relief map around Adelaide" loading="lazy" width="640" height="360"></a>
+  <div class="rc-body">
+   <div class="rc-k">19–24 January</div>
+   <h3><a href="/tdu-2027.html">Tour Down Under</a></h3>
+   <div class="rc-stats"><span><b>874</b> km</span><span><b>6</b> stages</span></div>
+   <p>Six summer days around Adelaide, with Checker Hill three times on the first one and Willunga Hill twice on the Saturday.</p>
+   <div class="rc-count" data-start="2027-01-19" data-end="2027-01-24"></div>
+   <div class="rc-links"><a class="primary" href="/tdu-2027.html">Maps</a></div>
+  </div>
+ </article>
+ <article class="rc" style="--c:#1667b7">
+  <a class="rc-img" href="/classics-2027.html" aria-label="Open the maps"><img src="/images/features/classics-2027.jpg" alt="Strade Bianche and the five Monuments on a relief map of Europe" loading="lazy" width="640" height="360"></a>
+  <div class="rc-body">
+   <div class="rc-k">6 March to 9 October</div>
+   <h3><a href="/classics-2027.html">The Classics</a></h3>
+   <div class="rc-stats"><span><b>6</b> races</span><span><b>5</b> Monuments</span></div>
+   <p>Strade Bianche, Milan–San Remo, Flanders, Roubaix, Liège and Il Lombardia. One day each, no second chances.</p>
+   
+   <div class="rc-links"><a class="primary" href="/classics-2027.html">Maps</a></div>
+  </div>
+ </article>
  <article class="rc" style="--c:{GIRO_L}">
   <a class="rc-img" href="/giro-2027.html" aria-label="Open the tracker"><img src="/giro/clips/posters/00-The-route.jpg" alt="The Giro d'Italia 2027 route on a relief map, Trieste to Rome" loading="lazy" width="640" height="360"></a>
   <div class="rc-body">

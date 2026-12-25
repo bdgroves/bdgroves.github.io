@@ -138,6 +138,9 @@ def rewrite(page: Path, s: str) -> str:
 
 def main():
     pages = changed = 0
+    # pictures the On now cards ask for from script, so no page mentions them
+    for n in sorted(set(re.findall(r"img: '([\w-]+)'", (ROOT / "js/outside-season.js").read_text(encoding="utf-8")))):
+        variants(f"/images/features/{n}.jpg")
     for f in sorted(ROOT.rglob("*.html")):
         rel = f.relative_to(ROOT)
         if set(rel.parts[:-1]) & SKIP_DIRS or rel.name.startswith("google"):
