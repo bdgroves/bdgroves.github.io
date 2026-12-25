@@ -1,6 +1,7 @@
 /* Outside page: the live scoreboard.
    When one of my teams is playing, its score takes the top of "On now" in big
-   numbers. When the game ends the final stays up for the rest of the night,
+   numbers. If several play at once, all of them show: the first in ORDER is big,
+   the others are smaller cards under it. When the game ends the final stays up for the rest of the night,
    then the page goes back to the "Next" lines on the cards below.
 
    The page's own loaders hand over what they already fetched:
@@ -49,19 +50,21 @@ window.LIVE = (function () {
 
   function put(g) { const old = games.get(g.id); g.at = Date.now(); if (old && old.state === 'in' && g.state === 'pre') return; if (old) g.was = [old.away.score, old.home.score]; games.set(g.id, g); }
   const live = g => g.state === 'in';
+  const ORDER = ['Seahawks', 'Mariners', 'Huskies', 'Wolf Pack', 'Rainiers'];     // who gets the big card when several play
+  const rank = g => { const i = ORDER.findIndex(n => [g.away, g.home].some(t => t.mine && t.name.includes(n))); return i < 0 ? 9 : i; };
   const soon = g => g.state === 'pre' && g.start - Date.now() < 15 * 60e3 && Date.now() - g.start < 45 * 60e3;
 
   function draw() {
     const el = box(); if (!el) return;
     const show = [...games.values()].filter(g => live(g) || (g.state === 'post' && g.done && Date.now() - g.start < KEEP_FINAL && Date.now() > g.start))
-      .sort((a, b) => live(b) - live(a) || b.start - a.start).slice(0, 3);
+      .sort((a, b) => live(b) - live(a) || rank(a) - rank(b) || b.start - a.start);   // the first one is big, the rest are smaller
     el.hidden = !show.length;
-    el.innerHTML = show.map(g => {
+    el.innerHTML = show.map((g, n) => {
       const on = live(g), top = Math.max(g.away.score, g.home.score), tie = g.away.score === g.home.score, me = g.away.mine ? g.away : g.home, them = me === g.away ? g.home : g.away;
       const col = (t, i) => `<span class="nl-team${!on && !tie && t.score < top ? ' nl-lost' : ''}"><span class="nl-name">${t.logo ? `<img src="${esc(t.logo)}" alt="" onerror="this.remove()">` : ''}<span>${esc(t.name)}</span></span><b class="${g.was && g.was[i] !== t.score ? 'nl-new' : ''}">${t.score}</b>${t.rec ? `<small>${esc(t.rec)}</small>` : ''}</span>`;
       const result = on ? '' : tie ? 'A tie.' : me.score > them.score ? me.name + ' win!' : them.name + ' win.';
       const stamp = new Date(g.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-      return `<a class="nl" href="${esc(g.href)}" target="_blank" rel="noopener"><span class="nl-top"><span class="now-when${on ? ' live' : ''}">${on ? 'Live · ' + esc(g.clock) : 'Final'}</span><span class="nl-tv">${g.sample ? 'Sample, not a real game' : esc(on ? g.tv : '')}</span></span>
+      return `<a class="nl${n ? ' nl-sm' : ''}" href="${esc(g.href)}" target="_blank" rel="noopener"><span class="nl-top"><span class="now-when${on ? ' live' : ''}">${on ? 'Live · ' + esc(g.clock) : 'Final'}</span><span class="nl-tv">${g.sample ? 'Sample, not a real game' : esc(on ? g.tv : '')}</span></span>
         <span class="nl-score">${col(g.away, 0)}<i aria-hidden="true">at</i>${col(g.home, 1)}</span>
         <span class="nl-foot"><span>${esc(on ? g.note : result)}</span><span>${on ? 'Updated ' + stamp : ''}</span></span></a>`;
     }).join('');
