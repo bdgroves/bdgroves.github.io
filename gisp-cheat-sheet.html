@@ -154,6 +154,7 @@
       details:not([open]) { display:none; }
       .callout, .rule-block { break-inside:avoid; }
     }
+      @media (max-width:600px) { .cs-table { font-size:0.76rem; } .cs-table td, .cs-table th { padding-left:0.3rem; padding-right:0.3rem; } .cs-table td.mono, .cs-table td.mono-wrap { white-space:normal; font-size:0.62rem; letter-spacing:-0.02em; } .cs-table th { font-size:0.5rem; letter-spacing:0.04em; } }
   </style>
   <link rel="stylesheet" href="/css/site-footer.css">
 <script>
@@ -302,21 +303,21 @@
 <div class="page-header">
   <p class="page-eyebrow"><a href="/">Brooks Groves</a> · <a href="/geospatial.html">Geospatial</a> · <a href="/learning/#study-guides">Study guides</a></p>
   <h1 class="page-title">📚 GISP Master <em>Cheat Sheet</em></h1>
-  <p class="page-sub">Condensed reference for the GISCI Geospatial Core Technical Knowledge exam — built from practice sessions, organized around the sub-domains where points are most often left on the table. Targeted at the June 2026 sitting.</p>
+  <p class="page-sub">Condensed reference for the GISCI Geospatial Core Technical Knowledge exam — built from practice sessions, organized around the sub-domains where points are most often left on the table. Written for the June 2026 sitting, on the 2019 exam blueprint. A revised blueprint is first used in June 2027, so check GISCI for the current one.</p>
 </div>
 
 <div class="meta-strip">
   <div class="meta-stat">
     <div class="meta-label">Exam window</div>
-    <div class="meta-value">June 2026</div>
+    <div class="meta-value">June &amp; Dec</div>
   </div>
   <div class="meta-stat">
     <div class="meta-label">Passing score</div>
-    <div class="meta-value target">730 / 1000</div>
+    <div class="meta-value target">73% of scored</div>
   </div>
   <div class="meta-stat">
     <div class="meta-label">Questions</div>
-    <div class="meta-value">150</div>
+    <div class="meta-value">100 scored</div>
   </div>
   <div class="meta-controls">
     <button class="ctrl-btn" onclick="document.querySelectorAll('details').forEach(d=>d.open=true)">▼ Expand All</button>
@@ -425,7 +426,7 @@
         <tbody>
           <tr><td class="mono-wrap">Positional accuracy</td><td>Feature is in the <strong>wrong location</strong></td><td>Road 50m west of true position</td></tr>
           <tr><td class="mono-wrap">Logical consistency</td><td>Features <strong>contradict each other</strong> or violate a real-world rule</td><td>Road through a lake · bridge below river · parcel coded as both residential AND industrial</td></tr>
-          <tr><td class="mono-wrap">Attribute accuracy</td><td>Feature location is correct but <strong>attribute value is wrong</strong></td><td>Highway coded as residential street</td></tr>
+          <tr><td class="mono-wrap">Attribute accuracy</td><td>Feature location is correct but <strong>attribute value is wrong</strong> (ISO files this under thematic accuracy)</td><td>Highway coded as residential street</td></tr>
           <tr><td class="mono-wrap">Temporal accuracy</td><td>Data doesn't reflect the <strong>correct time period</strong></td><td>Demolished building still shown · 2005 dataset used for 2026 study</td></tr>
           <tr><td class="mono-wrap">Completeness</td><td>Missing features or excess features</td><td>Roads not captured · duplicate polygons</td></tr>
           <tr><td class="mono-wrap">Thematic accuracy</td><td>Features classified or labeled incorrectly</td><td>Land cover type misidentified</td></tr>
@@ -563,12 +564,12 @@
         </div>
         <div class="grid-card">
           <div class="grid-card-title">Vertical datums</div>
-          <p>NAVD 88 = current US standard elevation<br>NGVD 29 = legacy (convert to NAVD 88)<br>GPS → ellipsoidal height<br>GEOID18 → converts to NAVD 88<br>NADCON = horizontal transform only</p>
+          <p>NAVD 88 = current US standard elevation<br>NGVD 29 = legacy (convert to NAVD 88)<br>GPS → ellipsoidal height<br>GEOID18 → converts to NAVD 88<br>NADCON = NAD 27 ↔ NAD 83, not elevations<br><strong>Coming in September 2027:</strong> NATRF2022 replaces NAD 83 and NAPGD2022 replaces NAVD 88</p>
         </div>
       </div>
       <div class="callout">
         <div class="callout-title">State Plane vs UTM</div>
-        State Plane: ~3° wide zones · Lambert (wide states) or Transverse Mercator (tall states) · WA = Lambert<br>
+        State Plane: zones sized to keep distortion under about 1 part in 10,000 · Lambert (wide states) or Transverse Mercator (tall states) · WA = Lambert<br>
         UTM: 6° wide · 60 zones · WA = zones 10 &amp; 11 · False easting 500,000m · Scale factor 0.9996 (secant)<br>
         <strong>Easting math:</strong> Easting − 500,000 = distance from central meridian (+ = east, − = west)
       </div>
@@ -601,7 +602,7 @@
         <thead><tr><th>Format</th><th>Key facts</th><th>Limitations</th></tr></thead>
         <tbody>
           <tr><td class="mono">Shapefile</td><td>Multiple files (.shp .shx .dbf .prj) · one geometry type</td><td>2GB limit · 10-char field names · no nulls in numeric · no topology · no domains</td></tr>
-          <tr><td class="mono">GeoJSON</td><td>Open standard · JSON · web mapping standard · ODbL licensed</td><td>WGS 84 only · no topology · large file sizes for complex data</td></tr>
+          <tr><td class="mono">GeoJSON</td><td>Open standard · JSON · web mapping standard · IETF RFC 7946</td><td>WGS 84 only · no topology · large file sizes for complex data</td></tr>
           <tr><td class="mono">GeoPackage</td><td>Open standard · SQLite · vector + raster · OGC shapefile replacement</td><td>Best for offline mobile use · multi-feature class storage</td></tr>
           <tr><td class="mono">File GDB</td><td>Esri · up to 1TB · domains · subtypes · topology · long field names</td><td>Proprietary · limited write support in open-source GIS</td></tr>
           <tr><td class="mono">LAS / LAZ</td><td>LiDAR point cloud standard · x/y/z + intensity + return + classification</td><td>LAZ = compressed LAS</td></tr>
@@ -697,7 +698,7 @@
         <thead><tr><th>Concept</th><th>Definition</th></tr></thead>
         <tbody>
           <tr><td class="mono">Passive sensor</td><td>Detects naturally available energy (reflected sunlight or emitted heat) · needs daylight for optical</td></tr>
-          <tr><td class="mono">Active sensor</td><td>Emits own energy, measures return · works day/night/cloud cover · LiDAR (laser) · SAR/RADAR (microwave)</td></tr>
+          <tr><td class="mono">Active sensor</td><td>Emits own energy, measures return · works day or night · SAR/RADAR (microwave) sees through clouds · LiDAR (laser) does not</td></tr>
           <tr><td class="mono-wrap">Spatial resolution</td><td>Pixel size on the ground (1m vs 30m)</td></tr>
           <tr><td class="mono-wrap">Spectral resolution</td><td>Number and width of wavelength bands captured</td></tr>
           <tr><td class="mono-wrap">Temporal resolution</td><td>How frequently sensor revisits same area</td></tr>
@@ -764,7 +765,7 @@
   </details>
 
   <div class="section-label" style="margin-top:3rem;">
-    <span>GISCI Geospatial Core Technical Knowledge · 150 questions · Passing 730/1000</span>
+    <span>GISCI Geospatial Core Technical Knowledge · 100 scored questions plus up to 80 unscored · Passing: scaled score of 73</span>
     <a href="/geospatial.html">← Geospatial</a>
   </div>
 

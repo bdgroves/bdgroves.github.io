@@ -268,7 +268,7 @@
     ["tprac", "Score 85% or better on three Technician practice exams in a row"],
     ["book", "Book the Technician exam at the clubhouse (Feb 9 or Mar 9, 2027)"],
     ["tpass", "Pass Technician"],
-    ["fee", "Pay the $35 FCC fee within 10 days of the email"],
+    ["fee", "Pay the FCC fee within 10 days of the email ($35, going up to $45 soon)"],
     ["call", "See my call sign in the FCC database"],
     ["gstudy", "Work through the General pool (good through June 30, 2027)"],
     ["gprac", "Score 85% or better on three General practice exams in a row"],
