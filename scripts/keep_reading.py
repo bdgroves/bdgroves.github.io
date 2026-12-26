@@ -82,7 +82,7 @@ IMAGE_OVERRIDES = {
     "/blog/rock-eaters-post.html": "/blog/img/rock-eaters/og.jpg",
     # hero images made with docs/hero-prompts-batch-1.md (Oct 20)
     "/blog/ridgeline-post.html": "/blog/img/ridgeline-post/og.jpg",
-    "/blog/six-islands-six-lizards.html": "/blog/img/six-islands-six-lizards/og.jpg",
+    "/blog/six-islands-six-lizards.html": "/blog/img/six-islands-six-lizards/og-2.jpg",
     "/blog/easter-island.html": "/blog/img/easter-island/og.jpg",
     "/blog/alert-bots-revisited-post.html": "/blog/img/alert-bots-revisited-post/og.jpg",
     "/blog/games-engine.html": "/blog/img/games-engine/og.jpg",

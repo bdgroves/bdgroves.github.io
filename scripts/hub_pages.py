@@ -136,7 +136,7 @@ def page(path, title, desc, img, h1, blurb, sections, js=""):
 
 # /maps.html: picture cards under the map. Dashboards come from data/topics.json
 # (so a new one shows up on its own); these lists only say which go where.
-MAP_PROJECTS = ["https://brooksgroves.com/rapa-nui/", "https://brooksgroves.com/three-sisters/", "https://brooksgroves.com/grenadines/",
+MAP_PROJECTS = ["https://brooksgroves.com/Anole-watch/", "https://brooksgroves.com/rapa-nui/", "https://brooksgroves.com/three-sisters/", "https://brooksgroves.com/grenadines/",
                 "https://brooksgroves.com/mono-lake/", "https://brooksgroves.com/crater-lake/",
                 "https://brooksgroves.com/mother-lode/", "https://brooksgroves.com/project-kiva",
                 "https://brooksgroves.com/lidar-explore/", "https://brooksgroves.com/solstice",
@@ -145,6 +145,8 @@ MAP_PROJECTS = ["https://brooksgroves.com/rapa-nui/", "https://brooksgroves.com/
                 "https://brooksgroves.com/30DayMapChallenge/2026/"]
 MAP_DASH_TOPICS = ["earth", "weather", "nature"]       # everything else in these topics counts as a dashboard
 FILMS = [  # flyovers, newest first
+    ("https://brooksgroves.com/Anole-watch/", "/blog/img/six-islands-six-lizards/og-2.jpg", "🦎 Six Islands, Six Lizards",
+     "Fly it live in your browser: Guadeloupe from the Death in Paradise harbor to a lizard on every island, then drain the sea."),
     ("/blog/la-soufriere-before-and-after-post.html", "/blog/img/la-soufriere/crater-after.jpg", "🌋 La Soufrière, Before and After",
      "The old lava dome, the crater that replaced it in 2021, and the green climbing back."),
     ("/blog/grenadines-flight-post.html#mustique-film", "/blog/img/grenadines/mustique-dusk.jpg", "🌅 Mustique at Dusk",
@@ -207,6 +209,7 @@ WEATHER = [  # Washington weather films
 # /films/: a short silent preview (films/previews/<slug>.mp4, about 6 s at 480 px,
 # cut from the post's film with ffmpeg) and the running time, by post url.
 PREVIEWS = {
+    "https://brooksgroves.com/Anole-watch/": ("anoles", "live"),
     "/blog/la-soufriere-before-and-after-post.html": ("la-soufriere", "0:57"),
     "/blog/grenadines-flight-post.html#mustique-film": ("mustique", "0:45"),
     "/blog/mother-lode-post.html": ("columbia", "1:48"),
