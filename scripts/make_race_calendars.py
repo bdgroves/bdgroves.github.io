@@ -52,7 +52,7 @@ def dakar():
         k = r['stage_id']
         tag = {'P': 'Prologue', 'T': 'Transfer', 'R': 'Rest day'}.get(k, 'Stage ' + k)
         route = 'Agadir' if k == 'R' else r['start'] + (' loop' if r['start'] == r['end'] else ' → ' + r['end'])
-        km = f"{int(r['timed_km']):,} km timed, {int(r['total_km']):,} km in all. " if r['timed_km'] else ''
+        km = f"{int(r['timed_km']):,} km timed, about {int(r['timed_mi'])} miles. " if r['timed_km'] else ''
         ev.append(event(f"dakar-2027-{k}", r['date'], f"🏜️ Dakar {tag}: {route}",
                         f"{km}{r['headline']}. {r['preview']}\n\nThe map: {SITE}/dakar/s/{k}.html", f"{SITE}/dakar/s/{k}.html"))
     return ev

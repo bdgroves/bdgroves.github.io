@@ -44,8 +44,8 @@ def card(key, file, tag, when, title, nums, head, preview, date):
     watch = ' <span class="watch-flag">Stage to watch</span>' if key in WATCH else ''
     maplink = f'<a href="Dakar-2027-Stage-Guide.html#{key}" class="map-jump day-maplink" data-day="{key}">Map &uarr;</a>'
     return f'''      <article class="day-card" id="day-{key}" data-date="{date}">
-        <button type="button" class="film-card day-film" data-src="/dakar/clips/{file}.mp4" aria-label="Play the film for {e(tag)}">
-          <img src="/dakar/clips/posters/{file}.jpg" alt="" loading="lazy" width="640" height="360">
+        <button type="button" class="film-card day-film" data-src="/dakar/film/{file}.mp4" aria-label="Play the film for {e(tag)}">
+          <img src="/dakar/film/posters/{file}.jpg" alt="" loading="lazy" width="640" height="360">
         </button>
         <div class="day-body">
           <div class="day-top">
@@ -75,8 +75,7 @@ for i, (r, f) in enumerate(zip(rows, files)):
     if sid == 'R':
         title = 'Agadir'
     if r['timed_km']:
-        t, tot = int(r['timed_km']), int(r['total_km'])
-        nums = f'<b>{t:,}</b> km against the clock &middot; {tot:,} km in all &middot; {round(100 * t / tot)}% timed'
+        nums = f"<b>{int(r['timed_km']):,}</b> km against the clock &middot; about {int(r['timed_mi'])} miles"
     elif sid == 'T':
         nums = 'No timed racing: ferry to Nador and the road to Bou&acirc;rfa'
     else:

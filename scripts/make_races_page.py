@@ -182,7 +182,7 @@ def main():
     cards = f"""
 <div class="race-cards">
  <article class="rc" style="--c:#b8722c">
-  <a class="rc-img" href="/dakar-2027.html" aria-label="Open the tracker"><img src="/dakar/clips/posters/00-The-route.jpg" alt="The Dakar 2027 route on a relief map, Portimão to Marrakech" loading="lazy" width="640" height="360"></a>
+  <a class="rc-img" href="/dakar-2027.html" aria-label="Open the tracker"><img src="/dakar/film/posters/00-The-route.jpg" alt="The Dakar 2027 route on a relief map, Portimão to Marrakech" loading="lazy" width="640" height="360"></a>
   <div class="rc-body">
    <div class="rc-k">49th edition · 9–23 January</div>
    <h3><a href="/dakar-2027.html">Dakar Rally</a></h3>

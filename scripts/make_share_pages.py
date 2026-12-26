@@ -27,9 +27,9 @@ def nice_date(iso):
     return f"{weekday(iso)} {int(d)} {MON[m]} {y}"
 
 
-def clips(race):
+def clips(race, folder='clips'):
     out = {}
-    for f in sorted((ROOT / race / 'clips').glob('*.mp4')):
+    for f in sorted((ROOT / race / folder).glob('[0-9]*.mp4')):
         b = f.stem
         m = re.match(r'\d\d-(?:Stage-(\d+)|Rest-day-(\d)|Rest-day|The-route|Prologue|Transfer)', b)
         if b.endswith('The-route'):
@@ -65,7 +65,7 @@ def page(race_name, page_url, key, img, title, desc, clip=None):
 <meta property="og:site_name" content="Brooks Groves">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
-<meta property="og:url" content="{SITE}{img.rsplit('/share/', 1)[0]}/s/{key}.html">
+<meta property="og:url" content="{SITE}{img.rsplit('/', 2)[0]}/s/{key}.html">
 <meta property="og:image" content="{SITE}{img}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -95,7 +95,7 @@ def write(race, key, text):
 
 
 def dakar():
-    c = clips('dakar')
+    c = clips('dakar', 'film')
     rows = list(csv.DictReader(open(ROOT / 'dakar/gis/Dakar-2027-Days.csv', encoding='utf-8-sig')))
     n = 0
     for r in rows:
@@ -105,14 +105,14 @@ def dakar():
         if k == 'R':
             route = 'Agadir'
         title = f"Dakar 2027 · {tag}: {route}"
-        km = f" {int(r['timed_km']):,} km against the clock, {int(r['total_km']):,} km in all." if r['timed_km'] else ''
+        km = f" {int(r['timed_km']):,} km against the clock, about {int(r['timed_mi'])} miles." if r['timed_km'] else ''
         desc = f"{nice_date(r['date'])}. {r['headline']}. {r['preview']}{km}"
-        write('dakar', k, page('Dakar 2027', '/dakar-2027.html', k, f"/dakar/share/{c[k]}.jpg", title, desc, f"/dakar/clips/{c[k]}.mp4"))
+        write('dakar', k, page('Dakar 2027', '/dakar-2027.html', k, f"/dakar/card/{c[k]}.jpg", title, desc, f"/dakar/film/{c[k]}.mp4"))
         n += 1
-    write('dakar', 'all', page('Dakar 2027', '/dakar-2027.html', 'all', f"/dakar/share/{c['all']}.jpg",
+    write('dakar', 'all', page('Dakar 2027', '/dakar-2027.html', 'all', f"/dakar/card/{c['all']}.jpg",
                                "Dakar 2027: every stage on a relief map",
                                "Portimão to Marrakech, 9–23 January 2027: a relief map and a 12-second film for every day of the rally.",
-                               f"/dakar/clips/{c['all']}.mp4"))
+                               f"/dakar/film/{c['all']}.mp4"))
     return n + 1
 
 
