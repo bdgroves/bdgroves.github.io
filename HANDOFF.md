@@ -75,7 +75,8 @@ The redesign (direction A, "Refined almanac") is **done and live**. Every card, 
    - A Lighthouse speed and accessibility pass
    - Restyling the five original heroes (PELE, STORM CHASER, Project Kiva, LiDAR Explore, HopLove)
    - A HOLDOVER prompt once that game is built
-5. **Parked:** the Ruby Crest trail story (the blog post covers enough for now) and the secchi note to the Tahoe Institute and UNR alumni.
+5. **The Ruby Crest** went live Dec 27, 2026 at /ruby-flyover/ (repo bdgroves/ruby-flyover, page on branch `live`). The race story to go with it is written and waiting for Brooks to read it.
+6. **Parked:** the secchi note to the Tahoe Institute and UNR alumni.
 
 ## How to add a picture (the routine)
 
