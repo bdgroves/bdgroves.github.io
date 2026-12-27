@@ -211,6 +211,7 @@ WEATHER = [  # Washington weather films
 # /films/: a short silent preview (films/previews/<slug>.mp4, about 6 s at 480 px,
 # cut from the post's film with ffmpeg) and the running time, by post url.
 PREVIEWS = {
+    "https://brooksgroves.com/ruby-flyover/": ("ruby-crest", "live"),
     "https://brooksgroves.com/Anole-watch/": ("anoles", "live"),
     "/blog/la-soufriere-before-and-after-post.html": ("la-soufriere", "0:57"),
     "/blog/grenadines-flight-post.html#mustique-film": ("mustique", "0:45"),
