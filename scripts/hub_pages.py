@@ -136,7 +136,7 @@ def page(path, title, desc, img, h1, blurb, sections, js=""):
 
 # /maps.html: picture cards under the map. Dashboards come from data/topics.json
 # (so a new one shows up on its own); these lists only say which go where.
-MAP_PROJECTS = ["https://brooksgroves.com/Anole-watch/", "https://brooksgroves.com/rapa-nui/", "https://brooksgroves.com/three-sisters/", "https://brooksgroves.com/grenadines/",
+MAP_PROJECTS = ["https://brooksgroves.com/ruby-flyover/", "https://brooksgroves.com/Anole-watch/", "https://brooksgroves.com/rapa-nui/", "https://brooksgroves.com/three-sisters/", "https://brooksgroves.com/grenadines/",
                 "https://brooksgroves.com/mono-lake/", "https://brooksgroves.com/crater-lake/",
                 "https://brooksgroves.com/mother-lode/", "https://brooksgroves.com/project-kiva",
                 "https://brooksgroves.com/lidar-explore/", "https://brooksgroves.com/solstice",
@@ -145,6 +145,8 @@ MAP_PROJECTS = ["https://brooksgroves.com/Anole-watch/", "https://brooksgroves.c
                 "https://brooksgroves.com/30DayMapChallenge/2026/"]
 MAP_DASH_TOPICS = ["earth", "weather", "nature"]       # everything else in these topics counts as a dashboard
 FILMS = [  # flyovers, newest first
+    ("https://brooksgroves.com/ruby-flyover/", "/blog/img/ruby-crest/og-1.jpg", "💎 The Ruby Crest",
+     "Fly it live in your browser: 36.7 miles along the top of Nevada’s Ruby Mountains with the record holder, on lidar sharp enough to show the boulders."),
     ("https://brooksgroves.com/Anole-watch/", "/blog/img/six-islands-six-lizards/og-2.jpg", "🦎 Six Islands, Six Lizards",
      "Fly it live in your browser: Guadeloupe from the Death in Paradise harbor to a lizard on every island, then drain the sea."),
     ("/blog/la-soufriere-before-and-after-post.html", "/blog/img/la-soufriere/crater-after.jpg", "🌋 La Soufrière, Before and After",
