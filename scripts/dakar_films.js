@@ -18,5 +18,5 @@ const ORDER=['all','P','1','T','2','3','4','5','6','R','7','8','9','10','11','12
   const r=spawnSync('ffmpeg',['-v','error','-y','-framerate',''+FPS,'-i',path.join(tmp,'%04d.jpg'),'-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-preset','slow','-crf','20','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',out],{stdio:'inherit'});if(r.status)throw Error('ffmpeg');fs.rmSync(tmp,{recursive:true})};
  for(const k of process.argv.slice(2).length?process.argv.slice(2):ORDER){const f=NAME[k];await film(k,1280,720,path.join(ROOT,'dakar/film',f+'.mp4'));
   const [c,q]=await p.evaluate(k=>__card(k),k);fs.writeFileSync(path.join(ROOT,'dakar/card',f+'.jpg'),Buffer.from(c,'base64'));fs.writeFileSync(path.join(ROOT,'dakar/film/posters',f+'.jpg'),Buffer.from(q,'base64'));
-  if(k==='4')await film(k,1920,1080,path.join(ROOT,'dakar/film/Dakar-2027-Stage-04.mp4'));console.log(f)}
+  if(k==='4')await film(k,1920,1080,path.join(ROOT,'../reel-2/Dakar-2027-Stage-04.mp4'))/* big videos live in bdgroves/reel-2, cloned next to this repo */;console.log(f)}
  await b.close()})().catch(e=>{console.error(e);process.exit(1)});

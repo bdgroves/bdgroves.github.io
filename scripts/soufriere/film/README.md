@@ -1,6 +1,6 @@
 # La Soufrière, before and after: the film
 
-These made `blog/img/la-soufriere/soufriere-crater.mp4` (Dec 24, 2026). They are kept as a record; the paths point at a
+These made `/reel-1/soufriere-crater.mp4` (repo bdgroves/reel-1) (Dec 24, 2026). They are kept as a record; the paths point at a
 scratch folder (`/home/claude/souf`), so change those before running anything.
 
 1. `prep_vol.py`: the 2014 surface model (branch `soufriere-dem`) onto a 2 m grid.

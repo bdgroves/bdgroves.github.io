@@ -78,6 +78,14 @@ The redesign (direction A, "Refined almanac") is **done and live**. Every card, 
 5. **The Ruby Crest** went live Dec 27, 2026 at /ruby-flyover/ (repo bdgroves/ruby-flyover, page on branch `live`). The race story is at blog/ruby-crest-record-post.html (published the same day). The X and Bluesky post is written but off; Brooks wants to work on X next week (said Dec 27).
 6. **Parked:** the secchi note to the Tahoe Institute and UNR alumni.
 
+## Where the big videos live (since Dec 27, 2026)
+
+GitHub wants a published site under 1 GB, and this one had reached 1.75 GB. The 48 videos over 5 MB now live in two small public repos, `bdgroves/reel-1` and `bdgroves/reel-2` (GitHub Pages from `main`), at `brooksgroves.com/reel-1/<file>` and `/reel-2/<file>`. `data/video-shelves.json` lists each one with its old address.
+
+- **New film:** put anything over 5 MB in the reel repo with more room (keep each under 900 MB, start reel-3 after that), then use the `/reel-N/<file>` address in the post. Posters and hover previews stay here.
+- **Check:** `python scripts/site_size.py` prints the size and names any video that should move.
+- **Replacing a video:** use a new filename, same as pictures.
+
 ## How to add a picture (the routine)
 
 1. Prompts use `docs/hero-image-prompt.md` (the house style). Filled-in sets are in `docs/hero-prompts-*.md`.
