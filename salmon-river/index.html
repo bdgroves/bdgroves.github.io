@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Down the Lower Salmon — Brooks Groves</title>
+<meta name="description" content="Ride a raft down Idaho’s Lower Salmon River in live 3D: five days and 62 miles, from Pine Bar through Snowhole to the Snake, on laser-measured canyon walls and the line my watch recorded in August 2022.">
+<meta name="theme-color" content="#1a1712">
+<link rel="canonical" href="https://brooksgroves.com/salmon-river/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Brooks Groves">
+<meta property="og:title" content="Down the Lower Salmon">
+<meta property="og:description" content="Ride a raft down Idaho’s Lower Salmon River in live 3D: five days and 62 miles, from Pine Bar through Snowhole to the Snake, on laser-measured canyon walls and the line my watch recorded in August 2022.">
+<meta property="og:url" content="https://brooksgroves.com/salmon-river/">
+<meta property="og:image" content="https://brooksgroves.com/salmon-river/og-1.jpg">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="900">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://brooksgroves.com/salmon-river/og-1.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛶</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Plan: the river fills the screen. Controls are canyon brown glass with life-vest yellow for the one thing to press. Single dark theme because the scene is always daylight behind them. */
+:root{color-scheme:dark;--ink:#1a1712;--glass:#1a1712c9;--sand:#f6f1e6;--soft:#ddd4c2;--vest:#f6b93b;--line:#ffffff30;--display:"Fraunces","Palatino Linotype",Georgia,serif;--body:"Figtree","Avenir Next",system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:var(--ink);color:var(--sand);font:17px/1.45 var(--body);overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--vest);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#gl{position:fixed;inset:0;touch-action:none;cursor:grab}#gl:active{cursor:grabbing}#gl canvas{display:block;width:100%;height:100%}
+#shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(0deg,#120f0ab8 0,#120f0a00 34%)}
+#intro{position:fixed;inset:0;display:grid;align-content:end;padding:clamp(20px,5vw,72px);padding-bottom:clamp(28px,8vh,90px);background:radial-gradient(ellipse 80% 95% at 0 100%,#120f0ae0 0,#120f0a99 42%,#120f0a30 74%,#120f0a00 100%)}
+#intro h1{font:400 clamp(44px,7vw,100px)/.94 var(--display);letter-spacing:-.02em;margin:0 0 16px;max-width:9em;text-wrap:balance}
+#intro p{max-width:33em;margin:0 0 22px;color:var(--soft);font-size:18px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.btn{background:var(--glass);border:1px solid var(--line);border-radius:999px;min-height:48px;padding:8px 24px;font-weight:500}.btn:hover{border-color:var(--sand)}
+.btn.go{background:var(--vest);border-color:var(--vest);color:#241a05;font-weight:600}.btn:disabled{opacity:.65;cursor:wait}
+#days{margin-top:14px;gap:8px}.day{display:grid;min-height:52px;padding:6px 18px;border-radius:14px;text-align:left;line-height:1.2}.day span{font-size:14px;color:var(--soft)}
+select.pill{appearance:none;color:var(--sand);font:inherit;font-size:15px;padding-right:30px;background-image:linear-gradient(45deg,#0000 50%,var(--sand) 50%),linear-gradient(-45deg,#0000 50%,var(--sand) 50%);background-size:6px 6px;background-position:calc(100% - 18px) 55%,calc(100% - 13px) 55%;background-repeat:no-repeat;max-width:200px}select.pill option{background:var(--ink);color:var(--sand)}
+#next{position:fixed;right:clamp(12px,3vw,40px);bottom:150px}#wait{position:fixed;inset:0;display:grid;place-content:center;margin:0;background:var(--ink);font:400 clamp(28px,4vw,46px) var(--display)}
+#marks .tick{font-size:0!important;padding:0!important;width:22px}#marks .tick::after{content:"";position:absolute;left:10px;top:2px;width:2px;height:10px;background:var(--sand)}#marks .tick:hover{font-size:14px!important;width:auto;z-index:2;background:var(--ink);border-radius:6px;padding:2px 8px!important}#marks .tick:hover::after{display:none}
+#cap{position:fixed;left:clamp(16px,4vw,56px);bottom:178px;max-width:min(520px,calc(100vw - 32px));pointer-events:none;opacity:0;transition:opacity .6s}#cap.on{opacity:1}
+#cap::before{content:"";position:absolute;z-index:-1;inset:-50px -90px -50px -80px;background:radial-gradient(ellipse 50% 50% at 42% 52%,#0f0c08c0 0,#0f0c0880 45%,#0f0c0800 100%)}
+#cap h2{font:400 clamp(32px,4.4vw,62px)/1 var(--display);letter-spacing:-.01em;margin:0 0 6px;text-shadow:0 2px 24px #0009}
+#cap p{margin:0;text-shadow:0 1px 10px #000,0 0 3px #000a}#c-c{display:inline-block;color:var(--vest);font-weight:600;margin-bottom:4px!important}
+#top{position:fixed;right:clamp(12px,3vw,40px);top:18px;display:flex;gap:8px}#mile{position:fixed;left:clamp(16px,4vw,56px);top:26px;font-weight:500;text-shadow:0 1px 8px #000,0 0 3px #000}
+.pill{background:var(--glass);border:1px solid var(--line);border-radius:999px;min-height:42px;padding:4px 16px;font-size:15px}.pill:hover{border-color:var(--sand)}.pill[aria-pressed=true]{background:var(--sand);color:var(--ink)}
+#bar{position:fixed;left:clamp(12px,3vw,40px);right:clamp(12px,3vw,40px);bottom:16px;display:grid;gap:12px}
+#river{display:grid;grid-template-columns:54px minmax(0,1fr);gap:14px;align-items:center}
+#play{width:54px;height:54px;border-radius:50%;border:0;background:var(--sand);color:var(--ink);font-size:18px}#play:hover{background:var(--vest)}
+#line{position:relative;height:50px}#line input{position:absolute;left:0;right:0;top:0;width:100%;height:26px;margin:0;accent-color:var(--vest);cursor:pointer}
+#marks button{position:absolute;top:24px;transform:translateX(-50%);background:none;border:0;padding:2px 6px;font-size:14px;white-space:nowrap;text-shadow:0 0 4px #000,0 1px 6px #000;min-height:26px}#marks button:hover,#marks .c4{color:var(--vest)}#marks .c4{font-weight:600}
+#marks .end{transform:translateX(-100%)}
+#opts{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center}#views,#flows{display:flex;gap:6px;flex-wrap:wrap}#flow-n{margin:0;font-size:14px;color:var(--soft);text-shadow:0 1px 6px #000;flex:1 1 200px}
+dialog{border:0;border-radius:14px;background:#fbf6ea;color:#2a2318;max-width:640px;width:calc(100% - 28px);max-height:86vh;padding:26px 30px;overflow:auto;color-scheme:light}dialog::backdrop{background:#120f0aa8}
+dialog h2{font:400 32px/1 var(--display);margin:0 0 12px}dialog h3{font-weight:600;font-size:18px;margin:16px 0 4px}dialog p{margin:0 0 9px}dialog .btn{background:#2a2318;color:#fff}
+@media (max-width:760px){#marks button{font-size:0;padding:0;width:26px}#marks button::after{content:"";position:absolute;left:12px;top:2px;width:2px;height:10px;background:var(--sand)}#marks .c4::after{background:var(--vest);height:14px;width:3px}#line{height:40px}#cap{bottom:auto;top:78px}#cap p{font-size:16px}.pill{padding:4px 12px;font-size:14px;min-height:40px}#opts .pill{padding:4px 10px;font-size:13px}#opts{gap:8px}#views,#flows{flex-wrap:nowrap}#opts .pill{white-space:nowrap}#flow-n{display:none}#next{bottom:208px;left:16px;right:16px}.day{padding:6px 13px}#top .pill{padding-left:11px;font-size:13px}#top select.pill{max-width:112px;padding-right:26px;text-overflow:ellipsis}#mile{top:auto;bottom:178px;left:16px;font-size:14px}#intro p{font-size:16px}}
+#home{position:fixed;left:clamp(16px,4vw,56px);top:26px;color:var(--sand);font-weight:500;text-decoration:none;text-shadow:0 1px 8px #000,0 0 3px #000}#home:hover{text-decoration:underline}dialog a{color:#8a4b12}
+</style>
+</head>
+<body>
+<div id="gl" tabindex="0" role="application" aria-label="3D view of the Lower Salmon River, Idaho" aria-describedby="keys"></div>
+<p id="keys" class="sr">Space plays or pauses. Left and right arrows move 60 meters along the river. Drag to look around.</p>
+<div id="shade"></div>
+<section id="intro" aria-labelledby="ttl">
+  <a id="home" href="https://brooksgroves.com/" target="_top">← Brooks Groves</a>
+  <h1 id="ttl">Down the Lower Salmon</h1>
+  <p>Five days, August 9 to 13, 2022. Sixty-two miles from Pine Bar to Heller Bar, on the line my watch recorded.</p>
+  <div class="row"><button type="button" class="btn go" id="go" disabled>Loading the canyon…</button><button type="button" class="btn" id="go2" disabled hidden>Straight to Snowhole</button></div>
+  <div class="row" id="days" role="group" aria-label="Pick a day" hidden></div>
+</section>
+<div id="ui" hidden>
+  <div id="mile" aria-live="off"></div>
+  <div id="top"><label class="sr" for="day">Day</label><select id="day" class="pill"></select><button type="button" class="pill" id="b-sound" aria-pressed="false">Sound</button><button type="button" class="pill" id="b-about">About</button></div>
+  <button type="button" class="btn go" id="next" hidden></button>
+  <div id="cap" aria-live="polite"><h2 id="c-t"></h2><p id="c-c"></p><p id="c-p"></p></div>
+  <div id="bar">
+    <div id="opts"><div id="views" role="group" aria-label="Camera"><button type="button" class="pill" data-v="auto">Follow</button><button type="button" class="pill" data-v="raft">In the raft</button><button type="button" class="pill" data-v="fly">From above</button><button type="button" class="pill" data-v="orbit">Look around</button></div><div id="flows" role="group" aria-label="Water level"></div><p id="flow-n"></p></div>
+    <div id="river"><button type="button" id="play" aria-label="Pause">❚❚</button><div id="line"><label class="sr" for="seek">Place on the river</label><input type="range" id="seek" step="1"><div id="marks"></div></div></div>
+  </div>
+</div>
+<p id="wait" role="status" hidden></p>
+<dialog id="about" aria-labelledby="ab">
+  <h2 id="ab" tabindex="-1" style="outline:0">What is real here</h2>
+  <h3>Measured</h3>
+  <p><strong>The canyon.</strong> U.S. Geological Survey lidar, half a meter to a side near the river for the Salmon and most of the Snake. The color is an aerial photo from the USDA.</p>
+  <p><strong>Our line and our times.</strong> The blue boat follows the GPS tracks from my Garmin, August 9 to 13, 2022. The stops, the hikes, the swims and the clock times come from the same recordings. A swim shows up as the watch turning cold.</p>
+  <p><strong>The water levels.</strong> Real flows from the river gauges at White Bird and Anatone. How high that water stands in the canyon is an estimate.</p>
+  <p><strong>Where the white water goes.</strong> The photo shows it. The rapids sit at their published river miles.</p>
+  <h3>Made up by the page</h3>
+  <p>The waves, the speed of the current, where each boulder sits, and the boats and people, which are only dressed like we were. The photo was taken in spring, so I turned the green hills August gold. Please don’t use this to run the river. The <a href="https://www.blm.gov/visit/lower-salmon-river" target="_blank" rel="noopener">Bureau of Land Management</a> has a real boating guide, and it’s free.</p>
+  <h3>The story</h3>
+  <p>It’s on the blog: <a href="/blog/lower-salmon-post.html" target="_top">Did I Fall Out at Snowhole?</a>. We went with <a href="https://www.windingwatersrafting.com/salmon-river-rafting" target="_blank" rel="noopener">Winding Waters</a> of Joseph, Oregon.</p>
+  <h3>Credits</h3>
+  <p>USGS 3D Elevation Program, National Hydrography Dataset, Geographic Names, and gauges 13317000 and 13334300. USDA NAIP. Salmon River rapids, classes and miles from American Whitewater. Drawn with three.js.</p>
+  <button type="button" class="btn" id="ab-x">Close</button>
+</dialog>
+<script src="vendor/three.min.js"></script>
+<script>window.SALMON_SRC = "/reel-1/salmon-river/";</script>
+<script src="app.js?v=1"></script>
+<!-- ANALYTICS:START --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "6735f78105644b35a5b026c6e3c2b72a"}'></script><!-- ANALYTICS:END -->
+</body>
+</html>

@@ -136,7 +136,7 @@ def page(path, title, desc, img, h1, blurb, sections, js=""):
 
 # /maps.html: picture cards under the map. Dashboards come from data/topics.json
 # (so a new one shows up on its own); these lists only say which go where.
-MAP_PROJECTS = ["https://brooksgroves.com/northern-lights/", "https://brooksgroves.com/ruby-flyover/", "https://brooksgroves.com/Anole-watch/", "https://brooksgroves.com/rapa-nui/", "https://brooksgroves.com/three-sisters/", "https://brooksgroves.com/grenadines/",
+MAP_PROJECTS = ["https://brooksgroves.com/salmon-river/", "https://brooksgroves.com/northern-lights/", "https://brooksgroves.com/ruby-flyover/", "https://brooksgroves.com/Anole-watch/", "https://brooksgroves.com/rapa-nui/", "https://brooksgroves.com/three-sisters/", "https://brooksgroves.com/grenadines/",
                 "https://brooksgroves.com/mono-lake/", "https://brooksgroves.com/crater-lake/",
                 "https://brooksgroves.com/mother-lode/", "https://brooksgroves.com/project-kiva",
                 "https://brooksgroves.com/lidar-explore/", "https://brooksgroves.com/solstice",
@@ -145,6 +145,8 @@ MAP_PROJECTS = ["https://brooksgroves.com/northern-lights/", "https://brooksgrov
                 "https://brooksgroves.com/30DayMapChallenge/2026/"]
 MAP_DASH_TOPICS = ["earth", "weather", "nature"]       # everything else in these topics counts as a dashboard
 FILMS = [  # flyovers, newest first
+    ("https://brooksgroves.com/salmon-river/", "/salmon-river/og-1.jpg", "🛶 Down the Lower Salmon",
+     "Ride it live in your browser: five days and 62 miles on a raft through Idaho’s Lower Salmon canyons to the Snake, with a button for June high water."),
     ("https://brooksgroves.com/northern-lights/", "/blog/img/northern-lights/og-2.jpg", "🌌 The Night the Sky Moved",
      "Stand in the snow outside Reykjavík on March 1, 2017, live in your browser: the northern lights the way the instruments saw them, with the radio song NASA recorded that night."),
     ("https://brooksgroves.com/ruby-flyover/", "/blog/img/ruby-crest/og-1.jpg", "💎 The Ruby Crest",
@@ -213,6 +215,7 @@ WEATHER = [  # Washington weather films
 # /films/: a short silent preview (films/previews/<slug>.mp4, about 6 s at 480 px,
 # cut from the post's film with ffmpeg) and the running time, by post url.
 PREVIEWS = {
+    "https://brooksgroves.com/salmon-river/": ("lower-salmon", "live"),
     "https://brooksgroves.com/northern-lights/": ("northern-lights", "live"),
     "https://brooksgroves.com/ruby-flyover/": ("ruby-crest", "live"),
     "https://brooksgroves.com/Anole-watch/": ("anoles", "live"),

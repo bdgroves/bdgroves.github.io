@@ -78,7 +78,8 @@ The redesign (direction A, "Refined almanac") is **done and live**. Every card, 
    - A HOLDOVER prompt once that game is built
 5. **The Ruby Crest** went live Dec 27, 2026 at /ruby-flyover/ (repo bdgroves/ruby-flyover, page on branch `live`). The race story is at blog/ruby-crest-record-post.html (published the same day). The X and Bluesky post is written but off; Brooks wants to work on X next week (said Dec 27).
 6. **The Night the Sky Moved** went live Dec 27, 2026 at /northern-lights/ (repo bdgroves/northern-lights, page at the root of `main`, page source and data jobs in `work/`). The hero is Brooks's ChatGPT picture (`blog/img/northern-lights/og-2.jpg`, also `og-2.jpg` in that repo). The science post is at blog/night-the-sky-moved-post.html (published Dec 28, 2026, fact-checked). No X or Bluesky post yet. He and his partner stood by the prison at Hólmsheiði "as best we remember"; if he names another spot, bake it as a new stop.
-7. **Parked:** the secchi note to the Tahoe Institute and UNR alumni.
+7. **Down the Lower Salmon** went live Dec 28, 2026 at /salmon-river/ (page and code here, README there; the 250 MB of ground and river files are in `bdgroves/reel-1`, folder `salmon-river/`). Post: `/blog/lower-salmon-post.html`, fact-checked. Bake scripts and trip notes: private blotter repo, branch `flight-data`, `salmon-page/`. Captions live in each day's `data.json` in reel-1. `?day=1` to `5` opens a day. Which hat is the guide's and which is Aimee's was never confirmed. The clip is in the X and Bluesky calendar for Jan 25, 2027, waiting for his yes.
+8. **Parked:** the secchi note to the Tahoe Institute and UNR alumni.
 
 ## Where the big videos live (since Dec 27, 2026)
 
