@@ -145,7 +145,7 @@ MAP_PROJECTS = ["https://brooksgroves.com/northern-lights/", "https://brooksgrov
                 "https://brooksgroves.com/30DayMapChallenge/2026/"]
 MAP_DASH_TOPICS = ["earth", "weather", "nature"]       # everything else in these topics counts as a dashboard
 FILMS = [  # flyovers, newest first
-    ("https://brooksgroves.com/northern-lights/", "/blog/img/northern-lights/og-1.jpg", "🌌 The Night the Sky Moved",
+    ("https://brooksgroves.com/northern-lights/", "/blog/img/northern-lights/og-2.jpg", "🌌 The Night the Sky Moved",
      "Stand in the snow outside Reykjavík on March 1, 2017, live in your browser: the northern lights the way the instruments saw them, with the radio song NASA recorded that night."),
     ("https://brooksgroves.com/ruby-flyover/", "/blog/img/ruby-crest/og-1.jpg", "💎 The Ruby Crest",
      "Fly it live in your browser: 36.7 miles along the top of Nevada’s Ruby Mountains with the record holder, on lidar sharp enough to show the boulders."),
