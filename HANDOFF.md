@@ -1,7 +1,55 @@
 # HANDOFF: brooksgroves.com and the story sites
 
-Read this at the start of a new chat. Last updated Oct 26, 2026. (This file is served publicly with the site, so it holds no passwords or private links.)
+Read this at the start of a new chat. Last updated Dec 28, 2026. (This file is served publicly with the site, so it holds no passwords or private links.)
 For the longer story of the redesign, see REDESIGN.md. For how the pages are built, see ARCHITECTURE.md.
+
+---
+
+## Start here (Dec 28, 2026, afternoon)
+
+Everything asked for in the holiday-week chats is live. This section is the short version; the rest of the file is the detail. **If a date below has passed, check the files instead of trusting this list.**
+
+**Went live Dec 26 to 28**
+
+| What | Page | Story |
+|---|---|---|
+| The Ruby Crest | /ruby-flyover/ | /blog/ruby-crest-record-post.html |
+| The Night the Sky Moved | /northern-lights/ | /blog/night-the-sky-moved-post.html |
+| Down the Lower Salmon | /salmon-river/ | /blog/lower-salmon-post.html |
+| Guadeloupe anoles, rebuilt in 3D | /Anole-watch/ | /blog/six-islands-six-lizards.html |
+| 2026, in Review (post number 100) | | /blog/2026-in-review.html |
+
+**The post robot (X, then Bluesky)** lives in `bdgroves/30DayMapChallenge`, folder `social/x-run`. The calendar is `queue.yml`, what went out is `state.json`, and `python3 social/x-run/robot.py plan` prints it all.
+- Anoles went out Dec 28.
+- Approved and loaded: northern lights Dec 29 at 10:20 am, Three Sisters Dec 30 at 1:25 pm, Ruby Crest Jan 4 at 1:25 pm, La Soufrière Jan 5, Mono Lake Jan 6, then the Dakar Jan 7 to 22.
+- Waiting for Brooks's yes: Lower Salmon, Jan 25.
+- The scheduled task "X robot: start it on time" starts it at 9:08 am Pacific, Monday to Thursday, plus every day Jan 8 to 23. **A post on a Friday, Saturday or Sunday outside those dates needs that schedule changed.** GitHub's own timer is only a backup, and a post more than 90 minutes late is skipped.
+- On Jan 26 the same task writes a report on how the clips did. The cycling plan for spring (`PLAN.md`) waits for that.
+
+**By hand, by Brooks**
+- Before Jan 7: top up the X credit, or the Dakar posts can stall. Ask whether it's done.
+- Jan 8, about 10:20 am: the Mustique clip, for Bowie's 80th birthday.
+- Jan 26: the moon suit Article, after he reads it through.
+- Words, clips and pictures for both are in his X release kit (an artifact; find it by that name).
+
+**Ready when he says go**
+- Delete the leftover branches `iceland-work` and `iceland-data` in `bdgroves/ruby-flyover`. The finished files are already in `bdgroves/northern-lights`. Claude can't delete branches from a session; it's done in his Chrome, or he does it.
+- A Crater Lake clip for late January.
+- The Strade Bianche clip: a reminder is set for Feb 23.
+- The Luminora review: a reminder is set for Jan 3.
+
+**Reminders belong to the chat that made them.** Mustique (Jan 8), the moon suit (Jan 26) and Strade Bianche (Feb 23) come back in the long holiday-week chat, not in a new one. The robot's scheduled tasks don't depend on any chat.
+
+**Working rules that came out of these chats**
+- New posts and new public pages need his clear yes. Show a private draft first, and have a separate agent fact-check it.
+- Write only the memories he has actually told us. Don't invent feelings, favorites or jokes in his voice, and list anything you guessed so he can cut it.
+- No em dashes, and no "it wasn't X, it was Y."
+- Robot posts: no @mentions, at most two hashtags, no trending or race hashtags. X only through the official API, never by script in a browser.
+- "Go deeper" sections use emoji headings: 🎧 Listen, 🎬 Watch, 📖 Books, then the sources. Open every link before listing it.
+- Several chats commit to this repo in a day. Pull right before editing and again before pushing.
+- Heavy downloads and terrain baking run on GitHub Actions, on a side branch of the project's repo.
+- For a live 3D page: Chrome slows a covered window to about one frame a second, so a quality governor must ignore gaps over 0.6 s. Test on a real phone when you can.
+- After a deploy, WebFetch may show an old copy. Add `?fresh=<commit>` to the address.
 
 ---
 
@@ -76,8 +124,8 @@ The redesign (direction A, "Refined almanac") is **done and live**. Every card, 
    - A Lighthouse speed and accessibility pass
    - Restyling the five original heroes (PELE, STORM CHASER, Project Kiva, LiDAR Explore, HopLove)
    - A HOLDOVER prompt once that game is built
-5. **The Ruby Crest** went live Dec 27, 2026 at /ruby-flyover/ (repo bdgroves/ruby-flyover, page on branch `live`). The race story is at blog/ruby-crest-record-post.html (published the same day). The X and Bluesky post is written but off; Brooks wants to work on X next week (said Dec 27).
-6. **The Night the Sky Moved** went live Dec 27, 2026 at /northern-lights/ (repo bdgroves/northern-lights, page at the root of `main`, page source and data jobs in `work/`). The hero is Brooks's ChatGPT picture (`blog/img/northern-lights/og-2.jpg`, also `og-2.jpg` in that repo). The science post is at blog/night-the-sky-moved-post.html (published Dec 28, 2026, fact-checked). No X or Bluesky post yet. He and his partner stood by the prison at Hólmsheiði "as best we remember"; if he names another spot, bake it as a new stop.
+5. **The Ruby Crest** went live Dec 27, 2026 at /ruby-flyover/ (repo bdgroves/ruby-flyover, page on branch `live`). The race story is at blog/ruby-crest-record-post.html (published the same day). The X and Bluesky post is approved for Jan 4, 2027, 1:25 pm.
+6. **The Night the Sky Moved** went live Dec 27, 2026 at /northern-lights/ (repo bdgroves/northern-lights, page at the root of `main`, page source and data jobs in `work/`). The hero is Brooks's ChatGPT picture (`blog/img/northern-lights/og-2.jpg`, also `og-2.jpg` in that repo). The science post is at blog/night-the-sky-moved-post.html (published Dec 28, 2026, fact-checked). The X and Bluesky post is approved for Dec 29, 10:20 am. He and his partner stood by the prison at Hólmsheiði "as best we remember"; if he names another spot, bake it as a new stop.
 7. **Down the Lower Salmon** went live Dec 28, 2026 at /salmon-river/ (page and code here, README there; the 250 MB of ground and river files are in `bdgroves/reel-1`, folder `salmon-river/`). Post: `/blog/lower-salmon-post.html`, fact-checked. Bake scripts and trip notes: private blotter repo, branch `flight-data`, `salmon-page/`. Captions live in each day's `data.json` in reel-1. `?day=1` to `5` opens a day. Which hat is the guide's and which is Aimee's was never confirmed. The clip is in the X and Bluesky calendar for Jan 25, 2027, waiting for his yes.
 8. **Parked:** the secchi note to the Tahoe Institute and UNR alumni.
 
@@ -101,7 +149,7 @@ GitHub wants a published site under 1 GB, and this one had reached 1.75 GB. The 
    - **A dashboard on the topic or hub pages:** set `img` in `data/topics.json`. Edit only that value; never rewrite the whole file.
    - **A new card type with its own `<img>` class:** add the class to the `CARD` regex in `scripts/web_images.py`.
 4. Run the generator chain from `scripts/`, in this order:
-   `home_topics keep_reading topic_pages hub_pages site_nav og_tags post_polish analytics web_images`
+   `home_topics keep_reading topic_pages hub_pages site_nav og_tags post_polish analytics seo web_images`
 5. Push, wait for "Deploy Jekyll…" to succeed (it starts after "pages build and deployment" ends, about six minutes in all), then check the live page.
    - "pages build and deployment: cancelled" is normal.
    - If the deploy fails with "in progress deployment", re-run the failed job.
@@ -120,8 +168,8 @@ GitHub wants a published site under 1 GB, and this one had reached 1.75 GB. The 
 - **Brooks's Windows laptop has Smart App Control.** New pixi envs, rasterio and QGIS updates get blocked. Heavy work goes to GitHub Actions or WSL. forge3d renders through the trusted humphreys-orbit env (the `f3d` function).
 - **Blog voice is friendly and warm.** A separate agent fact-checks a post before it's published. Every new post gets a picture.
 - **Commits end with:**
-  `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`
-  `Claude-Session: https://claude.ai/code/session_01CyZ7bHtNLaRDxEz7KkKuAL`
+  `Co-Authored-By: Claude <model name> <noreply@anthropic.com>`
+  `Claude-Session: <the current chat's own session link>`
 
 ## Where things live
 
