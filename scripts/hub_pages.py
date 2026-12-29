@@ -169,7 +169,7 @@ FILMS = [  # flyovers, newest first
      "A golden-hour flight over Saint Lucia, built from a cruise ship cabin."),
     ("/blog/torres-del-paine-post.html", "/blog/img/torres-del-paine/og.jpg", "🏔️ Torres del Paine, Twice",
      "A sunrise flight from Lago Grey to the Torres, and Patagonia in miniature."),
-    ("/blog/athabasca-melt-post.html", "/blog/img/athabasca-melt/og.jpg", "🧊 The Athabasca Glacier, 1844 to 2100",
+    ("/blog/athabasca-melt-post.html", "/blog/img/athabasca-melt/og-2.jpg", "🧊 The Athabasca Glacier, 1844 to 2100",
      "One view from the Icefield Centre lookout, 256 years of ice."),
     ("/blog/icefields-flyover-post.html", "/blog/img/icefields-flyover/og.jpg", "🏔️ The Icefields Parkway",
      "Lake Louise to the Columbia Icefield in 95 seconds."),
