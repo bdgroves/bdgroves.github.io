@@ -158,6 +158,7 @@ GitHub wants a published site under 1 GB, and this one had reached 1.75 GB. The 
    - **A new card type with its own `<img>` class:** add the class to the `CARD` regex in `scripts/web_images.py`.
 4. Run the generator chain from `scripts/`, in this order:
    `home_topics keep_reading topic_pages hub_pages site_nav og_tags post_polish analytics seo web_images`
+   If you change `IMAGE_OVERRIDES` and run the chain right away, delete `scripts/__pycache__` first (or set `PYTHONDONTWRITEBYTECODE=1`). Two edits in the same second can leave Python reading the old list, and a post keeps its old cover.
 5. Push, wait for "Deploy Jekyll…" to succeed (it starts after "pages build and deployment" ends, about six minutes in all), then check the live page.
    - "pages build and deployment: cancelled" is normal.
    - If the deploy fails with "in progress deployment", re-run the failed job.
