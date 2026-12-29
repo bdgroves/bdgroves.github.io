@@ -10,7 +10,7 @@
   <meta property="og:description" content="Maps, live readings and stories from Tuolumne County, California, by Brooks Groves, who grew up in Groveland: Big Creek, the Mother Lode, the Cliff House, fires, roads and people.">
   <meta property="og:url" content="https://brooksgroves.com/tuolumne/">
   <link rel="canonical" href="https://brooksgroves.com/tuolumne/">
-  <meta property="og:image" content="https://brooksgroves.com/blog/img/four-maps/tuolumne-social.jpg">
+  <meta property="og:image" content="https://brooksgroves.com/images/features/tuolumne-county.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@bdgroves">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌲</text></svg>">
@@ -106,6 +106,11 @@
 </style>
 
 <style>
+  .tu-hero { margin:14px 0 0; } .tu-hero img { display:block; width:100%; height:auto; aspect-ratio:1672/941; background:#1b2036; }
+  .tu-hero figcaption { margin:8px 0 0; font-size:13px; line-height:1.5; color:var(--stone); }
+  .tu-intro { display:grid; grid-template-columns:auto minmax(0,1fr); gap:6px 48px; align-items:start; margin:26px 0 0; } .tu-intro .tp-h1 { margin:0; } .tu-intro .tp-blurb { margin:2px 0 0; max-width:none; }
+  .tu-jump { display:flex; flex-wrap:wrap; gap:8px; margin:20px 0 4px; } .tu-jump a { padding:9px 13px; border:1px solid var(--mist); border-radius:999px; background:var(--white); color:var(--ink); font-size:14px; line-height:1.2; text-decoration:none; } .tu-jump a:hover { border-color:var(--rust); color:var(--rust); }
+  .tp-sec { scroll-margin-top:12px; }
   .tu-map { margin:0; }
   .tu-scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--mist); background:#f7f0da; }
   .tu-in { position:relative; min-width:760px; }
@@ -127,42 +132,57 @@
   .tu-alert li b { display:inline-block; margin-right:8px; font-family:'Playfair Display',serif; font-size:18px; color:var(--ink); } .tu-alert.on li b { color:var(--rust); }
   .tu-alert .more { font-size:14px; }
   .tu-desk { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:14px; margin:0 0 14px; }
-  .tu-box { padding:14px 18px 16px; border:1px solid var(--mist); background:var(--white); min-width:0; }
+  .tu-box { padding:14px 18px 16px; border:1px solid var(--mist); background:var(--white); min-width:0; } #tu-cambox:not([hidden]) { display:flex; flex-direction:column; }
   .tu-road { display:grid; grid-template-columns:46px minmax(0,1fr); gap:4px 12px; padding:11px 0; border-top:1px solid var(--mist); font-size:14.5px; line-height:1.5; color:var(--stone); }
   .tu-road:first-of-type { border-top:0; } .tu-road p { margin:0 0 5px; } .tu-road p:last-child { margin:0; }
   .tu-sh { width:42px; height:36px; display:flex; align-items:center; justify-content:center; background:#1f6b45; color:#fff; font:700 15px/1 'DM Mono',monospace; border-radius:7px 7px 18px 18px; }
   .tu-road b { font-family:'DM Mono',monospace; font-weight:400; font-size:11px; letter-spacing:.06em; text-transform:uppercase; padding:2px 7px; margin-right:7px; border:1px solid currentColor; border-radius:3px; color:var(--sage); }
   .tu-road b.closed { color:var(--rust); } .tu-road b.chains { color:#8a5a00; } html[data-theme="dark"] .tu-road b.chains { color:#e2b45a; }
   .tu-by { margin:10px 0 0; font-size:13px; color:var(--stone); }
-  .tu-cams { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:10px; } .tu-cams figure { margin:0; } .tu-cams button { position:relative; display:block; width:100%; padding:0; border:0; background:none; cursor:pointer; } .tu-cams button:focus-visible { outline:2px solid var(--rust); outline-offset:2px; }
+  .tu-cams { flex:1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:10px; } .tu-cams figure { display:flex; flex-direction:column; margin:0; } .tu-cams button { position:relative; flex:1; display:block; width:100%; max-height:300px; padding:0; border:0; background:none; cursor:pointer; } .tu-cams button:focus-visible { outline:2px solid var(--rust); outline-offset:2px; }
   .tu-cams button::after { content:"⤢"; position:absolute; right:7px; top:7px; width:28px; height:28px; border-radius:50%; background:rgba(20,18,15,.72); color:#fff; font-size:15px; line-height:28px; text-align:center; } .tu-cams button.live::after { content:"▶"; font-size:11px; }
   .tu-cam { width:min(96vw,980px); max-width:none; max-height:96vh; padding:0; border:0; background:#13171c; color:#f3efe6; overflow:auto; } .tu-cam::backdrop { background:rgba(12,12,10,.88); }
   .tu-cam .view { position:relative; background:#000; } .tu-cam img, .tu-cam video { display:block; width:100%; height:auto; max-height:80vh; object-fit:contain; background:#000; } .tu-cam [hidden] { display:none; } .tu-cam video.wait { position:absolute; inset:0; height:100%; opacity:0; }
   .tu-cam .bar { display:flex; align-items:center; gap:14px; padding:10px 14px 12px; font-size:14px; line-height:1.45; } .tu-cam .bar b { display:block; font-family:'Playfair Display',serif; font-size:19px; } .tu-cam .bar span { flex:1; }
   .tu-cam .bar button { flex:none; width:44px; height:44px; border:1px solid #57534a; border-radius:50%; background:none; color:#fff; font-size:18px; cursor:pointer; }
-  .tu-cams img { display:block; width:100%; height:auto; aspect-ratio:320/260; object-fit:cover; background:var(--cream); border:1px solid var(--mist); } .tu-cams figcaption { margin-top:6px; font-size:13.5px; line-height:1.4; color:var(--stone); }
+  .tu-cams img { display:block; width:100%; height:100%; min-height:100%; aspect-ratio:320/260; object-fit:cover; background:var(--cream); border:1px solid var(--mist); } .tu-cams figcaption { margin-top:6px; font-size:13.5px; line-height:1.4; color:var(--stone); }
   .tu-news { list-style:none; margin:4px 0 0; padding:0; columns:2; column-gap:32px; } .tu-news li { break-inside:avoid; padding:8px 0; font-size:15.5px; line-height:1.45; }
   .tu-news a { color:var(--ink); text-decoration:none; } .tu-news a:hover { color:var(--rust); text-decoration:underline; } .tu-news small { display:block; font-family:'DM Mono',monospace; font-size:11px; color:var(--stone); }
-  .tu-charts { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:18px; margin-top:16px; }
-  .tu-chart { grid-column:span 3; display:flex; flex-direction:column; color:var(--ink); text-decoration:none; } .tu-chart.half { grid-column:span 6; } @media (max-width:1020px) { .tu-chart { grid-column:span 6; } }
-  .tu-chart .pic { display:block; background:#13171c; border:1px solid var(--mist); overflow:hidden; } .tu-chart img, .tu-chart video { display:block; width:100%; height:auto; aspect-ratio:1; object-fit:cover; object-position:50% 0; }
-  .tu-chart b { margin:11px 0 3px; font-family:'Playfair Display',serif; font-size:20px; line-height:1.25; } .tu-chart span.d { font-size:14.5px; line-height:1.55; color:var(--stone); } a.tu-chart:hover b { color:var(--rust); }
-  .tu-big { width:min(96vw,1100px); max-width:none; max-height:96vh; padding:0; border:0; background:#13171c; overflow:auto; } .tu-big::backdrop { background:rgba(12,12,10,.86); }
-  .tu-big img { display:block; width:100%; height:auto; } .tu-big button { position:sticky; top:8px; float:right; margin:8px 8px -48px 0; z-index:2; width:40px; height:40px; border:0; border-radius:50%; background:rgba(0,0,0,.72); color:#fff; font-size:18px; cursor:pointer; }
+  .tu-charts { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:26px 18px; margin-top:16px; }
+  .tu-chart { display:flex; flex-direction:column; color:var(--ink); text-decoration:none; } .tu-chart.half { grid-column:span 2; }
+  .tu-chart .pic { display:block; background:#13171c; border:1px solid var(--mist); overflow:hidden; } .tu-chart img, .tu-chart video { display:block; width:100%; height:auto; aspect-ratio:1; object-fit:cover; } .tu-chart.tall img { aspect-ratio:4/5; }
+  .tu-chart b { margin:11px 0 3px; font-family:'Playfair Display',serif; font-size:18px; line-height:1.25; } .tu-chart.half b { font-size:21px; } .tu-chart span.d { font-size:14px; line-height:1.55; color:var(--stone); } a.tu-chart:hover b { color:var(--rust); }
+  .tu-big { width:min(96vw,1000px); max-width:none; max-height:96vh; padding:0; border:0; background:#13171c; color:#f3efe6; overflow:hidden; } .tu-big::backdrop { background:rgba(12,12,10,.88); }
+  .tu-big .view { max-height:calc(96vh - 132px); overflow:auto; -webkit-overflow-scrolling:touch; } .tu-big img { display:block; width:100%; height:auto; max-height:calc(96vh - 132px); object-fit:contain; cursor:zoom-in; } .tu-big.zoom img { width:max(100%,1250px); max-width:none; max-height:none; cursor:zoom-out; }
+  .tu-big .bar { display:flex; align-items:center; gap:10px; padding:12px 14px 14px; } .tu-big .bar span { flex:1; font-size:14px; line-height:1.5; } .tu-big .bar b { display:block; margin-bottom:2px; font-family:'Playfair Display',serif; font-size:18px; line-height:1.25; }
+  .tu-big button { flex:none; width:42px; height:42px; border:1px solid #57534a; border-radius:50%; background:none; color:#fff; font-size:18px; line-height:1; cursor:pointer; }
+  .tu-cards, .tu-visit { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+  .tu-visit .hb-tile { border-top-color:var(--gold); } .tu-visit .hb-v { font-size:20px; } .tu-visit .hb-tile:hover .hb-v { color:var(--rust); }
   .tu-live .hb-v { font-size:24px; overflow-wrap:break-word; }
   .tu-note { font-size:14px; color:var(--stone); margin:14px 0 0; }
   .tu-h { margin:0 0 6px; font-family:'Playfair Display',serif; font-weight:900; font-size:clamp(23px,3.2vw,30px); line-height:1.2; }
-  .tu-sub { margin:0 0 16px; font-size:15px; color:var(--stone); } .tu-h + .tp-dash, .tu-h + .tu-days { margin-top:14px; }
+  .tu-sub { margin:0 0 16px; font-size:15px; color:var(--stone); } .tu-h + .tu-cards, .tu-h + .tu-days, .tu-h + .tu-alert { margin-top:14px; }
   .tu-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:14px; }
-  @media (max-width:1020px) { .tu-days { grid-template-columns:repeat(4,minmax(0,1fr)); } .tu-day:first-child { grid-column:span 2; } .tu-day:first-child img { aspect-ratio:auto; flex:1; min-height:0; height:0; } }
+  @media (max-width:1020px) {
+    .tu-desk { grid-template-columns:minmax(0,1fr); } .tu-chart:not(.half) .d { display:none; } .tu-chart:not(.half) b { font-size:16px; } .tu-charts { gap:20px 14px; } .tu-cards { gap:14px; }
+    .tu-days { grid-template-columns:repeat(4,minmax(0,1fr)); } .tu-day:first-child { grid-column:span 2; } .tu-day:first-child img { aspect-ratio:auto; flex:1; min-height:0; height:0; }
+  }
+  @media (max-width:900px) { .tu-intro { grid-template-columns:minmax(0,1fr); margin-top:20px; } }
   .tu-day { display:flex; flex-direction:column; color:var(--ink); text-decoration:none; font-size:14px; line-height:1.4; }
   .tu-day img { width:100%; aspect-ratio:1; object-fit:cover; border:1px solid var(--mist); margin-bottom:8px; display:block; }
   .tu-day small { font-family:'DM Mono',monospace; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--stone); }
   .tu-day:hover { color:var(--rust); }
   @media (max-width:760px) {
     .tu-scroll { margin:0 calc(-1*clamp(16px,4vw,32px)); border-left:0; border-right:0; }
-    .tu-swipe { display:inline; } .tu-desk { grid-template-columns:minmax(0,1fr); } .tu-news { columns:1; } .tu-box { padding:13px 14px 14px; }
-    .tu-chart, .tu-chart.half { grid-column:1/-1; } .tu-cams { gap:10px; }
+    .tu-hero { margin:12px calc(-1*clamp(16px,4vw,32px)) 0; } .tu-hero figcaption { padding:0 clamp(16px,4vw,32px); }
+    .tu-swipe { display:inline; } .tu-news { columns:1; } .tu-box { padding:13px 14px 14px; } .tu-cams { gap:10px; }
+    .tu-charts { grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 12px; }
+    .tu-big .bar { flex-wrap:wrap; } .tu-big .bar span { flex:1 0 100%; } .tu-big .bar button:last-child { margin-left:auto; }
+    .tu-big .view, .tu-big img { max-height:calc(96vh - 200px); } .tu-big { max-height:96vh; }
+    .tu-cards { grid-template-columns:minmax(0,1fr); gap:12px; } .tu-visit { grid-template-columns:minmax(0,1fr); gap:10px; } .tu-visit .hb-tile { padding:14px 16px 15px; }
+    .tu-cards .tp-card:not(:first-child) { display:grid; grid-template-columns:128px minmax(0,1fr); grid-template-rows:auto 1fr; gap:3px 13px; padding:0; }
+    .tu-cards .tp-card:not(:first-child) img { grid-row:1/3; width:100%; height:100%; min-height:104px; aspect-ratio:auto; object-position:100% 50%; margin:0; border-bottom:0; border-right:1px solid var(--mist); }
+    .tu-cards .tp-card:not(:first-child) b { padding:11px 12px 0 0; font-size:16.5px; } .tu-cards .tp-card:not(:first-child) .d { padding:0 12px 12px 0; font-size:13px; line-height:1.5; }
     .tu-live { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; } .tu-live .hb-tile { padding:13px 13px 14px; }
     .tu-live .hb-v { font-size:20px; } .tu-live .hb-k { font-size:10.5px; letter-spacing:.05em; } .tu-live .hb-s { font-size:13px; }
     .tu-days { grid-template-columns:repeat(2,minmax(0,1fr)); } .tu-day:first-child img { aspect-ratio:16/11; height:auto; flex:none; }
@@ -181,24 +201,13 @@
 <main class="tp-main">
   <section class="tp-sec" style="border-bottom:4px solid var(--gold)">
     <a class="tp-back" href="/">&larr; Home</a>
-    <h1 class="tp-h1">🌲 Tuolumne County</h1>
-    <p class="tp-blurb">I grew up in Groveland, on the road to Yosemite. I live in Washington now, but my maps keep finding their way home. Here’s what’s going on in the county right now, and what I’ve made about it.</p>
+    <figure class="tu-hero post-cover"><img src="/img-opt/images/features/tuolumne-county.jpg.w1600.webp" alt="Dusk over Tuolumne County: a small Gold Rush town in golden oak foothills on the left, a river winding through dark canyons, and the snowy Sierra crest on the right. The front edge is cut away to show slate with thin gold veins, an old riverbed filled with dark lava, and granite." width="1672" height="941" fetchpriority="high" srcset="/img-opt/images/features/tuolumne-county.jpg.w640.webp 640w, /img-opt/images/features/tuolumne-county.jpg.w1600.webp 1600w" sizes="(max-width: 1140px) 100vw, 1100px" decoding="async">
+      <figcaption>An imagined slice through home: gold in the slate under the foothills, an old river buried in lava, and granite under the high country. Picture made with ChatGPT.</figcaption></figure>
+    <div class="tu-intro"><h1 class="tp-h1">🌲 Tuolumne County</h1><p class="tp-blurb">I grew up in Groveland, on the road to Yosemite. I live in Washington now, but my maps keep finding their way home. Here’s what’s going on in the county right now, and what I’ve made about it.</p></div>
+    <nav class="tu-jump" aria-label="On this page"><a href="#now">📡 Right now</a><a href="#charts">📊 Charts</a><a href="#map">🗺️ Map and projects</a><a href="#november">🗓️ November maps</a><a href="#visit">🧳 Visit</a></nav>
   </section>
-  <section class="tp-sec" aria-label="Map of the county">
-    <figure class="tu-map"><div class="tu-scroll" tabindex="0" role="group" aria-label="Map of Tuolumne County with a pin for each project"><div class="tu-in">
-      <img src="/img-opt/images/features/tuolumne-map.jpg.w1600.webp" alt="Shaded relief map of Tuolumne County, California, from the gold country foothills on the west to Tioga Pass and the Sierra crest on the east, with highways 49, 108 and 120." decoding="async" srcset="/img-opt/images/features/tuolumne-map.jpg.w640.webp 640w, /img-opt/images/features/tuolumne-map.jpg.w1600.webp 1600w" sizes="(max-width: 760px) 100vw, 760px" loading="lazy">
-      <a class="tu-pin l" style="left:21.21%;top:51.98%" href="https://brooksgroves.com/mother-lode/"><span>⛏️ Mother Lode</span></a>
-      <a class="tu-pin l" style="left:22.38%;top:58.34%" href="/blog/tuolumne-migration-post.html"><span>🧭 Comes and goes</span></a>
-      <a class="tu-pin l" style="left:29.03%;top:77.91%" href="/blog/tuolumne-watershed-post.html"><span>🔥 Fifty years of fire</span></a>
-      <a class="tu-pin t" style="left:34.67%;top:75.86%" href="/blog/the-creek-that-isnt-there.html"><span>🏞️ Big Creek</span></a>
-      <a class="tu-pin b" style="left:45.46%;top:78.33%" href="/blog/cliff-house-post.html"><span>🏨 Cliff House</span></a>
-      <a class="tu-pin t" style="left:59.55%;top:63.07%" href="https://brooksgroves.com/30DayMapChallenge/2026/share/day-12.html"><span>⚡ Hetch Hetchy power</span></a>
-      <a class="tu-pin b end" style="left:92.65%;top:67.02%" href="/blog/mono-flyover-post.html"><span>🏔️ Over the pass</span></a>
-    </div></div>
-    <figcaption class="tu-cap"><span class="tu-swipe">Swipe to see the whole county. </span>Tap a pin to open that project. The map is mine too: <a href="/blog/four-maps/tuolumne.html">see it full size</a>.</figcaption></figure>
-  </section>
-  <section class="tp-sec" aria-labelledby="now-h">
-    <h2 class="tp-label" id="now-h">Right now</h2>
+  <section class="tp-sec" id="now" aria-labelledby="now-h">
+    <h2 class="tu-h" id="now-h">📡 Right now</h2>
     <div class="tu-alert" id="tu-alert" aria-live="polite"><span class="hb-k">⚠️ Weather alerts</span><ul><li>Checking the National Weather Service…</li></ul><span class="more">Details: <a href="https://forecast.weather.gov/MapClick.php?lat=37.839&amp;lon=-120.2299" target="_blank" rel="noopener">Groveland</a> · <a href="https://forecast.weather.gov/MapClick.php?lat=37.873&amp;lon=-119.365" target="_blank" rel="noopener">Tuolumne Meadows</a></span></div>
     <div class="tu-desk">
       <div class="tu-box"><span class="hb-k">🛣️ Highways</span><div id="tu-roads" aria-live="polite"><p class="tu-by">Checking Caltrans…</p></div><p class="tu-by"><span id="tu-roads-at"></span>Before you drive: <a href="https://quickmap.dot.ca.gov/" target="_blank" rel="noopener">QuickMap</a> · <a href="https://www.nps.gov/yose/planyourvisit/conditions.htm" target="_blank" rel="noopener">Yosemite roads</a></p></div>
@@ -206,7 +215,7 @@
     </div>
     <dialog class="tu-cam" id="tu-cam" aria-label="Road camera"><div class="view"><img alt=""><video muted playsinline hidden aria-label="Live road camera video"></video></div><div class="bar"><span><b></b><span class="say" aria-live="polite"></span></span><button type="button" aria-label="Close">✕</button></div></dialog>
     <div class="tu-live">
-      <a class="hb-tile" id="tu-wx" href="https://brooksgroves.com/weather-station"><span class="hb-k">⛅ Groveland weather</span><span class="hb-v" data-live="v">…</span><span class="hb-s" data-live="s">Checking the forecast</span></a>
+      <a class="hb-tile" id="tu-wx" href="https://brooksgroves.com/weather-station/#@37.8385,-120.2327,Groveland,CA"><span class="hb-k">⛅ Groveland weather</span><span class="hb-v" data-live="v">…</span><span class="hb-s" data-live="s">Checking the forecast</span></a>
       <a class="hb-tile" id="tu-creek" href="https://brooksgroves.com/sierra-streamflow"><span class="hb-k">🏞️ Big Creek, Groveland</span><span class="hb-v" data-live="v">…</span><span class="hb-s" data-live="s">Checking the gage</span></a>
       <a class="hb-tile" id="tu-river" href="https://brooksgroves.com/sierra-streamflow"><span class="hb-k">🌊 Tuolumne above Hetch Hetchy</span><span class="hb-v" data-live="v">…</span><span class="hb-s" data-live="s">Checking the gage</span></a>
       <a class="hb-tile" id="tu-fire" href="https://www.fire.ca.gov/incidents" target="_blank" rel="noopener"><span class="hb-k">🔥 Wildfires</span><span class="hb-v" data-live="v">…</span><span class="hb-s" data-live="s">Checking the national fire feed</span></a>
@@ -218,38 +227,59 @@
   </section>
   <section class="tp-sec" id="charts" aria-labelledby="charts-h">
     <h2 class="tu-h" id="charts-h">📊 Did you know?</h2>
-    <p class="tu-sub">Six charts I made about the county. Tap one to see it big.</p>
+    <p class="tu-sub">Ten charts I made about the county. Tap one to see it big, and tap again to zoom in.</p>
     <div class="tu-charts">
       <a class="tu-chart half" href="/images/tuolumne/line-by-line.jpg"><span class="pic"><video src="/images/tuolumne/line-by-line.mp4" poster="/images/tuolumne/line-by-line.jpg" muted loop playsinline preload="metadata" aria-label="Tuolumne County drawn as 64 east-west elevation profiles, one line at a time: nearly flat foothills in the west, rising past Pinecrest, Hetch Hetchy and Tuolumne Meadows to tall spikes on the Sierra crest."></video></span><b>Tuolumne, line by line</b><span class="d">From about 200 feet in the foothills to more than 13,000 on the Sierra crest, all in one county.</span></a>
       <a class="tu-chart half" href="/images/tuolumne/population.jpg"><span class="pic"><img src="/img-opt/images/tuolumne/population.jpg.w1600.webp" alt="Line chart of Tuolumne County&#x27;s population: 16,229 in 1860, down to 6,082 in 1890, and still 14,404 in 1960. It then climbs to 55,620 in 2020." loading="lazy" decoding="async" srcset="/img-opt/images/tuolumne/population.jpg.w640.webp 640w, /img-opt/images/tuolumne/population.jpg.w1600.webp 1600w" sizes="(max-width: 760px) 100vw, 760px"></span><b>The county that emptied out</b><span class="d">The Gold Rush filled it, and then people left. In 1960 the county still had fewer residents than in 1860.</span></a>
-      <a class="tu-chart" href="/images/tuolumne/table-mountain.jpg"><span class="pic"><img src="/img-opt/images/tuolumne/table-mountain.jpg.w1600.webp" alt="Shaded relief map of the hills west of Sonora with Table Mountain in gold, a narrow ridge that winds across the land like a river, and a cross-section showing it standing above the ground on both sides." loading="lazy" decoding="async" srcset="/img-opt/images/tuolumne/table-mountain.jpg.w640.webp 640w, /img-opt/images/tuolumne/table-mountain.jpg.w1600.webp 1600w" sizes="(max-width: 760px) 100vw, 760px"></span><b>The river that turned to stone</b><span class="d">Lava poured down a river channel about 10 million years ago and hardened. The softer land wore away, and the river’s path is now a ridge: Table Mountain.</span></a>
       <a class="tu-chart" href="/images/tuolumne/tioga-road.jpg"><span class="pic"><img src="/img-opt/images/tuolumne/tioga-road.jpg.w1600.webp" alt="Circular chart with a ring for each year from 1980 to 2025, showing when Tioga Road was open. Years with deep snow open latest." loading="lazy" decoding="async" srcset="/img-opt/images/tuolumne/tioga-road.jpg.w640.webp 640w, /img-opt/images/tuolumne/tioga-road.jpg.w1600.webp 1600w" sizes="(max-width: 760px) 100vw, 760px"></span><b>The road that waits for the snow</b><span class="d">Tioga Road is open about 174 days in a typical year. After the big winter of 2023 it didn’t open until July 22.</span></a>
-      <a class="tu-chart" href="/images/tuolumne/fires-by-decade.jpg"><span class="pic"><img src="/img-opt/images/tuolumne/fires-by-decade.jpg.w1600.webp" alt="Small maps of Tuolumne County, one per decade from the 1900s to 2025, with burned areas in red. The 2010s map is dominated by the 2013 Rim Fire: about 288,000 acres burned that decade, against 242,000 in the 1900s through 1970s." loading="lazy" decoding="async" srcset="/img-opt/images/tuolumne/fires-by-decade.jpg.w640.webp 640w, /img-opt/images/tuolumne/fires-by-decade.jpg.w1600.webp 1600w" sizes="(max-width: 760px) 100vw, 760px"></span><b>One decade outburned eight</b><span class="d">More of the county burned in the 2010s than in the 1900s through the 1970s put together. Most of it was one fire, the Rim Fire.</span></a>
+      <a class="tu-chart" href="/images/tuolumne/tioga-snow.jpg"><span class="pic"><img src="/img-opt/images/tuolumne/tioga-snow.jpg.w1600.webp" alt="Scatter plot of 46 years of Tioga Road opening dates against April 1 snowpack, with a rising trend line. More snow means a later opening. 2023 had 244 percent of average snow and opened July 22, the latest. At average snow the line gives May 29." loading="lazy" decoding="async" srcset="/img-opt/images/tuolumne/tioga-snow.jpg.w640.webp 640w, /img-opt/images/tuolumne/tioga-snow.jpg.w1600.webp 1600w" sizes="(max-width: 760px) 100vw, 760px"></span><b>Tell me the snow, I’ll guess the day</b><span class="d">Every extra 10 points of April snowpack keeps Tioga Road shut about 3 more days. The guess typically misses by 8 days.</span></a>
+      <a class="tu-chart" href="/images/tuolumne/public-land.jpg"><span class="pic"><img src="/img-opt/images/tuolumne/public-land.jpg.w1600.webp" alt="Map of Tuolumne County built from hexagons colored by land manager. National forest covers 42 percent in the middle, Yosemite National Park 29 percent in the east, other federal and tribal land 4 percent, and private, state and local land 25 percent, mostly in the western foothills." loading="lazy" decoding="async" srcset="/img-opt/images/tuolumne/public-land.jpg.w640.webp 640w, /img-opt/images/tuolumne/public-land.jpg.w1600.webp 1600w" sizes="(max-width: 760px) 100vw, 760px"></span><b>Three of every four acres are public</b><span class="d">Stanislaus National Forest and Yosemite make up most of it. Towns, ranches and homes share the rest.</span></a>
       <a class="tu-chart" href="/images/tuolumne/bonanza-gold.jpg"><span class="pic"><img src="/img-opt/images/tuolumne/bonanza-gold.jpg.w1600.webp" alt="A pyramid of 36 gold bars standing for the 990 pounds of gold taken from Sonora&#x27;s Bonanza Mine in one week in 1879." loading="lazy" decoding="async" srcset="/img-opt/images/tuolumne/bonanza-gold.jpg.w640.webp 640w, /img-opt/images/tuolumne/bonanza-gold.jpg.w1600.webp 1600w" sizes="(max-width: 760px) 100vw, 760px"></span><b>One very good week in Sonora</b><span class="d">In 1879 one mine gave up 990 pounds of gold in a single week, the marker in town says.</span></a>
+      <a class="tu-chart tall" href="/images/tuolumne/table-mountain.jpg"><span class="pic"><img src="/img-opt/images/tuolumne/table-mountain.jpg.w1600.webp" alt="Shaded relief map of the hills west of Sonora with Table Mountain in gold, a narrow ridge that winds across the land like a river, and a cross-section showing it standing above the ground on both sides." loading="lazy" decoding="async" srcset="/img-opt/images/tuolumne/table-mountain.jpg.w640.webp 640w, /img-opt/images/tuolumne/table-mountain.jpg.w1600.webp 1600w" sizes="(max-width: 760px) 100vw, 760px"></span><b>The river that turned to stone</b><span class="d">Lava poured down a river channel about 10 million years ago and hardened. The softer land wore away, and the river’s path is now a ridge: Table Mountain.</span></a>
+      <a class="tu-chart tall" href="/images/tuolumne/trees-by-elevation.jpg"><span class="pic"><img src="/img-opt/images/tuolumne/trees-by-elevation.jpg.w1600.webp" alt="Thirteen tree-shaped distributions climbing from low to high elevation in Tuolumne County: blue oak, gray pine, ponderosa pine, black oak, sugar pine, incense cedar, giant sequoia, white fir, red fir, Sierra juniper, lodgepole pine, mountain hemlock and whitebark pine." loading="lazy" decoding="async" srcset="/img-opt/images/tuolumne/trees-by-elevation.jpg.w640.webp 640w, /img-opt/images/tuolumne/trees-by-elevation.jpg.w1600.webp 1600w" sizes="(max-width: 760px) 100vw, 760px"></span><b>Drive uphill and the forest changes</b><span class="d">Thirteen trees at the elevations where people have found them, from blue oak in the foothills to whitebark pine up around Tioga Pass.</span></a>
+      <a class="tu-chart tall" href="/images/tuolumne/movie-engine.jpg"><span class="pic"><img src="/img-opt/images/tuolumne/movie-engine.jpg.w1600.webp" alt="A wall of 78 film and television titles, grouped by decade, that featured the steam locomotive Sierra No. 3 from Jamestown, California: 39 movies and 39 television productions, from The Terror in 1920 to Ultimate Restorations in 2014. The 1960s have the most." loading="lazy" decoding="async" srcset="/img-opt/images/tuolumne/movie-engine.jpg.w640.webp 640w, /img-opt/images/tuolumne/movie-engine.jpg.w1600.webp 1600w" sizes="(max-width: 760px) 100vw, 760px"></span><b>The hardest-working actor in Jamestown</b><span class="d">It’s a steam engine. Sierra No. 3 has at least 78 screen credits, High Noon and Back to the Future Part III among them.</span></a>
+      <a class="tu-chart tall" href="/images/tuolumne/fires-by-decade.jpg"><span class="pic"><img src="/img-opt/images/tuolumne/fires-by-decade.jpg.w1600.webp" alt="Small maps of Tuolumne County, one per decade from the 1900s to 2025, with burned areas in red. The 2010s map is dominated by the 2013 Rim Fire: about 288,000 acres burned that decade, against 242,000 in the 1900s through 1970s." loading="lazy" decoding="async" srcset="/img-opt/images/tuolumne/fires-by-decade.jpg.w640.webp 640w, /img-opt/images/tuolumne/fires-by-decade.jpg.w1600.webp 1600w" sizes="(max-width: 760px) 100vw, 760px"></span><b>One decade outburned eight</b><span class="d">More of the county burned in the 2010s than in the 1900s through the 1970s put together. Most of it was one fire, the Rim Fire.</span></a>
     </div>
-    <dialog class="tu-big" id="tu-big" aria-label="Chart, full size"><button type="button" aria-label="Close">✕</button><img alt=""></dialog>
+    <dialog class="tu-big" id="tu-big" aria-label="Chart, full size"><div class="view"><img alt=""></div><div class="bar"><span><b></b><span class="say"></span></span><button type="button" data-go="-1" aria-label="Previous chart">←</button><button type="button" data-go="1" aria-label="Next chart">→</button><button type="button" aria-label="Close">✕</button></div></dialog>
+  </section>
+  <section class="tp-sec" id="map" aria-labelledby="map-h">
+    <h2 class="tu-h" id="map-h">🗺️ Find it on the map</h2>
+    <p class="tu-sub"><span class="tu-swipe">Swipe to see the whole county. </span>Tap a pin to open that project.</p>
+    <figure class="tu-map"><div class="tu-scroll" tabindex="0" role="group" aria-label="Map of Tuolumne County with a pin for each project"><div class="tu-in">
+      <img src="/img-opt/images/features/tuolumne-map.jpg.w1600.webp" alt="Shaded relief map of Tuolumne County, California, from the gold country foothills on the west to Tioga Pass and the Sierra crest on the east, with highways 49, 108 and 120." decoding="async" srcset="/img-opt/images/features/tuolumne-map.jpg.w640.webp 640w, /img-opt/images/features/tuolumne-map.jpg.w1600.webp 1600w" sizes="(max-width: 760px) 100vw, 760px" loading="lazy">
+      <a class="tu-pin l" style="left:21.21%;top:51.98%" href="https://brooksgroves.com/mother-lode/"><span>⛏️ Mother Lode</span></a>
+      <a class="tu-pin l" style="left:22.38%;top:58.34%" href="/blog/tuolumne-migration-post.html"><span>🧭 Comes and goes</span></a>
+      <a class="tu-pin l" style="left:29.03%;top:77.91%" href="/blog/tuolumne-watershed-post.html"><span>🔥 Fifty years of fire</span></a>
+      <a class="tu-pin t" style="left:34.67%;top:75.86%" href="/blog/the-creek-that-isnt-there.html"><span>🏞️ Big Creek</span></a>
+      <a class="tu-pin b" style="left:45.46%;top:78.33%" href="/blog/cliff-house-post.html"><span>🏨 Cliff House</span></a>
+      <a class="tu-pin t" style="left:59.55%;top:63.07%" href="https://brooksgroves.com/30DayMapChallenge/2026/share/day-12.html"><span>⚡ Hetch Hetchy power</span></a>
+      <a class="tu-pin b end" style="left:92.65%;top:67.02%" href="/blog/mono-flyover-post.html"><span>🏔️ Over the pass</span></a>
+    </div></div>
+    <figcaption class="tu-cap">The map is mine too. It’s called <a href="/blog/four-maps/tuolumne.html">Three Roads, Twelve Stops</a>, and it follows Highways 49, 108 and 120.</figcaption></figure>
   </section>
   <section class="tp-sec" id="water" aria-labelledby="water-h">
     <h2 class="tu-h" id="water-h">💧 Water and fire</h2>
-    <div class="tp-dash">
+    <div class="tu-cards">
       <a class="tp-card" href="/blog/the-creek-that-isnt-there.html"><img src="/img-opt/blog/img/the-creek-that-isnt-there/og-1.jpg.w640.webp" alt="" loading="lazy" decoding="async" srcset="/img-opt/blog/img/the-creek-that-isnt-there/og-1.jpg.w640.webp 640w, /img-opt/blog/img/the-creek-that-isnt-there/og-1.jpg.w1600.webp 1600w" sizes="(max-width: 600px) 92vw, 400px"><b>🏞️ The Creek That Isn’t There</b><span class="d">Big Creek, behind my hometown, is dry more than a third of the time. Then it floods.</span></a>
       <a class="tp-card" href="https://brooksgroves.com/sierra-streamflow"><img src="/images/features/streamflow.jpg" alt="" loading="lazy" decoding="async"><b>🌊 Sierra Streamflow</b><span class="d">Eight live river gages, Big Creek and the Tuolumne included, each against its own history.</span></a>
+      <a class="tp-card" href="/blog/sierra-streamflow-2027-post.html"><img src="/img-opt/blog/img/sierra-streamflow-2027/overview.jpg.w640.webp" alt="" loading="lazy" decoding="async" srcset="/img-opt/blog/img/sierra-streamflow-2027/overview.jpg.w640.webp 640w, /img-opt/blog/img/sierra-streamflow-2027/overview.jpg.w1600.webp 1400w" sizes="(max-width: 600px) 92vw, 400px"><b>☔ A New Water Year, and a Big El Niño</b><span class="d">What 46 years of Tuolumne and Merced records say about El Niño winters like this one.</span></a>
       <a class="tp-card" href="/blog/tuolumne-watershed-post.html"><img src="/img-opt/blog/img/tuolumne-watershed-post/og.jpg.w640.webp" alt="" loading="lazy" decoding="async" srcset="/img-opt/blog/img/tuolumne-watershed-post/og.jpg.w640.webp 640w, /img-opt/blog/img/tuolumne-watershed-post/og.jpg.w1600.webp 1600w" sizes="(max-width: 600px) 92vw, 400px"><b>🔥 Thirty Minutes, Fifty Years of Fire</b><span class="d">1,151 streams, 30 major fires since 1950, and one that broke out on the ground I was mapping while I mapped it.</span></a>
+      <a class="tp-card" href="/blog/bdgrovesbot.html"><img src="/img-opt/blog/img/bdgrovesbot/og.jpg.w640.webp" alt="" loading="lazy" decoding="async" srcset="/img-opt/blog/img/bdgrovesbot/og.jpg.w640.webp 640w, /img-opt/blog/img/bdgrovesbot/og.jpg.w1600.webp 1600w" sizes="(max-width: 600px) 92vw, 400px"><b>🤖 BdgrovesBot</b><span class="d">The bot I built to keep Wikipedia’s page on the county’s 2026 wildfires up to date. It’s resting for now.</span></a>
       <a class="tp-card" href="/blog/sierra-flow-revisited-post.html"><img src="/img-opt/images/features/sierra-flow-hero.jpg.w640.webp" alt="" loading="lazy" decoding="async" srcset="/img-opt/images/features/sierra-flow-hero.jpg.w640.webp 640w, /img-opt/images/features/sierra-flow-hero.jpg.w1600.webp 1600w" sizes="(max-width: 600px) 92vw, 400px"><b>📟 SIERRA-FLOW</b><span class="d">The same rivers read by a COBOL program and printed on green-bar paper.</span></a>
     </div>
   </section>
   <section class="tp-sec" id="places" aria-labelledby="places-h">
-    <h2 class="tu-h" id="places-h">⛏️ Gold, roads and a lost hotel</h2>
-    <div class="tp-dash">
+    <h2 class="tu-h" id="places-h">⛏️ Gold country and a lost hotel</h2>
+    <div class="tu-cards">
       <a class="tp-card" href="https://brooksgroves.com/mother-lode/"><img src="/img-opt/images/features/mother-lode-hero.jpg.w640.webp" alt="" loading="lazy" decoding="async" srcset="/img-opt/images/features/mother-lode-hero.jpg.w640.webp 640w, /img-opt/images/features/mother-lode-hero.jpg.w1600.webp 1600w" sizes="(max-width: 600px) 92vw, 400px"><b>⛏️ Mother Lode</b><span class="d">The county’s gold country in bare-earth lidar, with 1,040 shafts, adits and prospect pits from the old topo maps.</span></a>
       <a class="tp-card" href="/blog/mother-lode-post.html"><img src="/images/features/mother-lode.jpg" alt="" loading="lazy" decoding="async"><b>🎬 The Holes in the Hills Where I Grew Up</b><span class="d">The story behind the mine map, with a low flight over Columbia and the old diggings.</span></a>
       <a class="tp-card" href="/blog/cliff-house/visit.html"><img src="/img-opt/blog/img/cliff-house/cover.jpg.w640.webp" alt="" loading="lazy" decoding="async" srcset="/img-opt/blog/img/cliff-house/cover.jpg.w640.webp 640w, /img-opt/blog/img/cliff-house/cover.jpg.w1600.webp 1600w" sizes="(max-width: 600px) 92vw, 400px"><b>🏨 Room 7 at the Cliff House</b><span class="d">Look around the hotel that stood above Rainbow Pool, rebuilt from postcards, a family map and lidar.</span></a>
-      <a class="tp-card" href="/blog/four-maps/tuolumne.html"><img src="/img-opt/blog/img/four-maps/tuolumne-social.jpg.w640.webp" alt="" loading="lazy" decoding="async" srcset="/img-opt/blog/img/four-maps/tuolumne-social.jpg.w640.webp 640w, /img-opt/blog/img/four-maps/tuolumne-social.jpg.w1600.webp 1600w" sizes="(max-width: 600px) 92vw, 400px"><b>🗺️ Three Roads, Twelve Stops</b><span class="d">Highways 49, 108 and 120, and the climb from the Iron Door Saloon to Tioga Pass.</span></a>
     </div>
   </section>
   <section class="tp-sec" id="people" aria-labelledby="people-h">
     <h2 class="tu-h" id="people-h">🏡 The people</h2>
-    <div class="tp-dash">
+    <div class="tu-cards">
+      <a class="tp-card" href="/blog/cattle-guard.html"><img src="/img-opt/blog/img/cattle-guard/og.jpg.w640.webp" alt="" loading="lazy" decoding="async" srcset="/img-opt/blog/img/cattle-guard/og.jpg.w640.webp 640w, /img-opt/blog/img/cattle-guard/og.jpg.w1600.webp 1600w" sizes="(max-width: 600px) 92vw, 400px"><b>🐄 If You Hit the Third Cattle Guard</b><span class="d">A cocktail-napkin map from the Iron Door Saloon, and the hot springs over the mountains in the 1980s.</span></a>
       <a class="tp-card" href="/blog/tuolumne-migration-post.html"><img src="/img-opt/blog/img/tuolumne-migration/og-2.jpg.w640.webp" alt="" loading="lazy" decoding="async" srcset="/img-opt/blog/img/tuolumne-migration/og-2.jpg.w640.webp 640w, /img-opt/blog/img/tuolumne-migration/og-2.jpg.w1600.webp 1600w" sizes="(max-width: 600px) 92vw, 400px"><b>🧭 Where Tuolumne County Comes and Goes</b><span class="d">Where people go when they leave, and where newcomers come from, as arcs rising out of Sonora.</span></a>
       <a class="tp-card" href="/blog/biggest-generation-post.html"><img src="/img-opt/blog/img/biggest-generation/og.jpg.w640.webp" alt="" loading="lazy" decoding="async" srcset="/img-opt/blog/img/biggest-generation/og.jpg.w640.webp 640w, /img-opt/blog/img/biggest-generation/og.jpg.w1600.webp 1600w" sizes="(max-width: 600px) 92vw, 400px"><b>👥 Who’s the Biggest Generation?</b><span class="d">Boomers lead 15 of the county’s 18 census tracts.</span></a>
     </div>
@@ -261,7 +291,7 @@
       <a class="tu-day" href="https://brooksgroves.com/30DayMapChallenge/2026/share/day-03.html"><img src="/img-opt/blog/img/30daymapchallenge-2026/day-03.jpg.w1600.webp" alt="" loading="lazy" decoding="async" style="object-position:50% 50%" srcset="/img-opt/blog/img/30daymapchallenge-2026/day-03.jpg.w640.webp 640w, /img-opt/blog/img/30daymapchallenge-2026/day-03.jpg.w1600.webp 720w" sizes="(max-width: 760px) 100vw, 760px"><small>Day 3</small>Every fire around Groveland</a>
       <a class="tu-day" href="https://brooksgroves.com/30DayMapChallenge/2026/share/day-10.html"><img src="/img-opt/blog/img/30daymapchallenge-2026/day-10.jpg.w1600.webp" alt="" loading="lazy" decoding="async" style="object-position:50% 50%" srcset="/img-opt/blog/img/30daymapchallenge-2026/day-10.jpg.w640.webp 640w, /img-opt/blog/img/30daymapchallenge-2026/day-10.jpg.w1600.webp 720w" sizes="(max-width: 760px) 100vw, 760px"><small>Day 10</small>Big Creek on a 1960s line printer</a>
       <a class="tu-day" href="https://brooksgroves.com/30DayMapChallenge/2026/share/day-12.html"><img src="/img-opt/blog/img/30daymapchallenge-2026/day-12.jpg.w1600.webp" alt="" loading="lazy" decoding="async" style="object-position:100% 50%" srcset="/img-opt/blog/img/30daymapchallenge-2026/day-12.jpg.w640.webp 640w, /img-opt/blog/img/30daymapchallenge-2026/day-12.jpg.w1600.webp 720w" sizes="(max-width: 760px) 100vw, 760px"><small>Day 12</small>The Tuolumne powers San Francisco</a>
-      <a class="tu-day" href="https://brooksgroves.com/30DayMapChallenge/2026/share/day-14.html"><img src="/img-opt/blog/img/30daymapchallenge-2026/day-14.jpg.w1600.webp" alt="" loading="lazy" decoding="async" style="object-position:0% 50%" srcset="/img-opt/blog/img/30daymapchallenge-2026/day-14.jpg.w640.webp 640w, /img-opt/blog/img/30daymapchallenge-2026/day-14.jpg.w1600.webp 720w" sizes="(max-width: 760px) 100vw, 760px"><small>Day 14</small>Big Creek at full scale</a>
+      <a class="tu-day" href="https://brooksgroves.com/30DayMapChallenge/2026/share/day-14.html"><img src="/img-opt/images/tuolumne/day-14-thumb.jpg.w640.webp" alt="" loading="lazy" decoding="async" style="object-position:0% 50%"><small>Day 14</small>Big Creek at full scale</a>
       <a class="tu-day" href="https://brooksgroves.com/30DayMapChallenge/2026/share/day-21.html"><img src="/img-opt/blog/img/30daymapchallenge-2026/day-21.jpg.w1600.webp" alt="" loading="lazy" decoding="async" style="object-position:40% 50%" srcset="/img-opt/blog/img/30daymapchallenge-2026/day-21.jpg.w640.webp 640w, /img-opt/blog/img/30daymapchallenge-2026/day-21.jpg.w1600.webp 720w" sizes="(max-width: 760px) 100vw, 760px"><small>Day 21</small>Groveland, by volunteers</a>
       <a class="tu-day" href="https://brooksgroves.com/30DayMapChallenge/2026/share/day-22.html"><img src="/img-opt/blog/img/30daymapchallenge-2026/day-22.jpg.w1600.webp" alt="" loading="lazy" decoding="async" style="object-position:50% 50%" srcset="/img-opt/blog/img/30daymapchallenge-2026/day-22.jpg.w640.webp 640w, /img-opt/blog/img/30daymapchallenge-2026/day-22.jpg.w1600.webp 720w" sizes="(max-width: 760px) 100vw, 760px"><small>Day 22</small>The world from Groveland</a>
       <a class="tu-day" href="https://brooksgroves.com/30DayMapChallenge/2026/share/day-24.html"><img src="/img-opt/blog/img/30daymapchallenge-2026/day-24.jpg.w1600.webp" alt="" loading="lazy" decoding="async" style="object-position:30% 50%" srcset="/img-opt/blog/img/30daymapchallenge-2026/day-24.jpg.w640.webp 640w, /img-opt/blog/img/30daymapchallenge-2026/day-24.jpg.w1600.webp 720w" sizes="(max-width: 760px) 100vw, 760px"><small>Day 24</small>Every stream that reaches Modesto</a>
@@ -270,10 +300,22 @@
   <section class="tp-sec" id="road" aria-labelledby="road-h">
     <h2 class="tu-h" id="road-h">🏔️ Up Highway 120</h2>
     <p class="tu-sub">Yosemite Valley is next door in Mariposa County, and Mono Lake is over the top. Same road.</p>
-    <div class="tp-dash">
+    <div class="tu-cards">
       <a class="tp-card" href="/blog/yosemite-flyover-post.html"><img src="/img-opt/blog/img/yosemite-flyover/og-2.jpg.w640.webp" alt="" loading="lazy" decoding="async" srcset="/img-opt/blog/img/yosemite-flyover/og-2.jpg.w640.webp 640w, /img-opt/blog/img/yosemite-flyover/og-2.jpg.w1600.webp 1600w" sizes="(max-width: 600px) 92vw, 400px"><b>🧗 Down Yosemite Valley and Back</b><span class="d">A 73-second flight from Half Dome to Tunnel View and back.</span></a>
       <a class="tp-card" href="/blog/yosemite-diorama-post.html"><img src="/img-opt/blog/img/yosemite-diorama/og.jpg.w640.webp" alt="" loading="lazy" decoding="async" srcset="/img-opt/blog/img/yosemite-diorama/og.jpg.w640.webp 640w, /img-opt/blog/img/yosemite-diorama/og.jpg.w1600.webp 1600w" sizes="(max-width: 600px) 92vw, 400px"><b>🏕️ Yosemite in Miniature</b><span class="d">The valley as a tabletop diorama, with seven waterfalls and Camp 4.</span></a>
       <a class="tp-card" href="/blog/mono-flyover-post.html"><img src="/img-opt/blog/img/mono-flyover/og-3.jpg.w640.webp" alt="" loading="lazy" decoding="async" srcset="/img-opt/blog/img/mono-flyover/og-3.jpg.w640.webp 640w, /img-opt/blog/img/mono-flyover/og-3.jpg.w1600.webp 1600w" sizes="(max-width: 600px) 92vw, 400px"><b>🏔️ Over the Pass</b><span class="d">A flight from Tioga Pass down to Mono Lake.</span></a>
+    </div>
+  </section>
+  <section class="tp-sec" id="visit" aria-labelledby="visit-h">
+    <h2 class="tu-h" id="visit-h">🧳 Come see it</h2>
+    <p class="tu-sub">Where to start if you’d like to visit, or want the history. Check the hours before you go.</p>
+    <div class="tu-visit">
+      <a class="hb-tile" href="https://www.visittuolumne.com/" target="_blank" rel="noopener"><span class="hb-k">🧳 Plan a trip</span><span class="hb-v">Visit Tuolumne County</span><span class="hb-s">The visitors’ guide: places to stay and eat, and what’s on.</span></a>
+      <a class="hb-tile" href="https://www.parks.ca.gov/?page_id=552" target="_blank" rel="noopener"><span class="hb-k">⛏️ Gold Rush town</span><span class="hb-v">Columbia State Historic Park</span><span class="hb-s">A real Gold Rush town, kept as a state park. It’s free to walk in.</span></a>
+      <a class="hb-tile" href="https://www.railtown1897.org/" target="_blank" rel="noopener"><span class="hb-k">🚂 Steam trains</span><span class="hb-v">Railtown 1897</span><span class="hb-s">In Jamestown, and home to Sierra No. 3, the movie-star engine in my chart.</span></a>
+      <a class="hb-tile" href="https://tchistory.org/" target="_blank" rel="noopener"><span class="hb-k">🏛️ County history</span><span class="hb-v">Tuolumne County Museum</span><span class="hb-s">In the old county jail in Sonora, with the Historical Society’s photos and stories.</span></a>
+      <a class="hb-tile" href="https://grovelandmuseum.org/" target="_blank" rel="noopener"><span class="hb-k">🌲 Groveland history</span><span class="hb-v">Groveland Yosemite Gateway Museum</span><span class="hb-s">My hometown’s museum, right on Highway 120. Free, and run by volunteers.</span></a>
+      <a class="hb-tile" href="https://mewuk.com/cultural/history/" target="_blank" rel="noopener"><span class="hb-k">🪶 The first people</span><span class="hb-v">Tuolumne Band of Me-Wuk Indians</span><span class="hb-s">Their own history here, going back thousands of years.</span></a>
     </div>
   </section>
 </main>
@@ -334,7 +376,7 @@
   get('/weather.json').then(function(d){
     var g = d.groveland, today = when(Date.now(), {year:'numeric', month:'2-digit', day:'2-digit'}).replace(/(\d+)\/(\d+)\/(\d+)/, '$3-$1-$2');
     var f = (g.forecast || []).filter(function(x){ return x.date >= today; }).slice(0, 2);
-    set('tu-wx', g.temp + '°F', cap(g.condition) + '. ' + f.map(function(x, i){ return (x.date === today ? 'Today' : cap(x.name)) + ' ' + x.high + '°, ' + x.precip + '% chance of rain or snow'; }).join('. ') + '.');
+    set('tu-wx', g.temp + '°F', cap(g.condition) + '. ' + f.map(function(x, i){ return (x.date === today ? 'Today' : cap(x.name)) + ' ' + x.high + '°, ' + x.precip + '% chance of rain or snow'; }).join('. ') + '. Checked ' + when(d.updated, {hour:'numeric', minute:'2-digit'}) + '.');
   }).catch(function(){ set('tu-wx', 'See the forecast', 'The weather file didn’t load just now.'); });
 
   get('/sierra-streamflow/data/processed/streamflow.json').then(function(d){
@@ -419,11 +461,17 @@
   cam.addEventListener('click', function(e){ if (e.target === cam || e.target.closest('button')) cam.close(); });
 
   // Charts open large; the drawing plays only while it is on screen
-  var big = document.getElementById('tu-big');
-  if (big && big.showModal) { document.querySelectorAll('a.tu-chart').forEach(function(a){ a.addEventListener('click', function(e){ if (e.metaKey || e.ctrlKey) return; e.preventDefault();
-      var i = big.querySelector('img'); i.src = a.href; i.alt = a.querySelector('img,video').getAttribute('alt') || a.querySelector('video').getAttribute('aria-label'); big.showModal(); big.scrollTop = 0; }); });
-    big.addEventListener('click', function(e){ if (e.target === big || e.target.tagName === 'BUTTON') big.close(); }); }
+  var big = document.getElementById('tu-big'), charts = [].slice.call(document.querySelectorAll('a.tu-chart')), at = 0;
+  function showChart(n){ at = (n + charts.length) % charts.length; var a = charts[at], i = big.querySelector('img'), m = a.querySelector('img,video');
+    big.classList.remove('zoom'); i.src = a.href; i.alt = m.getAttribute('alt') || m.getAttribute('aria-label'); big.querySelector('.view').scrollTo(0, 0);
+    big.querySelector('.bar b').textContent = a.querySelector('b').textContent; big.querySelector('.say').textContent = a.querySelector('.d').textContent; }
+  if (big && big.showModal) { charts.forEach(function(a, n){ a.addEventListener('click', function(e){ if (e.metaKey || e.ctrlKey) return; e.preventDefault(); showChart(n); big.showModal(); }); });
+    big.addEventListener('click', function(e){ var b = e.target.closest('button'); if (b && b.dataset.go) showChart(at + +b.dataset.go); else if (b || e.target === big) big.close();
+      else if (e.target.tagName === 'IMG') { var v = big.querySelector('.view'), q = e.target.getBoundingClientRect(), fx = (e.clientX - q.left) / q.width, fy = (e.clientY - q.top) / q.height, on = big.classList.toggle('zoom');
+        if (on) v.scrollTo(fx * v.scrollWidth - v.clientWidth / 2, fy * v.scrollHeight - v.clientHeight / 2); } });
+    big.addEventListener('keydown', function(e){ if (e.key === 'ArrowRight') showChart(at + 1); else if (e.key === 'ArrowLeft') showChart(at - 1); }); }
   var v = document.querySelector('.tu-chart video');
+  if (v) { v.loop = false; v.currentTime = .9; v.addEventListener('ended', function(){ v.currentTime = .9; v.play().catch(function(){}); }); }   // skip the empty first second
   if (v && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window)
     new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function(){}); } else v.pause(); }); }, {threshold:.35}).observe(v);
 
