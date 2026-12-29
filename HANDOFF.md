@@ -173,6 +173,7 @@ GitHub wants a published site under 1 GB, and this one had reached 1.75 GB. The 
   - He also has a secchi copy in WSL (`\\wsl.localhost\Ubuntu\home\brook\secchi`) besides `C:\Users\brook\Projects\secchi`.
 - **Story sites** (memoir, westin, journal, y2k) are private repos behind Cloudflare Access. Don't feature them on the homepage, and never make them public.
 - **Brooks's Windows laptop has Smart App Control.** New pixi envs, rasterio and QGIS updates get blocked. Heavy work goes to GitHub Actions or WSL. forge3d renders through the trusted humphreys-orbit env (the `f3d` function).
+- **Small © on the 3D maps** (Dec 29, Brooks's OK, "make it subtle"): a 10px "© Brooks Groves" (`.cr`) sits in a bottom corner of the Salmon, Three Sisters, Rapa Nui, Grenadines, Mono Lake, Crater Lake and California by Decibel maps, and each links to the "Using my maps" note at the bottom of about.html (`#using-my-maps`). Give new 3D maps the same line. Not done yet: ruby-flyover, northern-lights and Anole-watch, which live in their own repos.
 - **Blog voice is friendly and warm.** A separate agent fact-checks a post before it's published. Every new post gets a picture.
 - **Commits end with:**
   `Co-Authored-By: Claude <model name> <noreply@anthropic.com>`
