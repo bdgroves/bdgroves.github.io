@@ -92,6 +92,21 @@ def roads():
     return out
 
 
+def stream_ok(url):
+    """Is this camera's live video up right now, and may a web page play it?"""
+    if not url.startswith("https://wzmedia.dot.ca.gov/"):
+        return False
+    try:
+        req = urllib.request.Request(url, headers={**UA, "Origin": "https://brooksgroves.com"})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            body, allow = r.read(4000).decode("utf-8", "replace"), r.headers.get("Access-Control-Allow-Origin")
+            print("video", url, r.status, "allows", allow, "|", body.replace("\n", " ")[:300])
+            return body.startswith("#EXTM3U") and allow in ("*", "https://brooksgroves.com")
+    except Exception as e:      # noqa: BLE001
+        print("video", url, "no:", e)
+        return False
+
+
 def cameras():
     d = json.loads(get("https://cwwp2.dot.ca.gov/data/d10/cctv/cctvStatusD10.json"))
     out = []
@@ -103,6 +118,9 @@ def cameras():
         if c.get("inService") != "true" or not img.startswith("https://cwwp2.dot.ca.gov/"):
             continue
         out.append({"road": loc.get("route", "").replace("SR-", ""), "near": loc.get("nearbyPlace", ""), "img": img})
+        video = c.get("imageData", {}).get("streamingVideoURL", "")
+        if stream_ok(video):
+            out[-1]["video"] = video
         print("camera", out[-1])
     return out
 
