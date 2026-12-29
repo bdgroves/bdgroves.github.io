@@ -38,6 +38,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:#e9b04c;cursor:po
 button{font:inherit;font-size:14px;min-height:44px;padding:0 15px;border-radius:22px;border:1px solid #7a7268;background:#14171cb0;color:#fdfaf4;cursor:pointer}
 button:hover{border-color:#ffd277}button[aria-pressed=true],#play{background:#e9b04c;border-color:#e9b04c;color:#1c1a16}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
+.own{position:absolute;right:12px;bottom:3px;z-index:1;font-size:10px;line-height:1.2;opacity:.62;pointer-events:none}
 #msg{position:absolute;inset:45% 0 auto;text-align:center;color:#d6d0c4}
 footer{background:#ede8dc;color:#1c1a16;padding:34px 24px 40px}
 footer div{max-width:1000px;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:28px}
@@ -51,14 +52,15 @@ footer .cr{max-width:1000px;margin:26px auto 0;display:block;font-size:13.5px;co
 <p id="msg">Raising the hills…</p>
 <header><a class="back" href="/tuolumne/">← Tuolumne County</a><h1>The river that turned to stone</h1><p>Table Mountain, Tuolumne County. Drag to spin, pinch or scroll to zoom, and move the slider through 10 million years.</p></header>
 <div id="tags" aria-hidden="true"></div>
+<span class="own" aria-hidden="true">© Brooks Groves</span>
 <div id="panel"><p id="say" aria-live="polite"></p>
 <input id="time" type="range" min="0" max="1000" value="1000" aria-label="Time, from the ancient river to today">
 <div class="row"><button id="play">Play the story</button><button data-t="0">River</button><button data-t="330">Lava</button><button data-t="1000">Today</button><button id="fly">Fly the old river</button></div></div>
 </div>
 <footer><div>
-<section><h2>A mountain in the shape of a river</h2><p>About 10 million years ago, lava that likely came from near Sonora Pass poured down an ancestor of the Stanislaus River and hardened in its channel.</p><p>The lava was tougher than the land on either side. Rain and rivers carried the softer hills away and left the channel standing. Geologists call it inverted topography.</p></section>
+<section><h2>A mountain in the shape of a river</h2><p>About 10.4 million years ago, lava from up near Sonora Pass poured down an ancestor of the Stanislaus River and hardened in its channel. It ran some 80 miles.</p><p>The lava was tougher than the land on either side. Rain and rivers carried the softer hills away and left the channel standing. Geologists call it inverted topography.</p></section>
 <section><h2>What's real, what's imagined</h2><p>Today's land is real elevation data, with heights stretched 2.5 times. The gold ridge was picked out of that terrain, not from a geologic map.</p><p>The river valley and the lava flow are an illustration. Nobody knows exactly what those hills looked like.</p></section>
-<section><h2>Sources</h2><p>Elevation: AWS Terrain Tiles (USGS 3DEP). Geology: <a href="https://en.wikipedia.org/wiki/Table_Mountain_(Tuolumne_County,_California)">Table Mountain, Wikipedia</a>.</p><p>Brooks Groves, a sketch for #30DayChartChallenge 2027.</p></section>
+<section><h2>Sources</h2><p>Elevation: AWS Terrain Tiles (USGS 3DEP). Geology: <a href="https://busby.faculty.geol.ucsb.edu/library/pdf/2009%20Gorny%20Busby%20Pluhar%20Hagan%20Putirka.pdf">Gorny and others, 2009</a>.</p><p>Brooks Groves, a sketch for #30DayChartChallenge 2027.</p></section>
 </div><p class="cr">© 2026 Brooks Groves · <a href="/tuolumne/">More from Tuolumne County</a> · <a href="/">brooksgroves.com</a></p></footer>
 <script src="vendor/three.min.js"></script>
 <script src="vendor/OrbitControls.js"></script>
@@ -115,12 +117,13 @@ const ro=new ResizeObserver(size);ro.observe($('stage'));size();
 const v=new THREE.Vector3;
 const tags=()=>{const r=$('stage').getBoundingClientRect(),y0=$('panel').offsetTop+30,y1=document.querySelector('header').offsetHeight-45;TAGS.forEach(([e,name,lon,lat,from])=>{v.copy(spot(lon,lat,.12)).project(cam);const x=(v.x+1)/2*r.width,y=(1-v.y)/2*r.height,on=U.wear.value>=from&&v.z<1&&x>4&&x<r.width-e.offsetWidth-4&&y>y1&&y<y0;
  e.style.visibility=on?'visible':'hidden';if(!from)e.textContent=U.wear.value>.9?'Table Mountain':U.fill.value>.95?'Lava':U.fill.value>0?'Lava flowing':'The river';e.style.transform=`translate(${x}px,${y-22}px)`})};
-const tick=t=>{const dt=Math.min(50,t-last);last=t;
+const tick=t=>{if(window.tableMountain.hold)return;const dt=Math.min(50,t-last);last=t;
  if(play){set(T+dt*(T<60?.05:T<400?.085:.105));if(T>=1000)stop()}
  if(fly){fly+=dt/26000;if(fly>=1){land();home()}else{const a=curve.getPointAt(clamp(fly*.93)),b=curve.getPointAt(clamp(fly*.93+.07));cam.position.lerp(a.clone().add(new THREE.Vector3(0,1.15,0)).sub(b.clone().sub(a).normalize().multiplyScalar(1.7)),fly<.02?.12:.2);oc.target.lerp(b,fly<.02?.12:.15);cam.lookAt(oc.target)}dirty=1}
  else oc.update();
  if(U.heat.value>0&&!still){U.time.value=t/1000;dirty=1}
  if(dirty){dirty=0;rn.render(sc,cam);tags()}requestAnimationFrame(tick)};
+window.tableMountain={set,cam,oc,spot,curve,draw:()=>{U.time.value+=1/30;cam.updateMatrixWorld();rn.render(sc,cam)},hold:0};
 set(1000);$('msg').remove();requestAnimationFrame(tick)};
 start().catch(e=>{$('msg').textContent='This map needs WebGL, which this browser or device has turned off.';console.error(e)});
 }

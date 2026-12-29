@@ -60,6 +60,7 @@ WX = "https://brooksgroves.com/weather-station/#@37.8385,-120.2327,Groveland,CA"
 
 PINS = [  # (left %, top %, which side the label sits, label, url)
     (21.21, 51.98, "l", "⛏️ Mother Lode", "https://brooksgroves.com/mother-lode/"),
+    (16.35, 66.38, "l", "🌋 Table Mountain", "/blog/river-to-stone-post.html"),
     (22.38, 58.34, "l", "🧭 Comes and goes", "/blog/tuolumne-migration-post.html"),
     (29.03, 77.91, "l", "🔥 Fifty years of fire", "/blog/tuolumne-watershed-post.html"),
     (34.67, 75.86, "t", "🏞️ Big Creek", "https://brooksgroves.com/big-creek/"),
@@ -86,6 +87,8 @@ SECTIONS = [  # (id, heading, note, [(url, image, name, blurb)])
          "The same rivers read by a COBOL program and printed on green-bar paper."),
     ]),
     ("places", "⛏️ Gold country and a lost hotel", "", [
+        ("/blog/river-to-stone-post.html", "/blog/img/river-to-stone/og.jpg", "🌋 The River That Turned to Stone",
+         "Lava filled a river canyon near Jamestown, the canyon wore away, and the riverbed is a mountain now. Then a climb up to the snow."),
         ("https://brooksgroves.com/mother-lode/", "/images/features/mother-lode-hero.jpg", "⛏️ Mother Lode",
          "The county’s gold country in bare-earth lidar, with 1,040 shafts, adits and prospect pits from the old topo maps."),
         ("/blog/mother-lode-post.html", "/images/features/mother-lode.jpg", "🎬 The Holes in the Hills Where I Grew Up",
