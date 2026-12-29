@@ -145,7 +145,7 @@ MAP_PROJECTS = ["https://brooksgroves.com/salmon-river/", "https://brooksgroves.
                 "https://brooksgroves.com/30DayMapChallenge/2026/"]
 MAP_DASH_TOPICS = ["earth", "weather", "nature"]       # everything else in these topics counts as a dashboard
 FILMS = [  # flyovers, newest first
-    ("https://brooksgroves.com/salmon-river/", "/salmon-river/og-1.jpg", "🛶 Down the Lower Salmon",
+    ("https://brooksgroves.com/salmon-river/", "/salmon-river/og-2.jpg", "🛶 Down the Lower Salmon",
      "Ride it live in your browser: five days and 62 miles on a raft through Idaho’s Lower Salmon canyons to the Snake, with a button for June high water."),
     ("https://brooksgroves.com/northern-lights/", "/blog/img/northern-lights/og-2.jpg", "🌌 The Night the Sky Moved",
      "Stand in the snow outside Reykjavík on March 1, 2017, live in your browser: the northern lights the way the instruments saw them, with the radio song NASA recorded that night."),
@@ -153,7 +153,7 @@ FILMS = [  # flyovers, newest first
      "Fly it live in your browser: 36.7 miles along the top of Nevada’s Ruby Mountains with the record holder, on lidar sharp enough to show the boulders."),
     ("https://brooksgroves.com/Anole-watch/", "/blog/img/six-islands-six-lizards/og-2.jpg", "🦎 Six Islands, Six Lizards",
      "Fly it live in your browser: Guadeloupe from the Death in Paradise harbor to a lizard on every island, then drain the sea."),
-    ("/blog/la-soufriere-before-and-after-post.html", "/blog/img/la-soufriere/crater-after.jpg", "🌋 La Soufrière, Before and After",
+    ("/blog/la-soufriere-before-and-after-post.html", "/blog/img/la-soufriere/og-2.jpg", "🌋 La Soufrière, Before and After",
      "The old lava dome, the crater that replaced it in 2021, and the green climbing back."),
     ("/blog/grenadines-flight-post.html#mustique-film", "/blog/img/grenadines/mustique-dusk.jpg", "🌅 Mustique at Dusk",
      "Low along the beaches until the lights come on."),
