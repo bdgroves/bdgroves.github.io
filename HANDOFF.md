@@ -28,14 +28,12 @@ Everything asked for in the holiday-week chats is live. This section is the shor
 - On Jan 26 the same task writes a report on how the clips did. The cycling plan for spring (`PLAN.md`) waits for that.
 
 **By hand, by Brooks**
-- Before Jan 7: top up the X credit, or the Dakar posts can stall. Ask whether it's done.
 - Jan 8, about 10:20 am: the Mustique clip, for Bowie's 80th birthday.
 - Jan 26: the moon suit Article, after he reads it through.
 - Words, clips and pictures for both are in his X release kit (an artifact; find it by that name).
 
 **Ready when he says go**
-- Delete the leftover branches `iceland-work` and `iceland-data` in `bdgroves/ruby-flyover`. The finished files are already in `bdgroves/northern-lights`. Claude can't delete branches from a session; it's done in his Chrome, or he does it.
-- A Crater Lake clip for late January.
+- Delete the leftover branches `iceland-work` and `iceland-data` in `bdgroves/ruby-flyover`. Checked Dec 29 and he said yes: the scripts match `bdgroves/northern-lights`, and `iceland-data` is a trimmed copy of public Van Allen Probe recordings. Claude can't delete branches from a session (GitHub access answers 403), so he does it on github.com/bdgroves/ruby-flyover/branches. If the recordings are ever needed again, NASA's folder in `work/jobs/space.py` was empty on Dec 29; the University of Iowa has them at space.physics.uiowa.edu/emfisis/Flight/ (RBSP-A and RBSP-B, L2, 2017/03/01 and 02).
 - The Strade Bianche clip: a reminder is set for Feb 23.
 - The Luminora review: a reminder is set for Jan 3.
 
