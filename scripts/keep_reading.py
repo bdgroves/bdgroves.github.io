@@ -81,6 +81,7 @@ IMAGE_OVERRIDES = {
     "/blog/2026-in-review.html": "/blog/img/2026-in-review/og-3.jpg",
     "/blog/river-to-stone-post.html": "/blog/img/river-to-stone/og.jpg",
     "/blog/tasmania-wilderness-post.html": "/blog/img/tasmania/og-1.jpg",
+    "/blog/big-creek-post.html": "/big-creek/og-2.jpg",
     "/blog/lower-salmon-post.html": "/salmon-river/og-2.jpg",
     "/blog/three-sisters-post.html": "/three-sisters/og-2.jpg",
     "/blog/grenadines-flight-post.html": "/grenadines/og.jpg",

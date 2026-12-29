@@ -19,6 +19,7 @@ Everything asked for in the holiday-week chats is live. This section is the shor
 | Guadeloupe anoles, rebuilt in 3D | /Anole-watch/ | /blog/six-islands-six-lizards.html |
 | 2026, in Review (post number 100) | | /blog/2026-in-review.html |
 | The Lake They Lost and the River They Saved (Tasmania story map) | | /blog/tasmania-wilderness-post.html |
+| Big Creek, in 3D (Dec 29) | /big-creek/ | /blog/big-creek-post.html |
 
 **The post robot (X, then Bluesky)** lives in `bdgroves/30DayMapChallenge`, folder `social/x-run`. The calendar is `queue.yml`, what went out is `state.json`, and `python3 social/x-run/robot.py plan` prints it all.
 - Anoles went out Dec 28.
@@ -86,7 +87,8 @@ The redesign (direction A, "Refined almanac") is **done and live**. Every card, 
   - The weather tile opens the weather station on Groveland itself: `/weather-station/#@37.8385,-120.2327,Groveland,CA`. That page takes any place that way.
   - `VISIT` holds the "Come see it" links (visitors' guide, state parks, museums, the Me-Wuk history page), checked Dec 29, 2026.
   - The homepage has a wide card for it (`#county`), the Maps & films menu has a line, and "Born in Tuolumne County" in every footer links there.
-- **Big Creek, in 3D** (`/big-creek/`, added Dec 29, 2026): Brooks's hometown gage (USGS 11284400) in live 3D, on lidar ground with trees and big rocks where the laser hit. Page and code are here; three.js and the data are in `bdgroves/reel-1`, folder `big-creek/`, because this repo is at the 900 MB alarm in `scripts/site_size.py`. Brooks's hero, `big-creek/og-2.jpg`, is on the cards and link previews; `og-1.jpg` stays as the picture for browsers that can't run the 3D. `big-creek/README.md` has the rest.
+- **Big Creek, in 3D** (`/big-creek/`, added Dec 29, 2026): Brooks's hometown gage (USGS 11284400) in live 3D, on lidar ground with trees and big rocks where the laser hit. Page and code are here; three.js and the data are in `bdgroves/reel-1`, folder `big-creek/`, because this repo is at the 900 MB alarm in `scripts/site_size.py`. Brooks's hero, `big-creek/og-2.jpg`, is on the cards and link previews; `still-2.jpg` is the picture for browsers that can't run the 3D. `big-creek/README.md` has the rest.
+  - Story: `/blog/big-creek-post.html`, "The Laser Came on a Lucky Day", live Dec 29, 2026, fact-checked by a separate agent. Figures in `blog/img/big-creek/`. The same day 27 of the 230 "rocks" came out of the creek's `data.json`: they were brush. 203 are left.
   - **Today** reads the gage live from the new USGS service, `api.waterdata.usgs.gov`. The old `waterservices.usgs.gov` goes off for good on Feb 22, 2027 (outages Jan 27 and Feb 15 to 17). **Still on the old one: `outpost/outpost.js`.** Move it before then; `liveWeek` in `big-creek/creek.js` shows how.
   - Roofs and lots were removed from the trees, the ground color and the wide photo. Never mark, name or show a home there.
   - It's on the Tuolumne page (card and map pin), the homepage carousel, `/maps`, `/live/`, the weather topic page, and linked from The Creek That Isn't There. No social post has been written.

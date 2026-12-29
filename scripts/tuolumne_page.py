@@ -73,6 +73,8 @@ SECTIONS = [  # (id, heading, note, [(url, image, name, blurb)])
     ("water", "💧 Water and fire", "", [
         ("https://brooksgroves.com/big-creek/", "/big-creek/og-2.jpg", "🏞️ Big Creek, in 3D",
          "Stand on the bank at my hometown gage: today’s water, the year 2026, or the 2023 flood. The trees and the big rocks are where a laser found them."),
+        ("/blog/big-creek-post.html", "/blog/img/big-creek/slice.jpg", "🔦 The Laser Came on a Lucky Day",
+         "Why the creek had to be nearly dry to be drawn, the night it came up almost four feet, and waves that stand still."),
         ("/blog/the-creek-that-isnt-there.html", "/blog/img/the-creek-that-isnt-there/og-1.jpg", "🪨 The Creek That Isn’t There",
          "Big Creek, behind my hometown, is dry more than a third of the time. Then it floods."),
         ("https://brooksgroves.com/sierra-streamflow", "/images/features/streamflow.jpg", "🌊 Sierra Streamflow",
