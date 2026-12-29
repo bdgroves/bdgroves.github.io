@@ -136,7 +136,7 @@ def page(path, title, desc, img, h1, blurb, sections, js=""):
 
 # /maps.html: picture cards under the map. Dashboards come from data/topics.json
 # (so a new one shows up on its own); these lists only say which go where.
-MAP_PROJECTS = ["https://brooksgroves.com/salmon-river/", "https://brooksgroves.com/northern-lights/", "https://brooksgroves.com/ruby-flyover/", "https://brooksgroves.com/Anole-watch/", "https://brooksgroves.com/rapa-nui/", "https://brooksgroves.com/three-sisters/", "https://brooksgroves.com/grenadines/",
+MAP_PROJECTS = ["https://brooksgroves.com/big-creek/", "https://brooksgroves.com/salmon-river/", "https://brooksgroves.com/northern-lights/", "https://brooksgroves.com/ruby-flyover/", "https://brooksgroves.com/Anole-watch/", "https://brooksgroves.com/rapa-nui/", "https://brooksgroves.com/three-sisters/", "https://brooksgroves.com/grenadines/",
                 "https://brooksgroves.com/mono-lake/", "https://brooksgroves.com/crater-lake/",
                 "https://brooksgroves.com/mother-lode/", "https://brooksgroves.com/project-kiva",
                 "https://brooksgroves.com/lidar-explore/", "https://brooksgroves.com/solstice",

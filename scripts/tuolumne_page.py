@@ -55,7 +55,7 @@ PINS = [  # (left %, top %, which side the label sits, label, url)
     (21.21, 51.98, "l", "⛏️ Mother Lode", "https://brooksgroves.com/mother-lode/"),
     (22.38, 58.34, "l", "🧭 Comes and goes", "/blog/tuolumne-migration-post.html"),
     (29.03, 77.91, "l", "🔥 Fifty years of fire", "/blog/tuolumne-watershed-post.html"),
-    (34.67, 75.86, "t", "🏞️ Big Creek", "/blog/the-creek-that-isnt-there.html"),
+    (34.67, 75.86, "t", "🏞️ Big Creek", "https://brooksgroves.com/big-creek/"),
     (45.46, 78.33, "b", "🏨 Cliff House", "/blog/cliff-house-post.html"),
     (59.55, 63.07, "t", "⚡ Hetch Hetchy power", "https://brooksgroves.com/30DayMapChallenge/2026/share/day-12.html"),
     (92.65, 67.02, "b", "🏔️ Over the pass", "/blog/mono-flyover-post.html"),
@@ -63,7 +63,9 @@ PINS = [  # (left %, top %, which side the label sits, label, url)
 
 SECTIONS = [  # (id, heading, note, [(url, image, name, blurb)])
     ("water", "💧 Water and fire", "", [
-        ("/blog/the-creek-that-isnt-there.html", "/blog/img/the-creek-that-isnt-there/og-1.jpg", "🏞️ The Creek That Isn’t There",
+        ("https://brooksgroves.com/big-creek/", "/big-creek/og-1.jpg", "🏞️ Big Creek, in 3D",
+         "Stand on the bank at my hometown gage: today’s water, the year 2026, or the 2023 flood. The trees and the big rocks are where a laser found them."),
+        ("/blog/the-creek-that-isnt-there.html", "/blog/img/the-creek-that-isnt-there/og-1.jpg", "🪨 The Creek That Isn’t There",
          "Big Creek, behind my hometown, is dry more than a third of the time. Then it floods."),
         ("https://brooksgroves.com/sierra-streamflow", "/images/features/streamflow.jpg", "🌊 Sierra Streamflow",
          "Eight live river gages, Big Creek and the Tuolumne included, each against its own history."),
