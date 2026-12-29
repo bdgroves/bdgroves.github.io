@@ -30,9 +30,10 @@ header as the topic and hub pages. From the top:
   2. Did you know: Brooks's Tuolumne charts (CHARTS), made in December 2026 as
      sketches for the 2027 #30DayChartChallenge. Source, data and notes on what
      was checked: bdgroves/30DayChartChallenge, 2027/sketches/. Pictures are
-     1600 px copies in images/tuolumne/. Two big ones, then rows of four: keep
-     each row one shape (square, or 4:5) so nothing is cropped, and add charts
-     in fours.
+     1600 px copies in images/tuolumne/. Two big ones, PLAY (the one you can
+     move, on its own page: scripts/table_mountain_3d.py), then the square ones
+     and the tall ones (list those in TALL). rows() splits each group so every
+     row is full, so any number works.
   3. A map of the county with a pin for each project that has a place. The base
      (images/features/tuolumne-map.jpg) is his own "Three roads, twelve stops"
      map with the stop numbers taken out. PINS holds each pin's spot as a
@@ -128,6 +129,10 @@ NOVEMBER = [  # #30DayMapChallenge 2026 maps about home: (day, name, which part 
 CHARTS = [  # (file in images/tuolumne/, title, the surprise, alt text)
     ("population", "The county that emptied out", "The Gold Rush filled it, and then people left. In 1960 the county still had fewer residents than in 1860.",
      "Line chart of Tuolumne County's population: 16,229 in 1860, down to 6,082 in 1890, and still 14,404 in 1960. It then climbs to 55,620 in 2020."),
+    ("river-heartbeat", "The river has a heartbeat", "Spring sun melts the snow all afternoon, and the water takes hours to come down the canyon. So the Tuolumne swells every night. In these two weeks of 2025 it peaked around 1 a.m.",
+     "Line chart of the Tuolumne River above Hetch Hetchy from May 21 to June 3, 2025. The flow rises and falls once a day like a heartbeat, by about 718 cubic feet per second, with peaks around 1 a.m. A smaller chart shows all of 2025, dominated by the spring snowmelt."),
+    ("place-names", "There really is a Toejam Lake", "The federal list has 1,075 place names in Tuolumne County. Squabbletown, Chewing Gum Lake and Butcher Knife Ridge are on it too.",
+     "One-ink shaded relief map of Tuolumne County with 44 unusual official place names, including Bummers Flat, Butcher Knife Ridge, Chewing Gum Lake, Crazy Mule Gulch, Louse Canyon, Million Dollar Spring, Poopenaut Valley, Squabbletown, Styx Pass, Toejam Lake and Unicorn Peak."),
     ("tioga-road", "The road that waits for the snow", "Tioga Road is open about 174 days in a typical year. After the big winter of 2023 it didn’t open until July 22.",
      "Circular chart with a ring for each year from 1980 to 2025, showing when Tioga Road was open. Years with deep snow open latest."),
     ("tioga-snow", "Tell me the snow, I’ll guess the day", "Every extra 10 points of April snowpack keeps Tioga Road shut about 3 more days. The guess typically misses by 8 days.",
@@ -145,7 +150,11 @@ CHARTS = [  # (file in images/tuolumne/, title, the surprise, alt text)
     ("fires-by-decade", "One decade outburned eight", "More of the county burned in the 2010s than in the 1900s through the 1970s put together. Most of it was one fire, the Rim Fire.",
      "Small maps of Tuolumne County, one per decade from the 1900s to 2025, with burned areas in red. The 2010s map is dominated by the 2013 Rim Fire: about 288,000 acres burned that decade, against 242,000 in the 1900s through 1970s."),
 ]
+NUM = dict(zip(range(8, 21), "Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen Twenty".split()))
 TALL = {"table-mountain", "trees-by-elevation", "movie-engine", "fires-by-decade"}  # 4:5; the rest are square
+PLAY = ("/tuolumne/table-mountain/", "/tuolumne/table-mountain/card.jpg", "🎛️ One you can play with", "Table Mountain in 3D",
+        "Spin it around, then drag the slider through 10 million years: a river valley, the lava that filled it, and the ridge that stands there today. You can fly down the old river, too.",
+        "3D view of the hills west of Sonora with Table Mountain as a winding gold ridge beside New Melones Lake.")
 LINES_ALT = ("Tuolumne County drawn as 64 east-west elevation profiles, one line at a time: nearly flat foothills in the west, rising past Pinecrest, "
              "Hetch Hetchy and Tuolumne Meadows to tall spikes on the Sierra crest.")
 
@@ -202,10 +211,13 @@ CSS = """
   .tu-cams img { display:block; width:100%; height:100%; min-height:100%; aspect-ratio:320/260; object-fit:cover; background:var(--cream); border:1px solid var(--mist); } .tu-cams figcaption { margin-top:6px; font-size:13.5px; line-height:1.4; color:var(--stone); }
   .tu-news { list-style:none; margin:4px 0 0; padding:0; columns:2; column-gap:32px; } .tu-news li { break-inside:avoid; padding:8px 0; font-size:15.5px; line-height:1.45; }
   .tu-news a { color:var(--ink); text-decoration:none; } .tu-news a:hover { color:var(--rust); text-decoration:underline; } .tu-news small { display:block; font-family:'DM Mono',monospace; font-size:11px; color:var(--stone); }
-  .tu-charts { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:26px 18px; margin-top:16px; }
-  .tu-chart { display:flex; flex-direction:column; color:var(--ink); text-decoration:none; } .tu-chart.half { grid-column:span 2; }
+  .tu-charts { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:26px 18px; margin-top:16px; }
+  .tu-chart { display:flex; flex-direction:column; color:var(--ink); text-decoration:none; } .tu-chart.half, .tu-chart.r2 { grid-column:span 6; } .tu-chart.r1 { grid-column:1/-1; } .tu-chart.r3 { grid-column:span 4; } .tu-chart.r4 { grid-column:span 3; }
   .tu-chart .pic { display:block; background:#13171c; border:1px solid var(--mist); overflow:hidden; } .tu-chart img, .tu-chart video { display:block; width:100%; height:auto; aspect-ratio:1; object-fit:cover; } .tu-chart.tall img { aspect-ratio:4/5; }
-  .tu-chart b { margin:11px 0 3px; font-family:'Playfair Display',serif; font-size:18px; line-height:1.25; } .tu-chart.half b { font-size:21px; } .tu-chart span.d { font-size:14px; line-height:1.55; color:var(--stone); } a.tu-chart:hover b { color:var(--rust); }
+  .tu-chart b { margin:11px 0 3px; font-family:'Playfair Display',serif; font-size:18px; line-height:1.25; } .tu-chart.half b, .tu-chart.r2 b { font-size:21px; } .tu-chart span.d { font-size:14px; line-height:1.55; color:var(--stone); } a.tu-chart:hover b { color:var(--rust); }
+  .tu-play { grid-column:1/-1; display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); border:1px solid #2a2f37; background:#14171c; color:#fdfaf4; text-decoration:none; overflow:hidden; } .tu-play img { display:block; width:100%; height:100%; aspect-ratio:16/9; object-fit:cover; }
+  .tu-play > span { display:flex; flex-direction:column; justify-content:center; gap:8px; padding:20px 26px; font-size:15px; line-height:1.6; color:#d6d0c4; } .tu-play small { font-family:'DM Mono',monospace; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:#e9b04c; }
+  .tu-play b { font-family:'Playfair Display',serif; font-weight:900; font-size:28px; line-height:1.15; color:#fdfaf4; } .tu-play i { align-self:flex-start; margin-top:6px; padding:10px 18px; border-radius:999px; background:#e9b04c; color:#1c1a16; font-style:normal; font-size:15px; line-height:1.2; } .tu-play:hover i { background:#ffd277; }
   .tu-big { width:min(96vw,1000px); max-width:none; max-height:96vh; padding:0; border:0; background:#13171c; color:#f3efe6; overflow:hidden; } .tu-big::backdrop { background:rgba(12,12,10,.88); }
   .tu-big .view { max-height:calc(96vh - 132px); overflow:auto; -webkit-overflow-scrolling:touch; } .tu-big img { display:block; width:100%; height:auto; max-height:calc(96vh - 132px); object-fit:contain; cursor:zoom-in; } .tu-big.zoom img { width:max(100%,1250px); max-width:none; max-height:none; cursor:zoom-out; }
   .tu-big .bar { display:flex; align-items:center; gap:10px; padding:12px 14px 14px; } .tu-big .bar span { flex:1; font-size:14px; line-height:1.5; } .tu-big .bar b { display:block; margin-bottom:2px; font-family:'Playfair Display',serif; font-size:18px; line-height:1.25; }
@@ -224,7 +236,7 @@ CSS = """
   .tu-sub { margin:0 0 16px; font-size:15px; color:var(--stone); } .tu-h + .tu-cards, .tu-h + .tu-days, .tu-h + .tu-alert { margin-top:14px; }
   .tu-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:14px; }
   @media (max-width:1020px) {
-    .tu-desk { grid-template-columns:minmax(0,1fr); } .tu-chart:not(.half) .d { display:none; } .tu-chart:not(.half) b { font-size:16px; } .tu-charts { gap:20px 14px; } .tu-cards { gap:14px; }
+    .tu-desk { grid-template-columns:minmax(0,1fr); } .tu-chart:is(.r3,.r4) .d { display:none; } .tu-chart:is(.r3,.r4) b { font-size:16px; } .tu-charts { gap:20px 14px; } .tu-cards { gap:14px; }
     .tu-days { grid-template-columns:repeat(4,minmax(0,1fr)); } .tu-day:first-child { grid-column:span 2; } .tu-day:first-child img { aspect-ratio:auto; flex:1; min-height:0; height:0; }
   }
   @media (max-width:900px) { .tu-intro { grid-template-columns:minmax(0,1fr); margin-top:20px; } }
@@ -236,7 +248,8 @@ CSS = """
     .tu-scroll { margin:0 calc(-1*clamp(16px,4vw,32px)); border-left:0; border-right:0; }
     .tu-hero { margin:12px calc(-1*clamp(16px,4vw,32px)) 0; } .tu-hero figcaption { padding:0 clamp(16px,4vw,32px); }
     .tu-swipe { display:inline; } .tu-news { columns:1; } .tu-box { padding:13px 14px 14px; } .tu-cams { gap:10px; }
-    .tu-charts { grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 12px; }
+    .tu-charts { grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 12px; } .tu-chart.half, .tu-chart.odd, .tu-play { grid-column:1/-1; } .tu-chart:is(.r2,.r3,.r4):not(.odd) { grid-column:span 1; }
+    .tu-chart.r2 .d { display:none; } .tu-chart.r2 b { font-size:16px; } .tu-play { grid-template-columns:minmax(0,1fr); } .tu-play > span { padding:16px 18px 20px; } .tu-play b { font-size:24px; }
     .tu-big .bar { flex-wrap:wrap; } .tu-big .bar span { flex:1 0 100%; } .tu-big .bar button:last-child { margin-left:auto; }
     .tu-big .view, .tu-big img { max-height:calc(96vh - 200px); } .tu-big { max-height:96vh; }
     .tu-cards { grid-template-columns:minmax(0,1fr); gap:12px; } .tu-visit { grid-template-columns:minmax(0,1fr); gap:10px; } .tu-visit .hb-tile { padding:14px 16px 15px; }
@@ -427,6 +440,11 @@ LIVE_JS = r"""
 """
 
 
+def rows(n):
+    """Row lengths (of 2, 3 or 4) that use up n charts with no gaps: 6 -> 2, 4; 7 -> 3, 4; 9 -> 2, 3, 4."""
+    return {0: [], 1: [1] if n == 1 else [2, 3], 2: [2], 3: [3]}[n % 4] + [4] * (n // 4 - (n % 4 == 1 and n > 1))
+
+
 def mapped():
     out = ['  <section class="tp-sec" id="map" aria-labelledby="map-h">', '    <h2 class="tu-h" id="map-h">🗺️ Find it on the map</h2>',
            '    <p class="tu-sub"><span class="tu-swipe">Swipe to see the whole county. </span>Tap a pin to open that project.</p>',
@@ -463,12 +481,20 @@ def build():
             '    <p class="tu-note">These are for the curious, not for safety decisions. In an emergency, go by the '
             '<a href="https://tuolumnecounty.ca.gov/1380/Incidents" target="_blank" rel="noopener">Tuolumne County Office of Emergency Services</a>.</p>', '  </section>']
     out += ['  <section class="tp-sec" id="charts" aria-labelledby="charts-h">', '    <h2 class="tu-h" id="charts-h">📊 Did you know?</h2>',
-            f'    <p class="tu-sub">Ten charts I made about the county. Tap one to see it big, and tap again to zoom in.</p>', '    <div class="tu-charts">',
+            f'    <p class="tu-sub">{NUM.get(len(CHARTS) + 1, len(CHARTS) + 1)} charts I made about the county, and one you can play with. Tap a chart to see it big, and tap again to zoom in.</p>', '    <div class="tu-charts">',
             f'      <a class="tu-chart half" href="/images/tuolumne/line-by-line.jpg"><span class="pic"><video src="/images/tuolumne/line-by-line.mp4" poster="/images/tuolumne/line-by-line.jpg" muted loop playsinline preload="metadata" aria-label="{esc(LINES_ALT)}"></video></span>'
             '<b>Tuolumne, line by line</b><span class="d">From about 200 feet in the foothills to more than 13,000 on the Sierra crest, all in one county.</span></a>']
-    for i, (f, t, d, alt) in enumerate(CHARTS):
-        out.append(f'      <a class="tu-chart{" half" if i == 0 else " tall" if f in TALL else ""}" href="/images/tuolumne/{f}.jpg"><span class="pic"><img src="/images/tuolumne/{f}.jpg" alt="{esc(alt)}" loading="lazy" decoding="async"></span>'
-                   f'<b>{esc(t)}</b><span class="d">{esc(d)}</span></a>')
+
+    def chart(c, cls):
+        f, t, d, alt = c
+        return (f'      <a class="tu-chart {cls}{" tall" if f in TALL else ""}" href="/images/tuolumne/{f}.jpg"><span class="pic"><img src="/images/tuolumne/{f}.jpg" alt="{esc(alt)}" loading="lazy" decoding="async"></span>'
+                f'<b>{esc(t)}</b><span class="d">{esc(d)}</span></a>')
+    out.append(chart(CHARTS[0], "half"))
+    url, img, kick, name, d, alt = PLAY
+    out.append(f'      <a class="tu-play" href="{url}"><img src="{img}" alt="{esc(alt)}" loading="lazy" decoding="async"><span><small>{esc(kick)}</small><b>{esc(name)}</b>{esc(d)}<i>Open it →</i></span></a>')
+    for group in ([c for c in CHARTS[1:] if c[0] not in TALL], [c for c in CHARTS[1:] if c[0] in TALL]):
+        sizes = [z for z in rows(len(group)) for _ in range(z)]
+        out += [chart(c, f"r{z}" + (" odd" if i == 0 and len(group) % 2 else "")) for i, (c, z) in enumerate(zip(group, sizes))]
     out += ['    </div>', '    <dialog class="tu-big" id="tu-big" aria-label="Chart, full size"><div class="view"><img alt=""></div><div class="bar"><span><b></b><span class="say"></span></span>'
             '<button type="button" data-go="-1" aria-label="Previous chart">←</button><button type="button" data-go="1" aria-label="Next chart">→</button><button type="button" aria-label="Close">✕</button></div></dialog>', '  </section>']
     out += mapped()
