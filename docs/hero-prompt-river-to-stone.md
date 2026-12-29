@@ -1,45 +1,40 @@
 # Hero prompt: The River That Turned to Stone
 
-Attach `blog/img/river-to-stone/3d.jpg` (the real shape of the ridge) when you paste this into ChatGPT.
-Save the picture as `blog/img/river-to-stone/og-2.jpg`, 16:9.
+Prompt 37 in the house style (Dec 29, 2026), written to match the rest of the series. Start a new ChatGPT chat, attach two pictures (`images/features/ruby-flyover.jpg` for the look, `tuolumne/table-mountain/card.jpg` for the ridge's shape), and paste this. Save the result as `blog/img/river-to-stone/og-2.jpg`.
 
----
-
+```
 Create a wide, cinematic website hero image for my project.
 
-PROJECT TITLE: "The River That Turned to Stone"
-
-SOURCE MATERIAL:
-The attached image is my 3D map of Table Mountain, near Jamestown in Tuolumne County, California. The gold ridge shows its true shape: a long, narrow, flat-topped ridge that bends like a river. Use it as the guide for the ridge's winding path. Do not copy its colors or its computer-rendered look.
+PROJECT TITLE: "THE RIVER THAT TURNED TO STONE"
 
 PROJECT SUMMARY:
-About 10 million years ago, lava flowed down a river canyon in the Sierra Nevada foothills and hardened. The softer land around it wore away. The old riverbed now stands above the land as a flat-topped ridge.
+About 10 million years ago, lava ran down a river canyon in the foothills of California's Sierra Nevada and hardened there. The softer land around it wore away. The old riverbed now stands above the country as a long, flat-topped ridge, still shaped like the river.
 
 KEY VISUAL IDEAS:
-- One continuous winding form that runs from the distance to the foreground. In the distance, toward the Sierra, it is a river of glowing lava in a shadowed canyon. As it comes toward us, it cools and becomes today's ridge: dark volcanic rock with a flat top and low, broken cliffs, standing above the land. The change should be gradual and natural, so the eye understands that the river, the lava and the ridge are the same thing.
-- The setting is the Sierra Nevada foothills at dusk: golden grass, scattered blue oaks and gray pines, and the snowy Sierra crest far away on the horizon.
-- In the near foreground, the ridge is cut away in a clean cross-section. It shows dark lava on top and rounded river gravel underneath, with a few small, subtle flecks of gold in the gravel.
-- Very fine topographic contour lines follow the hills and fade out in the distance, as if drawn on the land.
-- Optional: spring wildflowers on the flat top of the ridge.
+- ANCHOR: Table Mountain, near Jamestown, California, at dusk, seen from a little above. A long, narrow, dark ridge with a flat top and low, broken cliffs winds through golden foothills, from close in front of us to the far distance.
+- THE MEMORABLE IDEA: the ridge and the river are one continuous shape. Far away, toward the mountains, it is still a river of slow, softly glowing lava, lying down inside a shadowed canyon. As it winds toward us the glow cools to dark rock, the canyon walls melt away on both sides, and the same ribbon ends up as the high ground.
+- At the very front the ridge is cut away cleanly: a thick cap of dark lava, and under it a thin bed of rounded river stones, with one or two tiny flecks of gold.
+- Around it: dry golden grass, scattered blue oaks and gray pines, and the snowy Sierra crest small on the horizon.
 
 DESIRED HOUSE STYLE:
-Create a sophisticated scientific-editorial illustration that blends cinematic landscape photography, realistic natural textures, geospatial visualization, and restrained data art. It should feel technically credible and atmospheric, right for a natural-history or earth science story.
-
-Use a panoramic 16:9 composition designed for a website hero and social sharing. Data elements should feel embedded in the world, not pasted on as a user interface. Use strong depth, one clear visual path along the winding ridge, and realistic terrain. Leave breathing room around the title.
+Create a sophisticated scientific-editorial illustration that blends cinematic landscape photography, realistic natural textures, geospatial visualization, and restrained data art. It should feel technically credible and atmospheric. Use a panoramic 16:9 composition for a website hero and social sharing. Any data elements should feel embedded in the scene, not pasted on as a user interface. Strong depth, a clear visual path, one memorable idea, and breathing room around the title.
 
 TITLE:
-Add only the exact title "The River That Turned to Stone" in the upper-left. Use large, restrained uppercase lettering with generous tracking, in a refined engraved field-guide style. Add one short, thin copper accent rule beneath it.
+Add only the exact title "THE RIVER THAT TURNED TO STONE" in the upper-left, on one line, or on two if it needs the room, in restrained uppercase with generous tracking, in a refined editorial serif, small enough to leave the sky open, with one short, thin copper accent rule beneath it. Keep the area behind the title dark and quiet so it reads easily.
 
 COLOR AND MOOD:
-Deep navy, charcoal and slate, with golden foothill grass and warm basalt browns. The accent is ember orange fading to copper. Quiet, curious, a little awe-struck. Not apocalyptic.
+Deep navy sky at the upper left fading to a thin copper line over the mountains, golden grass, warm dark basalt, ember orange only in the distance. Quiet, curious and a little awestruck.
 
 IMPORTANT CONSTRAINTS:
-- Spell the title exactly.
-- Add no other words, labels, numbers, logos, or watermarks.
-- No erupting volcano, no ash cloud, no fire in the trees, no people, no buildings.
-- The lava should glow softly and stay inside its channel.
-- The ridge must be long, narrow and winding with a flat top. It is not a single butte or a desert mesa.
+- The change from lava to ridge is slow and natural, in one landscape. Not a split screen.
+- The ridge is long, narrow and winding. It is not a single butte, a round mountain or a desert mesa.
 - California foothills, not red-rock desert.
-- Do not create a dashboard, screenshot, infographic panel, or fake chart interface.
-- Avoid neon and cyberpunk styling.
+- No erupting volcano, ash cloud, burning trees or lava fountains. The lava stays inside its canyon.
+- No people, buildings, roads or reservoirs.
+- Spell the title exactly.
+- Add no other words, labels, numbers, logos, signs or watermarks.
+- Do not create a dashboard, screenshot, infographic panel, legend or fake chart interface.
+- Avoid generic stock-photo composition, lens flares, neon cyberpunk styling and disaster-movie drama.
+- I attached two pictures. The first is my "RUBY MOUNTAINS" hero, for the look only. Match its realism, its light and its title style, as a sibling in the same series. Do not copy its landscape. The second is my 3D map of the real ridge, for the shape only. Follow how it winds. Do not copy its gray color or its computer-made look.
 - Generate the finished image directly without asking follow-up questions.
+```
