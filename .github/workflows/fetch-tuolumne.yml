@@ -1,0 +1,35 @@
+name: Fetch Tuolumne County
+
+# Roads, road cameras and local headlines for /tuolumne/. The result lives on the
+# side branch tuolumne-live as a single commit that is replaced each run, so the
+# site isn't rebuilt every half hour. See scripts/fetch_tuolumne.py.
+on:
+  schedule:
+    - cron: '11,41 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fetch-tuolumne
+  cancel-in-progress: true
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/fetch_tuolumne.py
+          sparse-checkout-cone-mode: false
+      - name: Fetch
+        run: python3 scripts/fetch_tuolumne.py /tmp/tuolumne.json
+      - name: Keep it on the side branch
+        run: |
+          mkdir /tmp/live && cd /tmp/live && git init -q -b tuolumne-live && cp /tmp/tuolumne.json .
+          echo "Made by .github/workflows/fetch-tuolumne.yml on main. Nothing here is edited by hand." > README.md
+          git add -A
+          git -c user.name=github-actions -c user.email=github-actions@github.com commit -qm "Tuolumne County, right now"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" tuolumne-live
