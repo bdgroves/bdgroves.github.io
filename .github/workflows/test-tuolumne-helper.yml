@@ -1,0 +1,24 @@
+name: Test the Tuolumne helper
+
+# Checks that workers/tuolumne-now (Cloudflare) and scripts/fetch_tuolumne.py
+# still read Caltrans and the news feed the same way. Changes nothing.
+on:
+  push:
+    branches: [main]
+    paths: ['workers/tuolumne-now/**', 'scripts/fetch_tuolumne.py', 'scripts/test_tuolumne_helper.mjs', '.github/workflows/test-tuolumne-helper.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: python3 scripts/fetch_tuolumne.py /tmp/py.json
+      - run: node scripts/test_tuolumne_helper.mjs /tmp/py.json

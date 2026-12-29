@@ -12,11 +12,16 @@ header as the topic and hub pages. From the top:
      browser by LIVE_JS. Alerts come from the National Weather Service at four
      points (Groveland, Sonora, Pinecrest, Tuolumne Meadows: the foothills and
      the high country often have different ones), fires from the national WFIGS
-     feed, quakes from the USGS, Groveland's weather from /weather.json, the
-     two rivers from the Sierra Streamflow dashboard's data, and the Wildcats
-     from data/sonora-football.json. Highway conditions, road cameras and local
-     headlines come from scripts/fetch_tuolumne.py, which runs every half hour
-     and keeps its result on the side branch tuolumne-live (DESK below).
+     feed, quakes and the two river gages from the USGS, Groveland's weather
+     from the Weather Service. All of those are asked live, on opening and every
+     10 minutes after; /weather.json and the Sierra Streamflow dashboard's file
+     are the fallbacks. The Wildcats come from data/sonora-football.json.
+     Highways and headlines can't be asked from a web page, so they come from a
+     small Cloudflare helper (workers/tuolumne-now/) or from the copy that
+     scripts/fetch_tuolumne.py saves on the side branch tuolumne-live,
+     whichever is newer. That copy also holds the road cameras. GitHub's timer
+     runs late and skips, so the copy can be hours old; past 6 hours the road
+     report is hidden.
      Tapping a camera opens it big: Caltrans's live video when the robot found
      it up, otherwise the newest still. Safari plays the video by itself; other
      browsers load js/vendor/hls.light.min.js, only at that moment.
@@ -34,7 +39,8 @@ header as the topic and hub pages. From the top:
      percent of that picture, worked out from real coordinates (the base is
      California Albers, fitted to the twelve stops; the fit is within a pixel).
   4. The projects, by hand, in SECTIONS. To add one, add a line. Cards sit
-     three to a row, so sections of three or six leave no gap.
+     three to a row; when the count doesn't divide by three, the first card (or
+     the first two) grows to fill the row, so put the best one first.
   5. VISIT: links for people who want to go, or want the history. Each was
      opened and checked on Dec 29, 2026.
 
@@ -205,6 +211,12 @@ CSS = """
   .tu-big .bar { display:flex; align-items:center; gap:10px; padding:12px 14px 14px; } .tu-big .bar span { flex:1; font-size:14px; line-height:1.5; } .tu-big .bar b { display:block; margin-bottom:2px; font-family:'Playfair Display',serif; font-size:18px; line-height:1.25; }
   .tu-big button { flex:none; width:42px; height:42px; border:1px solid #57534a; border-radius:50%; background:none; color:#fff; font-size:18px; line-height:1; cursor:pointer; }
   .tu-cards, .tu-visit { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+  @media (min-width:761px) {
+    .tu-cards.one-over .tp-card:first-child { grid-column:1/-1; display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); grid-template-rows:1fr auto auto 1fr; padding:0; }
+    .tu-cards.one-over .tp-card:first-child img { grid-row:1/5; height:100%; margin:0; border-bottom:0; border-right:1px solid var(--mist); aspect-ratio:2/1; }
+    .tu-cards.one-over .tp-card:first-child b { grid-row:2; padding:0 24px; font-size:26px; } .tu-cards.one-over .tp-card:first-child .d { grid-row:3; padding:6px 24px 0; font-size:15px; }
+    .tu-cards.two-over { grid-template-columns:repeat(6,minmax(0,1fr)); } .tu-cards.two-over .tp-card { grid-column:span 2; } .tu-cards.two-over .tp-card:nth-child(-n+2) { grid-column:span 3; }
+  }
   .tu-visit .hb-tile { border-top-color:var(--gold); } .tu-visit .hb-v { font-size:20px; } .tu-visit .hb-tile:hover .hb-v { color:var(--rust); }
   .tu-live .hb-v { font-size:24px; overflow-wrap:break-word; }
   .tu-note { font-size:14px; color:var(--stone); margin:14px 0 0; }
@@ -255,7 +267,7 @@ LIVE_JS = r"""
   function alerts(rows, on){ var box = document.getElementById('tu-alert'), ul = box.querySelector('ul'); ul.textContent = '';
     rows.forEach(function(x){ var li = document.createElement('li'), b = document.createElement('b'); b.textContent = x[0]; li.appendChild(b); li.appendChild(document.createTextNode(x[1])); ul.appendChild(li); });
     box.classList.toggle('on', !!on); }
-  Promise.all(PTS.map(function(p){ return get('https://api.weather.gov/alerts/active?point=' + p[1]); })).then(function(rs){
+  function warnings(){ return Promise.all(PTS.map(function(p){ return get('https://api.weather.gov/alerts/active?point=' + p[1]); })).then(function(rs){
     var by = {}, now = Date.now(), rank = {Extreme:0, Severe:1, Moderate:2, Minor:3};
     rs.forEach(function(r, i){ (r.features || []).forEach(function(f){ var a = f.properties, end = Date.parse(a.ends || a.expires);
       if (a.status !== 'Actual' || end < now) return;
@@ -265,25 +277,47 @@ LIVE_JS = r"""
     var L = Object.keys(by).map(function(k){ return by[k]; }).sort(function(a, b){ return a.sev - b.sev || a.end - b.end; });
     if (!L.length) { alerts([['None right now', 'for Groveland, Sonora, Pinecrest or Tuolumne Meadows.']]); return; }
     alerts(L.map(function(e){ return [e.name, 'until ' + when(e.end, {weekday:'short', hour:'numeric'}) + ' · ' + e.at.join(', ')]; }), true);
-  }).catch(function(){ alerts([['Not loading', 'The Weather Service feed didn’t answer just now. Try their site below.']]); });
+  }).catch(function(){ alerts([['Not loading', 'The Weather Service feed didn’t answer just now. Try their site below.']]); }); }
 
-  get('/weather.json').then(function(d){
-    var g = d.groveland, today = when(Date.now(), {year:'numeric', month:'2-digit', day:'2-digit'}).replace(/(\d+)\/(\d+)\/(\d+)/, '$3-$1-$2');
-    var f = (g.forecast || []).filter(function(x){ return x.date >= today; }).slice(0, 2);
-    set('tu-wx', g.temp + '°F', cap(g.condition) + '. ' + f.map(function(x, i){ return (x.date === today ? 'Today' : cap(x.name)) + ' ' + x.high + '°, ' + x.precip + '% chance of rain or snow'; }).join('. ') + '. Checked ' + when(d.updated, {hour:'numeric', minute:'2-digit'}) + '.');
-  }).catch(function(){ set('tu-wx', 'See the forecast', 'The weather file didn’t load just now.'); });
+  // Groveland's weather, straight from the Weather Service. If it doesn't answer: the copy a robot saves in /weather.json
+  function retry(u){ return get(u).catch(function(){ return new Promise(function(ok){ setTimeout(ok, 1500); }).then(function(){ return get(u); }); }); }
+  function day(t){ return when(t, {year:'numeric', month:'2-digit', day:'2-digit'}).replace(/(\d+)\/(\d+)\/(\d+)/, '$3-$1-$2'); }
+  function wxDays(L){ var today = day(Date.now()); return L.map(function(x){ return (x.date === today ? 'Today' : cap(x.name)) + ' ' + x.high + '°, ' + x.precip + '% chance of rain or snow. '; }).join(''); }
+  function weather(){
+    return retry('https://api.weather.gov/points/37.8385,-120.2327').then(function(p){ return Promise.all([retry(p.properties.forecastHourly), retry(p.properties.forecast)]); }).then(function(r){
+      var now = Date.now(), up = function(x){ return Date.parse(x.endTime) > now; }, c = r[0].properties.periods.filter(up)[0];
+      set('tu-wx', c.temperature + '°F', cap(c.shortForecast) + '. ' + wxDays(r[1].properties.periods.filter(function(x){ return x.isDaytime && up(x); }).slice(0, 2).map(function(x){
+        return {date:day(x.startTime), name:when(x.startTime, {weekday:'short'}), high:x.temperature, precip:(x.probabilityOfPrecipitation || {}).value || 0}; })));
+    }).catch(function(){ return get('/weather.json').then(function(d){
+      var g = d.groveland, today = day(Date.now());
+      set('tu-wx', g.temp + '°F', cap(g.condition) + '. ' + wxDays((g.forecast || []).filter(function(x){ return x.date >= today; }).slice(0, 2)) + 'Checked ' + when(d.updated, {hour:'numeric', minute:'2-digit'}) + '.');
+    }); }).catch(function(){ set('tu-wx', 'See the forecast', 'The Weather Service didn’t answer just now.'); });
+  }
 
-  get('/sierra-streamflow/data/processed/streamflow.json').then(function(d){
-    var HOW = {MUCH_ABOVE:'Well above normal', ABOVE:'Above normal', NORMAL:'About normal', BELOW:'Below normal', MUCH_BELOW:'Well below normal', RECORD_HIGH:'A record high', RECORD_LOW:'A record low'};
-    function tile(id, site){ var s = (d.stations || []).find(function(x){ return x.id === site; });
-      if (!s || typeof s.current_flow !== 'number') { set(id, 'No reading', 'The gage isn’t reporting just now.'); return; }
-      var q = s.current_flow, old = Date.now() - s.last_t > 12 * 3600000;
-      set(id, q === 0 ? 'Dry' : nf.format(q < 10 ? +q.toFixed(1) : Math.round(q)) + ' cu ft/s',
-        (HOW[s.status] ? HOW[s.status] + ' for the date' : 'Flowing') + (q && s.trend ? ', ' + s.trend : '') + '. ' + when(s.last_t, old ? {month:'short', day:'numeric'} : {weekday:'short', hour:'numeric', minute:'2-digit'}) + '.'); }
-    tile('tu-creek', '11284400'); tile('tu-river', '11274790');
-  }).catch(function(){ ['tu-creek','tu-river'].forEach(function(i){ set(i, 'See the gages', 'The river data didn’t load just now.'); }); });
+  // The two gages, straight from the USGS, judged against the same history the Sierra Streamflow dashboard uses.
+  // If the USGS doesn't answer: that dashboard's last saved reading.
+  var GAGES = {'11284400':'tu-creek', '11274790':'tu-river'}, SF = '/sierra-streamflow/data/processed/', bands = null, seen = {};
+  function word(q, band){ if (!band) return ''; var b = band; // [min, p10, p25, p50, p75, p90, max] for this date
+    return q > b[6] ? 'Above the record for the date' : q < b[0] ? 'Below the record for the date' : (q >= b[5] ? 'Well above normal' : q > b[4] ? 'Above normal' : q >= b[2] ? 'About normal' : q >= b[1] ? 'Below normal' : 'Well below normal') + ' for the date'; }
+  function band(site){ var p = day(Date.now()).split('-'), y = +p[0], m = +p[1], n = Math.round((Date.UTC(y, m - 1, +p[2]) - Date.UTC(m > 9 ? y : y - 1, 9, 1)) / 864e5);
+    return bands && bands[site] && bands[site].bands[n]; }
+  function gage(site, q, t, trend, how){ if (seen[site] > t) return; seen[site] = t; var old = Date.now() - t > 12 * 36e5, w = how || word(q, band(site)) || 'Flowing';
+    set(GAGES[site], q === 0 ? 'Dry' : nf.format(q < 10 ? +q.toFixed(1) : Math.round(q)) + ' cu ft/s', w + (q && trend ? ', ' + trend : '') + '. ' + when(t, old ? {month:'short', day:'numeric'} : {weekday:'short', hour:'numeric', minute:'2-digit'}) + '.'); }
+  function rivers(){
+    var hist = bands ? Promise.resolve() : get(SF + 'history.json').then(function(h){ bands = h.stations; }).catch(function(){});
+    var live = get('https://api.waterdata.usgs.gov/ogcapi/v0/collections/continuous/items?f=json&monitoring_location_id=USGS-' + Object.keys(GAGES).join(',USGS-') + '&parameter_code=00060&time=PT6H&skipGeometry=true&properties=monitoring_location_id,time,value&limit=500');
+    return Promise.all([live, hist]).then(function(r){ var by = {};
+      r[0].features.forEach(function(f){ var p = f.properties, v = parseFloat(p.value), k = p.monitoring_location_id.slice(5); if (v >= 0 && GAGES[k]) (by[k] = by[k] || []).push([Date.parse(p.time), v]); });
+      Object.keys(by).forEach(function(k){ var L = by[k].sort(function(x, y){ return x[0] - y[0]; }), z = L[L.length - 1], was = L.filter(function(x){ return x[0] <= z[0] - 36e5; }).pop(), d = was ? z[1] - was[1] : 0;
+        gage(k, z[1], z[0], !was ? '' : d >= .1 && d > .01 * z[1] ? 'rising' : d <= -.1 && -d > .01 * z[1] ? 'falling' : 'steady'); });
+      if (Object.keys(by).length < 2) throw new Error('a gage is missing');
+    }).catch(function(){ return get(SF + 'streamflow.json').then(function(d){
+      Object.keys(GAGES).forEach(function(k){ var s = (d.stations || []).filter(function(x){ return x.id === k; })[0];
+        if (s && typeof s.current_flow === 'number') gage(k, s.current_flow, s.last_t, s.trend); else if (!seen[k]) set(GAGES[k], 'No reading', 'The gage isn’t reporting just now.'); });
+    }); }).catch(function(){ Object.keys(GAGES).forEach(function(k){ if (!seen[k]) set(GAGES[k], 'See the gages', 'The river data didn’t load just now.'); }); });
+  }
 
-  get("https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/WFIGS_Incident_Locations_Current/FeatureServer/0/query?where=" +
+  function fires(){ return get("https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/WFIGS_Incident_Locations_Current/FeatureServer/0/query?where=" +
       encodeURIComponent("POOState='US-CA' AND POOCounty='Tuolumne' AND IncidentTypeCategory='WF'") +
       "&outFields=IncidentName,IncidentSize,PercentContained,FireOutDateTime&returnGeometry=false&f=json").then(function(r){
     if (!r.features) throw new Error('no list');
@@ -292,43 +326,53 @@ LIVE_JS = r"""
     if (!L.length) { set('tu-fire', 'None listed', 'No active fire of 10 acres or more in the national feed.'); return; }
     var a = L[0]; set('tu-fire', cap(a.IncidentName) + ' Fire', nf.format(Math.round(a.IncidentSize)) + ' acres' +
       (a.PercentContained != null ? ', ' + Math.round(a.PercentContained) + '% contained' : '') + '.' + (L.length > 1 ? ' ' + (L.length - 1) + ' more listed.' : ''), true);
-  }).catch(function(){ set('tu-fire', 'See CAL FIRE', 'The fire feed didn’t load just now. Tap for their list.'); });
+  }).catch(function(){ set('tu-fire', 'See CAL FIRE', 'The fire feed didn’t load just now. Tap for their list.'); }); }
 
-  get('https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=37.95&longitude=-119.95&maxradiuskm=60&minmagnitude=1&orderby=magnitude&limit=200&starttime=' +
+  function quakes(){ return get('https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=37.95&longitude=-119.95&maxradiuskm=60&minmagnitude=1&orderby=magnitude&limit=200&starttime=' +
       new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10)).then(function(g){
     var L = g.features || []; if (!L.length) { set('tu-quake', 'Quiet', 'Nothing M1 or bigger within about 40 miles in 30 days.'); return; }
     var p = L[0].properties;
     set('tu-quake', 'M' + (Math.round(p.mag * 10) / 10).toFixed(1), 'Biggest of ' + L.length + ' in 30 days within about 40 miles: ' + p.place.replace(/, CA$|, California$/, '') + ', ' + when(p.time, {month:'short', day:'numeric'}) + '.');
-  }).catch(function(){ set('tu-quake', 'See AFTERSHOCK', 'The quake feed didn’t load just now.'); });
+  }).catch(function(){ set('tu-quake', 'See AFTERSHOCK', 'The quake feed didn’t load just now.'); }); }
 
-  // Highways, road cameras and headlines, gathered every half hour by scripts/fetch_tuolumne.py
+  // Highways and headlines come from two places: a small Cloudflare helper that asks Caltrans and the news site when
+  // someone opens the page (workers/tuolumne-now/), and a copy a GitHub robot saves (scripts/fetch_tuolumne.py), which
+  // also holds the road cameras. Whichever is newer shows, so the page works with either one.
   function el(t, c, x){ var e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; }
   function stamp(iso){ return when(iso, {weekday:'short', hour:'numeric', minute:'2-digit'}); }
-  var DESK = 'https://raw.githubusercontent.com/bdgroves/bdgroves.github.io/tuolumne-live/tuolumne.json';
-  get(DESK + '?t=' + Math.floor(Date.now() / 6e5)).then(function(d){
-    var now = Date.now(), R = d.roads, C = d.cameras, H = d.headlines, box = document.getElementById('tu-roads');
-    if (R && now - Date.parse(R.at) < 6 * 36e5) {
-      box.textContent = '';
-      R.list.forEach(function(r){ var row = el('div', 'tu-road'), sh = el('span', 'tu-sh', r.road), w = el('div'); sh.setAttribute('aria-label', 'Highway ' + r.road); row.appendChild(sh);
-        if (!r.items.length) { var p = el('p'); p.appendChild(el('b', '', 'Nothing listed')); p.appendChild(document.createTextNode('No closures or chain controls listed in the county.')); w.appendChild(p); }
-        r.items.forEach(function(x){ var p = el('p'); p.appendChild(el('b', x.kind, {closed:'Closed', chains:'Chains', note:'Heads up'}[x.kind] || 'Note'));
-          p.appendChild(document.createTextNode(x.text.replace(/^Closed from/, 'From'))); w.appendChild(p); });
-        row.appendChild(w); box.appendChild(row); });
-      document.getElementById('tu-roads-at').textContent = 'Caltrans, checked ' + stamp(R.at) + '. ';
-    } else box.textContent = 'The Caltrans report isn’t loading just now. Use the links below.';
+  var HELPER = 'https://tuolumne-now.bdgroves1970.workers.dev/', DESK = 'https://raw.githubusercontent.com/bdgroves/bdgroves.github.io/tuolumne-live/tuolumne.json', have = {}, NOPE = 'The Caltrans report isn’t loading just now. Use the links below.';
+  function newer(k, x){ if (!x || !x.list || !(Date.parse(x.at) > (have[k] || 0))) return false; have[k] = Date.parse(x.at); return true; }
+  function showRoads(R){ var box = document.getElementById('tu-roads'); box.textContent = '';
+    R.list.forEach(function(r){ var row = el('div', 'tu-road'), sh = el('span', 'tu-sh', r.road), w = el('div'); sh.setAttribute('aria-label', 'Highway ' + r.road); row.appendChild(sh);
+      if (!r.items.length) { var p = el('p'); p.appendChild(el('b', '', 'Nothing listed')); p.appendChild(document.createTextNode('No closures or chain controls listed in the county.')); w.appendChild(p); }
+      r.items.forEach(function(x){ var p = el('p'); p.appendChild(el('b', x.kind, {closed:'Closed', chains:'Chains', note:'Heads up'}[x.kind] || 'Note'));
+        p.appendChild(document.createTextNode(x.text.replace(/^Closed from/, 'From'))); w.appendChild(p); });
+      row.appendChild(w); box.appendChild(row); });
+    document.getElementById('tu-roads-at').textContent = 'Caltrans, checked ' + stamp(R.at) + '. '; }
+  function showNews(H){ var ul = document.getElementById('tu-news'); ul.textContent = '';
+    H.list.slice(0, 6).forEach(function(h){ if (!/^https:\/\//.test(h.link)) return; var li = el('li'), a = el('a', '', h.title); a.href = h.link; a.target = '_blank'; a.rel = 'noopener';
+      li.appendChild(a); li.appendChild(el('small', '', when(h.iso, {month:'short', day:'numeric'}))); ul.appendChild(li); });
+    document.getElementById('tu-newsbox').hidden = !ul.children.length; }
+  function desk(){
+    var take = function(d){ if (newer('roads', d.roads)) showRoads(d.roads); if (newer('headlines', d.headlines)) showNews(d.headlines); if (d.cameras && !have.cameras) { have.cameras = 1; showCams(d.cameras); } }, no = function(){};
+    return Promise.all([get(DESK + '?t=' + Math.floor(Date.now() / 6e5)).then(take).catch(no), get(HELPER).then(take).catch(no)]).then(function(){
+      if (!have.roads || Date.now() - have.roads > 6 * 36e5) { document.getElementById('tu-roads').textContent = NOPE; document.getElementById('tu-roads-at').textContent = ''; } });
+  }
+  function showCams(C){
     var cams = document.getElementById('tu-cams');
-    if (C) C.list.filter(function(c){ return /^https:\/\/cwwp2\.dot\.ca\.gov\//.test(c.img); }).slice(0, 4).forEach(function(c){
+    C.list.filter(function(c){ return /^https:\/\/cwwp2\.dot\.ca\.gov\//.test(c.img); }).slice(0, 4).forEach(function(c){
       var f = el('figure'), i = el('img'); i.alt = 'Live road camera on Highway ' + c.road + ' near ' + c.near; i.width = 320; i.height = 260;
       i.onerror = function(){ f.remove(); if (!cams.children.length) document.getElementById('tu-cambox').hidden = true; };
       function load(){ i.src = c.img + '?t=' + Math.floor(Date.now() / 6e4); } load(); setInterval(function(){ if (!document.hidden) load(); }, 12e4);
       var go = el('button'); go.type = 'button'; go.setAttribute('aria-label', 'Open the Highway ' + c.road + ' camera near ' + c.near + ', big'); if (c.video) go.className = 'live';
       go.appendChild(i); go.addEventListener('click', function(){ openCam(c); }); f.appendChild(go); f.appendChild(el('figcaption', '', 'Highway ' + c.road + ', ' + c.near)); cams.appendChild(f); });
     if (cams.children.length) document.getElementById('tu-cambox').hidden = false;
-    var ul = document.getElementById('tu-news');
-    if (H) H.list.slice(0, 6).forEach(function(h){ if (!/^https:\/\//.test(h.link)) return; var li = el('li'), a = el('a', '', h.title); a.href = h.link; a.target = '_blank'; a.rel = 'noopener';
-      li.appendChild(a); li.appendChild(el('small', '', when(h.iso, {month:'short', day:'numeric'}))); ul.appendChild(li); });
-    if (ul.children.length) document.getElementById('tu-newsbox').hidden = false;
-  }).catch(function(){ document.getElementById('tu-roads').textContent = 'The Caltrans report isn’t loading just now. Use the links below.'; });
+  }
+
+  // Ask again every 10 minutes while the page is open, and when someone comes back to it
+  var last = 0;
+  function fresh(){ if (document.hidden || Date.now() - last < 59e4) return; last = Date.now(); warnings(); weather(); rivers(); fires(); quakes(); desk(); }
+  fresh(); setInterval(fresh, 6e4); document.addEventListener('visibilitychange', fresh);
 
   // A road camera, big: live video if it's up, the newest still if not
   var cam = document.getElementById('tu-cam'), hls = null, turn = 0;
@@ -433,7 +477,7 @@ def build():
         out += [f'  <section class="tp-sec" id="{sid}" aria-labelledby="{sid}-h">', f'    <h2 class="tu-h" id="{sid}-h">{esc(h)}</h2>']
         if note:
             out.append(f'    <p class="tu-sub">{esc(note)}</p>')
-        out += ['    <div class="tu-cards">'] + [card(*it) for it in items] + ['    </div>', '  </section>']
+        out += [f'    <div class="tu-cards{("", " one-over", " two-over")[len(items) % 3]}">'] + [card(*it) for it in items] + ['    </div>', '  </section>']
         n += len(items)
         if sid == "people":
             out += ['  <section class="tp-sec" id="november" aria-labelledby="november-h">', '    <h2 class="tu-h" id="november-h">🗓️ Seven maps from November</h2>',
