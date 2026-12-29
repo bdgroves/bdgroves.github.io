@@ -76,6 +76,12 @@ JS = """/* site-footer.js: the brooksgroves.com footer for the project sites.
       var l = document.createElement('link');
       l.rel = 'stylesheet'; l.href = FONTS; document.head.appendChild(l);
     }
+    // The small (c) on his maps joins each map's own credits. Not the pantry map: that one is the Rotary club's.
+    if (!/^\\/little-free-pantry\\//.test(location.pathname)) {
+      var cr = document.createElement('style');
+      cr.textContent = '.leaflet-control-attribution::before,.maplibregl-ctrl-attrib-inner::before,.mapboxgl-ctrl-attrib-inner::before{content:"\\\\a9  Brooks Groves \\\\b7  "}';
+      document.head.appendChild(cr);
+    }
     var host = document.createElement('bg-site-footer');
     var root = host.attachShadow({ mode: 'open' });
     root.innerHTML = '<style>' + CSS + '</style>' + HTML;
