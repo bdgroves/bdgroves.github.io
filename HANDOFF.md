@@ -163,6 +163,7 @@ GitHub wants a published site under 1 GB, and this one had reached 1.75 GB. The 
 ## Gotchas learned the hard way
 
 - **Pictures are 16:9 with the title top-left.** Any crop that isn't 16:9 cuts the title.
+  - Fixed on Outside Dec 28 (HopLove, Dakar and the race cards had 16:7, 2:1 and 21:9 rules). The homepage publication card uses `.pub-item.has-art`.
   - An `<img>` with `width`/`height` attributes also needs `height:auto` in its CSS, or the aspect-ratio is ignored.
   - Post covers trim from the bottom (`object-position: center top`).
 - **In the page, calendar dates** ("2025-09-02") go through a formatter, never `new Date(...)`.
