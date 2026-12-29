@@ -18,11 +18,12 @@ Everything asked for in the holiday-week chats is live. This section is the shor
 | Down the Lower Salmon | /salmon-river/ | /blog/lower-salmon-post.html |
 | Guadeloupe anoles, rebuilt in 3D | /Anole-watch/ | /blog/six-islands-six-lizards.html |
 | 2026, in Review (post number 100) | | /blog/2026-in-review.html |
+| The Lake They Lost and the River They Saved (Tasmania story map) | | /blog/tasmania-wilderness-post.html |
 
 **The post robot (X, then Bluesky)** lives in `bdgroves/30DayMapChallenge`, folder `social/x-run`. The calendar is `queue.yml`, what went out is `state.json`, and `python3 social/x-run/robot.py plan` prints it all.
 - Anoles went out Dec 28.
 - Approved and loaded: northern lights Dec 29 at 10:20 am, Three Sisters Dec 30 at 1:25 pm, Ruby Crest Jan 4 at 1:25 pm, La Soufrière Jan 5, Mono Lake Jan 6, then the Dakar Jan 7 to 22.
-- Waiting for Brooks's yes: Lower Salmon, Jan 25.
+- Approved Dec 28 and loaded: Lower Salmon, Jan 25.
 - The scheduled task "X robot: start it on time" starts it at 9:08 am Pacific, Monday to Thursday, plus every day Jan 8 to 23. **A post on a Friday, Saturday or Sunday outside those dates needs that schedule changed.** GitHub's own timer is only a backup, and a post more than 90 minutes late is skipped.
 - On Jan 26 the same task writes a report on how the clips did. The cycling plan for spring (`PLAN.md`) waits for that.
 
@@ -87,6 +88,11 @@ The redesign (direction A, "Refined almanac") is **done and live**. Every card, 
   - **Hand calls:** `flags/data/overrides.json` (`"q1221": true` keeps Idaho out of rounds; `false` puts a flag back). The Pacific Northwest set (`data/pnw.json`) is hand-made with written notes; the robot never rebuilds it.
   - Mexico has only 14 flags (most Mexican states have no official flag in Wikidata). Seattle and Olympia aren't on Commons; tribal nations' flags were left out on purpose (use only with the nation's permission). The games-card picture and link preview are the house-style hero `images/features/game-flag-atlas-2.jpg` (Oct 27; prompt in `docs/hero-prompts-games.md`). Ideas next: a map-pin guess, more hand-written Northwest stories, tribal flags with permission.
 - **Six Islands, Six Lizards** (brooksgroves.com/Anole-watch/, rebuilt Dec 25): live three.js flight over Guadeloupe with a sea you can drain. The page, the bake scripts and the README are in `bdgroves/Anole-watch` (`docs/`, `map3d/`); edit `map3d/page/*.js`, then `sh map3d/join.sh`. GBIF records refresh there every Monday (`src/fetch_occurrences.py`, sorted by name, label, then island). The post was rewritten with a "what I got wrong" note, the DNA and the ice-age sea levels. Hero prompt in `docs/hero-prompts-anoles.md`. The `map-*` branches in that repo were for downloads and can be deleted.
+- **The Lake They Lost and the River They Saved** (`/blog/tasmania-wilderness-post.html`): published Dec 28, 2026. A scrolling story map of the Tasmanian wilderness battles, all in one page: three sticky SVG maps, a before-and-after slider and a "fill the valley" tool. Pictures and maps are in `blog/img/tasmania/`. The open data and the map scripts are on the side branch `tasmania-data`, which nothing on the live site uses.
+  - **Kutikina Cave:** both circles are off-center on purpose, so the exact spot stays off the map. Don't re-center them.
+  - `franklin-level.png` is data, not a picture (each pixel is the water level that floods it). Never convert or compress it.
+  - The Rock Island Bend photo is linked, not shown. It's probably still in copyright.
+  - No social post has been written or approved for it.
 - **2026, in Review** (`/blog/2026-in-review.html`): published Dec 28, 2026, post number 100. Its totals are a snapshot, so leave them alone. Cover: ten pictures from the year with a title card (`og-2.jpg`).
 - **Every Flight So Far** (`/blog/every-flight-so-far-post.html`, Dec 24): the roundup of all 27 films, live flights and miniatures, with two locator maps (`scripts/every-flight/map.py`). New film? Add it to `FILMS`, `MINIATURES` or `WEATHER` plus `PREVIEWS` in `scripts/hub_pages.py` (a silent 6 s, 480 px clip in `films/previews/`). The post is a snapshot from Christmas Eve, so leave its count alone.
 - **La Soufrière, before and after** (`/blog/la-soufriere-before-and-after-post.html`, Dec 24): a 57 s film with two drag-to-compare pictures. Code in `scripts/soufriere/film/`. The 2014 surface model is CC BY-NC 4.0: keep the credit, and never put ads or affiliate links on the post or sell the film. Still needs a house-style hero (prompt in `docs/hero-prompts-flights.md`), and so does the roundup.

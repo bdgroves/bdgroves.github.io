@@ -55,6 +55,7 @@ IMAGE_OVERRIDES = {
     "/blog/every-flight-so-far-post.html": "/blog/img/every-flight/six-flights.jpg",
     "/blog/la-soufriere-before-and-after-post.html": "/blog/img/la-soufriere/og.jpg",
     "/blog/rapa-nui-flight-post.html": "/rapa-nui/og-2.jpg",
+    "/blog/tasmania-wilderness-post.html": "/blog/img/tasmania/pedder-beach.jpg",
     "/blog/lower-salmon-post.html": "/salmon-river/og-1.jpg",
     "/blog/three-sisters-post.html": "/three-sisters/og-2.jpg",
     "/blog/grenadines-flight-post.html": "/grenadines/og.jpg",
