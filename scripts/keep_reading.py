@@ -112,6 +112,7 @@ IMAGE_OVERRIDES = {
     "/blog/alert-bots-revisited-post.html": "/blog/img/alert-bots-revisited-post/og.jpg",
     "/blog/games-engine.html": "/blog/img/games-engine/og.jpg",
     "/fuelcast.html": "/images/features/fuelcast.jpg",
+    "/sports.html": "/images/features/outside.jpg",   # the old Sports page forwards to Outside
     # hero images made with docs/hero-prompts-batch-2.md (Oct 20)
     "/blog/tuolumne-watershed-post.html": "/blog/img/tuolumne-watershed-post/og.jpg",
     "/blog/bdgrovesbot.html": "/blog/img/bdgrovesbot/og.jpg",
