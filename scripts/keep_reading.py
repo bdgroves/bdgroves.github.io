@@ -46,10 +46,20 @@ SIBLING_REPOS = ("hoplove/", "matchalove/", "secchi/", "PELE/", "aftershock/", "
                  "mother-lode/", "fog-watch/", "rainier-snowpack/", "ridgeline/")
 # Hand-picked card images, by site path; these win over og:image.
 IMAGE_OVERRIDES = {
+    "/blog/have-and-have-not-companion-post.html": "/blog/img/have-and-have-not-companion/og-2.jpg",
+    "/blog/secchi-azure-post.html": "/blog/img/secchi-azure-post/og-1.jpg",
+    "/blog/aftershock-revisited-post.html": "/blog/img/aftershock-revisited/og-1.jpg",
+    "/blog/half-million-trees.html": "/blog/img/half-million-trees/og-1.jpg",
+    "/blog/wa-water-year-post.html": "/blog/img/wa-water-year/og-2.jpg",
+    "/blog/wa-smoke-monitors-post.html": "/blog/img/wa-smoke-monitors/og-2.jpg",
+    "/blog/wa-smoke-post.html": "/blog/img/wa-smoke/og-2.jpg",
+    "/blog/wa-floods-post.html": "/blog/img/wa-floods/og-2.jpg",
+    "/blog/forge3d-post.html": "/blog/img/forge3d-post/og-1.jpg",
+    "/blog/pitons-flyover-post.html": "/blog/img/pitons-flyover/og-2.jpg",
     "/blog/humphreys-orbit-post.html": "/blog/img/humphreys-orbit/og-2.jpg",
     "/blog/icefields-flyover-post.html": "/blog/img/icefields-flyover/og-2.jpg",
     "/blog/yosemite-flyover-post.html": "/blog/img/yosemite-flyover/og-2.jpg",
-    "/blog/mono-flyover-post.html": "/blog/img/mono-flyover/og-2.jpg",
+    "/blog/mono-flyover-post.html": "/blog/img/mono-flyover/og-3.jpg",
     "/blog/survivors-of-an-inland-sea.html": "/blog/img/pyramid-lake/og-2.jpg",
     "/blog/pocket-fire-post.html": "/blog/img/pocket-fire/og-1.jpg",
     "/blog/the-creek-that-isnt-there.html": "/blog/img/the-creek-that-isnt-there/og-1.jpg",

@@ -165,7 +165,7 @@ FILMS = [  # flyovers, newest first
      "Fly it live in your browser: La Soufrière to Mustique at golden hour, on real satellite pictures."),
     ("/blog/to-have-and-have-not-post.html", "/blog/img/to-have-and-have-not/og-2.jpg", "🌊 Harry Morgan’s Sea",
      "Havana to Key West across a drained Florida Straits, the Gulf Stream lit from space."),
-    ("/blog/pitons-flyover-post.html", "/blog/img/pitons-flyover/og.jpg", "🏝️ Between the Pitons",
+    ("/blog/pitons-flyover-post.html", "/blog/img/pitons-flyover/og-2.jpg", "🏝️ Between the Pitons",
      "A golden-hour flight over Saint Lucia, built from a cruise ship cabin."),
     ("/blog/torres-del-paine-post.html", "/blog/img/torres-del-paine/og.jpg", "🏔️ Torres del Paine, Twice",
      "A sunrise flight from Lago Grey to the Torres, and Patagonia in miniature."),
@@ -179,7 +179,7 @@ FILMS = [  # flyovers, newest first
      "Down the canyon at sunrise on the summer solstice."),
     ("/blog/ruby-flyover-post.html", "/images/features/ruby-flyover.jpg", "💎 The Ruby Mountains",
      "Up Lamoille Canyon to Liberty Lake on 1 m lidar."),
-    ("/blog/mono-flyover-post.html", "/blog/img/mono-flyover/og-2.jpg", "🌋 Mono Basin",
+    ("/blog/mono-flyover-post.html", "/blog/img/mono-flyover/og-3.jpg", "🌋 Mono Basin",
      "Tioga Pass, Mono Lake and the Mono Craters on 1 m lidar."),
     ("/blog/yosemite-flyover-post.html", "/blog/img/yosemite-flyover/og-2.jpg", "🧗 Yosemite",
      "Half Dome to Tunnel View and back on a June evening."),
@@ -203,11 +203,11 @@ MINIATURES = [  # tabletop dioramas
      "The valley, its waterfalls and Camp 4, as a tabletop diorama."),
 ]
 WEATHER = [  # Washington weather films
-    ("/blog/wa-water-year-post.html", "/blog/img/wa-water-year/og.jpg", "💧 Washington’s Water Year",
+    ("/blog/wa-water-year-post.html", "/blog/img/wa-water-year/og-2.jpg", "💧 Washington’s Water Year",
      "Rain instead of snow, day by day, over 276 river gauges."),
-    ("/blog/wa-floods-post.html", "/blog/img/wa-floods/og.jpg", "🌊 The December Floods",
+    ("/blog/wa-floods-post.html", "/blog/img/wa-floods/og-2.jpg", "🌊 The December Floods",
      "December 2025, hour by hour, as the rivers broke their records."),
-    ("/blog/wa-smoke-post.html", "/blog/img/wa-smoke/og.jpg", "🌫️ Washington’s Summer of Smoke",
+    ("/blog/wa-smoke-post.html", "/blog/img/wa-smoke/og-2.jpg", "🌫️ Washington’s Summer of Smoke",
      "Seven weeks of 2026 wildfire smoke, hour by hour."),
     ("/blog/wa-heat-dome-post.html", "/blog/img/wa-heat-dome/og.jpg", "🔥 The Week Seattle Hit 108",
      "The June 2021 heat dome, hour by hour."),
@@ -376,7 +376,7 @@ def trips_page():
         sec += ['    </div>', '  </section>']
     html = page("/trips/", "Trips · Brooks Groves",
                 "Posts, films and notes from Brooks Groves’s trips, gathered by trip: the Caribbean by cruise ship and the Canadian Rockies.",
-                "/blog/img/pitons-flyover/og.jpg", "🧳 Trips",
+                "/blog/img/pitons-flyover/og-2.jpg", "🧳 Trips",
                 "Some of the posts here start on the road. These are gathered by trip, newest trip first.",
                 sec).replace("</head>", FILMS_CSS + "</head>", 1)
     return write(ROOT / "trips" / "index.html", html), len(TRIPS)
