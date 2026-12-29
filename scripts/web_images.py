@@ -38,6 +38,7 @@ SIZES = {
     "card": "(max-width: 600px) 92vw, 400px",
     "cover": "(max-width: 1140px) 100vw, 1100px",
     "body": "(max-width: 760px) 100vw, 760px",
+    "tile": "(max-width: 700px) 190px, 280px",      # the topic pictures at the top of Outside, zoomed 1.7x
 }
 _cache: dict[str, dict | None] = {}
 
@@ -112,9 +113,9 @@ def rewrite(page: Path, s: str) -> str:
         if not v:
             return tag
         ctx = s[max(0, m.start() - 160):m.start()]
-        kind = "cover" if "post-cover" in ctx else ("card" if CARD.search(tag + ctx[-120:]) else "body")
+        kind = "tile" if ctx.endswith('<span class="jp">') else "cover" if "post-cover" in ctx else ("card" if CARD.search(tag + ctx[-120:]) else "body")
         ws = sorted(v)
-        pick = v[ws[0]] if kind == "card" else v[ws[-1]]
+        pick = v[ws[0]] if kind in ("card", "tile") else v[ws[-1]]
         tag = set_attr(tag, "src", pick)
         if len(ws) > 1:
             tag = set_attr(tag, "srcset", ", ".join(f"{v[w]} {w}w" for w in ws))

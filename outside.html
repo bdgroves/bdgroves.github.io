@@ -85,11 +85,16 @@
     .jc-k { font-family:'DM Mono',monospace; font-size:.58rem; letter-spacing:.12em; text-transform:uppercase; color:var(--stone); }
     .jc-t { font-family:'Playfair Display',serif; font-weight:900; font-size:1.25rem; line-height:1.2; }
     .jc-s { font-size:.8rem; color:var(--stone); line-height:1.45; }
-    .jump-bar { position:sticky; top:0; z-index:50; background:var(--parchment); border-bottom:1px solid var(--mist); }
-    .jump-bar-in { max-width:1200px; margin:0 auto; padding:.55rem clamp(1.5rem,5vw,4rem); display:flex; gap:.4rem 1.6rem; flex-wrap:wrap; }
-    .jump-bar a { font-family:'DM Mono',monospace; font-size:.62rem; letter-spacing:.1em; text-transform:uppercase; color:var(--ink); text-decoration:none; white-space:nowrap; }
+    /* the page's topics, one small picture each; cropped in past the title on the picture */
+    .jump-bar { border-bottom:1px solid var(--mist); }
+    .jump-bar-in { max-width:1200px; margin:0 auto; padding:.4rem clamp(1.5rem,5vw,4rem) 1.4rem; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:1rem; }
+    .jump-bar a { font-family:'DM Mono',monospace; font-size:.68rem; letter-spacing:.06em; line-height:1.35; text-transform:uppercase; color:var(--ink); text-decoration:none; }
     .jump-bar a:hover { color:var(--rust); }
-    .zone { scroll-margin-top:3rem; } #cycling { scroll-margin-top:3rem; }
+    .jp { display:block; overflow:hidden; margin-bottom:.5rem; } .jp img { display:block; width:100%; aspect-ratio:16/10; object-fit:cover; transform:scale(1.7); transform-origin:var(--o); transition:transform .5s ease; }
+    .jump-bar a:hover .jp img { transform:scale(1.8); }
+    @media(max-width:700px) { .jump-bar-in { grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem .7rem; } .jump-bar a { letter-spacing:.03em; } }
+    @media(prefers-reduced-motion:reduce) { .jp img { transition:none; } .jump-bar a:hover .jp img { transform:scale(1.7); } }
+    .zone { scroll-margin-top:5.5rem; }   /* clears the sticky menu */
     .zone-emoji { font-style:normal; }
     .fuelcast-card .fuelcast-hero { display:block; width:calc(100% + 3rem); margin:-1.4rem -1.5rem 1.1rem; aspect-ratio:16/9; object-fit:cover; }
     .shelf { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:1.25rem; }
@@ -787,7 +792,12 @@
 
 <nav class="jump-bar" aria-label="On this page">
   <div class="jump-bar-in">
-    <a href="#now">📅 On now</a><a href="#taproom">🍺 The Taproom</a><a href="#bookshelf">📚 The Bookshelf</a><a href="#season">🏁 My Season</a><a href="#teams">🏈 The Teams</a><a href="#cycling">🏁 The Big Races</a>
+    <a href="#now"><span class="jp"><img id="jump-now" src="/img-opt/images/features/dakar-2027.jpg.w640.webp" alt="" decoding="async" style="--o:45% 92%" srcset="/img-opt/images/features/dakar-2027.jpg.w640.webp 640w, /img-opt/images/features/dakar-2027.jpg.w1600.webp 1600w" sizes="(max-width: 700px) 190px, 280px" loading="lazy"></span>On now</a>
+    <a href="#taproom"><span class="jp"><img src="/img-opt/images/features/outside-taproom.jpg.w640.webp" alt="" decoding="async" style="--o:80% 70%" srcset="/img-opt/images/features/outside-taproom.jpg.w640.webp 640w, /img-opt/images/features/outside-taproom.jpg.w1600.webp 1600w" sizes="(max-width: 700px) 190px, 280px" loading="lazy"></span>The Taproom</a>
+    <a href="#bookshelf"><span class="jp"><img src="/img-opt/images/features/outside-bookshelf.jpg.w640.webp" alt="" decoding="async" style="--o:62% 92%" srcset="/img-opt/images/features/outside-bookshelf.jpg.w640.webp 640w, /img-opt/images/features/outside-bookshelf.jpg.w1600.webp 1600w" sizes="(max-width: 700px) 190px, 280px" loading="lazy"></span>The Bookshelf</a>
+    <a href="#season"><span class="jp"><img src="/img-opt/images/features/outside.jpg.w640.webp" alt="" decoding="async" style="--o:86% 72%" srcset="/img-opt/images/features/outside.jpg.w640.webp 640w, /img-opt/images/features/outside.jpg.w1600.webp 1600w" sizes="(max-width: 700px) 190px, 280px" loading="lazy"></span>My Season</a>
+    <a href="#teams"><span class="jp"><img src="/img-opt/images/features/outside-teams.jpg.w640.webp" alt="" decoding="async" style="--o:30% 88%" srcset="/img-opt/images/features/outside-teams.jpg.w640.webp 640w, /img-opt/images/features/outside-teams.jpg.w1600.webp 1600w" sizes="(max-width: 700px) 190px, 280px" loading="lazy"></span>The Teams</a>
+    <a href="#cycling"><span class="jp"><img id="jump-races" src="/img-opt/images/features/vuelta-2026.jpg.w640.webp" alt="" decoding="async" style="--o:75% 85%" srcset="/img-opt/images/features/vuelta-2026.jpg.w640.webp 640w, /img-opt/images/features/vuelta-2026.jpg.w1600.webp 1600w" sizes="(max-width: 700px) 190px, 280px" loading="lazy"></span>The Big Races</a>
   </div>
 </nav>
 
@@ -1178,7 +1188,7 @@
   </div>
 </footer>
 
-<script src="/js/outside-season.js?v=3"></script>
+<script src="/js/outside-season.js?v=4"></script>
 <script src="/js/outside-live.js"></script>
 <script>
 OS.start();

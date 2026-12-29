@@ -143,6 +143,10 @@ window.OS = (function () {
         `<a class="now-small" href="${e.s.href}"><span class="now-thumb">${pic(e.s.img, '(max-width:700px) 92vw, 360px')}</span><span class="now-sbody"><span class="now-when${on(e) ? ' live' : ''}">${when(e)}</span>
           <span class="now-sname">${esc(e.s.name)}</span><span class="now-stext">${esc(lines[e.s.id] || e.s.short)}</span></span></a>`).join('')}</div></div>`;
     OS.big = big.s.id;
+    const j = document.getElementById('jump-now');           // the On now picture at the top of the page
+    const swap = (el, n) => { if (el && !el.src.includes('/' + n + '.jpg')) { el.removeAttribute('srcset'); el.src = `${IMG}${n}.jpg.w640.webp`; } };
+    swap(j, big.s.img);
+    if (big.s.img === 'vuelta-2026') swap(document.getElementById('jump-races'), 'tdf-2026');   // never the same picture twice
   }
 
   // Resting teams fold into one line each; what's left shares the columns.
