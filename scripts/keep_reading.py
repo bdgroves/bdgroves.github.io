@@ -46,6 +46,7 @@ SIBLING_REPOS = ("hoplove/", "matchalove/", "secchi/", "PELE/", "aftershock/", "
                  "mother-lode/", "fog-watch/", "rainier-snowpack/", "ridgeline/")
 # Hand-picked card images, by site path; these win over og:image.
 IMAGE_OVERRIDES = {
+    "/blog/wa-heat-dome-post.html": "/blog/img/wa-heat-dome/og-2.jpg",
     "/blog/have-and-have-not-companion-post.html": "/blog/img/have-and-have-not-companion/og-2.jpg",
     "/blog/secchi-azure-post.html": "/blog/img/secchi-azure-post/og-1.jpg",
     "/blog/aftershock-revisited-post.html": "/blog/img/aftershock-revisited/og-1.jpg",
@@ -69,9 +70,9 @@ IMAGE_OVERRIDES = {
     "/blog/forge3d-notebooks-post.html": "/blog/img/forge3d-notebooks/og-2.jpg",
     "/blog/athabasca-melt-post.html": "/blog/img/athabasca-melt/og-2.jpg",
     "/blog/30daymapchallenge-2026.html": "/blog/img/30daymapchallenge-2026/og.jpg",
-    "/blog/torres-del-paine-post.html": "/blog/img/torres-del-paine/og-2.jpg",
-    "/blog/zermatt-diorama-post.html": "/blog/img/zermatt-diorama/og-2.jpg",
-    "/blog/dakar-diorama-post.html": "/blog/img/dakar-diorama/og-2.jpg",
+    "/blog/torres-del-paine-post.html": "/blog/img/torres-del-paine/og-3.jpg",
+    "/blog/zermatt-diorama-post.html": "/blog/img/zermatt-diorama/og-3.jpg",
+    "/blog/dakar-diorama-post.html": "/blog/img/dakar-diorama/og-3.jpg",
     "/blog/little-reno-post.html": "/images/features/little-reno-hero.jpg",
     "/blog/elk-and-the-microphone-post.html": "/blog/img/elk-and-the-microphone/og-2.jpg",
     "/blog/every-flight-so-far-post.html": "/blog/img/every-flight/cover-2.jpg",
@@ -84,7 +85,7 @@ IMAGE_OVERRIDES = {
     "/blog/grenadines-flight-post.html": "/grenadines/og.jpg",
     "/blog/two-lakes-post.html": "/mono-lake/og.jpg",
     "/blog/california-by-decibel-post.html": "/blog/img/california-by-decibel/og-2.jpg",
-    "/blog/amalfi-diorama-post.html": "/blog/img/amalfi-diorama/og-2.jpg",
+    "/blog/amalfi-diorama-post.html": "/blog/img/amalfi-diorama/og-3.jpg",
     "/blog/yosemite-diorama-post.html": "/blog/img/yosemite-diorama/og.jpg",
     "/blog/seattle-diorama-post.html": "/blog/img/seattle-diorama/og.jpg",
     "/hoplove/": "/images/features/hoplove-2.jpg",
