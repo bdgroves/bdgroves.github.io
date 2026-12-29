@@ -1,6 +1,6 @@
 /* Outside page: what's on now.
    One list of seasons decides three things on /outside.html:
-     1. the big "On now" card and the small "Coming up" cards at the top
+     1. the big "On now" card and the three "Coming up" cards at the top
      2. which team blocks are open and which rest in one line at the bottom
      3. nothing else. Scores and results still come from the page's own loaders,
         which hand a live line to the cards with OS.line(id, text).
@@ -8,6 +8,8 @@
    Dates are MM-DD (every year) or YYYY-MM-DD (one edition; change these when a
    new edition is announced). `lead` = days before the start it may take the big
    card. When several are on, the highest `rank` gets the big card.
+   Pictures show whole, 16:9. Teams that share The Teams picture carry a `zoom`
+   (CSS transform-origin and scale) so they don't look the same side by side.
    Preview any day of the year: /outside.html?on=2027-07-10                    */
 window.OS = (function () {
   const IMG = '/img-opt/images/features/';
@@ -64,9 +66,9 @@ window.OS = (function () {
       text: 'It starts in Edinburgh this time, and it has 71 km of time trials.', short: 'Edinburgh to Paris' },
     { id: 'lombardia', group: 'oneday', rank: 72, lead: 4, tail: 1, start: '2027-10-09', end: '2027-10-09', kicker: 'Lake Como', name: 'Il Lombardia', img: 'race-lombardia', href: '/classics-2027.html?stage=lombardia', cta: 'Race map',
       text: 'The race of the falling leaves, and the last big one of the year.', short: 'The race of the falling leaves' },
-    { id: 'sonora', rank: 50, lead: 7, start: '08-27', end: '11-05', kicker: 'High school football', name: 'Sonora Wildcats', img: 'outside-teams', href: '#teams', cta: 'Schedule and scores',
+    { id: 'sonora', rank: 50, lead: 7, start: '08-27', end: '11-05', kicker: 'High school football', name: 'Sonora Wildcats', img: 'outside-teams', zoom: ['12% 92%', 2], href: '#teams', cta: 'Schedule and scores',
       text: 'Friday nights back home in the foothills.', short: 'Friday nights back home' },
-    { id: 'plu', rank: 48, lead: 7, start: '09-01', end: '11-14', from: 2027, kicker: 'College soccer · Parkland, WA', name: 'PLU Lutes soccer', img: 'outside-teams', href: '#teams', cta: 'Schedule and scores',
+    { id: 'plu', rank: 48, lead: 7, start: '09-01', end: '11-14', from: 2027, kicker: 'College soccer · Parkland, WA', name: 'PLU Lutes soccer', img: 'outside-teams', zoom: ['96% 72%', 2.4], href: '#teams', cta: 'Schedule and scores',
       text: 'Our nibling in goal, just down the road.', short: 'Our nibling in goal, down the road' },
     { id: 'cyclassics', group: 'oneday', rank: 66, lead: 2, tail: 1, start: '2027-08-15', end: '2027-08-15', kicker: 'Germany', name: 'Cyclassics Hamburg', img: 'race-cyclassics', href: '/classics-2027.html?stage=cyclassics', cta: 'Race map',
       text: 'A sprinters’ race with one catch: the Waseberg, five times.', short: 'One hill, five times' },
@@ -129,18 +131,18 @@ window.OS = (function () {
     const big = lead[0] || byDate[0];
     const small = [...all.filter(e => e !== big && on(e)).sort((x, y) => y.s.rank - x.s.rank), ...byDate.filter(e => e !== big && !on(e))]
       .filter((e, i, l) => !e.s.group || (e.s.group !== big.s.group && l.findIndex(x => x.s.group === e.s.group) === i)).slice(0, 3);   // one card per sport
-    const pic = (n, sizes) => `<img src="${IMG}${n}.jpg.w640.webp" srcset="${IMG}${n}.jpg.w640.webp 640w, ${IMG}${n}.jpg.w1600.webp 1600w" sizes="${sizes}" alt="" decoding="async">`;
+    const pic = (n, sizes, zoom) => `<img src="${IMG}${n}.jpg.w640.webp" srcset="${IMG}${n}.jpg.w640.webp 640w, ${IMG}${n}.jpg.w1600.webp 1600w" sizes="${zoom ? '1200px' : sizes}" alt="" decoding="async"${zoom ? ` style="transform-origin:${zoom[0]};transform:scale(${zoom[1]})"` : ''}>`;
     const range = e => +e.a === +e.b ? fmt(e.a) : fmt(e.a) + ' – ' + fmt(e.b);
     box.innerHTML =
-      `<a class="now-big" href="${big.s.href}"><span class="now-pic">${pic(big.s.img, '(max-width:800px) 92vw, 720px')}</span>
+      `<a class="now-big" href="${big.s.href}"><span class="now-pic">${pic(big.s.img, '(max-width:1000px) 92vw, 720px', big.s.zoom)}</span>
         <span class="now-body"><span class="now-top"><span class="now-k">${esc(big.s.kicker)}</span><span class="now-when${on(big) && T <= big.b ? ' live' : ''}">${when(big)}</span></span>
         <span class="now-name">${esc(big.s.name)}</span><span class="now-date">${range(big)}</span>
         <span class="now-text">${esc(big.s.text)}</span>
         ${lines[big.s.id] ? `<span class="now-line">${esc(lines[big.s.id])}</span>` : ''}
         <span class="now-cta">${esc(big.s.cta)} →</span></span></a>
-      <div class="now-side"><div class="now-label">${small.some(on) ? 'Also on, and coming up' : 'Coming up'}</div>${small.map(e =>
-        `<a class="now-small" href="${e.s.href}"><span class="now-thumb">${pic(e.s.img, '120px')}</span><span><span class="now-when${on(e) ? ' live' : ''}">${when(e)}</span>
-          <span class="now-sname">${esc(e.s.name)}</span><span class="now-stext">${esc(lines[e.s.id] || e.s.short)}</span></span></a>`).join('')}</div>`;
+      <div class="now-side"><div class="now-label">${small.some(on) ? 'Also on, and coming up' : 'Coming up'}</div><div class="now-row">${small.map(e =>
+        `<a class="now-small" href="${e.s.href}"><span class="now-thumb">${pic(e.s.img, '(max-width:700px) 92vw, 360px', e.s.zoom)}</span><span class="now-sbody"><span class="now-when${on(e) ? ' live' : ''}">${when(e)}</span>
+          <span class="now-sname">${esc(e.s.name)}</span><span class="now-stext">${esc(lines[e.s.id] || e.s.short)}</span></span></a>`).join('')}</div></div>`;
     OS.big = big.s.id;
   }
 
