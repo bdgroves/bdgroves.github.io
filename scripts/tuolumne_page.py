@@ -70,7 +70,7 @@ PINS = [  # (left %, top %, which side the label sits, label, url)
 
 SECTIONS = [  # (id, heading, note, [(url, image, name, blurb)])
     ("water", "💧 Water and fire", "", [
-        ("https://brooksgroves.com/big-creek/", "/big-creek/og-1.jpg", "🏞️ Big Creek, in 3D",
+        ("https://brooksgroves.com/big-creek/", "/big-creek/og-2.jpg", "🏞️ Big Creek, in 3D",
          "Stand on the bank at my hometown gage: today’s water, the year 2026, or the 2023 flood. The trees and the big rocks are where a laser found them."),
         ("/blog/the-creek-that-isnt-there.html", "/blog/img/the-creek-that-isnt-there/og-1.jpg", "🪨 The Creek That Isn’t There",
          "Big Creek, behind my hometown, is dry more than a third of the time. Then it floods."),

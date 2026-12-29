@@ -6,7 +6,8 @@ A live 3D view of Big Creek at USGS gage 11284400, Brooks's hometown gage. No bu
 | --- | --- |
 | `index.html` | Page, styles, the "What's real?" box |
 | `creek.js` | Everything 3D, the timeline and the sound. Sections are labeled; the water has its own |
-| `og-1.jpg` | Share picture: a frame from the page, looking upstream |
+| `og-1.jpg` | A frame from the page, looking upstream: the backup picture for browsers without WebGL 2 |
+| `og-2.jpg` | Share and card picture: Brooks's ChatGPT hero, "Big Creek: Dry Rock to Flood" |
 | `bdgroves/reel-1`, folder `big-creek/` | three.js r170 and the data: ground, trees, water levels, gage record. `window.CREEK_SRC` in `index.html` points at it. The PNGs are data; never convert or compress them |
 
 - **Today** reads the last seven days from the USGS in the visitor's browser: the new service (`api.waterdata.usgs.gov`) first, then the old one, which USGS switches off on February 22, 2027. If neither answers, it shows a saved record from December 25 to 29, 2026, with its dates, and the button says Latest once that is more than a day and a half old.
