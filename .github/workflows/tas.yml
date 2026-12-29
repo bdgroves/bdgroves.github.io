@@ -1,0 +1,33 @@
+name: tasmania data
+on:
+  push:
+    branches: [tasmania-data]
+    paths: ['jobs/**', '.github/workflows/tas.yml', 'run.json']
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { parts: "${{ steps.p.outputs.parts }}" }
+    steps:
+      - uses: actions/checkout@v5
+      - id: p
+        run: echo "parts=$(python3 -c 'import json;print(json.dumps(json.load(open("run.json"))))')" >> "$GITHUB_OUTPUT"
+  get:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: { part: "${{ fromJson(needs.plan.outputs.parts) }}" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy scipy pillow rasterio pyproj requests shapely fiona
+      - run: mkdir -p out && python -u jobs/${{ matrix.part }}.py 2>&1 | tee out/log_${{ matrix.part }}.txt
+      - if: always()
+        run: |
+          git config user.name Claude; git config user.email noreply@anthropic.com
+          git add out && git commit -qm "Data: ${{ matrix.part }}" || exit 0
+          for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase && git push -q && break; sleep $((RANDOM % 9 + 3)); done
