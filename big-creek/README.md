@@ -12,6 +12,7 @@ A live 3D view of Big Creek at USGS gage 11284400, Brooks's hometown gage. No bu
 - **Today** reads the last seven days from the USGS in the visitor's browser: the new service (`api.waterdata.usgs.gov`) first, then the old one, which USGS switches off on February 22, 2027. If neither answers, it shows a saved record from December 25 to 29, 2026, with its dates, and the button says Latest once that is more than a day and a half old.
 - **2026** and the **2023 flood** are saved records in `data.json`. 2026 stops on December 29.
 - **Houses stay out.** Roofs were removed from the tree data, and the ground color and the wide photo are smoothed so no lot shows. Keep it that way in any update.
+- Browsers without WebGL 2 get `og-1.jpg` with the latest gage reading.
 - Bump `?v=` on `creek.js` in `index.html` with each change.
 - The floodwater's look (mud, streaks, foam) started in a version ChatGPT made from the same ground.
 

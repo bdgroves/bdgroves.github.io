@@ -18,8 +18,8 @@ async function liveWeek() {
   const Q = 9e5, build = ([st, fl]) => { const ok = a => new Map(a.filter(v => isFinite(v[1]) && v[1] > -50 && isFinite(v[0])).map(v => [Math.round(v[0] / Q), v[1]])), S = ok(st), F = ok(fl), T = [...S.keys()].filter(k => F.has(k)).sort((a, b) => a - b); if (T.length < 40) throw Error('too few readings'); const o = { t0: new Date(T[0] * Q).toISOString(), step: 15, s: [], q: [] }; let a, b; for (let k = T[0]; k <= T[T.length - 1]; k++) { a = S.get(k) ?? a; b = F.get(k) ?? b; o.s.push(Math.round(a * 100)); o.q.push(b); } return o; };
   try { return build(await Promise.all([now('00065'), now('00060')])); } catch (e) { try { return build(await old()); } catch (e2) { return null; } }
 }
-async function main() {
 const live = liveWeek();
+async function main() {
 const D = await (await fetch(SRC + 'data.json')).json(); say('Loading the creek and its trees');
 const [gi, fi, wi, ai, ei, ci, li] = await Promise.all(['ground.png', 'far.png', 'flow.png', 'along.png', 'fine.png', 'canopy.png', 'leaves.png'].map(px));
 const lb = new Uint8Array(li.data.length / 4 * 3); for (let i = 0, j = 0; i < li.data.length; i += 4) { lb[j++] = li.data[i]; lb[j++] = li.data[i + 1]; lb[j++] = li.data[i + 2]; } // 12 bytes a leaf clump
@@ -296,4 +296,5 @@ function frame(now) { requestAnimationFrame(frame); const gap = (now - last) / 1
 size(); addEventListener('resize', () => { size(); chart(); }); view('bank', true); moment('today', true); lab(); document.fonts && document.fonts.ready.then(chart);
 window.setView = n => view(n); window.creek = { at, idx, REC, tick, get play() { return play; }, get story() { return story; }, get pos() { return pos; }, get flow() { return flowNow; }, info: () => { R.info.autoReset = false; R.info.reset(); draw(); return { tri: R.info.render.triangles, calls: R.info.render.calls, dpr }; }, C, U, draw, view, moment, setLevel, GP, H, get level() { return level; }, size, WS, W, get RT() { return RT; } };
 draw(); $('msg').classList.add('off'); if (!window.__keep) requestAnimationFrame(frame); window.ready = true; }
-main().catch(e => { console.error(e); say('The 3D creek could not start in this browser. It needs WebGL 2. Try a newer phone or computer.'); });
+// no 3D here: a picture of the creek and the latest reading instead
+main().catch(async e => { console.error(e); document.body.classList.add('still'); say('The 3D creek didn’t start in this browser. It needs WebGL 2, which most newer phones and computers have. Here is a picture from it.'); const w = await live; if (!w) return; const n = w.s.length - 1, t = new Date(w.t0).getTime() + n * w.step * 60e3, p = document.createElement('p'); p.textContent = 'At the gage: ' + (w.q[n] <= 0 ? 'dry' : (w.s[n] / 100).toFixed(2) + ' ft, ' + (w.q[n] < 10 ? +w.q[n].toFixed(2) : Math.round(w.q[n]).toLocaleString('en-US')) + ' cubic feet per second') + ', ' + new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }).format(t).replace('AM', 'am').replace('PM', 'pm') + '.'; $('mt').after(p); });
