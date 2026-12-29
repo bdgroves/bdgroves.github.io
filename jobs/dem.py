@@ -14,8 +14,8 @@ def bake(name,x0,y1,x1,y0,res,how=Resampling.average):
         tmp=np.full((H,W),np.nan,'f4')
         reproject(rasterio.band(s,1),tmp,dst_transform=T,dst_crs='EPSG:28355',resampling=how,dst_nodata=np.nan)
         out=np.where(np.isnan(out),tmp,out)
-    q=np.clip(np.round(np.nan_to_num(out,nan=0)*10)+1000,0,65535).astype('u2')   # decimetres + 1000
-    with rasterio.open(f'out/{name}.tif','w',driver='GTiff',width=W,height=H,count=1,dtype='u2',crs='EPSG:28355',transform=T,compress='deflate',predictor=2,tiled=True,zlevel=9) as d: d.write(q,1)
+    q=np.clip(np.round(np.nan_to_num(out,nan=0)*10)+1000,0,65535).astype('uint16')   # decimetres + 1000
+    with rasterio.open(f'out/{name}.tif','w',driver='GTiff',width=W,height=H,count=1,dtype='uint16',crs='EPSG:28355',transform=T,compress='deflate',predictor=2,tiled=True,zlevel=9) as d: d.write(q,1)
     print(name,W,H,os.path.getsize(f'out/{name}.tif')//1024,'KB',(q.max()-1000)/10)
 bake('state_200',220000,5520000,630000,5140000,200)
 bake('sw_60',350000,5420000,520000,5170000,60)
