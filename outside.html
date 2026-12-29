@@ -632,6 +632,9 @@
     .rest-row > div { max-width:620px; padding:.75rem 0 1.5rem; } .more-row[open] > .zone-grid { padding:1rem 0 1.5rem; }
     .teams-cols.solo { grid-template-columns:1fr !important; } .teams-cols.solo .teams-col:empty, .teams-cols.solo #teams-right { display:none; }
     .teams-cols.solo #football-teams, .teams-cols.solo #baseball-teams { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:1.25rem; align-items:start; }
+    @media(min-width:701px) { .teams-cols.solo #football-teams { grid-template-columns:repeat(var(--cols,3),minmax(0,1fr)); } }
+    .team-pic { display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; margin:0 0 .9rem; } .teams-cols.solo #football-teams .team-pic { margin:0; }
+    .rest-row small { font-size:.8rem; color:var(--stone); margin-left:.45rem; }
     .teams-cols.solo .edgar-card { display:grid; grid-template-columns:minmax(0,280px) 1fr; } 
     @media(max-width:600px) { .teams-cols.solo .edgar-card { display:block; } }
     /* one row of books: six across, swipe on a phone */
@@ -1028,6 +1031,7 @@
             <a href="https://scorestream.com/team/sonora-high-school-wildcats-2769" target="_blank" class="quick-link">Live Scores ↗</a>
             <a href="https://gofan.co/school/CA22609" target="_blank" class="quick-link">Tickets ↗</a>
         </div>
+          <img class="team-pic" src="/img-opt/images/features/team-sonora.jpg.w1600.webp" alt="" loading="lazy" decoding="async" srcset="/img-opt/images/features/team-sonora.jpg.w640.webp 640w, /img-opt/images/features/team-sonora.jpg.w1600.webp 1600w" sizes="(max-width: 760px) 100vw, 760px">
           <div id="sonora-football"><p class="loading">Loading schedule…</p></div>
         </div>
 
@@ -1042,6 +1046,7 @@
             <a href="https://whitmanblues.com/sports/mens-soccer/schedule/2026" target="_blank" class="quick-link">Whitman 2026 ↗</a>
             <a href="https://nwcsports.com/sports/mens-soccer" target="_blank" class="quick-link">Northwest Conf ↗</a>
         </div>
+          <img class="team-pic" src="/img-opt/images/features/team-plu.jpg.w1600.webp" alt="" loading="lazy" decoding="async" srcset="/img-opt/images/features/team-plu.jpg.w640.webp 640w, /img-opt/images/features/team-plu.jpg.w1600.webp 1600w" sizes="(max-width: 760px) 100vw, 760px">
           <div class="fb-card" id="plu-soccer">
             <div class="fb-card-head">
               <div>
@@ -1188,7 +1193,7 @@
   </div>
 </footer>
 
-<script src="/js/outside-season.js?v=4"></script>
+<script src="/js/outside-season.js?v=5"></script>
 <script src="/js/outside-live.js"></script>
 <script>
 OS.start();
@@ -1254,6 +1259,7 @@ const FOOTBALL_TEAMS = [
     isChamp: true,
     // Which standings group to render below this team
     standingsGroup: 'NFC West',
+    pic: 'team-seahawks',               // images/features/<pic>.jpg, shown with the card
   },
   {
     league: 'college-football',
@@ -1320,7 +1326,9 @@ function renderStandingsTable(group, ownTeamId) {
   const rows = visible.map(e => {
     const tName = e.team?.abbreviation || e.team?.shortDisplayName || e.team?.displayName || '—';
     const w = e.stats?.find(s => s.name === 'wins')?.displayValue ?? '0';
-    const l = e.stats?.find(s => s.name === 'losses')?.displayValue ?? '0';
+    // College football sends no "losses" stat, only the whole record ("9-4").
+    const l = e.stats?.find(s => s.name === 'losses')?.displayValue
+      ?? (String(e.stats?.find(s => s.type === 'total')?.displayValue || '').match(/^\d+-(\d+)/) || [])[1] ?? '\u2013';
     const isOwn = String(e.team?.id) === String(ownTeamId);
     return `<tr class="${isOwn ? 'fb-own' : ''}"><td>${tName}</td><td>${w}</td><td>${l}</td></tr>`;
   }).join('');
@@ -1866,13 +1874,23 @@ async function loadFootball() {
     else if (seaNext && (new Date(seaNext.date) - Date.now()) < 15 * 86400000) {
       OS.extend('seahawks'); OS.line('seahawks', 'Next: ' + vsName(seaNext) + ', ' + new Date(seaNext.date).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}));
     }
-    // College teams leave the card once their season is over (nothing played in
-    // two weeks, nothing coming up). They come back in August on their own.
-    const mo = OS.today().getMonth(), over = cfg => cfg.league === 'college-football' && (mo === 11 || mo < 7) && !liveByTeamId[cfg.id] && !nextByTeamId[cfg.id]
-      && recentByTeamId[cfg.id] && Date.now() - new Date(recentByTeamId[cfg.id].date) > 14 * 86400000;
-    el.innerHTML = teamResults.filter(({ cfg }) => !over(cfg)).map(({ cfg, team }) =>
-      renderFootballCard(cfg, team || teamFromSchedule[String(cfg.id)], standingsByLeague[cfg.league], recentByTeamId[String(cfg.id)], nextByTeamId[String(cfg.id)], liveByTeamId[String(cfg.id)])
-    ).join('');
+    // A team moves to the resting list once it's done: nothing on, nothing coming
+    // up, and its last game was 3 days ago (a bowl or playoff game) or 12 days ago
+    // (the regular season, long enough for the bowls to be picked). If a game does
+    // turn up it moves back by itself. In August the whole block opens again.
+    const mo = OS.today().getMonth(), blockRests = !OS.inSeason('football-block');
+    const over = id => { const last = recentByTeamId[id];
+      if (!(mo === 11 || mo < 7) || liveByTeamId[id] || nextByTeamId[id] || !last) return false;
+      return Date.now() - new Date(last.date) > (Number(last.seasonType?.type ?? last.season?.type) === 3 ? 3 : 12) * 86400000; };
+    const cards = teamResults.map(({ cfg, team }) => { const id = String(cfg.id), t = team || teamFromSchedule[id];
+      const pic = cfg.pic ? `<img class="team-pic" src="/img-opt/images/features/${cfg.pic}.jpg.w640.webp" srcset="/img-opt/images/features/${cfg.pic}.jpg.w640.webp 640w, /img-opt/images/features/${cfg.pic}.jpg.w1600.webp 1600w" sizes="(max-width:800px) 92vw, 540px" alt="" loading="lazy" decoding="async">` : '';
+      return { cfg, id, pic, rec: t?.record?.items?.[0]?.summary, rests: !blockRests && over(id),
+        html: renderFootballCard(cfg, t, standingsByLeague[cfg.league], recentByTeamId[id], nextByTeamId[id], liveByTeamId[id]) }; });
+    const playing = cards.filter(c => !c.rests), items = playing.length + playing.filter(c => c.pic).length;
+    el.innerHTML = playing.map(c => c.pic).join('') + playing.map(c => c.html).join('');
+    el.style.setProperty('--cols', items === 4 ? 2 : Math.min(3, Math.max(1, items)));
+    cards.forEach(c => OS.restTeam(c.id, `🏈 ${c.cfg.shortName}${c.rec ? ` <small>finished ${c.rec.replace(/-/g, '–')}</small>` : ''}`, 'Back in August', c.rests ? c.pic + c.html : null));
+    if (!blockRests) OS.empty('football-block', !playing.length);
   } catch (e) {
     console.error('football load error:', e);
     el.innerHTML = `<p class="sport-note">Football data loading… check back soon.</p>`;
@@ -2759,7 +2777,7 @@ async function loadSonoraFootball(){
            alt="Sonora High School Wildcats crest"
            onerror="this.classList.add('hidden')" loading="lazy" decoding="async">
     </div>
-    <div class="fb-champ-badge">Defending CIF Division 2-A State Champion &middot; 15&ndash;0 in 2025</div>`;
+    <div class="fb-champ-badge">2025 State Champions &middot; CIF Division 2-A &middot; 15&ndash;0</div>`;
 
   if(played.length){
     html += `<div style="margin-top:0.4rem;">
@@ -2796,7 +2814,9 @@ async function loadSonoraFootball(){
 
   // League table — only renders once there's something in it, so the card
   // stays clean through the four non-league games in August and September.
-  if(SONORA_TVL_STANDINGS.length){
+  // It is kept by hand, so it only shows while Sonora's own line in it is right.
+  const own = SONORA_TVL_STANDINGS.find(t => t.team === 'Sonora');
+  if(own && own.w === lw && own.l === ll){
     const rows = SONORA_TVL_STANDINGS
       .slice()
       .sort((a,b) => (b.w-b.l) - (a.w-a.l) || b.w - a.w || a.team.localeCompare(b.team))

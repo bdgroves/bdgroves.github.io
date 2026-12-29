@@ -167,8 +167,30 @@ window.OS = (function () {
     const none = document.getElementById('teams-none'); if (none) none.hidden = open.length > 0;
   }
 
+  // One team that is done while the rest of its sport plays on: its own line at
+  // the top of the resting list. html = null takes the line away again.
+  function restTeam(id, name, back, html) {
+    const rest = document.getElementById('teams-rest'); if (!rest) return;
+    let d = document.getElementById('rest-' + id);
+    if (html == null) { if (d) d.remove(); }
+    else {
+      if (!d) {
+        d = document.createElement('details'); d.className = 'rest-row'; d.id = 'rest-' + id; d.dataset.team = id;
+        d.innerHTML = '<summary><span></span><span class="rest-back"></span></summary><div></div>';
+        rest.insertBefore(d, rest.querySelector('.rest-row:not([data-team])'));
+      }
+      d.querySelector('summary span').innerHTML = name; d.querySelector('.rest-back').textContent = back; d.lastElementChild.innerHTML = html;
+    }
+    rest.hidden = !rest.querySelector('.rest-row');
+  }
+  // A block with nobody left playing in it steps aside until its season ends on the calendar.
+  function empty(block, yes) {
+    const el = document.getElementById(block), none = document.getElementById('teams-none'); if (!el) return;
+    el.hidden = yes; if (none) none.hidden = !!document.querySelector('.teams-col > div:not([hidden])');
+  }
+
   return {
-    today, inSeason: id => { const t = TEAMS.find(x => x.block === id); return !!t && inSeason(t); },
+    restTeam, empty, today, inSeason: id => { const t = TEAMS.find(x => x.block === id); return !!t && inSeason(t); },
     line(id, text) { if (text && lines[id] !== text) { lines[id] = text; draw(); } },
     extend(id) { if (!extended[id]) { extended[id] = true; draw(); } },
     start() { teams(); draw(); }, big: null
