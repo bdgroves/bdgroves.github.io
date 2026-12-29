@@ -46,6 +46,8 @@ SIBLING_REPOS = ("hoplove/", "matchalove/", "secchi/", "PELE/", "aftershock/", "
                  "mother-lode/", "fog-watch/", "rainier-snowpack/", "ridgeline/")
 # Hand-picked card images, by site path; these win over og:image.
 IMAGE_OVERRIDES = {
+    "/blog/humphreys-orbit-post.html": "/blog/img/humphreys-orbit/og-2.jpg",
+    "/blog/icefields-flyover-post.html": "/blog/img/icefields-flyover/og-2.jpg",
     "/blog/yosemite-flyover-post.html": "/blog/img/yosemite-flyover/og-2.jpg",
     "/blog/mono-flyover-post.html": "/blog/img/mono-flyover/og-2.jpg",
     "/blog/survivors-of-an-inland-sea.html": "/blog/img/pyramid-lake/og-2.jpg",
