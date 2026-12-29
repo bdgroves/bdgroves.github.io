@@ -134,7 +134,12 @@
   .tu-road b { font-family:'DM Mono',monospace; font-weight:400; font-size:11px; letter-spacing:.06em; text-transform:uppercase; padding:2px 7px; margin-right:7px; border:1px solid currentColor; border-radius:3px; color:var(--sage); }
   .tu-road b.closed { color:var(--rust); } .tu-road b.chains { color:#8a5a00; } html[data-theme="dark"] .tu-road b.chains { color:#e2b45a; }
   .tu-by { margin:10px 0 0; font-size:13px; color:var(--stone); }
-  .tu-cams { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:10px; } .tu-cams figure { margin:0; }
+  .tu-cams { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:10px; } .tu-cams figure { margin:0; } .tu-cams button { position:relative; display:block; width:100%; padding:0; border:0; background:none; cursor:pointer; } .tu-cams button:focus-visible { outline:2px solid var(--rust); outline-offset:2px; }
+  .tu-cams button::after { content:"⤢"; position:absolute; right:7px; top:7px; width:28px; height:28px; border-radius:50%; background:rgba(20,18,15,.72); color:#fff; font-size:15px; line-height:28px; text-align:center; } .tu-cams button.live::after { content:"▶"; font-size:11px; }
+  .tu-cam { width:min(96vw,980px); max-width:none; max-height:96vh; padding:0; border:0; background:#13171c; color:#f3efe6; overflow:auto; } .tu-cam::backdrop { background:rgba(12,12,10,.88); }
+  .tu-cam .view { position:relative; background:#000; } .tu-cam img, .tu-cam video { display:block; width:100%; height:auto; max-height:80vh; object-fit:contain; background:#000; } .tu-cam [hidden] { display:none; } .tu-cam video.wait { position:absolute; inset:0; height:100%; opacity:0; }
+  .tu-cam .bar { display:flex; align-items:center; gap:14px; padding:10px 14px 12px; font-size:14px; line-height:1.45; } .tu-cam .bar b { display:block; font-family:'Playfair Display',serif; font-size:19px; } .tu-cam .bar span { flex:1; }
+  .tu-cam .bar button { flex:none; width:44px; height:44px; border:1px solid #57534a; border-radius:50%; background:none; color:#fff; font-size:18px; cursor:pointer; }
   .tu-cams img { display:block; width:100%; height:auto; aspect-ratio:320/260; object-fit:cover; background:var(--cream); border:1px solid var(--mist); } .tu-cams figcaption { margin-top:6px; font-size:13.5px; line-height:1.4; color:var(--stone); }
   .tu-news { list-style:none; margin:4px 0 0; padding:0; columns:2; column-gap:32px; } .tu-news li { break-inside:avoid; padding:8px 0; font-size:15.5px; line-height:1.45; }
   .tu-news a { color:var(--ink); text-decoration:none; } .tu-news a:hover { color:var(--rust); text-decoration:underline; } .tu-news small { display:block; font-family:'DM Mono',monospace; font-size:11px; color:var(--stone); }
@@ -197,8 +202,9 @@
     <div class="tu-alert" id="tu-alert" aria-live="polite"><span class="hb-k">⚠️ Weather alerts</span><ul><li>Checking the National Weather Service…</li></ul><span class="more">Details: <a href="https://forecast.weather.gov/MapClick.php?lat=37.839&amp;lon=-120.2299" target="_blank" rel="noopener">Groveland</a> · <a href="https://forecast.weather.gov/MapClick.php?lat=37.873&amp;lon=-119.365" target="_blank" rel="noopener">Tuolumne Meadows</a></span></div>
     <div class="tu-desk">
       <div class="tu-box"><span class="hb-k">🛣️ Highways</span><div id="tu-roads" aria-live="polite"><p class="tu-by">Checking Caltrans…</p></div><p class="tu-by"><span id="tu-roads-at"></span>Before you drive: <a href="https://quickmap.dot.ca.gov/" target="_blank" rel="noopener">QuickMap</a> · <a href="https://www.nps.gov/yose/planyourvisit/conditions.htm" target="_blank" rel="noopener">Yosemite roads</a></p></div>
-      <div class="tu-box" id="tu-cambox" hidden><span class="hb-k">📷 Out the window</span><div class="tu-cams" id="tu-cams"></div><p class="tu-by">Caltrans road cameras. A new picture every couple of minutes.</p></div>
+      <div class="tu-box" id="tu-cambox" hidden><span class="hb-k">📷 Out the window</span><div class="tu-cams" id="tu-cams"></div><p class="tu-by">Caltrans road cameras. Tap one to see it big, with live video when it’s up.</p></div>
     </div>
+    <dialog class="tu-cam" id="tu-cam" aria-label="Road camera"><div class="view"><img alt=""><video muted playsinline hidden aria-label="Live road camera video"></video></div><div class="bar"><span><b></b><span class="say" aria-live="polite"></span></span><button type="button" aria-label="Close">✕</button></div></dialog>
     <div class="tu-live">
       <a class="hb-tile" id="tu-wx" href="https://brooksgroves.com/weather-station"><span class="hb-k">⛅ Groveland weather</span><span class="hb-v" data-live="v">…</span><span class="hb-s" data-live="s">Checking the forecast</span></a>
       <a class="hb-tile" id="tu-creek" href="https://brooksgroves.com/sierra-streamflow"><span class="hb-k">🏞️ Big Creek, Groveland</span><span class="hb-v" data-live="v">…</span><span class="hb-s" data-live="s">Checking the gage</span></a>
@@ -379,13 +385,38 @@
       var f = el('figure'), i = el('img'); i.alt = 'Live road camera on Highway ' + c.road + ' near ' + c.near; i.width = 320; i.height = 260;
       i.onerror = function(){ f.remove(); if (!cams.children.length) document.getElementById('tu-cambox').hidden = true; };
       function load(){ i.src = c.img + '?t=' + Math.floor(Date.now() / 6e4); } load(); setInterval(function(){ if (!document.hidden) load(); }, 12e4);
-      f.appendChild(i); f.appendChild(el('figcaption', '', 'Highway ' + c.road + ', ' + c.near)); cams.appendChild(f); });
+      var go = el('button'); go.type = 'button'; go.setAttribute('aria-label', 'Open the Highway ' + c.road + ' camera near ' + c.near + ', big'); if (c.video) go.className = 'live';
+      go.appendChild(i); go.addEventListener('click', function(){ openCam(c); }); f.appendChild(go); f.appendChild(el('figcaption', '', 'Highway ' + c.road + ', ' + c.near)); cams.appendChild(f); });
     if (cams.children.length) document.getElementById('tu-cambox').hidden = false;
     var ul = document.getElementById('tu-news');
     if (H) H.list.slice(0, 6).forEach(function(h){ if (!/^https:\/\//.test(h.link)) return; var li = el('li'), a = el('a', '', h.title); a.href = h.link; a.target = '_blank'; a.rel = 'noopener';
       li.appendChild(a); li.appendChild(el('small', '', when(h.iso, {month:'short', day:'numeric'}))); ul.appendChild(li); });
     if (ul.children.length) document.getElementById('tu-newsbox').hidden = false;
   }).catch(function(){ document.getElementById('tu-roads').textContent = 'The Caltrans report isn’t loading just now. Use the links below.'; });
+
+  // A road camera, big: live video if it's up, the newest still if not
+  var cam = document.getElementById('tu-cam'), hls = null, turn = 0;
+  function camStop(){ turn++; if (hls) { hls.destroy(); hls = null; } var v = cam.querySelector('video'); v.onplaying = v.onerror = null; v.pause(); v.removeAttribute('src'); v.load(); }
+  function openCam(c){
+    if (!cam.showModal) { window.open(c.img, '_blank', 'noopener'); return; }
+    var v = cam.querySelector('video'), i = cam.querySelector('img'), say = cam.querySelector('.say'), still = c.img + '?t=' + Math.floor(Date.now() / 6e4);
+    camStop(); var me = turn, done = false;
+    cam.querySelector('b').textContent = 'Highway ' + c.road + ', ' + c.near; i.src = still; i.alt = 'Road camera on Highway ' + c.road + ' near ' + c.near; i.hidden = false; v.className = 'wait'; v.hidden = !c.video;
+    function toStill(){ if (me !== turn || done) return; done = true; camStop(); i.hidden = false; v.hidden = true; say.textContent = 'The newest still from Caltrans. The live video isn’t answering just now.'; }
+    if (!cam.open) cam.showModal();
+    if (!/^https:\/\/wzmedia\.dot\.ca\.gov\//.test(c.video || '')) { say.textContent = 'The newest still from Caltrans. This camera’s live video is down just now.'; return; }
+    say.textContent = 'Connecting to the live video…';
+    v.onplaying = function(){ if (me !== turn) return; done = true; i.hidden = true; v.className = ''; say.textContent = 'Live video from Caltrans.'; };
+    setTimeout(toStill, 15000);
+    function play(){ var p = v.play(); if (p && p.catch) p.catch(function(){}); }
+    function withLib(){ if (me !== turn) return; if (!window.Hls || !Hls.isSupported()) { toStill(); return; }
+      hls = new Hls({liveSyncDurationCount:2}); hls.on(Hls.Events.ERROR, function(e, d){ if (d.fatal) toStill(); }); hls.on(Hls.Events.MANIFEST_PARSED, play); hls.loadSource(c.video); hls.attachMedia(v); }
+    if (/^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent) || (!window.MediaSource && v.canPlayType('application/vnd.apple.mpegurl'))) { v.onerror = toStill; v.src = c.video; play(); }
+    else if (window.Hls) withLib();
+    else { var js = el('script'); js.src = '/js/vendor/hls.light.min.js'; js.onload = withLib; js.onerror = toStill; document.head.appendChild(js); }
+  }
+  cam.addEventListener('close', camStop);
+  cam.addEventListener('click', function(e){ if (e.target === cam || e.target.closest('button')) cam.close(); });
 
   // Charts open large; the drawing plays only while it is on screen
   var big = document.getElementById('tu-big');
