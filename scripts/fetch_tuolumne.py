@@ -61,12 +61,34 @@ def text(b):
     return re.sub(r"\n\s*\n+", "\n\n", re.sub(r"[ \t\r]+", " ", s)).strip()
 
 
+def plain(p):
+    """Caltrans's wording, a little easier to read. Places and distances are never touched."""
+    p = re.sub(r"\s*\([^()]*\bCo\b\.?\)", "", p)                         # "(Tuolumne,Mono Co)"
+    p = re.sub(r"\s*/([^/]{3,40})/", r" (\1)", p)                        # "/Sonora Pass/"
+    p = re.sub(r"\s*-\s*Motorists are advised to use an alternate route\.?", "", p, flags=re.I)
+    p = re.sub(r"\s*-\s*For the winter", ", for the winter", p, flags=re.I)
+    p = re.sub(r"\bthe Jct of (?=US|SR|I-)", "", p)
+    p = re.sub(r"^Is closed", "Closed", p.strip())
+    return p.rstrip(" .") + "."
+
+
 def roads():
     out = []
     for n in ("108", "120", "49"):
         t = text(get(f"https://roads.dot.ca.gov/roadscell.php?roadnumber={n}"))
-        print(f"--- SR {n} raw ---\n{t[:3500]}\n---")
-        out.append({"road": n, "raw": t[:6000]})
+        asof = re.search(r"reported as of (.+?)\.?\n", t)
+        body = re.search(rf"\n\s*SR {n}\s*\n(.*)", t, re.S)
+        if not asof or not body or "[IN THE" not in body.group(1):
+            raise ValueError(f"SR {n}: the Caltrans page looks different")
+        items = []
+        for p in re.split(r"\n\s*\n|\n(?=\s*\[)", body.group(1)):
+            p = re.sub(r"\s+", " ", re.sub(r"^\s*\[[^\]]*\]\s*", "", p)).strip()
+            if not re.search(r"tuolumne|tioga|crane flat", p, re.I) or re.match(r"(For Yose|Please research)", p, re.I):
+                continue
+            kind = ("closed" if re.match(r"is closed", p, re.I) else "chains" if re.search(r"\bchains?\b|snow tires", p, re.I) else "note")
+            items.append({"kind": kind, "text": plain(p)})
+        out.append({"road": n, "asof": asof.group(1).strip(" ."), "items": items})
+        print(f"SR {n} as of {asof.group(1)}:", json.dumps(items, ensure_ascii=False))
     return out
 
 
@@ -77,9 +99,11 @@ def cameras():
         c = x["cctv"]; loc = c["location"]
         if loc.get("county", "").lower() != "tuolumne":
             continue
-        print("camera", json.dumps(c)[:900])
-        out.append({"name": loc.get("locationName"), "near": loc.get("nearbyPlace"), "route": loc.get("route"), "lat": loc.get("latitude"), "lon": loc.get("longitude"),
-                    "elev": loc.get("elevation"), "on": c.get("inService"), "img": c.get("imageData", {}).get("static", {}).get("currentImageURL")})
+        img = c.get("imageData", {}).get("static", {}).get("currentImageURL", "")
+        if c.get("inService") != "true" or not img.startswith("https://cwwp2.dot.ca.gov/"):
+            continue
+        out.append({"road": loc.get("route", "").replace("SR-", ""), "near": loc.get("nearbyPlace", ""), "img": img})
+        print("camera", out[-1])
     return out
 
 
@@ -91,7 +115,7 @@ def headlines():
         cats = " ".join(c.text or "" for c in item.findall("category"))
         when = parsedate_to_datetime(g("pubDate")).astimezone(timezone.utc)
         near = re.search(PLACES, " ".join((title, re.sub(r"<[^>]+>", " ", html.unescape(g("description"))))), re.I)
-        why = ("old" if NOW - when > timedelta(days=8) else "skip" if SKIP.search(title) else
+        why = ("old" if NOW - when > timedelta(days=8) else "old weather" if "eather" in cats and NOW - when > timedelta(hours=36) else "skip" if SKIP.search(title) else
                "opinion" if OPINION.match(title) and "olitics" in cats else "elsewhere" if not near else "")
         print("news", why or "KEEP", "|", title, "|", cats)
         if not why and g("link").startswith("https://"):

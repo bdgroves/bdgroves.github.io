@@ -48,7 +48,7 @@ OUTSIDE = {"outside.html", "fuelcast.html", "concerts.html", "sports.html", "gam
 
 def door_for(rel: str) -> str | None:
     name = rel.split("/")[-1]
-    if rel == "maps.html":
+    if rel == "maps.html" or rel.startswith("tuolumne/"):
         return "Maps &amp; films"
     if rel == "about.html":
         return "About"

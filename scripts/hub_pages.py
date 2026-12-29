@@ -545,6 +545,9 @@ def build():
     c, nf = films_page(); changed += c
     c, nt = trips_page(); changed += c
     c, na = archive_page(); changed += c
+    import tuolumne_page
+    c, nc = tuolumne_page.build(); changed += c
+    print(f"hub pages: /tuolumne/ ({nc} projects)")
     print(f"hub pages: /archive/ ({na} items)")
     print(f"hub pages: /films/ ({nf} films), /trips/ ({nt} trips)")
     print(f"hub pages: /work/ ({len(feats)} projects), /live/ ({n} dashboards); {changed} changed")
