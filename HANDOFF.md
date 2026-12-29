@@ -112,7 +112,7 @@ The redesign (direction A, "Refined almanac") is **done and live**. Every card, 
   - The Rock Island Bend photo is linked, not shown. It's probably still in copyright.
   - No social post has been written or approved for it.
 - **The River That Turned to Stone** (`/blog/river-to-stone-post.html`): published Dec 29, 2026, fact-checked. A science story about Table Mountain, then a climb through the county using his Tuolumne charts. Its 3D map is `/tuolumne/table-mountain/`; the film and stills are in `blog/img/river-to-stone/`, and the charts are the ones in `images/tuolumne/`.
-  - **The cover is a stand-in** (a view from the 3D map) until Brooks's ChatGPT picture comes. The prompt is `docs/hero-prompt-river-to-stone.md`. When it does: save it as `blog/img/river-to-stone/og-2.jpg`, point `IMAGE_OVERRIDES`, the post's og:image and the card in `scripts/tuolumne_page.py` at it, change the credit line at the end of the post, and run the chain.
+  - The cover is Brooks's ChatGPT hero, `blog/img/river-to-stone/og-2.jpg` (Dec 29). `og.jpg`, the old view from the 3D map, is no longer used on a page.
   - The clip is set for X and Bluesky on Jan 28, 2027, 10:20 am.
 - **2026, in Review** (`/blog/2026-in-review.html`): published Dec 28, 2026, post number 100. Its totals are a snapshot, so leave them alone. Cover: the house-style map-on-a-table hero (`og-3.jpg`, Dec 28); the older ten-picture collage (`og-2.jpg`) closes the post.
 - **Watching a Mountain Burn** (`/blog/watching-a-mountain-burn.html`) has its own page layout, so `post_polish.py` skips it. Its cover (`og-1.jpg`) is placed by hand in a `hand-cover` figure under the tags. To change it, edit that figure as well as `IMAGE_OVERRIDES`.

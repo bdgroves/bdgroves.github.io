@@ -79,7 +79,7 @@ SECTIONS = [  # (id, heading, note, [(url, image, name, blurb)])
          "Big Creek, behind my hometown, is dry more than a third of the time. Then it floods."),
         ("https://brooksgroves.com/sierra-streamflow", "/images/features/streamflow.jpg", "🌊 Sierra Streamflow",
          "Eight live river gages, Big Creek and the Tuolumne included, each against its own history."),
-        ("/blog/sierra-streamflow-2027-post.html", "/blog/img/sierra-streamflow-2027/overview.jpg", "☔ A New Water Year, and a Big El Niño",
+        ("/blog/sierra-streamflow-2027-post.html", "/blog/img/sierra-streamflow-2027/og-2.jpg", "☔ A New Water Year, and a Big El Niño",
          "What 46 years of Tuolumne and Merced records say about El Niño winters like this one."),
         ("/blog/tuolumne-watershed-post.html", "/blog/img/tuolumne-watershed-post/og.jpg", "🔥 Thirty Minutes, Fifty Years of Fire",
          "1,151 streams, 30 major fires since 1950, and one that broke out on the ground I was mapping while I mapped it."),
@@ -89,7 +89,7 @@ SECTIONS = [  # (id, heading, note, [(url, image, name, blurb)])
          "The same rivers read by a COBOL program and printed on green-bar paper."),
     ]),
     ("places", "⛏️ Gold country and a lost hotel", "", [
-        ("/blog/river-to-stone-post.html", "/blog/img/river-to-stone/og.jpg", "🌋 The River That Turned to Stone",
+        ("/blog/river-to-stone-post.html", "/blog/img/river-to-stone/og-2.jpg", "🌋 The River That Turned to Stone",
          "Lava filled a river canyon near Jamestown, the canyon wore away, and the riverbed is a mountain now. Then a climb up to the snow."),
         ("https://brooksgroves.com/mother-lode/", "/images/features/mother-lode-hero.jpg", "⛏️ Mother Lode",
          "The county’s gold country in bare-earth lidar, with 1,040 shafts, adits and prospect pits from the old topo maps."),
@@ -109,7 +109,7 @@ SECTIONS = [  # (id, heading, note, [(url, image, name, blurb)])
     ("road", "🏔️ Up Highway 120", "Yosemite Valley is next door in Mariposa County, and Mono Lake is over the top. Same road.", [
         ("/blog/yosemite-flyover-post.html", "/blog/img/yosemite-flyover/og-2.jpg", "🧗 Down Yosemite Valley and Back",
          "A 73-second flight from Half Dome to Tunnel View and back."),
-        ("/blog/yosemite-diorama-post.html", "/blog/img/yosemite-diorama/og.jpg", "🏕️ Yosemite in Miniature",
+        ("/blog/yosemite-diorama-post.html", "/blog/img/yosemite-diorama/og-2.jpg", "🏕️ Yosemite in Miniature",
          "The valley as a tabletop diorama, with seven waterfalls and Camp 4."),
         ("/blog/mono-flyover-post.html", "/blog/img/mono-flyover/og-3.jpg", "🏔️ Over the Pass",
          "A flight from Tioga Pass down to Mono Lake."),

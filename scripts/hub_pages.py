@@ -149,7 +149,7 @@ FILMS = [  # flyovers, newest first
      "Ride it live in your browser: five days and 62 miles on a raft through Idaho’s Lower Salmon canyons to the Snake, with a button for June high water."),
     ("https://brooksgroves.com/northern-lights/", "/blog/img/northern-lights/og-2.jpg", "🌌 The Night the Sky Moved",
      "Stand in the snow outside Reykjavík on March 1, 2017, live in your browser: the northern lights the way the instruments saw them, with the radio song NASA recorded that night."),
-    ("https://brooksgroves.com/ruby-flyover/", "/blog/img/ruby-crest/og-1.jpg", "💎 The Ruby Crest",
+    ("https://brooksgroves.com/ruby-flyover/", "/blog/img/ruby-crest/og-2.jpg", "💎 The Ruby Crest",
      "Fly it live in your browser: 36.7 miles along the top of Nevada’s Ruby Mountains with the record holder, on lidar sharp enough to show the boulders."),
     ("https://brooksgroves.com/Anole-watch/", "/blog/img/six-islands-six-lizards/og-2.jpg", "🦎 Six Islands, Six Lizards",
      "Fly it live in your browser: Guadeloupe from the Death in Paradise harbor to a lizard on every island, then drain the sea."),
@@ -191,7 +191,7 @@ FILMS = [  # flyovers, newest first
 MINIATURES = [  # tabletop dioramas
     ("/blog/little-reno-post.html", "/blog/img/little-reno/og-hero.jpg", "🐺 Little Reno",
      "The University of Nevada, Reno as a living miniature you can fly."),
-    ("/blog/seattle-diorama-post.html", "/blog/img/seattle-diorama/og.jpg", "🏙️ Seattle in Miniature",
+    ("/blog/seattle-diorama-post.html", "/blog/img/seattle-diorama/og-2.jpg", "🏙️ Seattle in Miniature",
      "The Needle, the Monorail and the Westin, from OpenStreetMap."),
     ("/blog/zermatt-diorama-post.html", "/blog/img/zermatt-diorama/og-3.jpg", "🐄 Zermatt in Miniature",
      "The Matterhorn, gondolas, the Gornergrat train, chalets and cows."),
@@ -199,7 +199,7 @@ MINIATURES = [  # tabletop dioramas
      "The 2027 rally from the Algarve to Marrakech, with a convoy in the dust."),
     ("/blog/amalfi-diorama-post.html", "/blog/img/amalfi-diorama/og-3.jpg", "🍋 The Amalfi Coast in Miniature",
      "Capri, Positano, Ravello and the coast road, with boats on the sea."),
-    ("/blog/yosemite-diorama-post.html", "/blog/img/yosemite-diorama/og.jpg", "🧗 Yosemite in Miniature",
+    ("/blog/yosemite-diorama-post.html", "/blog/img/yosemite-diorama/og-2.jpg", "🧗 Yosemite in Miniature",
      "The valley, its waterfalls and Camp 4, as a tabletop diorama."),
 ]
 WEATHER = [  # Washington weather films
