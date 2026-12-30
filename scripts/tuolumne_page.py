@@ -33,7 +33,8 @@ header as the topic and hub pages. From the top:
      1600 px copies in images/tuolumne/. Two big ones, PLAY (the one you can
      move, on its own page: scripts/table_mountain_3d.py), then the square ones
      and the tall ones (list those in TALL). rows() splits each group so every
-     row is full, so any number works.
+     row is full, so any number works. MAPS3 is a row of three maps from the
+     watershed post, using the post's own pictures.
   3. A map of the county with a pin for each project that has a place. The base
      (images/features/tuolumne-map.jpg) is his own "Three roads, twelve stops"
      map with the stop numbers taken out. PINS holds each pin's spot as a
@@ -157,6 +158,14 @@ CHARTS = [  # (file in images/tuolumne/, title, the surprise, alt text)
 ]
 NUM = dict(zip(range(8, 21), "Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen Twenty".split()))
 TALL = {"table-mountain", "trees-by-elevation", "movie-engine", "fires-by-decade"}  # 4:5; the rest are square
+MAPS3 = [  # the three maps from the watershed post, a row of their own: (picture, title, words, alt text)
+    ("/blog/img/tuolumne-watershed-post/streams.jpg", "Where the water goes", "1,189 stretches of stream, darker as they join up. The navy ones are the Tuolumne, the Stanislaus and lower Cherry Creek.",
+     "Shaded relief map of Tuolumne County with its streams in blue, from pale headwater creeks in the mountains to the wide navy rivers: the Tuolumne running into Don Pedro Reservoir, the Stanislaus and its Middle Fork in the northwest, and lower Cherry Creek."),
+    ("/blog/img/tuolumne-watershed-post/fires.jpg", "Some of it has burned four times", "About 31% of the county has burned at least once since 1950, counting fires over 1,000 acres. One patch by Poopenaut Valley burned in 1953, 1968, 1996 and 2013.",
+     "Map of Tuolumne County showing ground burned since 1950, darker where it has burned in more different years. The 2013 Rim Fire fills the middle of the county. A patch by Poopenaut Valley, below Hetch Hetchy, burned in 1953, 1968, 1996 and 2013."),
+    ("/blog/img/tuolumne-watershed-post/burned-creeks.jpg", "The creeks that cross burned ground", "447 of the county’s 1,189 stretches of stream do. Red burned in the last two years, orange 3 to 15 years ago, yellow before that.",
+     "Map of Tuolumne County streams colored by how recently a big fire crossed them. Red creeks near Chinese Camp burned in 2025, orange creeks fill the 2013 Rim Fire and the 2018 Donnell Fire, and yellow creeks burned more than 15 years ago."),
+]
 PLAY = ("/tuolumne/table-mountain/", "/tuolumne/table-mountain/card.jpg", "🎛️ One you can play with", "Table Mountain in 3D",
         "Spin it around, then drag the slider through 10 million years: a river valley, the lava that filled it, and the ridge that stands there today. You can fly down the old river, too.",
         "3D view of the hills west of Sonora with Table Mountain as a winding gold ridge beside New Melones Lake.")
@@ -218,7 +227,7 @@ CSS = """
   .tu-news a { color:var(--ink); text-decoration:none; } .tu-news a:hover { color:var(--rust); text-decoration:underline; } .tu-news small { display:block; font-family:'DM Mono',monospace; font-size:11px; color:var(--stone); }
   .tu-charts { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:26px 18px; margin-top:16px; }
   .tu-chart { display:flex; flex-direction:column; color:var(--ink); text-decoration:none; } .tu-chart.half, .tu-chart.r2 { grid-column:span 6; } .tu-chart.r1 { grid-column:1/-1; } .tu-chart.r3 { grid-column:span 4; } .tu-chart.r4 { grid-column:span 3; }
-  .tu-chart .pic { display:block; background:#13171c; border:1px solid var(--mist); overflow:hidden; } .tu-chart img, .tu-chart video { display:block; width:100%; height:auto; aspect-ratio:1; object-fit:cover; } .tu-chart.tall img { aspect-ratio:4/5; }
+  .tu-chart .pic { display:block; background:#13171c; border:1px solid var(--mist); overflow:hidden; } .tu-chart img, .tu-chart video { display:block; width:100%; height:auto; aspect-ratio:1; object-fit:cover; } .tu-chart.tall img { aspect-ratio:4/5; } .tu-chart.map3 img { aspect-ratio:1600/1470; }
   .tu-chart b { margin:11px 0 3px; font-family:'Playfair Display',serif; font-size:18px; line-height:1.25; } .tu-chart.half b, .tu-chart.r2 b { font-size:21px; } .tu-chart span.d { font-size:14px; line-height:1.55; color:var(--stone); } a.tu-chart:hover b { color:var(--rust); }
   .tu-play { grid-column:1/-1; display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); border:1px solid #2a2f37; background:#14171c; color:#fdfaf4; text-decoration:none; overflow:hidden; } .tu-play img { display:block; width:100%; height:100%; aspect-ratio:16/9; object-fit:cover; }
   .tu-play > span { display:flex; flex-direction:column; justify-content:center; gap:8px; padding:20px 26px; font-size:15px; line-height:1.6; color:#d6d0c4; } .tu-play small { font-family:'DM Mono',monospace; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:#e9b04c; }
@@ -486,7 +495,7 @@ def build():
             '    <p class="tu-note">These are for the curious, not for safety decisions. In an emergency, go by the '
             '<a href="https://tuolumnecounty.ca.gov/1380/Incidents" target="_blank" rel="noopener">Tuolumne County Office of Emergency Services</a>.</p>', '  </section>']
     out += ['  <section class="tp-sec" id="charts" aria-labelledby="charts-h">', '    <h2 class="tu-h" id="charts-h">📊 Did you know?</h2>',
-            f'    <p class="tu-sub">{NUM.get(len(CHARTS) + 1, len(CHARTS) + 1)} charts I made about the county, and one you can play with. Tap a chart to see it big, and tap again to zoom in.</p>', '    <div class="tu-charts">',
+            f'    <p class="tu-sub">{NUM.get(len(CHARTS) + 1, len(CHARTS) + 1)} charts and three maps I made about the county, and one you can play with. Tap one to see it big, and tap again to zoom in.</p>', '    <div class="tu-charts">',
             f'      <a class="tu-chart half" href="/images/tuolumne/line-by-line.jpg"><span class="pic"><video src="/images/tuolumne/line-by-line.mp4" poster="/images/tuolumne/line-by-line.jpg" muted loop playsinline preload="metadata" aria-label="{esc(LINES_ALT)}"></video></span>'
             '<b>Tuolumne, line by line</b><span class="d">From about 200 feet in the foothills to more than 13,000 on the Sierra crest, all in one county.</span></a>']
 
@@ -497,10 +506,12 @@ def build():
     out.append(chart(CHARTS[0], "half"))
     url, img, kick, name, d, alt = PLAY
     out.append(f'      <a class="tu-play" href="{url}"><img src="{img}" alt="{esc(alt)}" loading="lazy" decoding="async"><span><small>{esc(kick)}</small><b>{esc(name)}</b>{esc(d)}<i>Open it →</i></span></a>')
+    out += [f'      <a class="tu-chart r3 map3{" odd" if i == 0 else ""}" href="{u}"><span class="pic"><img src="{u}" alt="{esc(alt)}" loading="lazy" decoding="async"></span><b>{esc(t)}</b><span class="d">{esc(d)}</span></a>'
+            for i, (u, t, d, alt) in enumerate(MAPS3)]
     for group in ([c for c in CHARTS[1:] if c[0] not in TALL], [c for c in CHARTS[1:] if c[0] in TALL]):
         sizes = [z for z in rows(len(group)) for _ in range(z)]
         out += [chart(c, f"r{z}" + (" odd" if i == 0 and len(group) % 2 else "")) for i, (c, z) in enumerate(zip(group, sizes))]
-    out += ['    </div>', '    <dialog class="tu-big" id="tu-big" aria-label="Chart, full size"><div class="view"><img alt=""></div><div class="bar"><span><b></b><span class="say"></span></span>'
+    out += ['    </div>', '    <dialog class="tu-big" id="tu-big" aria-label="Chart or map, full size"><div class="view"><img alt=""></div><div class="bar"><span><b></b><span class="say"></span></span>'
             '<button type="button" data-go="-1" aria-label="Previous chart">←</button><button type="button" data-go="1" aria-label="Next chart">→</button><button type="button" aria-label="Close">✕</button></div></dialog>', '  </section>']
     out += mapped()
     n = 0
