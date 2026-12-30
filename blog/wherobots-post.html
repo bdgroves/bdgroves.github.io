@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Big Spatial Data, Small Budget: What Wherobots Taught Me · Brooks Groves</title>
   <link rel="canonical" href="https://brooksgroves.com/blog/wherobots-post.html">
-  <meta name="description" content="I took both Wherobots courses, Fundamentals and the Geospatial Data Engineering Associate certification, and passed. Here is what Apache Sedona and Wherobots do, how a raw-to-ready data pipeline works, a King County project that hunted for the neighborhood with the most for the money, and the lesson about cost that stuck with me most.">
+  <meta name="description" content="I took two Wherobots courses, Fundamentals and the Geospatial Data Engineering Associate certification, and passed. Here is what Apache Sedona and Wherobots do, how a raw-to-ready data pipeline works, a King County project that hunted for the neighborhood with the most for the money, and the lesson about cost that stuck with me most.">
   <!-- link-preview tags: scripts/og_tags.py -->
   <meta property="og:type" content="article">
   <meta property="og:title" content="🤖 Big Spatial Data, Small Budget: What Wherobots Taught Me">
-  <meta property="og:description" content="I took both Wherobots courses, Fundamentals and the Geospatial Data Engineering Associate certification, and passed. Here is what Apache Sedona and Wherobots do, how a raw-to-ready data pipeline works, a King County project that hunted for the neighborhood with the most for the money, and the lesson about cost that stuck with me most.">
+  <meta property="og:description" content="I took two Wherobots courses, Fundamentals and the Geospatial Data Engineering Associate certification, and passed. Here is what Apache Sedona and Wherobots do, how a raw-to-ready data pipeline works, a King County project that hunted for the neighborhood with the most for the money, and the lesson about cost that stuck with me most.">
   <meta property="og:url" content="https://brooksgroves.com/blog/wherobots-post.html">
   <meta property="og:image" content="https://brooksgroves.com/blog/img/wherobots-post/og.jpg">
   <meta name="twitter:card" content="summary_large_image">
@@ -282,7 +282,7 @@
 
   <!-- POST-COVER:START (scripts/post_polish.py) --><figure class="post-cover"><img src="/img-opt/blog/img/wherobots-post/og.jpg.w1600.webp" alt="" decoding="async" fetchpriority="high" srcset="/img-opt/blog/img/wherobots-post/og.jpg.w640.webp 640w, /img-opt/blog/img/wherobots-post/og.jpg.w1600.webp 1600w" sizes="(max-width: 1140px) 100vw, 1100px"></figure><!-- POST-COVER:END -->
   <div class="article-body">
-    <p>Most of my GIS work fits on one machine. A county of parcels, a few hundred river gages, a lidar tile at a time. But every so often a question gets bigger than the laptop, and I wanted to know what the tools for that look like when someone builds them for maps first. So I took both of the courses from <a href="https://wherobots.com/" target="_blank" rel="noopener">Wherobots</a>, the company behind Apache Sedona: <strong>Wherobots Fundamentals</strong> and the <strong>Geospatial Data Engineering Associate</strong> certification. I passed both, and the certificates are up on <a href="https://www.linkedin.com/in/brooks-groves-gisp-137219139/" target="_blank" rel="noopener">my LinkedIn</a>.</p>
+    <p>Most of my GIS work fits on one machine. A county of parcels, a few hundred river gages, a lidar tile at a time. But every so often a question gets bigger than the laptop, and I wanted to know what the tools for that look like when someone builds them for maps first. So I took two of the courses from <a href="https://wherobots.com/" target="_blank" rel="noopener">Wherobots</a>, the company behind Apache Sedona: <strong>Wherobots Fundamentals</strong> and the <strong>Geospatial Data Engineering Associate</strong> certification. I passed both, and the certificates are up on <a href="https://www.linkedin.com/in/brooks-groves-gisp-137219139/" target="_blank" rel="noopener">my LinkedIn</a>.</p>
 
     <p>This post is what I took away: what the platform is, how the courses are built, the King County project at the end, and one lesson I didn't expect to learn, which was about money.</p>
 
@@ -315,7 +315,7 @@
       <li><strong>Gold</strong> is analysis-ready: summary layers for questions people will actually ask, and map tiles (<a href="https://docs.protomaps.com/pmtiles/" target="_blank" rel="noopener">PMTiles</a>) so the results can go straight onto a web map.</li>
     </ul>
 
-    <p>The last week moves from the lab to production: scheduled jobs, a SQL API so other programs can ask questions of your gold tables, and Wherobots' AI tools for imagery.</p>
+    <p>The last week moves from the lab to production: scheduled jobs, a SQL API so other programs can ask questions of your gold tables, and RasterFlow, their engine for running models over imagery.</p>
 
     <p>What I like about the pattern is that it's honest about data. Nobody gets raw data that's ready to use. Keeping the raw copy untouched means you can always go back, and checking at every step means a problem gets caught in the layer where it started instead of showing up on a map three steps later. It's the same instinct as my <a href="/blog/sierra-flow-handoff-post.html">COBOL handoff</a>: don't trust a step until you can prove what it did. And it scales well past one project. Any team moving hundreds or thousands of tables to the cloud is doing this whether they call it bronze and silver or not.</p>
 
@@ -329,14 +329,14 @@
 
     <h2>The lesson I didn't expect: watch the meter</h2>
 
-    <p>Here's the honest part. Wherobots is powerful, and using it feels like driving a real fancy Cadillac. Like any Cadillac, it rewards keeping an eye on the meter. As of this writing it bills in Spatial Units. One unit is roughly a 32-vCPU Sedona cluster for an hour, about $1.50 in the US regions. The free trial covers 14 days or $95 of usage, whichever runs out first, and then my trial ran out.</p>
+    <p>Here's the honest part. Wherobots is powerful, and using it feels like driving a real fancy Cadillac. Like any Cadillac, it rewards keeping an eye on the meter. As of this writing it bills in Spatial Units. One unit is roughly a 32-vCPU Sedona cluster for an hour, about $1.50 in the US regions. The imagery engine, RasterFlow, is metered separately, per task, on its own rates, so look at those too if you run models over rasters. The free trial covers 14 days or $95 of usage, whichever runs out first, and then my trial ran out.</p>
 
     <p>The thing that surprised me is that the meter doesn't care whether you're working. A running notebook keeps using units while you read the instructions, eat lunch or think about the next query. That changed how I work:</p>
 
     <ul>
       <li><strong>Start small.</strong> Use the smallest runtime that works, and size up one step at a time only when a job proves it needs more.</li>
       <li><strong>Shut it down.</strong> Destroy notebooks when you're done instead of leaving them idle. Don't count on the idle timeout to do it for you.</li>
-      <li><strong>Check the bill like a dataset.</strong> The workload history shows what each notebook and job used. Look at it every week, well before the invoice shows up.</li>
+      <li><strong>Check the bill like a dataset.</strong> The Usage History page shows what each notebook runtime, job run and SQL session used. Look at it every week, well before the invoice shows up.</li>
       <li><strong>Make big jobs earn their place.</strong> Explore on a sample, then run the full county once as a scheduled job.</li>
     </ul>
 
