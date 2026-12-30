@@ -144,7 +144,7 @@ export default {
         'x-api-key': env.ANTHROPIC_API_KEY,
         'anthropic-version': '2026-10-21',
       },
-      body: JSON.stringify({ model: MODEL, max_tokens: MAX_OUT, output_config: { effort: 'low' }, system, messages }),
+      body: JSON.stringify({ model: MODEL, max_tokens: MAX_OUT, output_config: { effort: 'low' }, system: system + ' Write plain text: no markdown, no LaTeX. Put equations in ordinary symbols, like Δx·Δp ≥ ħ/2.', messages }),
     });
     const data = await upstream.json().catch(() => ({}));
     // The reply can start with a "thinking" block, and the pages read content[0].text,
