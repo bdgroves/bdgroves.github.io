@@ -217,7 +217,7 @@ hasn't been necessary yet.
 **Limits on `POST /`** (tightened Nov 16, 2026): only the allowed origins;
 only `claude-sonnet-5` and `claude-sonnet-5-6` (the `MODELS` list; an old page asking for `claude-opus-4-5` gets Sonnet 5.6, since Opus 4.5 retires Jan 22, 2027); `max_tokens` ≤ 4096, plus 1024 for Sonnet 5.6, whose thinking counts;
 body ≤ 6 MB; at most 4 photos, 40,000 characters of text and 6 messages; only
-model/max_tokens/system/messages/temperature are forwarded (no fast mode, tools, etc.);
+model/max_tokens/system/messages are forwarded (no fast mode, tools, etc.). The one exception, since Dec 30, 2026: `recipe_url` (an https link) makes the Worker itself add a web page reader for that one page on that one site, at most 20 a day in total (about 4 cents each);
 40 calls per visitor per day and **100 per day in total**, counted in the `LIMITS` KV
 namespace. If a page switches models, add it to `MODELS`.
 

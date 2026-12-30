@@ -298,7 +298,7 @@
     <div class="mode-panel" id="textPanel">
       <textarea id="textInput" placeholder="Paste the recipe text here: title, ingredients, steps. Could be from an Apple Note, a screenshot OCR, or copy/paste from a paywalled site."></textarea>
       <p class="text-help">
-        Useful when a URL is paywalled, requires sign-in, or renders the recipe with JavaScript that web search can't see.
+        Useful when a URL is paywalled, requires sign-in, or loads the recipe in a way Claude can't see.
         Also good for handwritten notes, family recipes, or text from photos.
       </p>
       <div class="url-row" style="margin-top:1rem;">
@@ -472,6 +472,8 @@ Rules:
   });
 
   // ── Status helpers ──────────────────────────────────────────────────
+  // Text from a web page or a model goes through esc() before it reaches setStatus (innerHTML).
+  const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
   function setStatus(msg, kind = '') {
     $("#status").className = 'status ' + kind;
     $("#status").innerHTML = msg;
@@ -480,49 +482,16 @@ Rules:
     $("#statusRight").textContent = msg;
   }
 
-  // ── Paywall / blocked-page detection ────────────────────────────────
-  // These phrases indicate Claude couldn't actually read the recipe page.
-  function looksLikeBlockedPage(text) {
-    if (!text || text.length < 500) return true;
-    const blockers = [
-      "i wasn't able to access",
-      "i was unable to access",
-      "i can't access",
-      "i cannot access",
-      "could not access",
-      "unable to retrieve",
-      "subscription required",
-      "sign in to continue",
-      "sign-in required",
-      "page not found",
-      "404 not found",
-      "access denied",
-      "this content is not available",
-      "log in to view",
-    ];
-    const lower = text.toLowerCase().slice(0, 2000);
-    return blockers.some((phrase) => lower.includes(phrase));
-  }
-
-  function looksLikeRecipe(text) {
-    // Heuristic: real recipe pages have BOTH ingredient-style and instruction-style cues
-    const lower = text.toLowerCase();
-    const hasIngredients =
-      /\b(cup|tbsp|tsp|tablespoon|teaspoon|gram|ounce|pound|clove)s?\b/.test(lower) ||
-      /\bingredients?\b/.test(lower);
-    const hasInstructions =
-      /\b(preheat|bake|simmer|whisk|stir|combine|cook|saute|sauté)\b/.test(lower) ||
-      /\b(instructions|directions|method|steps)\b/.test(lower);
-    return hasIngredients && hasInstructions;
-  }
-
   // ── Shared structuring step (called by both URL and Text modes) ─────
-  async function structureRecipe(pageText, sourceHint, urlHint) {
-    setStatus(`<span class="spinner"></span>Structuring as JSON…`);
+  // `link` is set in URL mode: the Worker then lets Claude read that one page.
+  async function structureRecipe(pageText, sourceHint, link) {
+    setStatus(`<span class="spinner"></span>${link ? 'Reading the page…' : 'Structuring as JSON…'}`);
 
     const userMsg = [
-      sourceHint ? `Source attribution: "${sourceHint}".` : (urlHint ? `URL: ${urlHint}` : ''),
-      pageText.slice(0, 14000),
+      sourceHint ? `Source attribution: "${sourceHint}".` : '',
+      link
+        ? `Read this page and turn its recipe into the JSON: ${link}\nIf you can't read the page, or there is no recipe on it, return {"error": "<why, in a few words>"} instead. Never fill in a recipe from memory.`
+        : pageText.slice(0, 14000),
     ].filter(Boolean).join('\n\n');
 
     const r = await fetch(WORKER_URL, {
@@ -533,22 +502,29 @@ Rules:
         max_tokens: 4096,
         system: SCHEMA_SYS,
         messages: [{ role: 'user', content: userMsg }],
+        ...(link ? { recipe_url: link } : {}),
       }),
     });
 
     if (!r.ok) {
       const err = await r.text();
-      throw new Error(`Worker returned ${r.status}: ${err.slice(0, 200)}`);
+      throw new Error(`Worker returned ${r.status}: ${esc(err.slice(0, 200))}`);
     }
     const d = await r.json();
     const raw = (d.content || []).map((b) => b.text || '').join('').trim();
-    const cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
+    const cleaned = raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1);
 
     let parsed;
     try {
       parsed = JSON.parse(cleaned);
     } catch (e) {
-      throw new Error('Model returned non-JSON. Likely the recipe text was incomplete or unparseable. First 200 chars of response: ' + raw.slice(0, 200));
+      throw new Error('Model returned non-JSON. Likely the recipe text was incomplete or unparseable. First 200 chars of response: ' + esc(raw.slice(0, 200)));
+    }
+
+    if (parsed.error) {
+      throw new Error(link
+        ? `Couldn't read this URL (${esc(parsed.error)}).\n\n→ Switch to the "Paste Text" tab and paste the recipe directly. Same extraction, same Save to Cookbook flow.`
+        : esc(parsed.error));
     }
 
     parsed.added = new Date().toISOString().slice(0, 10);
@@ -572,7 +548,7 @@ Rules:
   function showResult(parsed) {
     $("#jsonOut").textContent = JSON.stringify(parsed, null, 2);
     $("#outputBlock").classList.add('show');
-    setStatus(`Extracted: ${parsed.title}`, 'ok');
+    setStatus(`Extracted: ${esc(parsed.title)}`, 'ok');
     setStatusRight(`${parsed.ingredients?.length || 0} ingredients · ${parsed.steps?.length || 0} steps`);
 
     // Reset the save button (in case it was previously disabled / green from another save)
@@ -591,49 +567,25 @@ Rules:
 
   // ── URL Mode ────────────────────────────────────────────────────────
   async function extractFromUrl() {
-    const url = $("#urlInput").value.trim();
-    if (!url) { setStatus('Paste a URL first.', 'err'); return; }
-    if (!/^https?:\/\//i.test(url)) { setStatus('That doesn\'t look like a URL.', 'err'); return; }
+    const typed = $("#urlInput").value.trim();
+    if (!typed) { setStatus('Paste a URL first.', 'err'); return; }
+    let url;
+    try {
+      const u = new URL(/^https?:\/\//i.test(typed) ? typed.replace(/^http:/i, 'https:') : 'https://' + typed);
+      if (!u.hostname.includes('.')) throw 0;
+      u.hash = '';
+      [...u.searchParams.keys()].filter((k) => /^(utm_|fbclid|gclid|mc_|igsh)/i.test(k)).forEach((k) => u.searchParams.delete(k));
+      url = u.href;
+    } catch { setStatus('That doesn\'t look like a URL.', 'err'); return; }
 
     const sourceHint = $("#sourceHint").value.trim();
 
     setBusy($("#extractBtn"), true);
     $("#outputBlock").classList.remove('show');
-    setStatus(`<span class="spinner"></span>Step 1 of 2: fetching page via Claude…`);
     setStatusRight('working');
 
     try {
-      const r1 = await fetch(WORKER_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: 'claude-sonnet-5-6',
-          max_tokens: 4096,
-          system: 'You are a web page fetcher. The user gives you a URL. Use your web_search tool to retrieve that page and return all its text content. Return only the page text, nothing else.',
-          messages: [{ role: 'user', content: `Fetch and return the full text of: ${url}` }],
-          tools: [{ type: 'web_search_20250305', name: 'web_search' }],
-        }),
-      });
-
-      if (!r1.ok) {
-        const err = await r1.text();
-        throw new Error(`Worker returned ${r1.status}: ${err.slice(0, 200)}`);
-      }
-      const d1 = await r1.json();
-      const pageText = (d1.content || []).map((b) => (b.type === 'text' ? b.text : '')).join('\n');
-
-      // Detect blocked pages and bail early with a clear, actionable message
-      if (looksLikeBlockedPage(pageText) || !looksLikeRecipe(pageText)) {
-        const reason = pageText.length < 500
-          ? 'The page returned almost no text.'
-          : 'The page appears to be paywalled, requires sign-in, or renders the recipe with JavaScript that web search can\'t see.';
-        throw new Error(
-          `Couldn't read this URL. ${reason}\n\n` +
-          `→ Switch to the "Paste Text" tab and paste the recipe directly. Same extraction, same Save to Cookbook flow.`
-        );
-      }
-
-      const parsed = await structureRecipe(pageText, sourceHint, url);
+      const parsed = await structureRecipe('', sourceHint, url);
       showResult(parsed);
     } catch (err) {
       setStatus('Error · ' + err.message.replace(/\n/g, '<br>'), 'err');
@@ -725,7 +677,7 @@ Rules:
 
       if (!r.ok) {
         const err = await r.text();
-        throw new Error(`Worker returned ${r.status}: ${err.slice(0, 200)}`);
+        throw new Error(`Worker returned ${r.status}: ${esc(err.slice(0, 200))}`);
       }
       const d = await r.json();
       const raw = (d.content || []).map((b) => b.text || '').join('').trim();
@@ -735,11 +687,11 @@ Rules:
       try {
         parsed = JSON.parse(cleaned);
       } catch (e) {
-        throw new Error('Model returned non-JSON. First 200 chars: ' + raw.slice(0, 200));
+        throw new Error('Model returned non-JSON. First 200 chars: ' + esc(raw.slice(0, 200)));
       }
 
       if (parsed.error) {
-        throw new Error(parsed.error);
+        throw new Error(esc(parsed.error));
       }
 
       parsed.added = new Date().toISOString().slice(0, 10);
