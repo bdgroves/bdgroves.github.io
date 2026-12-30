@@ -278,13 +278,13 @@
   <div class="article-body">
 
 
-    <p style="background:#ede8dc;border:1px solid #d6d0c4;border-left:3px solid #c8922a;padding:1rem 1.25rem;margin:0 0 2rem;font-size:0.95rem;line-height:1.7;color:#1c1a16"><strong>Update, October 2026:</strong> the main finding below was wrong. The program asked NRCS for three stations that don&rsquo;t exist (774, 778 and 780 as Snoqualmie, Stevens and Stampede passes) and filled in zero snow when nothing came back, so the bare passes and the 15% figure were artifacts: NRCS&rsquo;s numbers for April 2 show Olallie Meadows, the Snoqualmie Pass station, at 24.8 inches of water, 46% of median. The percent-of-normal figures here were against made-up April 1 normals, and the atmospheric river index and storm types were formulas, not measurements. Version 3 is rebuilt on the Northwest&rsquo;s weather balloons with real normals, in FORTRAN. <a href="/blog/cascadia-wx-revisited-post.html">The write-up is here.</a></p>
+    <p style="background:#ede8dc;border:1px solid #d6d0c4;border-left:3px solid #c8922a;padding:1rem 1.25rem;margin:0 0 2rem;font-size:0.95rem;line-height:1.7;color:#1c1a16"><strong>Update, October 2026:</strong> the main finding below was wrong. The program asked NRCS for three station IDs that don&rsquo;t exist (774, 778 and 780, meant as Snoqualmie, Stevens and Stampede passes) and filled in zero snow when nothing came back. Stevens and Stampede are real stations, 791 and 788; Snoqualmie Pass has no SNOTEL station at all. Because of that, so the bare passes and the 15% figure were artifacts: NRCS&rsquo;s numbers for April 3 show Olallie Meadows, the nearest station to Snoqualmie Pass, at 24.8 inches of water, 46% of median. The percent-of-normal figures here were against made-up April 1 normals, and the atmospheric river index and storm types were formulas, not measurements. Version 3 is rebuilt on the Northwest&rsquo;s weather balloons with real normals, in FORTRAN. <a href="/blog/cascadia-wx-revisited-post.html">The write-up is here.</a></p>
 
     <p>Yesterday I built a COBOL program that fetched live USGS streamflow data from eight Sierra Nevada rivers. It ran on Artemis II launch day and terminated normally with return code zero. I wrote about it <a href="/blog/sierra-flow-cobol-post.html">here</a>.</p>
 
     <p>This morning over coffee it hit me: COBOL came out in 1959, FORTRAN in 1957, and FORTRAN is still what runs the atmosphere.</p>
 
-    <p>The National Weather Service runs FORTRAN, and so does NCAR. So does ECMWF, the European Centre for Medium-Range Weather Forecasts, which is widely considered the best weather modeling operation on Earth. The WRF model, which so much regional forecasting in the United States is built on, is FORTRAN. The first successful numerical weather prediction was computed in 1950 on ENIAC, and when that code moved to faster machines it was rewritten in FORTRAN. People have been computing the atmosphere in FORTRAN for 75 years.</p>
+    <p>The National Weather Service runs FORTRAN, and so does NCAR. So does ECMWF, the European Centre for Medium-Range Weather Forecasts, which is widely considered the best weather modeling operation on Earth. The WRF model, which so much regional forecasting in the United States is built on, is FORTRAN. The first successful numerical weather prediction was computed in 1950 on ENIAC, and when that code moved to faster machines it was rewritten in FORTRAN. People have been computing the atmosphere in FORTRAN for nearly 70 years.</p>
 
     <p>So I built <a href="https://github.com/bdgroves/cascadia-wx" target="_blank">CASCADIA-WX</a>.</p>
 
@@ -318,11 +318,11 @@
 
     <p>Paradise, at 5,150 feet on the south side of Rainier, still has 36.7 inches, 73% of normal. That helps less than it sounds. The reservoirs downstream draw on the whole watershed, and whatever snow the passes don't hold now, the valley won't have in August.</p>
 
-    <p>This is the kind of work FORTRAN was built for: big arrays of numbers, physical equations applied over and over, and formatted output. John Backus designed the language at IBM in 1957 because scientists were spending more time writing machine code than doing science. The name is short for FORmula TRANslation, and it let them write equations that looked like equations. Seventy years later, that's still the right idea for atmospheric modeling.</p>
+    <p>This is the kind of work FORTRAN was built for: big arrays of numbers, physical equations applied over and over, and formatted output. John Backus put a team on the language at IBM in 1953 and it shipped in 1957, because scientists were spending more time writing machine code than doing science. The name is short for FORmula TRANslation, and it let them write equations that looked like equations. Seventy years later, that's still the right idea for atmospheric modeling.</p>
 
     <h2>The Eleven Stations</h2>
 
-    <p>Eleven sensors across three massifs, each one measuring snow that will become river flow, and then drinking water, irrigation and hydropower. The most interesting station in the network is also the highest, <strong>Corral Pass at 5,810 feet</strong>. It's the last to lose its snow and the first to show when the season has turned. Snoqualmie Pass, at 3,000 feet, is the canary on the low end. When it goes bare in March instead of May, something is wrong.</p>
+    <p>Eleven sensors across three massifs, each one measuring snow that will become river flow, and then drinking water, irrigation and hydropower. The most interesting of the eleven is also the highest of them, <strong>Corral Pass at 5,810 feet</strong>. It's the last to lose its snow and the first to show when the season has turned. Snoqualmie Pass, at 3,000 feet, is the canary on the low end. When it goes bare in March instead of May, something is wrong.</p>
 
     <p>Right now something is wrong, and FORTRAN measures it every morning.</p>
 
@@ -336,7 +336,7 @@
 
     <h2>The Hatch Has to Be Maintained</h2>
 
-    <p>The README for this project has a LOST reference: <em>enter the numbers every 108 minutes or the snowpack anomaly gets worse.</em> That's a joke, but it isn't entirely wrong. The SNOTEL network has measured snowpack continuously since the 1970s, with daily observations at every station, every winter, and that unbroken record is what makes percent-of-normal mean anything. Without it you'd have numbers and nothing to compare them to.</p>
+    <p>The README for this project has a LOST reference: <em>enter the numbers every 108 minutes or the snowpack anomaly gets worse.</em> That's a joke, but it isn't entirely wrong. The SNOTEL network has measured snowpack since the late 1970s, with daily observations at each station from the day it went in, and that record is what makes percent-of-normal mean anything. Without it you'd have numbers and nothing to compare them to.</p>
 
     <p>CASCADIA-WX does its small part. Every morning at 8AM it pulls the numbers, runs the physics and commits the result, whether anyone is watching or not.</p>
 
