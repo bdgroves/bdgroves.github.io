@@ -295,7 +295,7 @@
 
     <h2>What It Watches</h2>
 
-    <p>The bot, posting as <a href="https://x.com/SierraNevadaWX" target="_blank">@SierraNevadaWX</a>, pulls from seven live federal data streams every few minutes on GitHub Actions. Each one tells me something different about whether the mountains are about to do something.</p>
+    <p>The bot, posting as <a href="https://x.com/SierraNevadaWX" target="_blank">@SierraNevadaWX</a>, pulls from seven live public data streams every few minutes on GitHub Actions. Each one tells me something different about whether the mountains are about to do something.</p>
 
     <table class="data-table">
       <thead><tr><th>Source</th><th>Trigger</th><th>Why It Matters</th></tr></thead>
@@ -305,18 +305,18 @@
         <tr><td>🔥 CAL FIRE</td><td>Same thresholds, faster CA updates</td><td>Sometimes ahead of NIFC by hours</td></tr>
         <tr><td>⛈️ IEM Storm Reports</td><td>Any local storm report in the Sierra box</td><td>Trained spotters on the ground, calling it in</td></tr>
         <tr><td>😷 AirNow AQI</td><td>AQI &gt;100 at 8 Sierra stations</td><td>When smoke makes the air a hazard</td></tr>
-        <tr><td>🌊 NWPS Gauges</td><td>Minor flood stage on 7 Sierra rivers</td><td>The snowmelt reckoning arriving downstream</td></tr>
+        <tr><td>🌊 NWPS Gauges</td><td>Minor flood stage at 7 Sierra river gauges</td><td>The snowmelt reckoning arriving downstream</td></tr>
         <tr><td>🌋 USGS Quakes</td><td>M2.5+ in the Sierra box</td><td>The range sits on active fault systems</td></tr>
       </tbody>
     </table>
 
-    <p>The Sierra bounding box runs from -121.0°W to -117.5°W and 35.5°N to 41.5°N: Lassen in the north to the White Mountains in the south, Central Valley foothills to the Nevada Great Basin. Inside that box is fair game. Outside it is somebody else's problem.</p>
+    <p>The Sierra bounding box runs from -121.0°W to -117.5°W and 35.5°N to 41.5°N: Lassen country in the north to the Kern plateau in the south, Central Valley foothills east to the White Mountains and the Nevada Great Basin. Inside that box is fair game. Outside it is somebody else's problem.</p>
 
     <h2>The Rivers, and the Thresholds That Matter</h2>
 
     <p>When the snowpack lets go, all that water goes somewhere. I'm most careful with the flood logic, because that's where the bot is most likely to cry wolf or miss the real thing.</p>
 
-    <div class="code-block"><span class="code-comment"># The bot tweets at MINOR flood stage, when property damage begins,</span>
+    <div class="code-block"><span class="code-comment"># The bot tweets at MINOR flood stage, the first category with public impact,</span>
 <span class="code-comment"># not at action stage. We are not here to cry wolf.</span>
 
 River      Station                  Minor    Moderate
@@ -325,10 +325,10 @@ Tuolumne   Hetch Hetchy              9 ft    11 ft
 Merced     Happy Isles / Yosemite    7.5 ft   9 ft
 Merced     Merced                   71 ft    74 ft
 American   Fair Oaks                25 ft    33 ft
-Truckee    Reno                     11 ft    13.5 ft
+Truckee    Reno                     12 ft    13 ft
 Kings      Pine Flat                18 ft    22 ft</div>
 
-    <p>Flood stages come from the NWS and the California-Nevada River Forecast Center. The bot stays quiet at "action stage" (the watch-it level) and only posts at minor flood, the point where water starts doing damage. A gauge reading nineteen feet below flood stage isn't a tweet. It's a river being a river. Get the thresholds right and people trust the feed; get them wrong and they mute it.</p>
+    <p>Flood stages come from the NWS and the California-Nevada River Forecast Center. The bot stays quiet at "action stage" (the watch-it level) and only posts at minor flood, where water first spills onto roads and low ground. A gauge reading nineteen feet below flood stage isn't a tweet. It's a river being a river. Get the thresholds right and people trust the feed; get them wrong and they mute it.</p>
 
     <h2>The Science Tools</h2>
 
@@ -336,7 +336,7 @@ Kings      Pine Flat                18 ft    22 ft</div>
 
     <p><strong>Skew-T Log-P soundings.</strong> Twice a day, weather balloons go up from Reno, Oakland, Salt Lake City and Vandenberg, rising to 100,000 feet and measuring temperature, humidity and wind every few meters on the way. A MetPy script pulls that data from the Iowa State upper-air archive and plots a proper Skew-T: temperature and dewpoint profiles, wind barbs showing shear with altitude, the parcel path with CAPE and CIN shaded, LCL/LFC/EL markers, a hodograph inset, and an indices panel.</p>
 
-    <blockquote>When Reno shows CAPE near zero and a massive dewpoint depression between 500 and 700 hPa, that's the Great Basin drying out, a classic setup for dry lightning and high fire danger on the eastern slope by afternoon. When Salt Lake City shows negative lifted index with no cap, that instability is heading your way.</blockquote>
+    <blockquote>When Reno shows just enough CAPE to fire a storm over a deep, dry sub-cloud layer, that's the Great Basin drying out, a classic setup for dry lightning and high fire danger on the eastern slope by afternoon. When Salt Lake City shows negative lifted index with no cap, that instability is heading your way.</blockquote>
 
     <p>That's the payoff. A morning sounding tells you what the afternoon is likely to do, hours ahead. The eastern Sierra is a dry-lightning machine, and dry lightning is how a lot of the bad fire seasons begin.</p>
 
@@ -369,7 +369,7 @@ Kings      Pine Flat                18 ft    22 ft</div>
 
     <p>The KVNX radar near Vance Air Force Base showed a massive bow echo over Alfalfa and Garfield County. The detector flagged 54 pixels of possible tornado debris (CC below 0.80 inside a high-reflectivity core near Enid) and 11 pixels of hail signature. There was a tornado warning polygon active over the same area.</p>
 
-    <p>But the signature didn't hold up, and that's the interesting part. The CC was 0.75 to 0.79, well above the 0.60 you'd expect from a real debris field. The velocity panel was range-folded. Read across all six fields together, it looked like a mix of hail and rain. The automatic flag was where I started looking, and that's all it was.</p>
+    <p>But the signature didn't hold up, and that's the interesting part. The CC was 0.75 to 0.79, above the 0.7 or lower typical of a real debris field, and with no clean velocity couplet under it. The velocity panel was range-folded. Read across all six fields together, it looked like a mix of hail and rain. The automatic flag was where I started looking, and that's all it was.</p>
 
     <blockquote>Signatures must be read in context across all six fields. The detector points; the human confirms. Science in real time is the point.</blockquote>
 
@@ -396,7 +396,7 @@ tools/nexrad_analysis.py: Py-ART dual-pol, auto signature detection</div>
 
     <p>Under the bot, this project was about closing the gap between <em>when something happens</em> and <em>when I find out</em>. The old way (open an app, scroll, hope something relevant turns up) leaves you minutes or hours behind, which is the wrong place to be with a fire or a flash flood. I wanted it the other way around, with the data finding me the instant it changes.</p>
 
-    <p>It also taught me something I keep relearning with these builds. <strong>GitHub Actions makes a free, reliable cron server that watches the world for you,</strong> whatever it says on the box about CI. Seven federal agencies publish this data in clean APIs, paid for by the public, because it's a public good. The plumbing to stitch it together and push it somewhere useful should be cheap and easy, and it is. A repository can be its own database, and a free runner can watch a mountain range.</p>
+    <p>It also taught me something I keep relearning with these builds. <strong>GitHub Actions makes a free, reliable cron server that watches the world for you,</strong> whatever it says on the box about CI. Federal and state agencies publish this data in clean APIs, paid for by the public, because it's a public good. The plumbing to stitch it together and push it somewhere useful should be cheap and easy, and it is. A repository can be its own database, and a free runner can watch a mountain range.</p>
 
     <p>It's still growing. Next up are more feeds, more analysis scripts and a static dashboard fed by the same polls, so I can drop into any situation anywhere in the area of interest and read it as it unfolds. It started as a question about whether I could do it at all. The answer was yes, <em>and here is everything I learned on the way.</em></p>
 
