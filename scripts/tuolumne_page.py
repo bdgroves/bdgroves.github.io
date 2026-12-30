@@ -35,6 +35,8 @@ header as the topic and hub pages. From the top:
      and the tall ones (list those in TALL). rows() splits each group so every
      row is full, so any number works. MAPS3 is a row of three maps from the
      watershed post, using the post's own pictures.
+     Before it, a wide card (STORY) leads to the history page, /tuolumne/history/
+     (scripts/history_page.py).
   3. A map of the county with a pin for each project that has a place. The base
      (images/features/tuolumne-map.jpg) is his own "Three roads, twelve stops"
      map with the stop numbers taken out. PINS holds each pin's spot as a
@@ -123,7 +125,7 @@ VISIT = [  # (kind, name, link, what it is)
     ("🚂 Steam trains", "Railtown 1897", "https://www.railtown1897.org/", "In Jamestown, and home to Sierra No. 3, the movie-star engine in my chart."),
     ("🏛️ County history", "Tuolumne County Museum", "https://tchistory.org/", "In the old county jail in Sonora, with the Historical Society’s photos and stories."),
     ("🌲 Groveland history", "Groveland Yosemite Gateway Museum", "https://grovelandmuseum.org/", "My hometown’s museum, right on Highway 120. Free, and run by volunteers."),
-    ("🪶 The first people", "Tuolumne Band of Me-Wuk Indians", "https://mewuk.com/cultural/history/", "Their own history here, going back thousands of years."),
+    ("🌳 The first people", "Tuolumne Band of Me-Wuk Indians", "https://mewuk.com/cultural/history/", "Their own history here, going back thousands of years."),
 ]
 
 NOVEMBER = [  # #30DayMapChallenge 2026 maps about home: (day, name, which part of the picture to show)
@@ -172,6 +174,9 @@ PLAY = ("/tuolumne/table-mountain/", "/tuolumne/table-mountain/card.jpg", "🎛�
 LINES_ALT = ("Tuolumne County drawn as 64 east-west elevation profiles, one line at a time: nearly flat foothills in the west, rising past Pinecrest, "
              "Hetch Hetchy and Tuolumne Meadows to tall spikes on the Sierra crest.")
 
+STORY = ("/tuolumne/history/", "/tuolumne/history/og.jpg", "📜 The county’s story", "From the Rock Up",
+         "Slate and gold, a river of lava, the ice, the Me-Wuk, the Gold Rush and everything since. The picture is the menu: tap a layer or a number to begin.",
+         "An imagined slice through Tuolumne County: dark slate with gold veins, an old riverbed full of lava, and granite, under foothills, canyons and snowy peaks.")
 TILES = [  # (id, label, link, first line while it loads)
     ("tu-wx", "⛅ Groveland weather", WX, "Checking the forecast"),
     ("tu-creek", "🏞️ Big Creek, Groveland", "https://brooksgroves.com/sierra-streamflow", "Checking the gage"),
@@ -494,6 +499,9 @@ def build():
             '<p class="tu-by">From <a href="https://www.mymotherlode.com/" target="_blank" rel="noopener">myMotherLode.com</a>, the local news site.</p></div>',
             '    <p class="tu-note">These are for the curious, not for safety decisions. In an emergency, go by the '
             '<a href="https://tuolumnecounty.ca.gov/1380/Incidents" target="_blank" rel="noopener">Tuolumne County Office of Emergency Services</a>.</p>', '  </section>']
+    url, img, kick, name, d, alt = STORY
+    out += ['  <section class="tp-sec" id="story" aria-label="The county’s story">',
+            f'    <a class="tu-play" href="{url}"><img src="{img}" alt="{esc(alt)}" loading="lazy" decoding="async"><span><small>{esc(kick)}</small><b>{esc(name)}</b>{esc(d)}<i>Start at the bottom →</i></span></a>', '  </section>']
     out += ['  <section class="tp-sec" id="charts" aria-labelledby="charts-h">', '    <h2 class="tu-h" id="charts-h">📊 Did you know?</h2>',
             f'    <p class="tu-sub">{NUM.get(len(CHARTS) + 1, len(CHARTS) + 1)} charts and three maps I made about the county, and one you can play with. Tap one to see it big, and tap again to zoom in.</p>', '    <div class="tu-charts">',
             f'      <a class="tu-chart half" href="/images/tuolumne/line-by-line.jpg"><span class="pic"><video src="/images/tuolumne/line-by-line.mp4" poster="/images/tuolumne/line-by-line.jpg" muted loop playsinline preload="metadata" aria-label="{esc(LINES_ALT)}"></video></span>'
@@ -539,7 +547,7 @@ def build():
                 HERO, h1, blurb, out, LIVE_JS).replace("</head>", CSS + "</head>", 1)
     plain = f'    <h1 class="tp-h1">{h1}</h1>\n    <p class="tp-blurb">{blurb}</p>'
     assert plain in html, "hub_pages.page() changed its heading: fix the top of tuolumne_page.py"
-    jump = "".join(f'<a href="#{i}">{t}</a>' for i, t in (("now", "📡 Right now"), ("charts", "📊 Charts"), ("map", "🗺️ Map and projects"), ("november", "🗓️ November maps"), ("visit", "🧳 Visit")))
+    jump = "".join(f'<a href="#{i}">{t}</a>' for i, t in (("now", "📡 Right now"), ("story", "📜 The story"), ("charts", "📊 Charts"), ("map", "🗺️ Map and projects"), ("november", "🗓️ November maps"), ("visit", "🧳 Visit")))
     html = html.replace(plain, f'''    <figure class="tu-hero post-cover"><img src="{HERO}" alt="Dusk over Tuolumne County: a small Gold Rush town in golden oak foothills on the left, a river winding through dark canyons, and the snowy Sierra crest on the right. The front edge is cut away to show slate with thin gold veins, an old riverbed filled with dark lava, and granite." width="1672" height="941" fetchpriority="high">
       <figcaption>An imagined slice through home: gold in the slate under the foothills, an old river buried in lava, and granite under the high country. Picture made with ChatGPT.</figcaption></figure>
     <div class="tu-intro"><h1 class="tp-h1">{h1}</h1><p class="tp-blurb">{blurb}</p></div>

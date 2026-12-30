@@ -601,6 +601,8 @@ def build():
     import tuolumne_page
     c, nc = tuolumne_page.build(); changed += c
     print(f"hub pages: /tuolumne/ ({nc} projects)")
+    import history_page
+    changed += history_page.build()
     print(f"hub pages: /archive/ ({na} items)")
     print(f"hub pages: /films/ ({nf} films), /trips/ ({nt} trips)")
     print(f"hub pages: /work/ ({len(feats)} projects), /live/ ({n} dashboards); {changed} changed")
