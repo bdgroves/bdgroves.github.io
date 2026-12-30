@@ -50,16 +50,27 @@
   function gaugeFail() {
     $("gNote").innerHTML = 'Couldn\'t reach the USGS just now. The gauge is on <a href="https://waterdata.usgs.gov/monitoring-location/USGS-12091500" target="_blank" rel="noopener">its USGS page</a>.';
   }
-  fetch("https://waterservices.usgs.gov/nwis/iv/?format=json&sites=12091500&parameterCd=00060,00065&period=P7D&siteStatus=all")
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function (j) {
-      var ts = (j.value && j.value.timeSeries) || [], q = null, h = null;
-      ts.forEach(function (s) {
-        var code = s.variable.variableCode[0].value, nd = s.variable.noDataValue;
-        var pts = ((s.values[0] || {}).value || []).map(function (p) { return { t: Date.parse(p.dateTime), v: parseFloat(p.value) }; })
-          .filter(function (p) { return isFinite(p.v) && p.v !== nd && p.v > -999; });
-        if (code === "00060") q = pts; else if (code === "00065") h = pts;
+  // The new USGS service first; the old one (it shuts off Feb 22, 2027) only if that fails.
+  function getJSON(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+  function tidy(pts) { return pts.filter(function (p) { return isFinite(p.t) && isFinite(p.v) && p.v > -999; }).sort(function (a, b) { return a.t - b.t; }); }
+  function fromNew(code) {
+    return getJSON("https://api.waterdata.usgs.gov/ogcapi/v1/collections/continuous/items?f=json&skipGeometry=true&properties=time,value&monitoring_location_id=USGS-12091500&parameter_code=" + code + "&time=P7D&limit=2000")
+      .then(function (d) { return tidy(d.features.map(function (f) { return { t: Date.parse(f.properties.time), v: parseFloat(f.properties.value) }; })); });
+  }
+  function fromOld() {
+    return getJSON("https://waterservices.usgs.gov/nwis/iv/?format=json&sites=12091500&parameterCd=00060,00065&period=P7D&siteStatus=all").then(function (j) {
+      var out = {};
+      ((j.value && j.value.timeSeries) || []).forEach(function (s) {
+        out[s.variable.variableCode[0].value] = tidy((((s.values[0] || {}).value) || []).map(function (p) { return { t: Date.parse(p.dateTime), v: parseFloat(p.value) }; }));
       });
+      return [out["00060"], out["00065"]];
+    });
+  }
+  Promise.all([fromNew("00060"), fromNew("00065").catch(function () { return []; })])
+    .then(function (r) { if (!r[0].length) throw new Error("no flow readings"); return r; })
+    .catch(fromOld)
+    .then(function (r) {
+      var q = r[0], h = r[1];
       if (!q || !q.length) { gaugeFail(); return; }
       series = q;
       var last = q[q.length - 1], vals = q.map(function (p) { return p.v; });
