@@ -68,8 +68,8 @@ HEAD = """<!DOCTYPE html>
     a {{ color:var(--rust); }}
     .topline {{ height:4px; background:linear-gradient(90deg,var(--rust),var(--gold) 50%,var(--sage)); }}
     .tp-header {{ border-bottom:2px solid var(--ink); }}
-    .tp-header-in {{ max-width:1200px; margin:0 auto; padding:18px clamp(16px,4vw,32px); display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:10px 32px; }}
-    .tp-name {{ font-family:'Playfair Display',serif; font-weight:900; font-size:30px; letter-spacing:-.02em; text-decoration:none; color:var(--ink); }}
+    .tp-header-in {{ max-width:1200px; margin:0 auto; padding:.75rem clamp(16px,4vw,32px); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 32px; }}
+    .tp-name {{ font-family:'Playfair Display',serif; font-weight:900; font-size:clamp(1.1rem,2.5vw,1.4rem); line-height:1.75; text-decoration:none; color:var(--ink); }}
     .tp-nav {{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 22px; font-family:'DM Mono',monospace; font-size:11px; letter-spacing:.12em; text-transform:uppercase; }}
     .tp-nav a {{ color:var(--ink); text-decoration:none; border-bottom:2px solid transparent; padding-bottom:2px; }}
     .tp-nav a:hover {{ color:var(--rust); border-bottom-color:var(--rust); }}
@@ -217,7 +217,7 @@ def build():
         tagcount = collections.Counter(tag for p in g for tag in p["tags"])
         top = [tag for tag, n in tagcount.most_common() if n >= 2 and tag not in TOOL_TAGS][:8]
         title = f"{t['name']} · Brooks Groves"
-        desc = f"{t['blurb']} {len(g)} posts and {len(dashes)} live dashboards."
+        desc = f"{t['blurb']} {len(g)} posts and {len(dashes)} projects."
         out = [HEAD.format(title=esc(title), desc=esc(desc), path=page_url(t), img=t.get("img", ""), nav=nav_html())]
         out.append(f'<main class="tp-main" style="--tc:{col}">')
         out.append('  <section class="tp-hero">')
@@ -226,7 +226,7 @@ def build():
         out.append(f'      <h1 class="tp-h1">{t["icon"]} {esc(t["name"])}</h1>')
         out.append(f'      <p class="tp-blurb">{esc(t["blurb"])}</p>')
         out.append(f'      <p class="tp-count">{len(g)} {"post" if len(g) == 1 else "posts"}'
-                   f'{f" · {len(dashes)} live dashboards" if dashes else ""}</p>')
+                   f'{f" · {len(dashes)} projects" if dashes else ""}</p>')
         out.append('    </div>')
         if t.get("img"):
             out.append(f'    <img src="{esc(t["img"])}" alt="" width="800" height="450">')
@@ -234,7 +234,7 @@ def build():
 
         if dashes:
             out.append('  <section class="tp-sec" aria-labelledby="dash-h">')
-            out.append('    <h2 class="tp-label" id="dash-h">Live dashboards</h2>')
+            out.append('    <h2 class="tp-label" id="dash-h">Projects and dashboards</h2>')
             out.append('    <div class="tp-dash">')
             for d in dashes:
                 media = (f'<img src="{esc(d["img"])}" alt="" loading="lazy" decoding="async">' if d.get("img")
@@ -286,14 +286,14 @@ def build():
     out.append('  <section class="tp-sec" style="border-bottom:4px solid var(--gold)">')
     out.append('    <a class="tp-back" href="/">&larr; Home</a>')
     out.append('    <h1 class="tp-h1">Topics</h1>')
-    out.append(f'    <p class="tp-blurb">{len(pool)} posts and the live dashboards behind them, in six topics.</p>')
+    out.append(f'    <p class="tp-blurb">{len(pool)} posts and the projects behind them, in six topics.</p>')
     out.append('  </section>')
     out.append('  <section class="tp-sec"><div class="tp-dash">')
     for o in order:
         out.append(f'    <a class="tp-card" href="{page_url(o)}"><img src="{esc(o.get("img", ""))}" alt="" loading="lazy">'
                    f'<b>{o["icon"]} {esc(o["name"])}</b><span class="d">{esc(o["blurb"])}</span>'
                    f'<span class="d" style="font-family:\'DM Mono\',monospace;font-size:11px">{len(groups[o["id"]])} posts · '
-                   f'{len(o.get("dashboards", []))} dashboards</span></a>')
+                   f'{len(o.get("dashboards", []))} projects</span></a>')
     out.append('  </div></section>')
     out.append('</main>')
     out.append(TAIL)

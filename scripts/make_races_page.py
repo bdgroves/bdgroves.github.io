@@ -116,43 +116,43 @@ def main():
  .hero-title span {{ color:#f5d800; }}
  .bg-wrap {{ max-width:1000px; margin:0 auto; padding:2rem clamp(1.5rem,5vw,4rem) 3rem; }}
  .bg-wrap section {{ margin:0 0 3rem; }}
- .bg-wrap h2.sh {{ font-family:'DM Mono',monospace; font-size:.62rem; letter-spacing:.18em; text-transform:uppercase; color:var(--rust); border-bottom:2px solid var(--rust); padding-bottom:.4rem; margin-bottom:1.1rem; font-weight:500; }}
+ .bg-wrap h2.sh {{ font-family:'DM Mono',monospace; font-size:0.625rem; letter-spacing:.18em; text-transform:uppercase; color:var(--rust); border-bottom:2px solid var(--rust); padding-bottom:.4rem; margin-bottom:1.1rem; font-weight:500; }}
  .lede {{ font-size:1rem; line-height:1.75; margin:0 0 1.2rem; max-width:44rem; }}
  #next-up {{ color:#f5d800; }}
  .timeline {{ position:relative; padding:1.4rem 0 .4rem; }}
- .tl-months {{ position:relative; height:1.2rem; font-family:'DM Mono',monospace; font-size:.58rem; color:var(--stone); text-transform:uppercase; letter-spacing:.08em; }}
+ .tl-months {{ position:relative; height:1.2rem; font-family:'DM Mono',monospace; font-size:0.625rem; color:var(--stone); text-transform:uppercase; letter-spacing:.08em; }}
  .tl-months span {{ position:absolute; transform:translateX(-2px); border-left:1px solid var(--mist); padding-left:4px; height:5.6rem; }}
  .tl-track {{ position:relative; height:4.4rem; background:var(--cream); border:1px solid var(--mist); }}
  .tl-bar {{ position:absolute; top:.6rem; bottom:.6rem; min-width:6px; border-radius:4px; text-decoration:none; }}
- .tl-bar span {{ position:absolute; left:0; top:100%; margin-top:.7rem; white-space:nowrap; font-family:'DM Mono',monospace; font-size:.6rem; line-height:1.35; color:var(--ink); }}
+ .tl-bar span {{ position:absolute; left:0; top:100%; margin-top:.7rem; white-space:nowrap; font-family:'DM Mono',monospace; font-size:0.625rem; line-height:1.35; color:var(--ink); }}
  .tl-bar span em {{ font-style:normal; color:var(--stone); }}
  .tl-dakar {{ background:#b8722c; }} .tl-giro {{ background:{GIRO_L}; }} .tl-tour {{ background:{TOUR_L}; }} .tl-vuelta {{ background:#c0392b; }}
  .tl-vuelta span {{ left:auto; right:0; text-align:right; }}
  .tl-today {{ position:absolute; top:-.4rem; bottom:-.4rem; width:2px; background:var(--ink); }}
- .tl-today::after {{ content:'today'; position:absolute; top:-1.1rem; left:-1rem; font-family:'DM Mono',monospace; font-size:.52rem; color:var(--ink); }}
+ .tl-today::after {{ content:'today'; position:absolute; top:-1.1rem; left:-1rem; font-family:'DM Mono',monospace; font-size:0.625rem; color:var(--ink); }}
  .tl-pad {{ height:2.6rem; }}
  .race-cards {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(15rem,1fr)); gap:1rem; }}
  .rc {{ background:var(--cream); border:1px solid var(--mist); border-top:4px solid var(--c); display:flex; flex-direction:column; }}
  .rc-img {{ display:block; line-height:0; }} .rc-img:hover img {{ opacity:.9; }} .rc h3 a {{ color:inherit; text-decoration:none; }} .rc h3 a:hover {{ text-decoration:underline; }}
  .rc img {{ display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; background:#0e1519; }}
  .rc-body {{ padding:.85rem .95rem 1rem; display:flex; flex-direction:column; gap:.45rem; flex:1; }}
- .rc-k {{ font-family:'DM Mono',monospace; font-size:.58rem; letter-spacing:.12em; text-transform:uppercase; color:var(--stone); }}
+ .rc-k {{ font-family:'DM Mono',monospace; font-size:0.625rem; letter-spacing:.12em; text-transform:uppercase; color:var(--stone); }}
  .rc h3 {{ font-family:'Playfair Display',serif; font-size:1.3rem; line-height:1.15; }}
- .rc-stats {{ display:flex; flex-wrap:wrap; gap:.2rem 1rem; font-family:'DM Mono',monospace; font-size:.62rem; color:var(--stone); }}
+ .rc-stats {{ display:flex; flex-wrap:wrap; gap:.2rem 1rem; font-family:'DM Mono',monospace; font-size:0.625rem; color:var(--stone); }}
  .rc-stats b {{ color:var(--ink); font-size:.8rem; }}
  .rc p {{ font-size:.86rem; line-height:1.6; }}
  .rc-links {{ display:flex; flex-wrap:wrap; gap:.5rem; margin-top:auto; padding-top:.4rem; }}
- .rc-links a {{ font-family:'DM Mono',monospace; font-size:.6rem; letter-spacing:.08em; text-transform:uppercase; text-decoration:none; padding:.35rem .6rem; border:1px solid var(--ink); color:var(--ink); }}
+ .rc-links a {{ font-family:'DM Mono',monospace; font-size:0.625rem; letter-spacing:.08em; text-transform:uppercase; text-decoration:none; padding:.35rem .6rem; border:1px solid var(--ink); color:var(--ink); }}
  .rc-links a.primary {{ background:var(--ink); color:var(--parchment); }}
- .rc-count {{ font-family:'DM Mono',monospace; font-size:.62rem; color:var(--rust); }}
+ .rc-count {{ font-family:'DM Mono',monospace; font-size:0.625rem; color:var(--rust); }}
  .tiles {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(10rem,1fr)); gap:.8rem; margin:0 0 1.3rem; }}
  .tile {{ background:var(--cream); border:1px solid var(--mist); padding:.8rem .9rem; }}
  .tile .v {{ font-family:'Playfair Display',serif; font-size:1.5rem; font-weight:700; line-height:1.1; }}
  .tile .v small {{ font-size:.75rem; font-weight:400; color:var(--stone); }}
- .tile .l {{ font-family:'DM Mono',monospace; font-size:.56rem; letter-spacing:.1em; text-transform:uppercase; color:var(--stone); margin-top:.3rem; }}
+ .tile .l {{ font-family:'DM Mono',monospace; font-size:0.625rem; letter-spacing:.1em; text-transform:uppercase; color:var(--stone); margin-top:.3rem; }}
  .tile .who {{ display:inline-block; width:.6rem; height:.6rem; border-radius:2px; margin-right:.35rem; vertical-align:middle; }}
  .chart-card {{ background:var(--white); border:1px solid var(--mist); padding:1rem 1rem .6rem; position:relative; }}
- .legend {{ display:flex; gap:1.2rem; font-family:'DM Mono',monospace; font-size:.62rem; color:var(--ink); margin:0 0 .4rem; }}
+ .legend {{ display:flex; gap:1.2rem; font-family:'DM Mono',monospace; font-size:0.625rem; color:var(--ink); margin:0 0 .4rem; }}
  .legend i {{ display:inline-block; width:.7rem; height:.7rem; border-radius:2px; margin-right:.35rem; vertical-align:-1px; }}
  .climb-svg {{ display:block; width:100%; height:auto; }}
  .climb-svg .grid {{ stroke:var(--mist); stroke-width:1; }}
@@ -164,17 +164,17 @@ def main():
  .b-tour, .who-tour, .lg-tour {{ fill:{TOUR_L}; background:{TOUR_L}; }}
  html[data-theme="dark"] .b-giro, html[data-theme="dark"] .who-giro, html[data-theme="dark"] .lg-giro, html[data-theme="dark"] .tl-giro {{ fill:{GIRO_D}; background:{GIRO_D}; }}
  html[data-theme="dark"] .b-tour, html[data-theme="dark"] .who-tour, html[data-theme="dark"] .lg-tour, html[data-theme="dark"] .tl-tour {{ fill:{TOUR_D}; background:{TOUR_D}; }}
- .tip {{ position:absolute; pointer-events:none; background:var(--ink); color:var(--parchment); font-family:'DM Mono',monospace; font-size:.62rem; padding:.3rem .5rem; white-space:nowrap; transform:translate(-50%,-120%); }}
- .chart-note {{ font-family:'DM Mono',monospace; font-size:.58rem; color:var(--stone); line-height:1.6; margin-top:.5rem; }}
- .climb-table summary {{ font-family:'DM Mono',monospace; font-size:.62rem; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; color:var(--rust); margin-top:.6rem; }}
+ .tip {{ position:absolute; pointer-events:none; background:var(--ink); color:var(--parchment); font-family:'DM Mono',monospace; font-size:0.625rem; padding:.3rem .5rem; white-space:nowrap; transform:translate(-50%,-120%); }}
+ .chart-note {{ font-family:'DM Mono',monospace; font-size:0.625rem; color:var(--stone); line-height:1.6; margin-top:.5rem; }}
+ .climb-table summary {{ font-family:'DM Mono',monospace; font-size:0.625rem; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; color:var(--rust); margin-top:.6rem; }}
  .climb-table table {{ width:100%; border-collapse:collapse; font-family:'DM Mono',monospace; font-size:.64rem; margin-top:.5rem; }}
  .climb-table th, .climb-table td {{ text-align:left; padding:.3rem .4rem; border-bottom:1px solid var(--mist); }}
  .climb-table .n {{ text-align:right; }}
  .cal-links {{ display:flex; flex-wrap:wrap; gap:.6rem; margin:.4rem 0 .6rem; }}
  .cal-links a {{ font-family:'DM Mono',monospace; font-size:.64rem; letter-spacing:.06em; text-decoration:none; padding:.5rem .8rem; background:var(--cream); border:1px solid var(--mist); color:var(--ink); }}
  .cal-links a.all {{ background:var(--ink); color:var(--parchment); border-color:var(--ink); }}
- .small {{ font-family:'DM Mono',monospace; font-size:.6rem; color:var(--stone); line-height:1.7; }}
- @media(max-width:640px) {{ .tl-bar span {{ font-size:.52rem; }} .tl-months span:nth-child(even) {{ visibility:hidden; }} .tl-tour span {{ margin-top:2.6rem; }} .tl-tour::after {{ content:''; position:absolute; left:50%; top:100%; height:2.5rem; border-left:1px dotted var(--stone); }} .tl-pad {{ height:5rem; }} }}
+ .small {{ font-family:'DM Mono',monospace; font-size:0.625rem; color:var(--stone); line-height:1.7; }}
+ @media(max-width:640px) {{ .tl-bar span {{ font-size:9px; letter-spacing:-.02em; }} .tl-months span:nth-child(even) {{ visibility:hidden; }} .tl-tour span {{ margin-top:2.6rem; }} .tl-tour::after {{ content:''; position:absolute; left:50%; top:100%; height:2.5rem; border-left:1px dotted var(--stone); }} .tl-pad {{ height:5rem; }} }}
 </style>"""
     head = head.replace('</head>', css + '\n</head>')
 

@@ -136,7 +136,7 @@ def page(path, title, desc, img, h1, blurb, sections, js=""):
 
 # /maps.html: picture cards under the map. Dashboards come from data/topics.json
 # (so a new one shows up on its own); these lists only say which go where.
-MAP_PROJECTS = ["https://brooksgroves.com/big-creek/", "https://brooksgroves.com/salmon-river/", "https://brooksgroves.com/northern-lights/", "https://brooksgroves.com/ruby-flyover/", "https://brooksgroves.com/Anole-watch/", "https://brooksgroves.com/rapa-nui/", "https://brooksgroves.com/three-sisters/", "https://brooksgroves.com/grenadines/",
+MAP_PROJECTS = ["https://brooksgroves.com/tuolumne/", "https://brooksgroves.com/big-creek/", "https://brooksgroves.com/salmon-river/", "https://brooksgroves.com/northern-lights/", "https://brooksgroves.com/ruby-flyover/", "https://brooksgroves.com/Anole-watch/", "https://brooksgroves.com/rapa-nui/", "https://brooksgroves.com/three-sisters/", "https://brooksgroves.com/grenadines/",
                 "https://brooksgroves.com/mono-lake/", "https://brooksgroves.com/crater-lake/",
                 "https://brooksgroves.com/mother-lode/", "https://brooksgroves.com/project-kiva",
                 "https://brooksgroves.com/lidar-explore/", "https://brooksgroves.com/solstice",
@@ -390,12 +390,12 @@ ARCHIVE_EVENTS = [  # (url, img, name, blurb)
     ("/tdf-2026.html", "/images/features/tdf-2026.jpg", "🇫🇷 Tour de France 2026", "The stage tracker for the 113th Tour, Barcelona to Paris, July 4–26."),
     ("/vuelta-2026.html", "/images/features/vuelta-2026.jpg", "🇪🇸 Vuelta a España 2026", "The stage tracker for the 81st Vuelta, Monaco to Granada, August 22 to September 13."),
     ("/blog/30daymapchallenge-2026.html", "/blog/img/30daymapchallenge-2026/og.jpg", "🗺️ #30DayMapChallenge 2026", "All thirty November maps in one place."),
-    ("https://brooksgroves.com/30DayChartChallenge/2026/", "", "📊 #30DayChartChallenge 2026", "A full set of thirty charts for the 2026 prompts."),
+    ("https://brooksgroves.com/30DayChartChallenge/2026/", "/images/features/30-day-chart-2026.jpg", "📊 #30DayChartChallenge 2026", "A full set of thirty charts for the 2026 prompts."),
     ("/blog/edgar-2026-season-post.html", "/images/features/edgar.jpg", "⚾ The 2026 Mariners season", "76–86, and what my dashboard missed."),
 ]
 ARCHIVE_PARKED = [
     ("/blog/bdgrovesbot.html", "/blog/img/bdgrovesbot/og.jpg", "🔥 BdgrovesBot (parked)", "The wildfire bot that edited Wikipedia at 7am, resting for now."),
-    ("/blog/alert-bots-revisited-post.html", "", "🌙 The weather bots (on standby)", "The Sierra and Puget Sound alert bots, posting only what matters."),
+    ("/blog/alert-bots-revisited-post.html", "/blog/img/alert-bots-revisited-post/og.jpg", "🌙 The weather bots (on standby)", "The Sierra and Puget Sound alert bots, posting only what matters."),
 ]
 ARCHIVE_EARLIER = {  # original write-up: its newer version
     "/blog/pele-blog-post.html": "/blog/pele-revisited-post.html",
@@ -441,11 +441,28 @@ def archive_page():
     return write(ROOT / "archive" / "index.html", html), n
 
 
+def lost_page():
+    """/404.html: what GitHub Pages shows for an address that isn't there."""
+    old = ('<script>\n  // HopLove moved from /hoplore/ to /hoplove/ (Sept 2026): send old links to the same page at the new address.\n'
+           "  (function () { var p = location.pathname;\n"
+           "    if (/^\\/hoplore(\\/|$)/.test(p)) location.replace(p.replace(/^\\/hoplore/, '/hoplove') + location.search + location.hash); })();\n</script>\n")
+    links = [("/", "🏠", "Home", "The front page"), ("/blog/", "📝", "Blog", "Every post, newest first"), ("/maps.html", "🗺️", "Maps & films", "Maps, 3D rides and flyovers"),
+             ("/live/", "📡", "Live data", "Volcanoes, rivers, snow and tides"), ("/outside.html", "🚴", "Outside", "Racing, the teams and the taproom"), ("/hoplove/", "🍺", "HopLove", "If you were after beer")]
+    sec = ['  <section class="tp-sec">', '    <form class="lp-find" action="/search/" method="get" role="search"><input type="search" name="q" placeholder="Search the site" aria-label="Search the site"><button type="submit">Search</button></form>',
+           '    <div class="hb-fields">'] + [f'      <a class="hb-field" href="{u}"><b>{i} {esc(n)}</b><span>{esc(d)}</span></a>' for u, i, n, d in links] + ['    </div>', '  </section>']
+    h = page("/404.html", "Page not found · Brooks Groves", "That page isn’t here.", "/images/features/tuolumne-county.jpg", "🧭 Off the map",
+             "There’s no page at this address. It may have moved, or the link has a typo. Try a search, or start from one of these.", sec)
+    h = re.sub(r'\s*<link rel="canonical"[^>]*>|\s*<meta property="og:url"[^>]*>', "", h)
+    css = "<style>.lp-find{display:flex;gap:8px;margin:0 0 22px;max-width:520px}.lp-find input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--stone);background:var(--white);color:var(--ink)}.lp-find button{font:inherit;padding:10px 18px;border:0;background:var(--ink);color:var(--parchment);cursor:pointer}</style>\n"
+    h = h.replace("</head>", '<meta name="robots" content="noindex">\n' + css + old + "</head>", 1)
+    return write(ROOT / "404.html", h)
+
+
 MAPS_CSS = """  <style>
     .mp { margin-top:3rem; padding-top:2rem; border-top:2px solid var(--ink); }
     .mp-head { font-family:'Playfair Display',serif; font-size:clamp(1.4rem,3vw,1.9rem); font-weight:900; margin:0 0 .35rem; }
     .mp-desc { color:var(--stone); font-size:.95rem; line-height:1.6; margin:0 0 1.25rem; max-width:62ch; }
-    .mp-group { font-family:'DM Mono',monospace; font-size:.62rem; letter-spacing:.14em; text-transform:uppercase; color:var(--stone); margin:1.75rem 0 .75rem; }
+    .mp-group { font-family:'DM Mono',monospace; font-size:0.625rem; letter-spacing:.14em; text-transform:uppercase; color:var(--stone); margin:1.75rem 0 .75rem; }
     .mp .tp-dash { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:16px; }
     .mp .tp-card { display:flex; flex-direction:column; gap:6px; padding:0 0 16px; border:1px solid var(--mist); background:var(--white); color:var(--ink); text-decoration:none; overflow:hidden; transition:border-color .18s, box-shadow .18s, transform .18s; }
     .mp .tp-card:hover { border-color:var(--stone); transform:translateY(-2px); box-shadow:0 10px 24px -16px rgba(28,26,22,.45); }
@@ -521,30 +538,35 @@ def build():
            '      <a class="hb-tile" id="live-quake" href="https://brooksgroves.com/aftershock" target="_blank" rel="noopener"><span class="hb-k">🌍 Biggest quake, last 24 hours</span><span class="hb-v" data-live="v">…</span><span class="hb-s" data-live="s">Checking USGS</span></a>',
            '      <a class="hb-tile" id="live-rainier" href="https://brooksgroves.com/rainier-snowpack" target="_blank" rel="noopener"><span class="hb-k">❄️ Rainier snowpack</span><span class="hb-v" data-live="v">…</span><span class="hb-s" data-live="s">Checking STORM CHASER</span></a>',
            '    </div>', '  </section>',
-           '  <section class="tp-sec" aria-labelledby="all-h">', '    <h2 class="tp-label" id="all-h">Every dashboard</h2>']
+           '  <section class="tp-sec" aria-labelledby="all-h">', '    <h2 class="tp-label" id="all-h">These update on their own</h2>']
     n = 0
-    first = ["weather", "earth", "nature", "maps", "sports", "builds"]     # the liveliest first
+    first = ["weather", "earth", "maps", "nature", "sports", "builds"]     # the liveliest first
+    rest = []
     for t in sorted(cfg["topics"], key=lambda t: first.index(t["id"]) if t["id"] in first else 99):
-        d = t.get("dashboards", [])
+        col = TOPIC_COLORS.get(t["id"], "var(--gold)")
+        rest += [card(x["url"], x.get("img", ""), x["name"], x["blurb"], col=col) for x in t.get("dashboards", []) if not x.get("live")]
+        d = [x for x in t.get("dashboards", []) if x.get("live")]          # "live": true in data/topics.json
         if not d:
             continue
-        col = TOPIC_COLORS.get(t["id"], "var(--gold)")
         sec.append(f'    <h3 class="hb-group"><a href="/topics/{t["id"]}/">{t["icon"]} {esc(t["name"])}</a></h3>')
         sec.append('    <div class="tp-dash">')
         sec += [card(x["url"], x.get("img", ""), x["name"], x["blurb"], col=col) for x in d]
         sec.append('    </div>')
         n += len(d)
+    sec += ['  </section>', '  <section class="tp-sec" aria-labelledby="also-h">',
+            '    <h2 class="tp-label" id="also-h">Also here: 3D rides, atlases and tools</h2>', '    <div class="tp-dash">'] + rest + ['    </div>']
     sec.append('  </section>')
     changed += write(ROOT / "live" / "index.html", page(
         "/live/", "Live data · Brooks Groves",
         "Live dashboards by Brooks Groves: Kīlauea, earthquakes, Rainier snowpack, Lake Tahoe, Sierra rivers, tides, fog and more, updating on their own.",
         "/images/features/pele-2.jpg", "Live data",
-        f"{n} dashboards and tools, from Kīlauea to Lake Tahoe. First, three live readings, as of each dashboard’s last update:",
+        f"{n} pages that keep themselves up to date, from Kīlauea to Lake Tahoe. First, three readings, as of each one’s last update:",
         sec, LIVE_JS))
     changed += maps_cards(cfg)
     c, nf = films_page(); changed += c
     c, nt = trips_page(); changed += c
     c, na = archive_page(); changed += c
+    changed += lost_page()
     import tuolumne_page
     c, nc = tuolumne_page.build(); changed += c
     print(f"hub pages: /tuolumne/ ({nc} projects)")

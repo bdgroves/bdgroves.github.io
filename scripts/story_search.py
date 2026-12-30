@@ -29,7 +29,7 @@ STYLE = """
 <link href="/pagefind/pagefind-ui.css" rel="stylesheet">
 <style>
   .ss-main { max-width:860px; margin:0 auto; padding:clamp(2.5rem,6vw,4rem) clamp(1.25rem,5vw,3rem) 4rem; }
-  .ss-eyebrow { font-family:'DM Mono',monospace; font-size:.62rem; letter-spacing:.18em; text-transform:uppercase; color:var(--stone); margin:0 0 .6rem; }
+  .ss-eyebrow { font-family:'DM Mono',monospace; font-size:0.625rem; letter-spacing:.18em; text-transform:uppercase; color:var(--stone); margin:0 0 .6rem; }
   .ss-title { font-family:'Playfair Display',serif; font-size:clamp(2.2rem,5vw,3.2rem); font-weight:900; line-height:1.05; margin:0 0 .6rem; }
   .ss-title em { color:var(--rust); }
   .ss-lede { color:var(--stone); line-height:1.7; margin:0 0 1.75rem; }

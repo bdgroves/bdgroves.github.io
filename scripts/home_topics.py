@@ -130,11 +130,11 @@ FILTER_CSS_JS = """<style>
   .bf-btn[aria-pressed="true"] { background:var(--ink); border-color:var(--ink); color:var(--parchment); }
   .bf-btn:focus-visible { outline:2px solid var(--rust); outline-offset:2px; }
   .bf-n { opacity:.6; margin-left:.3rem; }
-  .bf-status { font-family:'DM Mono',monospace; font-size:.62rem; letter-spacing:.1em; text-transform:uppercase; color:var(--stone); margin:-.75rem 0 1rem; }
+  .bf-status { font-family:'DM Mono',monospace; font-size:0.625rem; letter-spacing:.1em; text-transform:uppercase; color:var(--stone); margin:-.75rem 0 1rem; }
   .post-item[hidden] { display:none; }
   .py-year { font-family:'Playfair Display',serif; font-size:clamp(1.6rem,3vw,2.2rem); font-weight:900; margin:2.5rem 0 .25rem; padding-bottom:.4rem; border-bottom:2px solid var(--ink); }
   .py-year:first-child { margin-top:0; }
-  .py-year span { font-family:'DM Mono',monospace; font-size:.62rem; font-weight:400; letter-spacing:.12em; text-transform:uppercase; color:var(--stone); margin-left:.5rem; }
+  .py-year span { font-family:'DM Mono',monospace; font-size:0.625rem; font-weight:400; letter-spacing:.12em; text-transform:uppercase; color:var(--stone); margin-left:.5rem; }
   .py-year[hidden] { display:none; }
   @media (max-width:600px) { .bf-bar { flex-wrap:nowrap; overflow-x:auto; padding-bottom:.4rem; margin-right:-1.5rem; scrollbar-width:none; }
     .bf-bar::-webkit-scrollbar { display:none; } .bf-btn { flex:0 0 auto; } }

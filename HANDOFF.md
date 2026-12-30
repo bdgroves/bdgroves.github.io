@@ -21,6 +21,16 @@ Everything asked for in the holiday-week chats is live. This section is the shor
 | The Lake They Lost and the River They Saved (Tasmania story map) | | /blog/tasmania-wilderness-post.html |
 | Big Creek, in 3D (Dec 29) | /big-creek/ | /blog/big-creek-post.html |
 
+**Year-end clean-up (Dec 29, 2026).** Every page was opened at phone and desktop size, and every link was tried from GitHub with a real browser. What changed, so it stays that way:
+- **No text under 10px.** About 2,300 labels were 7 to 9.6px. Keep new ones at `.625rem` or more (the one exception is the timeline labels on `races-2027.html` on phones).
+- **`/live/` lists what updates itself first.** `"live": true` in `data/topics.json` puts a page there; the rest goes under "Also here."
+- **Say "a few times a day", not "hourly".** GitHub runs the timers about three times a day, whatever the schedule asks for.
+- **`/404.html` is built by `hub_pages.py`** (`lost_page()`), with the menu, a search box and six ways back.
+- **Posts:** the back link reads "← Back to Blog", the title carries the same emoji as its card, and the header has a read time.
+- **Tags:** it's "Lidar", not "LiDAR". A pill must match a tag in `tags.html` or it opens an empty list.
+- **Dead outside links** point to the Wayback Machine copy of the page.
+- Unused WebP copies in `img-opt/` were removed (15 MB). Safe to do again: `web_images.py` makes what it needs.
+
 **The post robot (X, then Bluesky)** lives in `bdgroves/30DayMapChallenge`, folder `social/x-run`. The calendar is `queue.yml`, what went out is `state.json`, and `python3 social/x-run/robot.py plan` prints it all.
 - Anoles went out Dec 28.
 - Approved and loaded: northern lights Dec 29 at 10:20 am, Three Sisters Dec 30 at 1:25 pm, Ruby Crest Jan 4 at 1:25 pm, La Soufrière Jan 5, Mono Lake Jan 6, then the Dakar Jan 7 to 22.

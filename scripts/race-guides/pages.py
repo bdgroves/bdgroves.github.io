@@ -20,7 +20,7 @@ def head(url,title,desc,img,acc,light,muted):
 html[data-theme="dark"]{--pink:%s}
 .stage-item{grid-template-columns:40px 80px minmax(0,1fr) auto;cursor:default} .stage-item:hover{background:transparent;margin:0;padding:1rem 0}
 .stage-item .map-jump{white-space:nowrap} .stage-kit{font-size:.86rem;line-height:1.65;margin:.25rem 0 .35rem}
-.stage-more{font-family:'DM Mono',monospace;font-size:.6rem;color:var(--stone);line-height:1.7;margin:.2rem 0 .45rem}
+.stage-more{font-family:'DM Mono',monospace;font-size:0.625rem;color:var(--stone);line-height:1.7;margin:.2rem 0 .45rem}
 .maps-note{max-width:1000px;margin:0 auto;padding:1rem clamp(1.5rem,5vw,4rem) 0;font-size:.86rem;line-height:1.7;color:var(--stone)}
 .side-p{font-size:.84rem;line-height:1.7;color:var(--stone)} .side-p+.side-p{margin-top:.7rem} .side-p a{color:var(--pink)}
 @media(max-width:560px){.stage-item{grid-template-columns:34px minmax(0,1fr) auto}.stage-date{grid-column:1/3;grid-row:1;padding-left:42px;padding-top:.2rem}.stage-num{grid-column:1;grid-row:1}.stage-body{grid-column:1/-1}.stage-right{grid-column:3;grid-row:1}}
@@ -72,7 +72,7 @@ for d in days:
     n=d['stage'];a=pac(d['date'],'10:40');b=pac(d['date'],FIN[n]);about='' if n in(4,6) else 'about '
     dt=datetime.date.fromisoformat(d['date'])
     rows+=f'''<div class="stage-item" data-date="{d['date']}" id="stage-{n}">
- <div class="stage-num">S{n}</div><div class="stage-date">{dt:%-d %b}<br><span style="color:var(--stone);font-size:.5rem">{dt:%a}</span></div>
+ <div class="stage-num">S{n}</div><div class="stage-date">{dt:%-d %b}<br><span style="color:var(--stone);font-size:0.625rem">{dt:%a}</span></div>
  <div class="stage-body"><div class="stage-route">{e(d['start'])} → {e(d['end'])}</div>
  <p class="stage-kit"><b>{e(d['headline'])}.</b> {e(d['story'])}</p>
  <div class="stage-more">{e(MORE[n])}</div>
@@ -141,7 +141,7 @@ rows=''
 for d in C['days'][1:]:
     dt=datetime.date.fromisoformat(d['date']);k=d['key'];w,m=X[k]
     rows+=f'''<div class="stage-item" data-date="{d['date']}" data-race="{e(NM[k])}" id="race-{k}">
- <div class="stage-num">{d['stage']}</div><div class="stage-date">{dt:%-d %b}<br><span style="color:var(--stone);font-size:.5rem">{dt:%a}</span></div>
+ <div class="stage-num">{d['stage']}</div><div class="stage-date">{dt:%-d %b}<br><span style="color:var(--stone);font-size:0.625rem">{dt:%a}</span></div>
  <div class="stage-body"><div class="stage-route">{e(d['race'])}</div>
  <p class="stage-kit"><b>{e(d['headline'])}.</b> {e(d['story'].replace(' Tadej Pogačar won it in 2026.',''))}</p>
  <div class="stage-more">{e(m)}</div>
@@ -180,13 +180,13 @@ def tour(id,page,file,title,dates,sub,stats,leader,extra,missing=()):
     for d in allrows:
         k=d['key'];dt=datetime.date.fromisoformat(d['date']);lab='P' if k=='P' else 'S'+k
         if 'miss' in d:
-            rows+=f'''<div class="stage-item" data-date="{d['date']}" id="stage-{k}"><div class="stage-num">{lab}</div><div class="stage-date">{dt:%-d %b}<br><span style="color:var(--stone);font-size:.5rem">{dt:%a}</span></div><div class="stage-body"><div class="stage-route">Still to come</div><p class="stage-kit">{e(d['miss'])}</p><div class="stage-winner" data-win="{num(k)}" hidden></div></div><div class="stage-right"></div></div>'''
+            rows+=f'''<div class="stage-item" data-date="{d['date']}" id="stage-{k}"><div class="stage-num">{lab}</div><div class="stage-date">{dt:%-d %b}<br><span style="color:var(--stone);font-size:0.625rem">{dt:%a}</span></div><div class="stage-body"><div class="stage-route">Still to come</div><p class="stage-kit">{e(d['miss'])}</p><div class="stage-winner" data-win="{num(k)}" hidden></div></div><div class="stage-right"></div></div>'''
             S.append(dict(num=num(k),date=d['date'],**{'from':'TBA','to':'TBA'},km=None,elevation=None,type='hilly',desc='',key_climbs=[],winner=None,winner_team=None,day=dt.strftime('%A')));continue
         end=d.get('to') or d['end'];route=e(d['start'])+(' (loop)' if d['start']==end and d['type'] not in('Time trial','Prologue') else '' if d['start']==end else ' → '+e(end))
         right=(f"<div class=\"stage-km\">{d['km']:g} km</div>" if d.get('km') else '<div class="stage-km">km to come</div>')+(f"<div class=\"stage-elev\">↑ {d['bar']:,} m</div>" if id in('pn','tr') and d.get('bar') else '')
         cls={'Flat':'type-sprint','Rolling':'type-sprint','Hilly':'type-hilly','Loops':'type-hilly','Loop':'type-hilly','Road stage':'type-hilly','Circuit':'type-hilly','Mountain':'type-mountain','Uphill finish':'type-summit','Last stage':'type-hilly'}.get(d['type'],'type-itt')
         rows+=f'''<div class="stage-item" data-date="{d['date']}" id="stage-{k}">
- <div class="stage-num">{lab}</div><div class="stage-date">{dt:%-d %b}<br><span style="color:var(--stone);font-size:.5rem">{dt:%a}</span></div>
+ <div class="stage-num">{lab}</div><div class="stage-date">{dt:%-d %b}<br><span style="color:var(--stone);font-size:0.625rem">{dt:%a}</span></div>
  <div class="stage-body"><div class="stage-route">{route}</div>
  <p class="stage-kit"><b>{e(d['headline'])}.</b> {e(d['story'])}</p>
  <div class="stage-climbs">{''.join(f'<span class="climb-tag">{e(h[0])}</span>' for h in d['high'])}</div>
