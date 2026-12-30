@@ -304,9 +304,11 @@
 
 <pre><code>https://waterservices.usgs.gov/nwis/iv/?sites=11264500&parameterCd=00060&format=json</code></pre>
 
+    <p>One caveat if you are following along now: USGS shuts WaterServices down for good on February 22, 2027, with deliberate throttling and outages from January, so new work should point at <code>api.waterdata.usgs.gov</code> instead.</p>
+
     <p>That returns the current discharge in cubic feet per second. For historical data I used the daily values endpoint, which goes back decades on most gages. That's what powers the spaghetti charts, which overlay this year's flow against the last ten years to show whether we're running high, low, or right on average.</p>
 
-    <p>The data is clean and consistent, and it updates every 15 minutes. For a free public API, that&rsquo;s solid.</p>
+    <p>The data is clean and consistent. Readings are recorded every 15 minutes and usually relayed about hourly, and they stay provisional until USGS reviews them. For a free public API, that&rsquo;s solid.</p>
 
     <hr>
 
@@ -346,7 +348,7 @@ jobs:
 
     <h2>The Leaflet Map</h2>
 
-    <p>For the map I used Leaflet.js, a lightweight open-source mapping library that works great for static sites. Each gage gets a marker colored by its current flow relative to historical average: blue for above average, green for normal, orange for below, red for critically low.</p>
+    <p>For the map I used Leaflet.js, a lightweight open-source mapping library that works great for static sites. Each gage gets a marker colored by where its current flow falls in the record for that day of the year: blue for above normal, green for normal, orange for below normal, red for much below normal.</p>
 
     <p>Clicking a marker opens a popup with the current reading and a sparkline showing the last 7 days. The whole map loads from a GeoJSON file that the Python script generates along with the charts.</p>
 
