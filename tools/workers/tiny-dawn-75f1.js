@@ -21,8 +21,8 @@
  *   { question, lesson }      → returns { answer } (quantum physics page)
  */
 
-const MODEL = 'claude-sonnet-4-5';
-const MAX_OUT = 1000;              // longest answer, in tokens
+const MODEL = 'claude-sonnet-5-6';  // Sonnet 4.5 was retired Nov 30, 2026
+const MAX_OUT = 2048;              // longest answer, in tokens (its thinking counts too)
 const MAX_SYSTEM_CHARS = 6000;     // the page's tutor instructions
 const MAX_MESSAGES = 12;           // volcanology keeps a short chat history
 const MAX_MESSAGE_CHARS = 4000;    // one question
@@ -142,15 +142,17 @@ export default {
       headers: {
         'content-type': 'application/json',
         'x-api-key': env.ANTHROPIC_API_KEY,
-        'anthropic-version': '2023-06-01',
+        'anthropic-version': '2026-10-21',
       },
-      body: JSON.stringify({ model: MODEL, max_tokens: MAX_OUT, system, messages }),
+      body: JSON.stringify({ model: MODEL, max_tokens: MAX_OUT, output_config: { effort: 'low' }, system, messages }),
     });
     const data = await upstream.json().catch(() => ({}));
-    if (!upstream.ok) {
+    // The reply can start with a "thinking" block, and the pages read content[0].text,
+    // so textOf() sends them the words alone.
+    if (!upstream.ok || !textOf(data.content).trim()) {
       return json({ error: 'The tutor is unavailable right now.', detail: (data.error && data.error.message) || '' }, 502, h);
     }
-    if (legacy) return json({ answer: (data.content && data.content[0] && data.content[0].text) || '' }, 200, h);
-    return json({ content: data.content || [] }, 200, h);
+    if (legacy) return json({ answer: textOf(data.content) }, 200, h);
+    return json({ content: [{ type: 'text', text: textOf(data.content) }] }, 200, h);
   },
 };

@@ -215,7 +215,7 @@ hasn't been necessary yet.
 | `POST /hoplove/save` | HopLove scan / rating / beer edit: opens an issue on `bdgroves/hoplove` that its workflows act on. With the owner key it's Brooks's; otherwise a scan becomes a "Suggested:" issue the workflows ignore |
 
 **Limits on `POST /`** (tightened Nov 16, 2026): only the allowed origins;
-only `claude-sonnet-5` and `claude-opus-4-5` (the `MODELS` list); `max_tokens` ≤ 4096;
+only `claude-sonnet-5` and `claude-sonnet-5-6` (the `MODELS` list; an old page asking for `claude-opus-4-5` gets Sonnet 5.6, since Opus 4.5 retires Jan 22, 2027); `max_tokens` ≤ 4096, plus 1024 for Sonnet 5.6, whose thinking counts;
 body ≤ 6 MB; at most 4 photos, 40,000 characters of text and 6 messages; only
 model/max_tokens/system/messages/temperature are forwarded (no fast mode, tools, etc.);
 40 calls per visitor per day and **100 per day in total**, counted in the `LIMITS` KV
@@ -263,7 +263,7 @@ callers — it's fine, just don't be surprised by it.
 
 | Method / Path | What it does |
 |---|---|
-| `POST /` | AI tutor for learning curricula (desert, ecogeo, volcanology, reggae, quantum-physics). Accepts two request formats — new `{system, messages}` and legacy `{question, lesson}` — and forwards to Anthropic Messages API. Model: `claude-sonnet-4-5`, max_tokens 800. |
+| `POST /` | AI tutor for learning curricula (desert, ecogeo, volcanology, reggae, quantum-physics). Accepts two request formats — new `{system, messages}` and legacy `{question, lesson}` — and forwards to Anthropic Messages API. Model: `claude-sonnet-5-6` at low effort, max_tokens 2048 (its thinking counts). |
 | `GET /proxy?url=...` | Generic CORS proxy — fetches the target URL server-side and returns the HTML, letting front-end JS pull cross-origin content that would otherwise be blocked. |
 
 **Secrets stored in the Worker:**
@@ -279,7 +279,7 @@ callers — it's fine, just don't be surprised by it.
 
 **Locked down Nov 16, 2026** after someone used the open Worker to send
 ~1M-token requests to Fable/Opus on the key (about $20). Now:
-- Model fixed in the Worker (`claude-sonnet-4-5`); callers can't pick it. Answers capped at 1000 tokens.
+- Model fixed in the Worker (`claude-sonnet-5-6` since Dec 30, 2026, after Sonnet 4.5 was retired); callers can't pick it. Answers capped at 2048 tokens, thinking included. The Worker strips thinking blocks, so pages can keep reading `content[0].text`.
 - Size caps on the system prompt and questions; text only.
 - CORS limited to brooksgroves.com, bdgroves.github.io and localhost.
 - `/proxy` only fetches peaksandpints.com.
