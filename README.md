@@ -1,6 +1,6 @@
 # brooksgroves.com
 
-Personal site of Brooks Groves — developer, writer, and outdoorsman based in Tacoma, WA.
+Personal site of Brooks Groves — developer, writer, and outdoorsman based in Lakewood, WA.
 
 Live at **[brooksgroves.com](https://brooksgroves.com)**
 
@@ -52,4 +52,4 @@ Then visit `http://localhost:8000`.
 
 -----
 
-*Pacific Northwest · 47.6° N, 122.3° W*
+*Pacific Northwest · 47.17° N, 122.52° W*

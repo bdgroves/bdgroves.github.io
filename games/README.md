@@ -1,6 +1,6 @@
 # 🎲 games
 
-Four playable adventures, one shared engine, and a tool that refuses to let me ship a die roll you can't win.
+Five playable adventures, one shared engine, and a tool that refuses to let me ship a die roll you can't win.
 
 It started because someone posted a photo of the 1983 *Star Frontiers* Referee's Screen and I wanted to roll percentile dice again. It has since become a small pile of infrastructure.
 
