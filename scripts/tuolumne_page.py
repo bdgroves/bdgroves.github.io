@@ -68,7 +68,7 @@ PINS = [  # (left %, top %, which side the label sits, label, url)
     (29.03, 77.91, "l", "🔥 Fifty years of fire", "/blog/tuolumne-watershed-post.html"),
     (34.67, 75.86, "t", "🏞️ Big Creek", "https://brooksgroves.com/big-creek/"),
     (45.46, 78.33, "b", "🏨 Cliff House", "/blog/cliff-house-post.html"),
-    (59.55, 63.07, "t", "⚡ Hetch Hetchy power", "https://brooksgroves.com/30DayMapChallenge/2026/share/day-12.html"),
+    (59.55, 63.07, "t", "💧 Hetch Hetchy", "/tuolumne/hetch-hetchy/"),
     (92.65, 67.02, "b", "🏔️ Over the pass", "/blog/mono-flyover-post.html"),
 ]
 
@@ -76,6 +76,8 @@ SECTIONS = [  # (id, heading, note, [(url, image, name, blurb)])
     ("water", "💧 Water and fire", "", [
         ("https://brooksgroves.com/big-creek/", "/big-creek/og-2.jpg", "🏞️ Big Creek, in 3D",
          "Stand on the bank at my hometown gage: today’s water, the year 2026, or the 2023 flood. The trees and the big rocks are where a laser found them."),
+        ("/tuolumne/hetch-hetchy/", "/tuolumne/hetch-hetchy/og.jpg", "💧 The Valley Under the Water",
+         "Hetch Hetchy before the dam, during the fight and now. Drag the handle and the lake turns back into a meadow."),
         ("/blog/big-creek-post.html", "/blog/img/big-creek/slice.jpg", "🔦 The Laser Came on a Lucky Day",
          "Why the creek had to be nearly dry to be drawn, the night it came up almost four feet, and waves that stand still."),
         ("/blog/the-creek-that-isnt-there.html", "/blog/img/the-creek-that-isnt-there/og-1.jpg", "🪨 The Creek That Isn’t There",

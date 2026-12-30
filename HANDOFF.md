@@ -133,6 +133,11 @@ The redesign (direction A, "Refined almanac") is **done and live**. Every card, 
   - **If you rebuild the site listings, use a full clone.** A sparse checkout makes `web_images.py` replace real Keep reading covers with emoji placeholders across every post it cannot see the images for.
   - Clip went out on X and Bluesky Dec 29 at 2:14 pm, with the link reply following at 3:48 pm once this post was live.
 - **From the Rock Up** (`/tuolumne/history/`): the county's history in eight chapters, added Dec 30, 2026, fact-checked. `scripts/history_page.py` builds it (run by `hub_pages.py`); its docstring has the rules, above all for chapter 3, which keeps to what the two Me-Wuk Tribes say about themselves and links to them. Chapter 1 is full; the others are short and will grow. The county page links to it with a wide card (`STORY` in `scripts/tuolumne_page.py`).
+- **The Valley Under the Water** (`/tuolumne/hetch-hetchy/`): the story of Hetch Hetchy before the dam, during the fight and now, added Dec 30, 2026, fact-checked. `scripts/hetch_page.py` builds it (run by `hub_pages.py`); its docstring has the rules. Chapter 6 of From the Rock Up links to it, and so do a card and the Hetch Hetchy pin on the county page.
+  - It opens with a slider between a 1908 photo and a 2019 one, lined up on the same cliffs. The 2019 photo and the dam photo are CC BY-SA 4.0, and so is anything made from them (`og.jpg` too): keep the credits.
+  - Both sides of the restore-the-valley argument get equal room. Keep it that way, and keep the footbridge warning.
+  - The Sierra Club lawsuit (October 2026) will move on. Check it before editing that part, and now and then anyway.
+  - A 3D version of the valley before the dam is being built separately. Its spot is marked in the page.
 - **The River That Turned to Stone** (`/blog/river-to-stone-post.html`): published Dec 29, 2026, fact-checked. A science story about Table Mountain, then a climb through the county using his Tuolumne charts. Its 3D map is `/tuolumne/table-mountain/`; the film and stills are in `blog/img/river-to-stone/`, and the charts are the ones in `images/tuolumne/`.
   - The cover is Brooks's ChatGPT hero, `blog/img/river-to-stone/og-2.jpg` (Dec 29). `og.jpg`, the old view from the 3D map, is no longer used on a page.
   - The clip is set for X and Bluesky on Jan 28, 2027, 10:20 am.

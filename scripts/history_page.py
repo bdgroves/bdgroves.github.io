@@ -23,6 +23,9 @@ tense: they are still here. No pictures of people or made by AI, no village,
 burial or sacred places, nothing about ceremonies past what they have said
 themselves. If a Tribe asks for a change, make it.
 
+Chapter 6 is the short version of /tuolumne/hetch-hetchy/ (scripts/hetch_page.py),
+so the two have to agree.
+
 Pictures: slate.jpg, lava.jpg and granite.jpg are pieces of the slice; og.jpg
 is the slice with this page's title in the sky, for link previews and cards.
 The rest already lived on the site.
@@ -211,8 +214,10 @@ BODY = """
 
 <section class="ru-ch" id="ch-hetch"><h2>💧 6. The valley under the water</h2>
 <div class="ru-sk"><div>
-<p>Hetch Hetchy was a valley a lot like Yosemite’s, with waterfalls and a meadow full of oaks. <span class="ru-nb">Me-Wuk</span> and Paiute people lived there, some for a season and some all year. It had acorns, good hunting and mild winters. The name is usually traced to a <span class="ru-nb">Me-Wuk</span> word for a grass with seeds you can eat.</p>
+<p>Hetch Hetchy was a valley a lot like Yosemite’s, with waterfalls and a meadow full of oaks. <span class="ru-nb">Me-Wuk</span> and Paiute people lived there, some for a season and maybe some all year. It had acorns, good hunting and mild winters. The name is usually traced to a <span class="ru-nb">Me-Wuk</span> word for a grass with seeds you can eat.</p>
 <p>San Francisco wanted the water. In December 1913 Congress said yes. The dam was finished in 1923, and the valley’s been underwater ever since.</p>
+<p>There’s a lot more to it, and people are still arguing about it.</p>
+<div class="ru-btns"><a class="ru-btn" href="/tuolumne/hetch-hetchy/">Read the whole story</a></div>
 </div><div><figure><a href="https://brooksgroves.com/30DayMapChallenge/2026/share/day-12.html"><img src="/blog/img/30daymapchallenge-2026/day-12.jpg" width="720" height="286" loading="lazy" decoding="async" alt="Map of the Hetch Hetchy aqueduct and San Francisco’s power lines, running from Hetch Hetchy across the Central Valley to the Bay Area."></a><figcaption>Where the water and the power go now. One of my maps from November.</figcaption></figure></div></div>
 <a class="ru-up" href="#picture">↑ Back to the picture</a></section>
 
