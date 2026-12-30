@@ -13,7 +13,8 @@
   function drawChart() {
     var svg = $("gChart");
     if (!series || series.length < 2) { svg.innerHTML = ""; return; }
-    var W = 900, H = 220, L = 46, R = 12, T = 14, B = 28;
+    var W = svg.clientWidth || 900, H = 220, L = 46, R = 12, T = 14, B = 28;   // drawn at its real width, so the lettering is never squashed
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     var t0 = series[0].t, t1 = series[series.length - 1].t;
     var vals = series.map(function (p) { return p.v; });
     var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
@@ -44,7 +45,7 @@
     s += '<path d="M' + pts.join(" L") + '" fill="none" stroke="' + line + '" stroke-width="2" vector-effect="non-scaling-stroke"/>';
     var last = series[series.length - 1];
     s += '<circle cx="' + x(last.t) + '" cy="' + y(last.v) + '" r="4.5" fill="' + line + '" stroke="' + css("--white") + '" stroke-width="2"/>';
-    s += '<text x="' + L + '" y="' + (T - 2) + '" font-family="DM Mono,monospace" font-size="10" fill="' + stone + '">CFS</text>';
+    s += '<text x="' + (L + 4) + '" y="' + (T - 3) + '" font-family="DM Mono,monospace" font-size="10" fill="' + stone + '">CFS</text>';
     svg.innerHTML = s;
   }
   function gaugeFail() {
@@ -75,7 +76,7 @@
       series = q;
       var last = q[q.length - 1], vals = q.map(function (p) { return p.v; });
       $("gQ").textContent = fmt(last.v, last.v < 10 ? 1 : 0);
-      $("gH").textContent = h && h.length ? fmt(h[h.length - 1].v, 2) : "—";
+      $("gH").textContent = h && h.length ? fmt(h[h.length - 1].v, 2) : "–";
       $("gR").textContent = fmt(Math.min.apply(null, vals), 0) + "–" + fmt(Math.max.apply(null, vals), 0);
       var when = new Date(last.t);
       $("gT").textContent = when.toLocaleTimeString("en-US", { timeZone: TZ, hour: "numeric", minute: "2-digit" });
@@ -84,6 +85,7 @@
       drawChart();
     })
     .catch(gaugeFail);
+  var redraw; window.addEventListener("resize", function () { clearTimeout(redraw); redraw = setTimeout(drawChart, 150); });
   new MutationObserver(drawChart).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
   /* ---------- power budget ---------- */
