@@ -82,7 +82,7 @@ for d in days:
  <a class="map-jump stage-maplink" href="TDU-2027-Stage-Guide.html#{n}" data-day="{n}">See it on the map ↑</a></div>
  <div class="stage-right"><div class="stage-km">{d['km']:g} km</div><div class="stage-elev">↑ {about}{d['gain']:,} m</div></div></div>'''
 desc='The 2027 Tour Down Under, January 19 to 24: all six stages on relief maps drawn from the official route files, start times on the West Coast, and results as they come in.'
-tdu=head('/tdu-2027.html','Tour Down Under 2027 — Brooks Groves',desc,'tdu-2027.jpg','#b8520f','#ffb45c','#fdeedd')+hero('January 19–24, 2027 · South Australia','Tour Down Under','Henley Beach → Stirling · six stages around Adelaide',[('874','Kilometres'),('6','Stages'),('3','Checker Hills on day one'),('2','Climbs of Willunga')])+maps('TDU-2027-Stage-Guide.html','Tour Down Under 2027 relief maps','[1-6]')+f'''
+tdu=head('/tdu-2027.html','Tour Down Under 2027 · Brooks Groves',desc,'tdu-2027.jpg','#b8520f','#ffb45c','#fdeedd')+hero('January 19–24, 2027 · South Australia','Tour Down Under','Henley Beach → Stirling · six stages around Adelaide',[('874','Kilometres'),('6','Stages'),('3','Checker Hills on day one'),('2','Climbs of Willunga')])+maps('TDU-2027-Stage-Guide.html','Tour Down Under 2027 relief maps','[1-6]')+f'''
 <div class="main">
  <div>
  <div class="section-head">All six stages</div>
@@ -150,7 +150,7 @@ for d in C['days'][1:]:
  <a class="map-jump stage-maplink" href="Classics-2027-Race-Guide.html#{k}" data-day="{k}">See it on the map ↑</a></div>
  <div class="stage-right"><div class="stage-km">{d['km']:g} km</div><div class="stage-elev">{e(d['stats'][1][0])} {({'strade':'km gravel','roubaix':'km cobbles','flanders':'hills','omloop':'hills','e3':'hills','dwars':'hills','amstel':'hills','fields':'dirt roads','fleche':'× the Mur','cyclassics':'× Waseberg'}).get(k,'m up')}</div><div><span class="stage-type {'type-summit' if d['tag']=='MONUMENT' else 'type-hilly'}">{e(d['type'])}</span></div></div></div>'''
 desc='The sixteen big one-day races of 2027 on relief maps, from Omloop Het Nieuwsblad to Il Lombardia: dates, hills, cobbles and winners as they come in.'
-cl=head('/classics-2027.html','The Classics 2027 — Brooks Groves',desc,'classics-2027.jpg','#1667b7','#8fd6ff','#e3f1fc')+hero('February to October 2027 · Europe and Canada','The Classics','Sixteen one-day races · one day each, no second chances',[('16','Races'),('5','Monuments'),('298','Longest, km'),('1892','Oldest, first raced')])+maps('Classics-2027-Race-Guide.html','The Classics 2027 relief maps','|'.join(d['key'] for d in C['days'][1:]))+f'''
+cl=head('/classics-2027.html','The Classics 2027 · Brooks Groves',desc,'classics-2027.jpg','#1667b7','#8fd6ff','#e3f1fc')+hero('February to October 2027 · Europe and Canada','The Classics','Sixteen one-day races · one day each, no second chances',[('16','Races'),('5','Monuments'),('298','Longest, km'),('1892','Oldest, first raced')])+maps('Classics-2027-Race-Guide.html','The Classics 2027 relief maps','|'.join(d['key'] for d in C['days'][1:]))+f'''
 <div class="main">
  <div>
  <div class="section-head">All sixteen races</div>
@@ -201,7 +201,7 @@ def tour(id,page,file,title,dates,sub,stats,leader,extra,missing=()):
     acc,light,muted=COL[id]
     desc=f'{title} 2027 on relief maps, stage by stage, with race notes, and winners and standings as they come in.'
     pat='|'.join(d['key'] for d in ds)
-    h=head(page,f'{title} 2027 — Brooks Groves',desc,slug+'-2027.jpg',acc,light,muted)+hero(dates,title,sub,stats)+maps(file,f'{title} 2027 relief maps',pat)+f'''
+    h=head(page,f'{title} 2027 · Brooks Groves',desc,slug+'-2027.jpg',acc,light,muted)+hero(dates,title,sub,stats)+maps(file,f'{title} 2027 relief maps',pat)+f'''
 <div class="main">
  <div>
  <div class="section-head">Stage by stage</div>

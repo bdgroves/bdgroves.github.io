@@ -29,7 +29,8 @@ def nice_date(iso):
 
 def clips(race, folder='clips'):
     out = {}
-    for f in sorted((ROOT / race / folder).glob('[0-9]*.mp4')):
+    # the films live in bdgroves/reel-2 (/reel-2/<race>/); their posters stayed here under the same names
+    for f in sorted((ROOT / race / folder / 'posters').glob('[0-9]*.jpg')):
         b = f.stem
         m = re.match(r'\d\d-(?:Stage-(\d+)|Rest-day-(\d)|Rest-day|The-route|Prologue|Transfer)', b)
         if b.endswith('The-route'):
@@ -107,12 +108,12 @@ def dakar():
         title = f"Dakar 2027 · {tag}: {route}"
         km = f" {int(r['timed_km']):,} km against the clock, about {int(r['timed_mi'])} miles." if r['timed_km'] else ''
         desc = f"{nice_date(r['date'])}. {r['headline']}. {r['preview']}{km}"
-        write('dakar', k, page('Dakar 2027', '/dakar-2027.html', k, f"/dakar/card/{c[k]}.jpg", title, desc, f"/dakar/film/{c[k]}.mp4"))
+        write('dakar', k, page('Dakar 2027', '/dakar-2027.html', k, f"/dakar/card/{c[k]}.jpg", title, desc, f"/reel-2/dakar/{c[k]}.mp4"))
         n += 1
     write('dakar', 'all', page('Dakar 2027', '/dakar-2027.html', 'all', f"/dakar/card/{c['all']}.jpg",
                                "Dakar 2027: every stage on a relief map",
                                "Portimão to Marrakech, 9–23 January 2027: a relief map and a 12-second film for every day of the rally.",
-                               f"/dakar/film/{c['all']}.mp4"))
+                               f"/reel-2/dakar/{c['all']}.mp4"))
     return n + 1
 
 
@@ -133,9 +134,9 @@ def grand_tour(race, name, page_url, intro):
             title = f"{name} · Stage {k}: {s['from']} → {s['to']}"
             climb = f", {x['ascent_m']:,} m of climbing" if x.get('ascent_m') else ''
             desc = f"{nice_date(s['date'])}. {s['km']} km{climb}. {x['headline']}. {x['note']}"
-        write(race, k, page(name, page_url, k, f"/{race}/share/{c[k]}.jpg", title, desc, f"/{race}/clips/{c[k]}.mp4"))
+        write(race, k, page(name, page_url, k, f"/{race}/share/{c[k]}.jpg", title, desc, f"/reel-2/{race}/{c[k]}.mp4"))
         n += 1
-    write(race, 'all', page(name, page_url, 'all', f"/{race}/share/{c['all']}.jpg", intro[0], intro[1], f"/{race}/clips/{c['all']}.mp4"))
+    write(race, 'all', page(name, page_url, 'all', f"/{race}/share/{c['all']}.jpg", intro[0], intro[1], f"/reel-2/{race}/{c['all']}.mp4"))
     return n + 1
 
 

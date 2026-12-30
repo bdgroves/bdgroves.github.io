@@ -44,7 +44,7 @@ def card(key, file, tag, when, title, nums, head, preview, date):
     watch = ' <span class="watch-flag">Stage to watch</span>' if key in WATCH else ''
     maplink = f'<a href="Dakar-2027-Stage-Guide.html#{key}" class="map-jump day-maplink" data-day="{key}">Map &uarr;</a>'
     return f'''      <article class="day-card" id="day-{key}" data-date="{date}">
-        <button type="button" class="film-card day-film" data-src="/dakar/film/{file}.mp4" aria-label="Play the film for {e(tag)}">
+        <button type="button" class="film-card day-film" data-src="/reel-2/dakar/{file}.mp4" aria-label="Play the film for {e(tag)}">
           <img src="/dakar/film/posters/{file}.jpg" alt="" loading="lazy" width="640" height="360">
         </button>
         <div class="day-body">

@@ -175,7 +175,7 @@
   $("shopCopy").addEventListener("click", function () {
     var P = SHOP[ph], names = ["Kitchen table", "Backyard", "Chambers Creek", "Alpine lake"];
     var txt = "OUTPOST phase " + ph + " (" + names[ph] + ") shopping list\n" + P.items.map(function (it) {
-      return (got[ph + "-" + it[0]] ? "[x] " : "[ ] ") + it[1] + " × " + it[2] + " — " + money(it[4], it[5]) + (it[6] ? " (" + it[6] + ")" : "");
+      return (got[ph + "-" + it[0]] ? "[x] " : "[ ] ") + it[1] + " × " + it[2] + ", " + money(it[4], it[5]) + (it[6] ? " (" + it[6] + ")" : "");
     }).join("\n") + "\nhttps://brooksgroves.com/outpost/#shopping\n";
     var ok = function () { $("shopMsg").textContent = "Copied"; };
     try { navigator.clipboard.writeText(txt).then(ok, function () { $("shopMsg").textContent = "Couldn't copy here"; }); } catch (_) { $("shopMsg").textContent = "Couldn't copy here"; }

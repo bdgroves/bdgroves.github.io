@@ -10,6 +10,7 @@ Same look and header as the topic pages (it reuses topic_pages.HEAD/TAIL).
         line to the code on GitHub.
 /maps.html  (only the block between its maps-cards markers) the GIS projects,
         the map dashboards and the flyover films, as picture cards.
+index.html  (only between its RIDES markers) the "Fly It Live" tiles, from RIDES.
 /live/  three live readings (Kīlauea, the day's biggest quake, Rainier's
         snowpack; the same data and code as the homepage panel), then every
         dashboard listed in data/topics.json, grouped by topic.
@@ -187,6 +188,20 @@ FILMS = [  # flyovers, newest first
      "A camera orbit around Arizona’s highest summit."),
     ("/blog/tuolumne-migration-post.html", "/blog/img/tuolumne-migration/og-2.jpg", "🧭 Where Tuolumne County Comes and Goes",
      "Migration arcs rising out of Sonora over a 3D California."),
+]
+RIDES = [  # "Fly It Live", the first row of The Work on the homepage: 3D places people steer themselves
+    ("/salmon-river/", "/salmon-river/og-2.jpg", "🛶 The Lower Salmon", "Idaho, by raft"),
+    ("/northern-lights/", "/blog/img/northern-lights/og-2.jpg", "🌌 Northern Lights", "Iceland, March 1, 2017"),
+    ("/ruby-flyover/", "/blog/img/ruby-crest/og-2.jpg", "💎 The Ruby Crest", "Nevada, 36.7 miles"),
+    ("/big-creek/", "/big-creek/og-2.jpg", "🏞️ Big Creek", "Groveland, dry rock to flood"),
+    ("/Anole-watch/", "/blog/img/six-islands-six-lizards/og-2.jpg", "🦎 Six Islands", "Guadeloupe and its lizards"),
+    ("/three-sisters/", "/three-sisters/og-2.jpg", "🌋 The Three Sisters", "Oregon, trees on or off"),
+    ("/rapa-nui/", "/rapa-nui/og-2.jpg", "🗿 Rapa Nui", "Easter Island and its statues"),
+    ("/tuolumne/table-mountain/", "/tuolumne/table-mountain/og-1.jpg", "⛰️ Table Mountain", "Tuolumne County, by slider"),
+    ("/grenadines/", "/grenadines/og.jpg", "✈️ The Grenadines", "La Soufrière to Mustique"),
+    ("/crater-lake/", "/crater-lake/og.jpg", "🌋 Crater Lake", "Oregon, before and after"),
+    ("/mono-lake/", "/mono-lake/og.jpg", "🪶 Mono Lake", "California, 177 years of water"),
+    ("/little-reno/", "/blog/img/little-reno/og-hero.jpg", "🐺 Little Reno", "The UNR campus in miniature"),
 ]
 MINIATURES = [  # tabletop dioramas
     ("/blog/little-reno-post.html", "/blog/img/little-reno/og-hero.jpg", "🐺 Little Reno",
@@ -507,6 +522,21 @@ def maps_cards(cfg) -> bool:
     return True
 
 
+def ride_row() -> bool:
+    """The "Fly It Live" tiles on the homepage, between the RIDES markers."""
+    path = ROOT / "index.html"
+    s = path.read_text(encoding="utf-8")
+    a, b = "<!-- RIDES:START (scripts/hub_pages.py) -->", "<!-- RIDES:END -->"
+    out = [a] + [f'        <a class="ride" href="{esc(u)}"><img src="{esc(img)}" alt="" loading="lazy" decoding="async">'
+                 f'<b>{esc(n)}</b><span>{esc(d)}</span></a>' for u, img, n, d in RIDES]
+    i, j = s.index(a), s.index(b)
+    new = s[:i] + "\n".join(out) + "\n        " + s[j:]
+    if new == s:
+        return False
+    path.write_text(new, encoding="utf-8")
+    return True
+
+
 def build():
     cfg = json.loads((ROOT / "data/topics.json").read_text(encoding="utf-8"))
     changed = 0
@@ -563,6 +593,7 @@ def build():
         f"{n} pages that keep themselves up to date, from Kīlauea to Lake Tahoe. First, three readings, as of each one’s last update:",
         sec, LIVE_JS))
     changed += maps_cards(cfg)
+    changed += ride_row()
     c, nf = films_page(); changed += c
     c, nt = trips_page(); changed += c
     c, na = archive_page(); changed += c

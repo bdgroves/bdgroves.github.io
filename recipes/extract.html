@@ -8,8 +8,8 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌲</text></svg>">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
-  <title>Recipe Extractor — Brooks Groves</title>
-  <meta name="description" content="Paste any recipe URL — get structured JSON ready to drop into recipes.json.">
+  <title>Recipe Extractor · Brooks Groves</title>
+  <meta name="description" content="Paste any recipe URL and get structured JSON ready to drop into recipes.json.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,900;1,400;1,600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
@@ -296,7 +296,7 @@
     </div>
 
     <div class="mode-panel" id="textPanel">
-      <textarea id="textInput" placeholder="Paste the recipe text here — title, ingredients, steps. Could be from an Apple Note, a screenshot OCR, or copy/paste from a paywalled site."></textarea>
+      <textarea id="textInput" placeholder="Paste the recipe text here: title, ingredients, steps. Could be from an Apple Note, a screenshot OCR, or copy/paste from a paywalled site."></textarea>
       <p class="text-help">
         Useful when a URL is paywalled, requires sign-in, or renders the recipe with JavaScript that web search can't see.
         Also good for handwritten notes, family recipes, or text from photos.
@@ -548,7 +548,7 @@ Rules:
     try {
       parsed = JSON.parse(cleaned);
     } catch (e) {
-      throw new Error('Model returned non-JSON — likely the recipe text was incomplete or unparseable. First 200 chars of response: ' + raw.slice(0, 200));
+      throw new Error('Model returned non-JSON. Likely the recipe text was incomplete or unparseable. First 200 chars of response: ' + raw.slice(0, 200));
     }
 
     parsed.added = new Date().toISOString().slice(0, 10);
@@ -599,7 +599,7 @@ Rules:
 
     setBusy($("#extractBtn"), true);
     $("#outputBlock").classList.remove('show');
-    setStatus(`<span class="spinner"></span>Step 1 of 2 — fetching page via Claude…`);
+    setStatus(`<span class="spinner"></span>Step 1 of 2: fetching page via Claude…`);
     setStatusRight('working');
 
     try {
@@ -835,7 +835,7 @@ Rules:
     const timeoutId = setTimeout(() => {
       btn.disabled = false;
       btn.textContent = 'Save to Cookbook';
-      setStatus('Save timed out. Check the cookbook — it may have committed anyway. Refresh the cookbook page to verify.', 'err');
+      setStatus('Save timed out. Check the cookbook. It may have committed anyway. Refresh the cookbook page to verify.', 'err');
     }, 30000);
 
     try {
@@ -858,7 +858,7 @@ Rules:
       const commitLink = data.commit_url
         ? ` · <a href="${data.commit_url}" target="_blank" style="color:var(--rust);">commit ${data.commit_sha?.slice(0,7)}</a>`
         : '';
-      setStatus(`Saved "${data.title}" — recipe #${data.total_recipes}. Site rebuilds in ~30s. ${cookbookLink}${commitLink}`, 'ok');
+      setStatus(`Saved "${data.title}", recipe #${data.total_recipes}. Site rebuilds in ~30s. ${cookbookLink}${commitLink}`, 'ok');
       setStatusRight('saved · #' + data.total_recipes);
 
       // After a brief celebration, re-enable so a re-save (or accidental click) is at least possible.

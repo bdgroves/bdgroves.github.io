@@ -7,7 +7,7 @@
   <meta http-equiv="Expires" content="0">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌲</text></svg>">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Recipes — Brooks Groves</title>
+  <title>Recipes · Brooks Groves</title>
   <link rel="canonical" href="https://brooksgroves.com/recipes.html">
   <meta name="description" content="A working recipe box. Searchable by ingredient, cuisine, cook time, and dietary preference.">
   <meta property="og:image" content="https://brooksgroves.com/images/features/recipes.jpg">
@@ -334,8 +334,10 @@
     <div class="section-label">
       <span>Browse</span>
       <span class="right">
-        <a href="/recipes/extract.html" style="color:var(--rust);text-decoration:none;margin-right:0.5rem;">+ Add recipe</a>
-        <a id="adminToggle" class="admin-toggle" title="Toggle admin mode for delete buttons">Admin</a>
+        <span id="ownerTools" hidden>
+          <a href="/recipes/extract.html" style="color:var(--rust);text-decoration:none;margin-right:0.5rem;">+ Add recipe</a>
+          <a id="adminToggle" class="admin-toggle" title="Toggle admin mode for delete buttons">Admin</a>
+        </span>
         <span id="resultCount" style="margin-left:0.75rem;">— recipes</span>
       </span>
     </div>
@@ -709,7 +711,7 @@
         }
       : {
           title: recipe.title,
-          text: `${recipe.title} — from brooksgroves.com`,
+          text: `${recipe.title}, from brooksgroves.com`,
           url,
         };
 
@@ -830,6 +832,18 @@
       renderRecipes();
     });
 
+    // The owner's two buttons stay out of sight for visitors. Opening
+    // /recipes.html#admin once shows them on this device from then on, and
+    // #visitor hides them again. This is only tidiness: the password check
+    // in the Worker is what protects the recipes.
+    try {
+      if (location.hash === '#admin') localStorage.setItem('cookbook_owner', '1');
+      if (location.hash === '#visitor') localStorage.removeItem('cookbook_owner');
+    } catch (e) { /* private mode: fine */ }
+    let ownerHere = location.hash === '#admin';
+    try { ownerHere = ownerHere || localStorage.getItem('cookbook_owner') === '1'; } catch (e) { /* same */ }
+    $("#ownerTools").hidden = !ownerHere;
+
     // Admin mode — gated by password, persisted via sessionStorage
     function setAdminMode(on) {
       if (on) {
@@ -942,7 +956,7 @@
       handleHashDeepLink();
     })
     .catch((err) => {
-      $("#recipeList").innerHTML = `<div class="empty">Could not load recipes.json — ${escapeHtml(err.message)}</div>`;
+      $("#recipeList").innerHTML = `<div class="empty">Could not load recipes.json: ${escapeHtml(err.message)}</div>`;
     });
 
   function handleHashDeepLink() {

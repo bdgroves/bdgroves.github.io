@@ -103,7 +103,7 @@ def main():
 
     frame = open(ROOT / 'tdf-2027.html', encoding='utf-8').read()
     head = frame[:frame.index('<div class="hero">')]
-    title = 'The Big Races 2027 — Brooks Groves'
+    title = 'The Big Races 2027 · Brooks Groves'
     desc = ("The 2027 season on one page: Dakar, the Giro, the Tour, six week-long tours and sixteen classics, each with "
             "relief maps, plus calendars for every stage of the big ones.")
     head = re.sub(r'<title>.*?</title>', f'<title>{title}</title>', head, count=1)

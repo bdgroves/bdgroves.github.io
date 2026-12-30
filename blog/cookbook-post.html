@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>From a Pile of Bookmarks to a Searchable Cookbook — Brooks Groves</title>
+  <title>From a Pile of Bookmarks to a Searchable Cookbook · Brooks Groves</title>
   <link rel="canonical" href="https://brooksgroves.com/blog/cookbook-post.html">
   <meta name="description" content="Building a one-tap recipe pipeline with Cloudflare Workers, Claude, and a static site. No database. No friction. Versioned data for free.">
   <!-- link-preview tags: scripts/og_tags.py -->
@@ -344,7 +344,7 @@
 
     <h3>Mojibake spiral</h3>
 
-    <p>The first save worked fine. The fifth corrupted <code>recipes.json</code>. The Worker's base64 decode was using <code>atob()</code> directly, which returns a binary string where each character represents one byte. For ASCII that looks right. For an em-dash or a degree symbol (multi-byte in UTF-8), every read-and-rewrite cycle re-interpreted the bytes and added a layer of garbage. By the time I noticed, one recipe's <code>notes</code> field had ballooned from <em>"Watch closely — sugar burns fast"</em> to <strong>393,301 characters</strong> of nested <code>Ã</code> and <code>Â</code> sequences. The whole file was 1.46 MB.</p>
+    <p>The first save worked fine. The fifth corrupted <code>recipes.json</code>. The Worker's base64 decode was using <code>atob()</code> directly, which returns a binary string where each character represents one byte. For ASCII that looks right. For an em-dash or a degree symbol (multi-byte in UTF-8), every read-and-rewrite cycle re-interpreted the bytes and added a layer of garbage. By the time I noticed, one recipe's <code>notes</code> field had ballooned from <em>"Watch closely, sugar burns fast"</em> to <strong>393,301 characters</strong> of nested <code>Ã</code> and <code>Â</code> sequences. The whole file was 1.46 MB.</p>
 
     <p>The fix was a proper UTF-8 decoder using <code>TextDecoder</code>. The lesson is as old as Unicode: if you find yourself doing <code>String.fromCharCode(...new TextEncoder().encode(s))</code>, stop and ask whether you want bytes or characters, because the shortcut gets worse every time it runs.</p>
 
@@ -396,7 +396,7 @@
 
     <p>The same Worker pattern is already on the list for other parts of the site: a Save Concert button on the setlist log, a Save Book flow, maybe a geocache save route.</p>
 
-    <p>On the cookbook itself: better cooking-from-the-recipe view (scale to N servings, imperial/metric toggle, checkbox ingredient tracking), and freeform tags beyond cuisine and category — "potluck," "weeknight," "from a friend."</p>
+    <p>On the cookbook itself: better cooking-from-the-recipe view (scale to N servings, imperial/metric toggle, checkbox ingredient tracking), and freeform tags beyond cuisine and category: "potluck," "weeknight," "from a friend."</p>
 
     <p>Mostly, though, what's next is <em>using it</em>. Two weeks of cooking from it told me more about what to build than any amount of planning. The cookbook has 8 recipes now. By the end of the year it'll have 80, and by then I'll know what the next feature should be.</p>
 

@@ -72,7 +72,7 @@ def main():
             add.append('<meta property="og:type" content="article">')
         if not meta(s, "og:title"):
             t = re.search(r"<title>(.*?)</title>", s, re.S)
-            title = (p["title"] if p else html.unescape(t.group(1)).split(" — ")[0].split(" | ")[0].strip()) if (p or t) else None
+            title = (p["title"] if p else html.unescape(t.group(1)).split(" · Brooks Groves")[0].split(" — ")[0].split(" | ")[0].strip()) if (p or t) else None
             if title:
                 add.append(f'<meta property="og:title" content="{esc(title)}">')
         if not meta(s, "og:description"):
