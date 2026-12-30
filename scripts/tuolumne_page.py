@@ -82,7 +82,7 @@ SECTIONS = [  # (id, heading, note, [(url, image, name, blurb)])
         ("/blog/sierra-streamflow-2027-post.html", "/blog/img/sierra-streamflow-2027/og-2.jpg", "☔ A New Water Year, and a Big El Niño",
          "What 46 years of Merced River records say about El Niño winters like this one."),
         ("/blog/tuolumne-watershed-post.html", "/blog/img/tuolumne-watershed-post/og.jpg", "🔥 Thirty Minutes, Fifty Years of Fire",
-         "1,151 streams, 30 major fires since 1950, and one that broke out on the ground I was mapping while I mapped it."),
+         "1,189 streams, 90 major fires since 1950, and one that broke out on the ground I was mapping while I mapped it."),
         ("/blog/bdgrovesbot.html", "/blog/img/bdgrovesbot/og.jpg", "🤖 BdgrovesBot",
          "The bot I built to keep Wikipedia’s page on the county’s 2026 wildfires up to date. It’s resting for now."),
         ("/blog/sierra-flow-revisited-post.html", "/images/features/sierra-flow-hero.jpg", "📟 SIERRA-FLOW",
