@@ -38,7 +38,7 @@ PLACES = (r"tuolumne|sonora|groveland|big oak flat|jamestown|columbia|twain hart
 SKIP = re.compile(r"\b(arrest\w*|suspects?|murder\w*|homicide|stab\w*|shoot\w*|shot|gun\w*|sex\w*|abus\w*|assault\w*|molest\w*|rape\w*|victims?|"
                   r"dies|died|dead|deaths?|deadly|kill\w*|fatal\w*|drown\w*|overdos\w*|suicid\w*|jail\w*|prison\w*|sentenc\w*|burglar\w*|thefts?|thie\w+|"
                   r"stolen|steal\w*|robb\w*|dui|drugs?|meth|fentanyl|crash\w*|injur\w*|missing|bod(?:y|ies)|remains|coroner|embezzl\w*|charged|charges|"
-                  r"pursuit|chase|custody|wanted|weapons?|threat\w*|trafficking|court|lawsuit|trial|k-?9|sheriff|police|identified)\b", re.I)
+                  r"pursuit|chase|custody|wanted|weapons?|threat\w*|trafficking|court|lawsuit|trial|k-?9|sheriff|police|identified|struck|collisions?|hit[ -]and[ -]run)\b", re.I)
 OPINION = re.compile(r"^[A-Z][\w.’'-]+(?: [A-Z][\w.’'-]+)?: ")      # "Schumer: ...", "Trump: ..."
 
 
