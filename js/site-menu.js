@@ -87,3 +87,18 @@
     box.showModal();
   };
 })();
+
+/* Tap a hero picture to see it big: loads js/lightbox.js on pages that have one.
+   The list of what counts as a hero is in that file; this is only a quick check. */
+(function () {
+  var me = document.currentScript;
+  function look() {
+    if (document.querySelector('script[src*="lightbox.js"]')) return;
+    if (!document.querySelector('.hero-pic, .page-cover, .tp-hero img, .post-cover img, .hand-cover img, .oa-cover, img[width="1672"], .hh-part figure img')) return;
+    var s = document.createElement('script');
+    s.src = me ? me.src.replace('site-menu.js', 'lightbox.js') : '/js/lightbox.js';
+    s.setAttribute('data-only', 'heroes');
+    document.body.appendChild(s);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', look); else look();
+})();
