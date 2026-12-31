@@ -1,11 +1,11 @@
-# Hero prompt: The Castle Aimee Saw in the Lake
+# Hero prompt: The Castle in the Lake
 
 In the house style (Dec 31, 2026), written to match the rest of the series. The page works without it: its cover is a picture from our own 3D sketch (`blog/img/lough-currane/og-1.jpg`). To swap in a painted one, start a new ChatGPT chat, attach two pictures (`images/features/ruby-flyover.jpg` for the look, `blog/img/lough-currane/og-1.jpg` for the ruin and the tower), and paste this. Save the result as `blog/img/lough-currane/og-2.jpg`, then change the picture in `IMAGE_OVERRIDES` (`scripts/keep_reading.py`), the post's `og:image`, and the note at the end of the post.
 
 ```
 Create a wide, cinematic website hero image for my project.
 
-PROJECT TITLE: "THE CASTLE AIMEE SAW IN THE LAKE"
+PROJECT TITLE: "THE CASTLE IN THE LAKE"
 
 PROJECT SUMMARY:
 In Lough Currane, a lake in County Kerry, Ireland, the bottom three feet of a small medieval castle sit just under the water, about 100 yards from shore. The lake rose and covered it. On a low, clear day the stones show. Nobody knows what the castle looked like.
@@ -20,7 +20,7 @@ DESIRED HOUSE STYLE:
 Create a sophisticated scientific-editorial illustration that blends cinematic landscape photography, realistic natural textures, geospatial visualization, and restrained data art. It should feel technically credible and atmospheric. Use a panoramic 16:9 composition for a website hero and social sharing. Any data elements should feel embedded in the scene, not pasted on as a user interface. Strong depth, a clear visual path, one memorable idea, and breathing room around the title.
 
 TITLE:
-Add only the exact title "THE CASTLE AIMEE SAW IN THE LAKE" in the upper-left, on two lines, in restrained uppercase with generous tracking, in a refined editorial serif, small enough to leave the sky open, with one short, thin copper accent rule beneath it. Keep the area behind the title dark and quiet so it reads easily.
+Add only the exact title "THE CASTLE IN THE LAKE" in the upper-left, on one line, or on two if it needs the room, in restrained uppercase with generous tracking, in a refined editorial serif, small enough to leave the sky open, with one short, thin copper accent rule beneath it. Keep the area behind the title dark and quiet so it reads easily.
 
 COLOR AND MOOD:
 Deep navy sky at the upper left fading to a thin copper line over the hills, slate-blue and peat-brown water, warm buff and grey-green stone. Quiet, curious and a little haunted, in a friendly way.
@@ -30,7 +30,7 @@ IMPORTANT CONSTRAINTS:
 - The castle is small and plain: one square tower, a low wall, no round turrets, no drawbridge, no banners. It is not a fairy-tale castle.
 - The ruin is low. Nothing above the water stands higher than a person's waist.
 - No people, boats, golf course, roads or modern buildings.
-- Spell the title exactly: AIMEE has one I and two E's.
+- Spell the title exactly.
 - Add no other words, labels, numbers, logos, signs or watermarks.
 - Do not create a dashboard, screenshot, infographic panel, legend or fake chart interface.
 - Avoid generic stock-photo composition, lens flares, neon cyberpunk styling and disaster-movie drama.
