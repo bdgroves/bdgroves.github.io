@@ -154,5 +154,5 @@ const draw=()=>{dash.position.y=Math.max(U.tide.value,-2.2)*M+.06;dash.visible=d
 const tick=t=>{if(window.whitby.hold)return;const dt=Math.min(.05,(t-last)/1000);last=t;step(dt);oc.update();if(!still){U.time.value+=dt;if(scrollY<innerHeight)dirty=1}if(dirty){dirty=0;draw()}requestAnimationFrame(tick)};
 window.whitby={secrets:()=>{list=SECRETS},story:()=>{list=STORY},go,step,draw,sea,U,cam,oc,STORY,hold:0,names,T_,lowest,walkAt:k=>{walk=k;step(.0001);for(let i=0;i<60;i++)step(0)}};
 new ResizeObserver(size).observe($('stage'));size();step(1);$('msg').remove();requestAnimationFrame(tick)};
-start().catch(e=>{$('msg').textContent='This map needs WebGL, which this browser or device has turned off.';console.error(e)});
+start().catch(e=>{console.error(e);$('panel').style.display='none';const s=$('stage');s.style.cssText='background:#0f1a24 url(/blog/img/whitby/cover.jpg) center/cover';const m=$('msg');m.textContent='The 3D map can’t run in this browser, so here’s a picture of it. The whole story is just below.';m.style.cssText='inset:auto 16px 28px;margin:0 auto;max-width:34em;background:#0f1a24d9;padding:12px 16px;border-radius:10px'});
 }
