@@ -137,7 +137,7 @@ def page(path, title, desc, img, h1, blurb, sections, js=""):
 
 # /maps.html: picture cards under the map. Dashboards come from data/topics.json
 # (so a new one shows up on its own); these lists only say which go where.
-MAP_PROJECTS = ["https://brooksgroves.com/tuolumne/", "https://brooksgroves.com/big-creek/", "https://brooksgroves.com/salmon-river/", "https://brooksgroves.com/northern-lights/", "https://brooksgroves.com/ruby-flyover/", "https://brooksgroves.com/Anole-watch/", "https://brooksgroves.com/rapa-nui/", "https://brooksgroves.com/three-sisters/", "https://brooksgroves.com/grenadines/",
+MAP_PROJECTS = ["https://brooksgroves.com/tuolumne/", "https://brooksgroves.com/whitby/", "https://brooksgroves.com/big-creek/", "https://brooksgroves.com/salmon-river/", "https://brooksgroves.com/northern-lights/", "https://brooksgroves.com/ruby-flyover/", "https://brooksgroves.com/Anole-watch/", "https://brooksgroves.com/rapa-nui/", "https://brooksgroves.com/three-sisters/", "https://brooksgroves.com/grenadines/",
                 "https://brooksgroves.com/mono-lake/", "https://brooksgroves.com/crater-lake/",
                 "https://brooksgroves.com/mother-lode/", "https://brooksgroves.com/project-kiva",
                 "https://brooksgroves.com/lidar-explore/", "https://brooksgroves.com/solstice",
@@ -190,6 +190,7 @@ FILMS = [  # flyovers, newest first
      "Migration arcs rising out of Sonora over a 3D California."),
 ]
 RIDES = [  # "Fly It Live", the first row of The Work on the homepage: 3D places people steer themselves
+    ("/whitby/", "/blog/img/whitby/cover.jpg", "🌊 Whitby", "England, with the tide out"),
     ("/salmon-river/", "/salmon-river/og-2.jpg", "🛶 The Lower Salmon", "Idaho, by raft"),
     ("/northern-lights/", "/blog/img/northern-lights/og-2.jpg", "🌌 Northern Lights", "Iceland, March 1, 2017"),
     ("/ruby-flyover/", "/blog/img/ruby-crest/og-2.jpg", "💎 The Ruby Crest", "Nevada, 36.7 miles"),
