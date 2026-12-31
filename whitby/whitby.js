@@ -94,7 +94,7 @@ const T_=[['St Mary’s Church',top(J.church[0],J.church[1],18)],['Whitby Abbey'
 const R=J.tide[1],T0=Date.parse(J.tide[0]);let pos_=0,live=null;
 const readAt=f=>{const k=clamp(f)*(R.length-1),i=Math.min(R.length-2,k|0);return R[i]+(R[i+1]-R[i])*(k-i)};
 const lowest=R.indexOf(Math.min(...R))/(R.length-1);
-const sg=(v,d)=>{const t=Math.abs(v).toFixed(d);return(v<0&&+t?'−':'')+t},words=l=>`${sg(l,1)} m (${sg(l*3.281,0)} ft)`;
+const sg=(v,d)=>{const t=Math.abs(v).toFixed(d);return(v<0&&+t?'−':'')+t},words=l=>`${sg(l,1)}\u00a0m\u00a0(${sg(l*3.281,0)}\u00a0ft)`;
 const clock=(t,o={})=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'Europe/London',...o});
 const dry=l=>{let k=0;for(let i=0;i<=100;i++)if(along(i/100)>l)k++;return k/101};
 const show=()=>{const l=U.tide.value,d=dry(l);$('lev').textContent=(live?`Whitby, ${live}: `:`${clock(T0+pos_*(R.length-1)*9e5)}: `)+words(l)+(d<.03?'. Strip hidden':d>.97?'. Strip all out':`. ${Math.round(d*SL)} m of strip out`);dirty=1};
