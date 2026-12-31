@@ -147,6 +147,7 @@ The redesign (direction A, "Refined almanac") is **done and live**. Every card, 
 - **The Causeway That Comes and Goes** (`/blog/whitby-causeway-post.html`, with the 3D town at `/whitby/`): published Dec 31, 2026, fact-checked by a separate agent, twice. A straight concrete strip at Whitby, Yorkshire, that the tide hides, and where it leads. Edit the post itself; the 3D page's words are in `STORY` and `SECRETS` in `whitby/whitby.js`, and `whitby/README.md` says what each file is.
   - **Names:** Brooks asked for his partner's name to be left out. It says "my partner."
   - **The strip** is almost certainly the cover of the town's outfall pipe. Who laid it and when is unknown, and the page asks. If somebody writes in, add it.
+  - **His own photos** (Dec 31): seven from July 17, 2017, `blog/img/whitby/2017-*.jpg`, scenery only, and the section "We had a picture of it all along". The tide that day is from the raw Whitby gauge record (low about 4:45 pm). The photo shows about 185 m of dry strip where the lidar and gauge alone gave about 150, so the December counts are probably low, and the post says so.
   - **The shop sign** is ours, and the caption says so. The words on the real sign in Calm's Minor Mysteries aren't written down anywhere online. If Brooks sends them, quote a few words at most.
   - **The regional map** has a wide and a phone version in a `<picture>`: change both. It's drawn from OpenStreetMap and Copernicus GLO-30: keep both credits.
   - Safety lines stay: the strip isn't a footpath and the map isn't a tide table.
