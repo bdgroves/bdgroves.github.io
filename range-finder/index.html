@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Range Finder: type any species, get its map · Brooks Groves</title>
+  <meta name="description" content="Type any animal or plant and get a magazine-style map of where it lives, drawn on the spot from open data. Change the title, color and photo, then save it or print it.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Range Finder: type any species, get its map · Brooks Groves">
+  <meta property="og:description" content="Type any animal or plant and get a magazine-style map of where it lives, drawn on the spot from open data. Change the title, color and photo, then save it or print it.">
+  <meta property="og:url" content="https://brooksgroves.com/range-finder/">
+  <link rel="canonical" href="https://brooksgroves.com/range-finder/">
+  <meta property="og:image" content="https://brooksgroves.com/range-finder/og-1.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@bdgroves">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌲</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+  <style>
+    :root { --ink:#1c1a16; --parchment:#f5f0e8; --cream:#ede8dc; --sage:#4a5c45; --rust:#8b3a2a;
+             --stone:#7a7268; --gold:#c8922a; --mist:#d6d0c4; --white:#fdfaf4; --sky:#5a7a8a; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--parchment); color:var(--ink); font-family:'Libre Baskerville',Georgia,serif; line-height:1.7; }
+    a { color:var(--rust); }
+    .topline { height:4px; background:linear-gradient(90deg,var(--rust),var(--gold) 50%,var(--sage)); }
+    .tp-header { border-bottom:2px solid var(--ink); }
+    .tp-header-in { max-width:1200px; margin:0 auto; padding:.75rem clamp(16px,4vw,32px); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 32px; }
+    .tp-name { font-family:'Playfair Display',serif; font-weight:900; font-size:clamp(1.1rem,2.5vw,1.4rem); line-height:1.75; text-decoration:none; color:var(--ink); }
+    .tp-nav { display:flex; flex-wrap:wrap; align-items:center; gap:6px 22px; font-family:'DM Mono',monospace; font-size:11px; letter-spacing:.12em; text-transform:uppercase; }
+    .tp-nav a { color:var(--ink); text-decoration:none; border-bottom:2px solid transparent; padding-bottom:2px; }
+    .tp-nav a:hover { color:var(--rust); border-bottom-color:var(--rust); }
+    .tp-nav a[aria-current="page"] { color:var(--rust); border-bottom-color:var(--rust); }
+    .tp-main { max-width:1200px; margin:0 auto; padding:0 clamp(16px,4vw,32px) 24px; }
+    .tp-back { font-family:'DM Mono',monospace; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--stone); text-decoration:none; }
+    .tp-back:hover { color:var(--rust); }
+    .theme-toggle { background:none; border:none; cursor:pointer; padding:0; font-size:14px; color:var(--stone); }
+  </style>
+  <link rel="stylesheet" href="/css/site-footer.css">
+  <script>
+    (function(){ try { var s = localStorage.getItem('bg_theme'); var d = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+      if (s === 'dark' || (!s && d)) document.documentElement.setAttribute('data-theme','dark'); } catch(e) {} })();
+  </script>
+
+  <link rel="stylesheet" href="app.css">
+  <style>
+    .rf { --rf-ink:var(--ink); --rf-soft:var(--stone); --rf-paper:var(--parchment); --rf-line:var(--mist); --rf-field:var(--white); --rf-hover:var(--cream);
+          --rf-accent:var(--rust); --rf-on:var(--parchment); --rf-band:transparent; --rf-warn:var(--cream); --rf-round:0; --rf-pill:0;
+          --rf-text:'Libre Baskerville',Georgia,serif; --rf-head:'Playfair Display',Georgia,serif;
+          --rf-button:400 13px/1.3 'DM Mono',monospace; --rf-track:.1em; --rf-case:uppercase; font-size:16px; line-height:1.7; }
+    .rf .inner { max-width:1040px; padding-left:clamp(16px,4vw,32px); padding-right:clamp(16px,4vw,32px); }
+    .rf .find-band { padding:32px 0 28px; }
+    .rf .find-band .inner::after { content:""; display:block; height:4px; margin-top:30px; background:var(--gold); }
+    .rf h1 { font-weight:900; font-size:clamp(38px,6vw,58px); letter-spacing:-.02em; margin:8px 0 0; }
+    .rf .lede { font-size:18px; color:var(--stone); margin:12px 0 20px; }
+    .rf .try button { font:400 13px/1.3 'DM Mono',monospace; letter-spacing:.04em; border-color:var(--mist); }
+    .rf .try button:hover { border-color:var(--ink); }
+    .rf .small { font-size:14.5px; }
+    .rf canvas { border-radius:0; border:1px solid var(--mist); box-shadow:0 18px 40px -26px rgba(28,26,22,.55); }
+    .rf-about { border-top:1px solid var(--mist); margin-top:36px; padding-top:4px; }
+    .rf-about p { max-width:66ch; }
+  </style>
+</head>
+<body>
+<div class="topline"></div>
+<header class="tp-header">
+  <div class="tp-header-in">
+    <a class="tp-name" href="/">Brooks Groves</a>
+    <nav class="site-nav" aria-label="Main">
+      <div class="sn-item"><a href="/work/">Work</a>
+        <div class="sn-drop">
+          <span class="sn-label">By field</span>
+          <a href="/meteorology.html">🌩 Meteorology</a>
+          <a href="/hydrology.html">💧 Hydrology</a>
+          <a href="/geospatial.html">🗺 Geospatial</a>
+          <a href="/volcanology.html">🌋 Volcanology</a>
+          <a href="/paleontology.html">🦕 Paleontology</a>
+          <a href="/ecology.html">🌿 Ecology</a>
+          <a href="/geology.html">🪨 Geology</a>
+          <a href="/archaeology.html">🏺 Archaeology</a>
+          <span class="sn-label">Projects</span>
+          <a href="https://brooksgroves.com/mother-lode/" target="_blank" rel="noopener">⛏️ Mother Lode</a>
+          <a href="https://brooksgroves.com/project-kiva" target="_blank" rel="noopener">🏺 Project Kiva</a>
+          <a href="https://brooksgroves.com/lidar-explore/" target="_blank" rel="noopener">🌲 LiDAR Explore</a>
+          <a href="/hoplove/">🍺 HopLove</a>
+          <a href="/matchalove/">🍵 MatchaLove</a>
+          <a href="https://brooksgroves.com/little-free-pantry" target="_blank" rel="noopener">🏠 Little Free Pantry</a>
+          <a href="/radio/">📡 Ham radio: On the Air</a>
+          <a href="/outpost/">🛰️ OUTPOST (a sensor station, in planning)</a>
+          <a href="https://github.com/bdgroves" target="_blank" rel="noopener">The code, on GitHub ↗</a>
+          <a href="/archive/">🗄️ The Attic: past events &amp; parked projects</a>
+        </div>
+      </div>
+      <div class="sn-item"><a href="/writing/">Writing</a>
+        <div class="sn-drop">
+          <a href="/blog/">📝 Blog</a>
+          <a href="/writing/">📖 All writing</a>
+          <a href="/tags.html">🏷️ Posts by topic</a>
+          <a href="/trips/">🧳 Trips</a>
+          <a href="/quotes.html">📜 A Commonplace Book (quotes)</a>
+          <span class="sn-label">Learning</span>
+          <a href="/learning/">📚 All curricula</a>
+          <a href="/learning/math-garden/">🌀 The Math Garden</a>
+          <a href="/learning/quantum-physics/">⚛️ Quantum Physics</a>
+          <a href="/learning/volcanology/">🌋 Volcanology</a>
+          <a href="/learning/desert-montane-ecosystems/">🌵 Desert &amp; Montane Ecosystems</a>
+          <a href="/learning/ecogeomorphology/">🌊 Ecogeomorphology</a>
+          <a href="/learning/grunge/">🎸 Grunge</a>
+          <a href="/learning/reggae/">🎵 Reggae</a>
+          <a href="/learning/afropop/">🌍 Afropop</a>
+          <a href="/learning/punk/">🎸 Punk Rock</a>
+          <a href="/learning/newwave/">🎹 New Wave</a>
+          <a href="/learning/#study-guides">📖 Study guides</a>
+          <span class="sn-label">Stories 🔒</span>
+          <a href="https://memoir.brooksgroves.com">📜 Memoir</a>
+          <a href="https://westin.brooksgroves.com">🏨 Westin Stories</a>
+          <a href="https://journal.brooksgroves.com">✈️ Journal</a>
+          <a href="https://y2k.brooksgroves.com" target="_blank" rel="noopener">💾 Y2K Archive</a>
+          <a href="/recipes.html">🍳 Recipes</a>
+        </div>
+      </div>
+      <div class="sn-item"><a href="/maps.html" aria-current="page">Maps &amp; films</a>
+        <div class="sn-drop">
+          <a href="/maps.html">🧭 All the maps</a>
+          <a href="/films/">🎬 All the films</a>
+          <a href="/range-finder/">🐾 Range Finder: map any species</a>
+          <a href="/tuolumne/">🌲 Tuolumne County, right now</a>
+          <a href="https://brooksgroves.com/30DayMapChallenge/2026/" target="_blank" rel="noopener">🗺️ #30DayMapChallenge 2026</a>
+          <a href="https://brooksgroves.com/30DayChartChallenge/2026/" target="_blank" rel="noopener">📊 #30DayChartChallenge 2026</a>
+          <span class="sn-label">Newest films</span>
+          <a href="https://brooksgroves.com/salmon-river/">🛶 Down the Lower Salmon</a>
+          <a href="https://brooksgroves.com/northern-lights/">🌌 The Night the Sky Moved</a>
+          <a href="https://brooksgroves.com/ruby-flyover/">💎 The Ruby Crest</a>
+          <a href="https://brooksgroves.com/Anole-watch/">🦎 Six Islands, Six Lizards</a>
+          <a href="/blog/la-soufriere-before-and-after-post.html">🌋 La Soufrière, before and after</a>
+          <a href="/rapa-nui/">🗿 Flight over Rapa Nui</a>
+          <a href="/three-sisters/">🌋 Flight over the Three Sisters</a>
+          <a href="/grenadines/">✈️ Flight over the Grenadines</a>
+          <a href="/blog/to-have-and-have-not-post.html">🌊 Harry Morgan&rsquo;s Sea: the Florida Straits</a>
+          <a href="/blog/pitons-flyover-post.html">🏝️ Between the Pitons</a>
+          <a href="/blog/torres-del-paine-post.html">🏔️ Torres del Paine, Twice</a>
+          <a href="/blog/athabasca-melt-post.html">🧊 The Athabasca Glacier, 1844 to 2100</a>
+          <a href="/blog/little-reno-post.html">🐺 Little Reno</a>
+          <a href="/films/">🎬 All films &amp; miniatures &rarr;</a>
+        </div>
+      </div>
+      <div class="sn-item"><a href="/live/">Live data</a>
+        <div class="sn-drop">
+          <span class="sn-label">Updating on their own</span>
+          <a href="/secchi/">🔵 secchi: Lake Tahoe</a>
+          <a href="https://brooksgroves.com/rainier-snowpack" target="_blank" rel="noopener">❄️ Rainier Snowpack</a>
+          <a href="https://brooksgroves.com/PELE" target="_blank" rel="noopener">🌋 PELE: Kīlauea</a>
+          <a href="https://brooksgroves.com/lahar-watch" target="_blank" rel="noopener">🌋 lahar-watch</a>
+          <a href="https://brooksgroves.com/aftershock" target="_blank" rel="noopener">🌍 AFTERSHOCK</a>
+          <a href="https://brooksgroves.com/sierra-streamflow" target="_blank" rel="noopener">💧 Sierra Streamflow</a>
+          <a href="https://brooksgroves.com/puget-tides/" target="_blank" rel="noopener">🌊 PUGET-TIDES</a>
+          <a href="https://brooksgroves.com/fog-watch/" target="_blank" rel="noopener">🌫️ FOG-WATCH</a>
+          <a href="https://brooksgroves.com/solstice" target="_blank" rel="noopener">☀️ SOLSTICE</a>
+          <a href="https://brooksgroves.com/weather-station" target="_blank" rel="noopener">🌡️ Weather Station</a>
+          <a href="https://brooksgroves.com/Alpine-watch/" target="_blank" rel="noopener">🏔️ ALPINE-WATCH</a>
+          <a href="https://brooksgroves.com/cypress-dome-watch/" target="_blank" rel="noopener">🌳 Cypress Domes</a>
+          <a href="https://brooksgroves.com/sentinel-stockpile/" target="_blank" rel="noopener">🛰️ Sentinel Stockpile</a>
+          <a href="https://brooksgroves.com/EDGAR" target="_blank" rel="noopener">⚾ EDGAR</a>
+        </div>
+      </div>
+      <div class="sn-item sn-end"><a href="/outside.html">Outside</a>
+        <div class="sn-drop">
+          <a href="/outside.html">🏔 Outside</a>
+          <a href="/concerts.html">🎫 Concerts</a>
+          <a href="/games.html">🎲 Games</a>
+          <a href="/calculators/">🧮 Race calculators</a>
+          <a href="https://fuel.brooksgroves.com/" target="_blank" rel="noopener">⛽ FuelCast 🔒</a>
+          <a href="https://www.goodreads.com/user/show/9579797" target="_blank" rel="noopener">📕 Reading</a>
+        </div>
+      </div>
+      <div class="sn-item sn-end"><a href="/about.html">About</a>
+        <div class="sn-drop">
+          <a href="/about.html">👤 About me</a>
+          <span class="sn-label">Connect</span>
+          <a href="mailto:contact@brooksgroves.com" class="sn-contact">✉︎ contact@brooksgroves.com</a>
+          <a href="https://github.com/bdgroves" target="_blank" rel="noopener">GitHub ↗</a>
+          <a href="https://x.com/bdgroves" target="_blank" rel="noopener">X / Twitter ↗</a>
+          <a href="https://www.linkedin.com/in/brooks-groves-gisp-137219139/" target="_blank" rel="noopener">LinkedIn ↗</a>
+          <a href="https://bsky.app/profile/bdgroves.bsky.social" target="_blank" rel="noopener">Bluesky ↗</a>
+          <a href="https://www.strava.com/athletes/59148" target="_blank" rel="noopener">Strava ↗</a>
+          <a href="https://untappd.com/user/bdgroves" target="_blank" rel="noopener">Untappd ↗</a>
+          <a href="https://www.goodreads.com/user/show/9579797" target="_blank" rel="noopener">Goodreads ↗</a>
+        </div>
+      </div>
+      <form class="nav-search" action="/search/" role="search"><input type="search" name="q" placeholder="Search" aria-label="Search brooksgroves.com" autocomplete="off"><button type="submit" aria-label="Search">⌕</button></form><script src="/js/site-menu.js"></script>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">&#9681;</button>
+    </nav>
+  </div>
+</header>
+<div class="rf">
+  <div class="find-band"><div class="inner">
+    <a class="tp-back" href="/maps.html">← Maps &amp; films</a>
+    <h1>Range Finder</h1>
+    <p class="lede">Type any animal or plant and get a map of where it lives, drawn on the spot from open data.</p>
+    <form id="find" role="search"><input id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Snow leopard" aria-label="Species name" role="combobox" aria-expanded="false" aria-controls="hits"><button class="go">Map it</button><ul id="hits" role="listbox" hidden></ul></form>
+    <div class="try"><button data-id="74831">Snow leopard</button><button data-id="41653">Red panda</button><button data-id="35003">Gila monster</button><button data-id="39449">Komodo dragon</button><button data-id="43188">American pika</button><button data-id="41553">Blue whale</button></div>
+  </div></div>
+  <main class="inner work">
+    <div id="status" role="status" hidden><b></b><div><span id="bar"></span></div></div>
+    <p id="oops" role="alert" hidden></p>
+    <div id="result" hidden>
+      <canvas id="map" width="1800" height="2302"></canvas>
+      <div class="save"><button class="go" id="save">Save picture</button><button class="go" id="print">Save a file for printing</button></div>
+      <p class="small" id="how"></p>
+      <h2>Make it yours</h2>
+      <div class="make">
+        <label>Title<input type="text" id="t1" maxlength="48"></label>
+        <label>Line under it<input type="text" id="t2" maxlength="70"></label>
+        <label>Photo caption<input type="text" id="t3" maxlength="90"></label>
+        <div><b>Color</b><div id="colors"></div></div>
+        <div id="photobox"><b>Photo</b><div id="photos"></div><label id="slidebox" class="ck" hidden>Slide the photo<input type="range" id="slide" min="0" max="100"></label></div>
+        <div><label class="ck"><input type="checkbox" id="dots">Show sightings as dots</label><label class="ck" id="trimbox"><input type="checkbox" id="trim">Tap a patch to take it off the map</label></div>
+        <label>Have an official IUCN range file?<br><span class="small" style="font-weight:400">Open the .zip from the Red List site. It stays on your device.</span><input type="file" id="file" accept=".zip,.json,.geojson"></label>
+      </div>
+      <p class="small" id="credit"></p>
+    </div>
+    <section class="rf-about">
+      <h2>What it knows, and what it doesn’t</h2>
+      <p>The color comes from the iNaturalist Open Range Maps, a computer model of where each species is likely to live. Range Finder checks that model against real sightings shared through GBIF, fades it out where the sightings stop, and leaves the model out when the two disagree. For many plants and small animals there is no model yet, so it draws the sightings instead and says so on the map.</p>
+      <p>Good for finding your way around a species. For conservation work, use the official range from the <a href="https://www.iucnredlist.org/">IUCN Red List</a>, which you can download for free with an account and open right here.</p>
+      <p>Ten finished maps at print size, and all the code: <a href="https://github.com/bdgroves/natgeo-style-species-maps">species maps on GitHub</a>.</p>
+    </section>
+  </main>
+</div>
+<script type="module">import { start, show, S } from './js/app.js'; window.RangeFinder = { show, S }; start();</script>
+
+<script src="/js/site-footer.js" defer></script>
+<script>
+(function(){ var root = document.documentElement, btn = document.getElementById('theme-toggle');
+  function sync(){ var d = root.getAttribute('data-theme') === 'dark', l = d ? 'Switch to light mode' : 'Switch to dark mode'; btn.textContent = d ? '\u25D0' : '\u25D1'; btn.setAttribute('aria-label', l); btn.setAttribute('title', l); }
+  sync();
+  btn.addEventListener('click', function(){ var d = root.getAttribute('data-theme') === 'dark'; if (d) root.removeAttribute('data-theme'); else root.setAttribute('data-theme','dark');
+    try { localStorage.setItem('bg_theme', d ? 'light' : 'dark'); } catch(e) {} sync(); });
+})();
+</script>
+<!-- ANALYTICS:START --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "6735f78105644b35a5b026c6e3c2b72a"}'></script><!-- ANALYTICS:END -->
+</body>
+</html>

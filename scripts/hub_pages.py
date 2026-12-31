@@ -140,7 +140,7 @@ def page(path, title, desc, img, h1, blurb, sections, js="", alt=""):
 
 # /maps.html: picture cards under the map. Dashboards come from data/topics.json
 # (so a new one shows up on its own); these lists only say which go where.
-MAP_PROJECTS = ["https://brooksgroves.com/tuolumne/", "https://brooksgroves.com/whitby/", "https://brooksgroves.com/big-creek/", "https://brooksgroves.com/salmon-river/", "https://brooksgroves.com/northern-lights/", "https://brooksgroves.com/ruby-flyover/", "https://brooksgroves.com/Anole-watch/", "https://brooksgroves.com/rapa-nui/", "https://brooksgroves.com/three-sisters/", "https://brooksgroves.com/grenadines/",
+MAP_PROJECTS = ["https://brooksgroves.com/tuolumne/", "https://brooksgroves.com/range-finder/", "https://brooksgroves.com/whitby/", "https://brooksgroves.com/big-creek/", "https://brooksgroves.com/salmon-river/", "https://brooksgroves.com/northern-lights/", "https://brooksgroves.com/ruby-flyover/", "https://brooksgroves.com/Anole-watch/", "https://brooksgroves.com/rapa-nui/", "https://brooksgroves.com/three-sisters/", "https://brooksgroves.com/grenadines/",
                 "https://brooksgroves.com/mono-lake/", "https://brooksgroves.com/crater-lake/",
                 "https://brooksgroves.com/mother-lode/", "https://brooksgroves.com/project-kiva",
                 "https://brooksgroves.com/lidar-explore/", "https://brooksgroves.com/solstice",
@@ -587,10 +587,13 @@ def build():
            '  <section class="tp-sec" aria-labelledby="all-h">', '    <h2 class="tp-label" id="all-h">These update on their own</h2>']
     n = 0
     first = ["weather", "earth", "maps", "nature", "sports", "builds"]     # the liveliest first
-    rest = []
+    rest, seen = [], set()
     for t in sorted(cfg["topics"], key=lambda t: first.index(t["id"]) if t["id"] in first else 99):
         col = TOPIC_COLORS.get(t["id"], "var(--gold)")
-        rest += [card(x["url"], x.get("img", ""), x["name"], x["blurb"], col=col) for x in t.get("dashboards", []) if not x.get("live")]
+        for x in t.get("dashboards", []):                                  # a project can sit under two topics: show it once here
+            if not x.get("live") and x["url"] not in seen:
+                seen.add(x["url"])
+                rest.append(card(x["url"], x.get("img", ""), x["name"], x["blurb"], col=col))
         d = [x for x in t.get("dashboards", []) if x.get("live")]          # "live": true in data/topics.json
         if not d:
             continue

@@ -1,0 +1,74 @@
+/* Range Finder. Everything sits under .rf, and a page that hosts it can set its own colors and typefaces:
+   the values here are only the defaults. The map itself is drawn on a canvas and always uses the RF fonts. */
+@font-face{font-family:"RF Sans";font-weight:400;src:url(fonts/sans-400.woff2)}
+@font-face{font-family:"RF Sans";font-weight:500;src:url(fonts/sans-500.woff2)}
+@font-face{font-family:"RF Sans";font-weight:600;src:url(fonts/sans-600.woff2)}
+@font-face{font-family:"RF Sans";font-weight:800;src:url(fonts/sans-800.woff2)}
+@font-face{font-family:"RF Serif";font-weight:400;src:url(fonts/serif-400.woff2)}
+@font-face{font-family:"RF Serif";font-weight:400;font-style:italic;src:url(fonts/serif-400i.woff2)}
+@font-face{font-family:"RF Serif";font-weight:500;font-style:italic;src:url(fonts/serif-500i.woff2)}
+@font-face{font-family:"RF Serif";font-weight:700;src:url(fonts/serif-700.woff2)}
+
+.rf {
+  --rf-ink:#23211D; --rf-soft:#645E54; --rf-paper:#FBFAF6; --rf-line:#D9D3C6; --rf-field:#fff; --rf-hover:#F2EEE3;
+  --rf-accent:#96500F; --rf-on:#fff; --rf-band:#E1E6D3; --rf-warn:#F8E7DD;
+  --rf-text:"RF Sans",system-ui,sans-serif; --rf-head:"RF Serif",Georgia,serif; --rf-button:600 17px/1.2 "RF Sans",system-ui,sans-serif;
+  color:var(--rf-ink); font:400 17px/1.5 var(--rf-text);
+}
+.rf *{box-sizing:border-box;min-width:0}
+.rf [hidden]{display:none!important}
+.rf .inner{max-width:980px;margin:0 auto;padding:0 16px}
+.rf .find-band{background:var(--rf-band);padding:26px 0 22px}
+.rf h1{margin:0;font:700 clamp(36px,8vw,56px)/1.02 var(--rf-head)}
+.rf h2{margin:34px 0 10px;font:700 24px/1.15 var(--rf-head)}
+.rf .lede{margin:8px 0 16px;max-width:52ch}
+.rf input,.rf button{font:inherit;color:inherit}
+.rf button{cursor:pointer}
+.rf a{color:var(--rf-accent)}
+.rf :focus-visible{outline:3px solid #2F6F8F;outline-offset:2px}
+
+/* search */
+.rf #find{position:relative;display:flex;gap:8px;max-width:620px}
+.rf input[type=text],.rf #q{width:100%;min-height:48px;padding:0 14px;border:1.5px solid var(--rf-soft);border-radius:var(--rf-round,8px);background:var(--rf-field);color:var(--rf-ink);font-size:17px}
+.rf .go{flex:none;min-height:48px;padding:0 20px;border:0;border-radius:var(--rf-round,8px);background:var(--rf-accent);color:var(--rf-on);font:var(--rf-button);letter-spacing:var(--rf-track,0);text-transform:var(--rf-case,none);white-space:nowrap}
+.rf #hits{position:absolute;z-index:5;top:54px;left:0;right:0;margin:0;padding:6px;list-style:none;max-height:60vh;overflow:auto;background:var(--rf-field);border:1px solid var(--rf-line);border-radius:var(--rf-round,10px);box-shadow:0 10px 30px rgba(50,40,20,.2)}
+.rf #hits li{display:grid;grid-template-columns:44px 1fr;column-gap:12px;align-items:center;margin:0;padding:6px;border-radius:7px;cursor:pointer}
+.rf #hits li[aria-selected=true],.rf #hits li:hover{background:var(--rf-hover)}
+.rf #hits img{grid-row:span 2;border-radius:6px;object-fit:cover;background:var(--rf-line)}
+.rf #hits span{font-weight:600;line-height:1.2}
+.rf #hits i{color:var(--rf-soft);font-size:15px;line-height:1.2}
+.rf .try{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.rf .try button{min-height:44px;padding:0 13px;border:1px solid var(--rf-soft);border-radius:var(--rf-pill,22px);background:transparent;font-size:15px}
+.rf .try button:hover{background:var(--rf-field)}
+
+/* progress and problems */
+.rf .work{padding-top:20px;padding-bottom:60px}
+.rf #status{margin:4px 0 16px}
+.rf #status div{height:5px;margin-top:6px;border-radius:3px;background:var(--rf-line);overflow:hidden}
+.rf #bar{display:block;height:100%;width:0;background:var(--rf-accent);transition:width .3s}
+.rf #oops{margin:0 0 16px;padding:12px 14px;border-radius:var(--rf-round,8px);background:var(--rf-warn)}
+
+/* the map */
+.rf canvas{display:block;width:100%;height:auto;border-radius:3px;box-shadow:0 1px 2px rgba(50,40,20,.18),0 12px 34px rgba(50,40,20,.16)}
+.trim .rf canvas,.rf.trim canvas{cursor:crosshair}
+.rf .save{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}
+.rf .save .go+.go{background:transparent;color:var(--rf-accent);box-shadow:inset 0 0 0 1.5px var(--rf-accent)}
+
+/* make it yours */
+.rf .make{display:grid;gap:16px}
+@media(min-width:720px){.rf .make{grid-template-columns:1fr 1fr;gap:18px 28px}}
+.rf label{display:block;font-weight:600}
+.rf label input[type=text]{margin-top:5px;font-weight:400}
+.rf .ck{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:500}
+.rf .ck input{flex:none;width:22px;height:22px;accent-color:var(--rf-accent)}
+.rf #colors,.rf #photos{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.rf #colors button{width:44px;height:44px;border-radius:50%;border:3px solid var(--rf-paper);box-shadow:0 0 0 1px var(--rf-line)}
+.rf #colors [aria-pressed=true]{box-shadow:0 0 0 3px var(--rf-ink)}
+.rf #slidebox input{flex:1;width:auto;height:44px}
+.rf #photos button{width:76px;height:76px;padding:0;overflow:hidden;border:3px solid transparent;border-radius:8px;background:var(--rf-line)}
+.rf #photos img{display:block;width:100%;height:100%;object-fit:cover}
+.rf #photos [aria-pressed=true]{border-color:var(--rf-ink)}
+.rf .small{max-width:66ch;color:var(--rf-soft);font-size:15px}
+.rf #credit a{display:inline-block;margin:0 16px 6px 0}
+.rf input[type=file]{width:100%;margin-top:8px;font-weight:400}
+@media(prefers-reduced-motion:reduce){.rf *{transition:none!important}}
