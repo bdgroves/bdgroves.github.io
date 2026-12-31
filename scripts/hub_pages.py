@@ -451,8 +451,16 @@ def archive_page():
     n = len(ARCHIVE_EVENTS) + len(ARCHIVE_PARKED) + len(ARCHIVE_EARLIER)
     html = page("/archive/", "The Attic · Brooks Groves",
                 "The Attic on brooksgroves.com: finished events like the 2026 Grand Tours, parked projects, and the first write-ups of projects that now have newer versions.",
-                "/images/features/tdf-2026.jpg", "🗄️ The Attic",
+                "/images/features/attic.jpg", "🗄️ The Attic",
                 "Past events, parked projects and earlier versions of posts, kept so every old link still works. Nothing up here is broken, just finished.", sec)
+    # the heading sits beside the picture (above it on phones)
+    top = '  <section class="tp-sec" style="border-bottom:4px solid var(--gold)">\n'
+    assert top in html, "page() changed its heading: fix archive_page()"
+    a, b = html.split(top, 1)
+    head, rest = b.split("  </section>", 1)
+    html = (a + '  <section class="tp-hero">\n    <div>\n' + head + '    </div>\n'
+            '    <img src="/images/features/attic.jpg" width="1672" height="941" decoding="async" alt="A sunlit attic: three old wool cycling jerseys on hangers, a baseball glove on a trunk, and a small robot asleep under a blanket.">\n'
+            '  </section>' + rest)
     return write(ROOT / "archive" / "index.html", html), n
 
 

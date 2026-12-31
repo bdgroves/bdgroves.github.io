@@ -26,7 +26,8 @@ themselves. If a Tribe asks for a change, make it.
 Chapter 6 is the short version of /tuolumne/hetch-hetchy/ (scripts/hetch_page.py),
 so the two have to agree.
 
-Pictures: slate.jpg, lava.jpg and granite.jpg are pieces of the slice; og.jpg
+Pictures: slate.jpg, lava.jpg and granite.jpg are pieces of the slice; ice.jpg
+(chapter 2, Dec 30, 2026) is his ChatGPT picture and says so in its caption; og.jpg
 is the slice with this page's title in the sky, for link previews and cards.
 The rest already lived on the site.
 """
@@ -175,6 +176,7 @@ BODY = """
 
 
 <section class="ru-ch" id="ch-ice"><h2>🧊 2. The ice</h2>
+<figure><img src="/tuolumne/history/ice.jpg" width="1672" height="941" loading="lazy" decoding="async" alt="A huge glacier curving down between snowy granite peaks in low evening light."><figcaption>What it might have looked like. An imagined picture, made with ChatGPT.</figcaption></figure>
 <div class="ru-sk"><div>
 <p>About 20,000 years ago the top of the county was under ice. One of the biggest glaciers in the Sierra started up at Mount Lyell and slid nearly 50 miles, down the Grand Canyon of the Tuolumne and through Hetch Hetchy.</p>
 <p>At Tuolumne Meadows the ice was more than 1,600 feet deep. It went right over the top of domes that look plenty tall today.</p>
