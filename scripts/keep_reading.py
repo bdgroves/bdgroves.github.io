@@ -80,6 +80,7 @@ IMAGE_OVERRIDES = {
     "/blog/la-soufriere-before-and-after-post.html": "/blog/img/la-soufriere/og-2.jpg",
     "/blog/rapa-nui-flight-post.html": "/rapa-nui/og-2.jpg",
     "/blog/2026-in-review.html": "/blog/img/2026-in-review/og-3.jpg",
+    "/blog/lough-currane-castle-post.html": "/blog/img/lough-currane/og-1.jpg",
     "/blog/river-to-stone-post.html": "/blog/img/river-to-stone/og-2.jpg",
     "/blog/tasmania-wilderness-post.html": "/blog/img/tasmania/og-1.jpg",
     "/blog/big-creek-post.html": "/big-creek/og-2.jpg",

@@ -204,6 +204,8 @@ RIDES = [  # "Fly It Live", the first row of The Work on the homepage: 3D places
     ("/little-reno/", "/blog/img/little-reno/og-hero.jpg", "🐺 Little Reno", "The UNR campus in miniature"),
 ]
 MINIATURES = [  # tabletop dioramas
+    ("/blog/lough-currane-castle-post.html", "/blog/img/lough-currane/og-1.jpg", "🏰 The Castle in the Lake",
+     "A drowned castle in County Kerry, Ireland. Let the water out, then put the castle back."),
     ("/blog/little-reno-post.html", "/blog/img/little-reno/og-hero.jpg", "🐺 Little Reno",
      "The University of Nevada, Reno as a living miniature you can fly."),
     ("/blog/seattle-diorama-post.html", "/blog/img/seattle-diorama/og-2.jpg", "🏙️ Seattle in Miniature",
@@ -230,6 +232,7 @@ WEATHER = [  # Washington weather films
 # /films/: a short silent preview (films/previews/<slug>.mp4, about 6 s at 480 px,
 # cut from the post's film with ffmpeg) and the running time, by post url.
 PREVIEWS = {
+    "/blog/lough-currane-castle-post.html": ("lough-currane", "0:31"),
     "https://brooksgroves.com/salmon-river/": ("lower-salmon", "live"),
     "https://brooksgroves.com/northern-lights/": ("northern-lights", "live"),
     "https://brooksgroves.com/ruby-flyover/": ("ruby-crest", "live"),
@@ -343,7 +346,7 @@ def films_page():
     sec += [fcard(*f) for f in FILMS]
     sec += ['    </div>', '  </section>',
             '  <section class="tp-sec" aria-labelledby="mi-h">', '    <h2 class="tp-label" id="mi-h">In miniature</h2>',
-            '    <p class="fm-note">Real places as tabletop dioramas, from OpenStreetMap and elevation data.</p>',
+            '    <p class="fm-note">Real places as tabletop dioramas, most of them from OpenStreetMap and elevation data.</p>',
             '    <div class="fm-grid">']
     sec += [fcard(*f) for f in MINIATURES]
     sec += ['    </div>', '  </section>',
