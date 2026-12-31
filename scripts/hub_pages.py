@@ -121,13 +121,16 @@ def card(url, img, name, blurb, stack=None, col="var(--gold)"):
             f'<span class="d">{esc(blurb)}</span>{pills}</a>')
 
 
-def page(path, title, desc, img, h1, blurb, sections, js=""):
+def page(path, title, desc, img, h1, blurb, sections, js="", alt=""):
+    """alt: describe img to show it beside the heading (above it on phones); without it, img is only the link preview."""
     out = [HEAD.format(title=esc(title), desc=esc(desc), path=path, img=img, nav=nav_html(h1)).replace("</head>", EXTRA_CSS + "</head>")]
     out.append('<main class="tp-main">')
-    out.append('  <section class="tp-sec" style="border-bottom:4px solid var(--gold)">')
+    out.append('  <section class="tp-hero">\n    <div>' if alt else '  <section class="tp-sec" style="border-bottom:4px solid var(--gold)">')
     out.append('    <a class="tp-back" href="/">&larr; Home</a>')
     out.append(f'    <h1 class="tp-h1">{h1}</h1>')
     out.append(f'    <p class="tp-blurb">{blurb}</p>')
+    if alt:
+        out.append(f'    </div>\n    <img src="{esc(img)}" width="1672" height="941" fetchpriority="high" decoding="async" alt="{esc(alt)}">')
     out.append('  </section>')
     out += sections
     out.append('</main>')
@@ -190,7 +193,7 @@ FILMS = [  # flyovers, newest first
      "Migration arcs rising out of Sonora over a 3D California."),
 ]
 RIDES = [  # "Fly It Live", the first row of The Work on the homepage: 3D places people steer themselves
-    ("/whitby/", "/blog/img/whitby/cover.jpg", "🌊 Whitby", "England, with the tide out"),
+    ("/whitby/", "/blog/img/whitby/og-1.jpg", "🌊 Whitby", "England, with the tide out"),
     ("/salmon-river/", "/salmon-river/og-2.jpg", "🛶 The Lower Salmon", "Idaho, by raft"),
     ("/northern-lights/", "/blog/img/northern-lights/og-2.jpg", "🌌 Northern Lights", "Iceland, March 1, 2017"),
     ("/ruby-flyover/", "/blog/img/ruby-crest/og-2.jpg", "💎 The Ruby Crest", "Nevada, 36.7 miles"),
@@ -205,7 +208,7 @@ RIDES = [  # "Fly It Live", the first row of The Work on the homepage: 3D places
     ("/little-reno/", "/blog/img/little-reno/og-hero.jpg", "🐺 Little Reno", "The UNR campus in miniature"),
 ]
 MINIATURES = [  # tabletop dioramas
-    ("/blog/lough-currane-castle-post.html", "/blog/img/lough-currane/og-1.jpg", "🏰 The Castle in the Lake",
+    ("/blog/lough-currane-castle-post.html", "/blog/img/lough-currane/og-2.jpg", "🏰 The Castle in the Lake",
      "A drowned castle in County Kerry, Ireland. Let the water out, then put the castle back."),
     ("/blog/little-reno-post.html", "/blog/img/little-reno/og-hero.jpg", "🐺 Little Reno",
      "The University of Nevada, Reno as a living miniature you can fly."),
@@ -363,9 +366,9 @@ def films_page():
     n = len(FILMS) + len(MINIATURES) + len(WEATHER)
     html = page("/films/", "Films · Brooks Groves",
                 f"{n} short films by Brooks Groves: flyovers of the Rockies, the Sierra, Patagonia and the Caribbean, and real places as tabletop dioramas.",
-                FILMS[0][1], "🎬 Films",
+                "/images/features/films.jpg", "🎬 Films",
                 f"{len(FILMS)} flyovers, {len(MINIATURES)} miniatures and {len(WEATHER)} weather films. Hover over one (or scroll, on a phone) for a few seconds of it; click through for the film and the story behind it.",
-                sec, FILMS_JS).replace("</head>", FILMS_CSS + "</head>", 1)
+                sec, FILMS_JS, alt="An old film projector on a rock ledge at night, its beam lighting up a mountain valley in full daylight").replace("</head>", FILMS_CSS + "</head>", 1)
     return write(ROOT / "films" / "index.html", html), n
 
 
@@ -395,9 +398,9 @@ def trips_page():
         sec += ['    </div>', '  </section>']
     html = page("/trips/", "Trips · Brooks Groves",
                 "Posts, films and notes from Brooks Groves’s trips, gathered by trip: the Caribbean by cruise ship and the Canadian Rockies.",
-                "/blog/img/pitons-flyover/og-2.jpg", "🧳 Trips",
+                "/images/features/trips.jpg", "🧳 Trips",
                 "Some of the posts here start on the road. These are gathered by trip, newest trip first.",
-                sec).replace("</head>", FILMS_CSS + "</head>", 1)
+                sec, alt="A folded paper map on a rock, with a tropical bay rising from one half and snowy mountains from the other").replace("</head>", FILMS_CSS + "</head>", 1)
     return write(ROOT / "trips" / "index.html", html), len(TRIPS)
 
 
@@ -570,8 +573,9 @@ def build():
     changed += write(ROOT / "work" / "index.html", page(
         "/work/", "Work · Brooks Groves",
         "Brooks Groves's GIS and data projects: live dashboards, lidar atlases and analyses, by field.",
-        feats[0]["img"] if feats else "", "Work",
-        f"{len(feats)} featured projects and eight fields: live dashboards, lidar atlases and the analyses behind them.", sec))
+        "/images/features/work.jpg", "Work",
+        f"{len(feats)} featured projects and eight fields: live dashboards, lidar atlases and the analyses behind them.", sec,
+        alt="An old wooden map cabinet with its drawers pulled open, each holding a small living landscape"))
 
     # /live/
     sec = ['  <section class="tp-sec" aria-labelledby="now-h">', '    <h2 class="tp-label" id="now-h">Right now</h2>',
@@ -601,9 +605,9 @@ def build():
     changed += write(ROOT / "live" / "index.html", page(
         "/live/", "Live data · Brooks Groves",
         "Live dashboards by Brooks Groves: Kīlauea, earthquakes, Rainier snowpack, Lake Tahoe, Sierra rivers, tides, fog and more, updating on their own.",
-        "/images/features/pele-2.jpg", "Live data",
+        "/images/features/live-data.jpg", "Live data",
         f"{n} pages that keep themselves up to date, from Kīlauea to Lake Tahoe. First, three readings, as of each one’s last update:",
-        sec, LIVE_JS))
+        sec, LIVE_JS, alt="A paper chart recorder on a mountain ledge, its ink line running off the paper to become the skyline"))
     changed += maps_cards(cfg)
     changed += ride_row()
     c, nf = films_page(); changed += c

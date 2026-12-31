@@ -109,11 +109,13 @@ def main():
     head = re.sub(r'<title>.*?</title>', f'<title>{title}</title>', head, count=1)
     head = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{e(desc)}">', head, count=1)
     head = re.sub(r'<meta property="og:description" content="[^"]*">', f'<meta property="og:description" content="{e(desc)}">', head, count=1)
-    head = re.sub(r'<meta property="og:image" content="[^"]*">', '<meta property="og:image" content="https://brooksgroves.com/races/climbing-2027.jpg">', head, count=1)
+    head = re.sub(r'<meta property="og:image" content="[^"]*">', '<meta property="og:image" content="https://brooksgroves.com/images/features/big-races-2027.jpg">', head, count=1)
     head = head.replace('https://brooksgroves.com/tdf-2027.html', 'https://brooksgroves.com/races-2027.html')
     head = head.replace("url('/images/features/tdf-2026.jpg')", "url('/images/features/pro-cycling.jpg')")
     css = f"""<style>
  .hero-title span {{ color:#f5d800; }}
+ .hero-pic {{ display:block; height:auto; aspect-ratio:1672/941; object-fit:cover; width:calc(100% + 2*clamp(1.5rem,5vw,4rem)); max-width:none; margin:-3rem calc(-1*clamp(1.5rem,5vw,4rem)) 1.75rem; }}
+ @media (min-width:861px) {{ .hero-inner {{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,440px); column-gap:2.5rem; align-content:center; }} .hero-inner > * {{ grid-column:1; }} .hero-inner > .hero-pic {{ grid-column:2; grid-row:1 / span 12; align-self:center; width:100%; margin:0; }} }}
  .bg-wrap {{ max-width:1000px; margin:0 auto; padding:2rem clamp(1.5rem,5vw,4rem) 3rem; }}
  .bg-wrap section {{ margin:0 0 3rem; }}
  .bg-wrap h2.sh {{ font-family:'DM Mono',monospace; font-size:0.625rem; letter-spacing:.18em; text-transform:uppercase; color:var(--rust); border-bottom:2px solid var(--rust); padding-bottom:.4rem; margin-bottom:1.1rem; font-weight:500; }}
@@ -241,6 +243,7 @@ def main():
 
     body = f"""<div class="hero">
  <div class="hero-inner">
+ <img class="hero-pic" src="/images/features/big-races-2027.jpg" width="1672" height="941" alt="One road winding from desert dunes through green hills and snowy mountains to fall trees, with a few riders on the last bend." fetchpriority="high" decoding="async">
  <div class="hero-eyebrow">The 2027 season</div>
  <h1 class="hero-title">The Big Races <span>2027</span></h1>
  <p class="hero-sub">Every race that matters, from Dakar to Il Lombardia<span id="next-up"></span></p>
