@@ -22,7 +22,7 @@ Everything asked for in the holiday-week chats is live. This section is the shor
 | Big Creek, in 3D (Dec 29) | /big-creek/ | /blog/big-creek-post.html |
 | Range Finder: map any species (Dec 31) | /range-finder/ | |
 
-**Range Finder (Dec 31, 2026).** `/range-finder/` is a copy. The app, its tests and the ten print-size maps live in `bdgroves/natgeo-style-species-maps`. Change it there, run `npm test`, then `python3 scripts/range_finder.py PATH_TO_THAT_REPO` here, then the generators. It asks iNaturalist, GBIF, Wikipedia and the AWS terrain tiles for everything while the visitor waits, with no keys. If one of them is down, the page says so. Official IUCN range files must never go into either repo.
+**Range Finder (Dec 31, 2026).** `/range-finder/` is a copy. The app, its tests and the ten print-size maps live in `bdgroves/natgeo-style-species-maps`. Change it there, run `npm test`, then `python3 scripts/range_finder.py PATH_TO_THAT_REPO` here, then the generators. It asks iNaturalist, GBIF, Wikipedia and the AWS terrain tiles for everything while the visitor waits, with no keys. If one of them is down, the page says so. Species found all over the world get a globe you can turn (`js/spin.js`); it redraws the map on the side it stops on. The script puts a version on every file's address, so a browser never mixes old and new code. Official IUCN range files must never go into either repo.
 
 **Year-end clean-up (Dec 29, 2026).** Every page was opened at phone and desktop size, and every link was tried from GitHub with a real browser. What changed, so it stays that way:
 - **No text under 10px.** About 2,300 labels were 7 to 9.6px. Keep new ones at `.625rem` or more (the one exception is the timeline labels on `races-2027.html` on phones).

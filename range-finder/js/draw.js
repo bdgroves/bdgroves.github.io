@@ -171,7 +171,7 @@ export function rangeShape(g, view, k, range, world) {
   g.restore();
 }
 
-function words(g, s, x, y, o, k) {
+export function words(g, s, x, y, o, k) {
   // one line; x,y in units; middle baseline
   g.font = font(o.font, o.size, k);
   g.textBaseline = 'alphabetic';
@@ -222,7 +222,7 @@ export function wrap(s, w, o) {
   return best;
 }
 
-function vectors(g, view, k, w, P, km) {
+export function vectors(g, view, k, w, P, km) {
   const path = geoPath(projection(view, k), g),
     line = (L, color, lw, a = 1, dash) => {
       g.beginPath();

@@ -9,16 +9,26 @@ let dem = null,
   K = 1,
   shade = null,
   small = false,
-  weight = null;
+  weight = null,
+  north = null,
+  inside = null;
+const kept = {}; // the page, and the two halves of the globe
 
 const mercY = lat => {
   const s = Math.sin(Math.max(-85.05, Math.min(85.05, lat)) * RAD);
   return 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI);
 };
 
+const wide = new Map(); // the world at low zoom, unpacked once for the page and both halves of the globe
 async function tile(z, x, y, out, ow, ox, oy) {
-  const n = 2 ** z;
-  const u = `${TILES}${z}/${((x % n) + n) % n}/${y}.png`;
+  const n = 2 ** z,
+    name = `${z}/${((x % n) + n) % n}/${y}`,
+    set = t => {
+      for (let j = 0; j < 256; j++) out.set(t.subarray(j * 256, j * 256 + 256), (oy + j) * ow + ox);
+      return true;
+    };
+  if (wide.has(name)) return set(wide.get(name));
+  const u = `${TILES}${name}.png`;
   for (let t = 0; t < 3; t++)
     try {
       const r = await fetch(u);
@@ -27,11 +37,11 @@ async function tile(z, x, y, out, ow, ox, oy) {
       const c = new OffscreenCanvas(256, 256),
         g = c.getContext('2d', { willReadFrequently: true });
       g.drawImage(b, 0, 0);
-      const d = g.getImageData(0, 0, 256, 256).data;
-      for (let j = 0; j < 256; j++)
-        for (let i = 0, q = j * 1024, o = (oy + j) * ow + ox; i < 256; i++, q += 4)
-          out[o + i] = d[q] * 256 + d[q + 1] + d[q + 2] / 256 - 32768;
-      return true;
+      const d = g.getImageData(0, 0, 256, 256).data,
+        t = new Float32Array(65536);
+      for (let i = 0, q = 0; i < 65536; i++, q += 4) t[i] = d[q] * 256 + d[q + 1] + d[q + 2] / 256 - 32768;
+      if (z <= 3) wide.set(name, t);
+      return set(t);
     } catch (e) {
       await new Promise(s => setTimeout(s, 400 * (t + 1)));
     }
@@ -48,8 +58,9 @@ async function load(m) {
     n = W * H,
     px = new Float64Array(n),
     py = new Float64Array(n);
-  weight = null;
+  weight = north = inside = null;
   if (view.mode === 'globe') weight = new Float32Array(n);
+  if (m.half) turnNorth();
   let x0 = 1e9,
     x1 = -1e9,
     y0 = 1e9,
@@ -111,7 +122,7 @@ async function load(m) {
       while (jobs.length) {
         const [u, v] = jobs.pop();
         if (!(await tile(z, u, v, mos, mw, (u - u0) * 256, (v - v0) * 256))) bad++;
-        postMessage({ type: 'progress', done: ++done, total });
+        postMessage({ type: 'progress', slot: m.slot || 'page', done: ++done, total });
       }
     }),
   );
@@ -161,6 +172,29 @@ async function load(m) {
   const res = (40075 * Math.cos(view.lat0 * RAD)) / (256 * N) / cell; // tile pixels per page pixel
   shade = hills(res > 1.2 ? blur(dem, W, H, Math.min(4, res * 0.55)) : dem);
   return { z, tiles: total };
+}
+
+// On half a world, north swings around toward the rim. Light the hills from the true northwest everywhere,
+// so the two halves meet without a seam. Also marks what lies past the rim, so nothing is counted twice.
+function turnNorth() {
+  const s = 4,
+    w = Math.ceil(W / s),
+    h = Math.ceil(H / s);
+  north = { s, w, e: new Float32Array(w * h), n: new Float32Array(w * h).fill(1) };
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const q = view.inverse(((x + 0.5) * s) / K, ((y + 0.5) * s) / K);
+      if (!q) continue;
+      const a = view.forward(q[0], Math.min(89.99, q[1] + 0.05)),
+        b = view.forward(q[0], Math.max(-89.99, q[1] - 0.05));
+      if (!a || !b) continue;
+      const dx = a[0] - b[0],
+        dy = b[1] - a[1],
+        l = Math.hypot(dx, dy) || 1;
+      north.e[y * w + x] = dx / l;
+      north.n[y * w + x] = dy / l;
+    }
+  inside = i => ((((i % W) + 0.5) / K - view.tx) ** 2 + ((((i / W) | 0) + 0.5) / K - view.ty) ** 2) / view.S ** 2 <= 2;
 }
 
 // three quick box blurs make a good bell curve
@@ -216,9 +250,17 @@ function hills(d) {
           u = s[y ? i - W : i],
           b = s[y < H - 1 ? i + W : i];
         if (l < -9e4 || r < -9e4 || u < -9e4 || b < -9e4) continue;
-        const gx = (r - l) * q,
-          gy = (u - b) * q,
-          n = 1 / Math.sqrt(1 + gx * gx + gy * gy);
+        let gx = (r - l) * q,
+          gy = (u - b) * q;
+        if (north) {
+          const t = ((y / north.s) | 0) * north.w + ((x / north.s) | 0),
+            e = north.e[t],
+            c = north.n[t],
+            k = gx * c - gy * e;
+          gy = gx * e + gy * c;
+          gx = k;
+        }
+        const n = 1 / Math.sqrt(1 + gx * gx + gy * gy);
         out[i] += wt * (Math.max(-0.2, (-gx * lx - gy * ly + lz) * n) - lz);
       }
   };
@@ -281,7 +323,7 @@ function paint(m) {
   const s = [];
   for (let i = 0; i < n; i += 97) if (land[i] > 200) s.push(Math.abs(shade[i]));
   s.sort((x, y) => x - y);
-  const gain = Math.max(0.85, Math.min(2.3, Math.pow(0.17 / Math.max(0.01, s[Math.floor(s.length * 0.9)] || 0.17), 0.55)));
+  const gain = m.gain || Math.max(0.85, Math.min(2.3, Math.pow(0.17 / Math.max(0.01, s[Math.floor(s.length * 0.9)] || 0.17), 0.55)));
   const ramp = (st, co) => {
     const f = lerpStops(st, co),
       t = new Float32Array(1801 * 3);
@@ -321,7 +363,7 @@ function paint(m) {
       img[o + c] = x + (255 - x) * lt;
     }
     img[o + 3] = 255;
-    if (on > 0.5) {
+    if (on > 0.5 && (!inside || inside(i))) {
       const w = weight ? weight[i] : 1;
       area += w;
       if (l > 0.5) {
@@ -333,16 +375,24 @@ function paint(m) {
   const mask = new Uint8Array(n);
   for (let i = 0; i < n; i++) mask[i] = a[i] * 255;
   const cell = (view.kmu / K) ** 2;
-  return { img, mask, land, hist, area: area * cell, landArea: landArea * cell };
+  return { img, mask, land, hist, gain, area: area * cell, landArea: landArea * cell };
 }
 
 let chain = Promise.resolve();
 onmessage = e => {
   chain = chain.then(async () => {
-    const m = e.data;
+    const m = e.data,
+      slot = m.slot || 'page';
     try {
-      if (m.type === 'load') postMessage({ type: 'done', id: m.id, ...(await load(m)) });
-      else {
+      if (m.type === 'drop') {
+        delete kept.front;
+        delete kept.back;
+      } else if (m.type === 'load') {
+        const r = await load(m);
+        kept[slot] = { dem, W, H, view, K, shade, small, weight, north, inside };
+        postMessage({ type: 'done', id: m.id, ...r });
+      } else {
+        ({ dem, W, H, view, K, shade, small, weight, north, inside } = kept[slot]);
         const r = paint(m);
         postMessage({ type: 'done', id: m.id, ...r }, [r.img.buffer, r.mask.buffer, r.land.buffer]);
       }

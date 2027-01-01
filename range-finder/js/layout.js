@@ -3,6 +3,23 @@ import { makeView, R, RAD } from './geo.js';
 export const PAGE = { W: 1200, MH: 1090, H: 1535 };
 const { W, MH } = PAGE;
 
+// The Earth as a ball, turned so the range faces you.
+export const ballAt = (lon0, lat0) => ({ mode: 'globe', lon0, lat0: Math.max(-52, Math.min(52, lat0)), kmu: R / 430, tx: 668, ty: 638 });
+export function middle(pts) {
+  let x = 0,
+    y = 0,
+    z = 0,
+    t = 0;
+  for (const [l, p, w] of pts) {
+    const c = Math.cos(p * RAD);
+    x += w * c * Math.cos(l * RAD);
+    y += w * c * Math.sin(l * RAD);
+    z += w * Math.sin(p * RAD);
+    t += w;
+  }
+  return [Math.atan2(y, x) / RAD, Math.asin(z / t) / RAD];
+}
+
 // pts: [lon, lat, weight]. avoid: boxes the range should stay out of (title, globe).
 export function fit(pts, avoid, minKm = 320) {
   let x = 0,
@@ -62,9 +79,7 @@ export function fit(pts, avoid, minKm = 320) {
       }
     }
   if (!box || Math.max(box[2] - box[0], (box[3] - box[1]) * 1.05) > 10500) {
-    const la = Math.asin(z / tw) / RAD,
-      S = 430;
-    return { mode: 'globe', lon0: Math.atan2(y, x) / RAD, lat0: Math.max(-52, Math.min(52, la)), kmu: R / S, tx: 668, ty: 638 };
+    return ballAt(...middle(pts));
   }
   const bw = Math.max(box[2] - box[0], 1),
     bh = Math.max(box[3] - box[1], 1),

@@ -9,6 +9,8 @@ typefaces in light and dark, the link preview and the footer. Change the app in
 that repo, then run this again, then scripts/site_nav.py for the menu.
 The preview picture, og-1.jpg, is that repo's build/og.jpg (give a new one a new number).
 """
+import hashlib
+import json
 import re
 import shutil
 import sys
@@ -78,6 +80,10 @@ head = HEAD.format(title=TITLE, desc=DESC, path="/range-finder/", img=IMG, nav=n
 head = once(head, "</head>", CSS)
 head = once(head, 'class="tp-nav site-nav"', 'class="site-nav"')       # so site_nav.py keeps this menu up to date
 head = re.sub(r"\n    (?:\.tp-(?:hero|h1|blurb|count|sec|label|dash|card|noimg|chips?|post|date|thumb|empty|others?)\b|@media[^\n]*\.tp-|html\[data-theme=\"dark\"\] \.tp-)[^\n]*", "", head)
+# Every file's address carries the version, so a browser never mixes yesterday's code with today's.
+v = hashlib.sha1(b"".join(f.read_bytes() for f in sorted([*SRC.glob("js/*.js"), SRC / "app.css"]))).hexdigest()[:8]
+head = once(head, 'href="app.css"', f'href="app.css?v={v}"')
+app = once(app, '<script type="module">', '<script type="importmap">' + json.dumps({"imports": {f"/range-finder/js/{f.name}": f"/range-finder/js/{f.name}?v={v}" for f in sorted(SRC.glob("js/*.js"))}}) + '</script>\n<script type="module">')
 OUT.mkdir(exist_ok=True)
 for d in ("js", "data", "vendor", "fonts"):
     shutil.rmtree(OUT / d, ignore_errors=True)

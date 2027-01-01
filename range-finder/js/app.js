@@ -1,8 +1,9 @@
 import { suggest, species, photos, sightings, points, sift } from './sources.js';
 import { world, detail, names } from './world.js';
 import { makeView, polygonsOf, fillPolygon, cellLonLat, cellOf, RAD, GW } from './geo.js';
-import { fit, placeLabels, PAGE, GRID } from './layout.js';
-import { page, projection, maskOf, rangeShape, leashShape, measure, titleBlock, COLORS, FONTS, PHOTO } from './draw.js';
+import { fit, placeLabels, ballAt, middle, PAGE, GRID } from './layout.js';
+import { page, projection, maskOf, rangeShape, leashShape, vectors, canvas, measure, titleBlock, COLORS, FONTS, PHOTO } from './draw.js';
+import { makeBall, canSpin, REACH } from './spin.js';
 import { openRange } from './shp.js';
 import { geoPath } from '../vendor/geo.js';
 const $ = s => document.querySelector(s),
@@ -16,9 +17,9 @@ const calls = {};
 let onTiles = () => {};
 const engine = () => {
   if (!worker) {
-    worker = new Worker(new URL('./terrain.js', import.meta.url), { type: 'module' });
+    worker = new Worker(new URL('./terrain.js' + new URL(import.meta.url).search, import.meta.url), { type: 'module' });
     worker.onmessage = ({ data: m }) => {
-      if (m.type === 'progress') return onTiles(m);
+      if (m.type === 'progress') return m.slot === 'page' && onTiles(m);
       const c = calls[m.id];
       delete calls[m.id];
       m.type === 'error' ? c[1](new Error(m.message)) : c[0](m);
@@ -35,7 +36,9 @@ const ask = (m, tr = []) =>
     calls[id] = [a, b];
     engine().postMessage({ ...m, id }, tr);
   });
+let hush = false; // true while the globe settles, so the page doesn't jump
 const say = (t, p) => {
+  if (hush) return;
   const s = $('#status');
   s.hidden = !t;
   if (t) {
@@ -59,7 +62,9 @@ let turn = 0;
 
 async function load(id) {
   const me = ++turn;
-  Object.assign(S, { sp: null, official: null, text: {}, photo: null, photoList: [] });
+  hush = false;
+  Object.assign(S, { sp: null, official: null, text: {}, photo: null, photoList: [], fixed: null, halves: null, asGlobe: false });
+  ball?.hide();
   say('Looking it up', 6);
   const [sp, wd, nm] = await Promise.all([species(id), world(), names()]);
   if (me !== turn) return;
@@ -217,12 +222,14 @@ async function pick(i, draw = true) {
 
 // Everything that depends on where the page is looking.
 async function render(k = SCREEN) {
-  const { sp, wd, nm } = S,
+  const me = turn,
+    { sp, wd, nm } = S,
     name = S.text.title || sp.common,
     block = titleBlock(name, S.sp.name);
   say('Setting up the page', 30);
   const v0 =
       S.fixed ||
+      (S.asGlobe && ballAt(...middle(S.pts))) ||
       fit(
         S.pts,
         [
@@ -238,9 +245,12 @@ async function render(k = SCREEN) {
   if (S.mode === 'seen') S.range.radius = Math.max(S.sift.total >= 6000 ? 30 : 1.5, Math.min(85, km * 0.0125));
   const w10 = (S.w10 = km < 5200 ? await detail() : wd);
   onTiles = m => say('Raising the mountains', 34 + (46 * m.done) / m.total);
-  S.base = await paintAt(k, true);
+  const base = await paintAt(k, true);
+  if (me !== turn) return;
+  S.base = base;
   say('Placing the names', 84);
   await new Promise(r => setTimeout(r, 20));
+  if (me !== turn) return;
   const { GX, GY } = GRID,
     kk = GX / W,
     small = (m, w, t = 110) => {
@@ -321,31 +331,7 @@ async function render(k = SCREEN) {
   }
   S.shares.sort((a, b) => b[1] - a[1]);
   S.shares = S.shares.filter(([, n]) => n >= Math.max(2, tot * 0.0035)).map(([c, n]) => [c, n / tot]);
-  const by = {};
-  let sum = 0;
-  for (const [x, y, n, , cc] of S.mode === 'seen' ? S.range.dots : S.sift.native_seen) {
-    const k = wd.grid[cellOf(x, y)],
-      c = cc ? wd.countries.find(c => c.iso === cc) : k && wd.countries[k - 1];
-    if (c) {
-      by[c.iso] = (by[c.iso] || 0) + n;
-      sum += n;
-    }
-  }
-  for (const [a, b] of [
-    ['HK', 'CN'],
-    ['MO', 'CN'],
-    ['PR', 'US'],
-  ]) {
-    if (by[a]) {
-      by[b] = (by[b] || 0) + by[a];
-      delete by[a];
-    }
-    S.shares = S.shares.filter(([c]) => c.iso !== a);
-  }
-  if (S.mode !== 'official')
-    for (const iso in by)
-      if (by[iso] > sum * 0.001 && (by[iso] > 3 || S.mode === 'seen') && !S.shares.some(([c]) => c.iso === iso))
-        S.shares.push([wd.countries.find(c => c.iso === iso), 0.0001]);
+  S.shares = withSightings(S.shares);
   S.labels = placeLabels({
     view,
     sp: { ...sp, common: name },
@@ -366,19 +352,215 @@ async function render(k = SCREEN) {
     },
   });
   S.stats = statsOf(S.base);
+  if (view.mode === 'globe' && S.halves?.range === S.range) worldFacts();
   say('Finishing up', 95);
   compose();
   say('');
+  if (view.mode === 'globe') farSide();
+  else S.halves = null;
 }
 
-async function paintAt(k, terrain) {
-  const { view, w10, wd, range } = S,
-    w = Math.round(W * k),
-    h = Math.round(MH * k),
+// Countries with real sightings count too, even where the color is too small to see.
+function withSightings(shares, whole) {
+  const { wd, mode } = S;
+  const by = {};
+  let sum = 0;
+  for (const [x, y, n, , cc] of mode === 'seen' ? S.range.dots : S.sift.native_seen) {
+    const k = wd.grid[cellOf(x, y)],
+      c = cc ? wd.countries.find(c => c.iso === cc) : k && wd.countries[k - 1];
+    if (c) {
+      by[c.iso] = (by[c.iso] || 0) + n;
+      sum += n;
+    }
+  }
+  for (const [a, b] of [
+    ['HK', 'CN'],
+    ['MO', 'CN'],
+    ['PR', 'US'],
+  ]) {
+    if (by[a]) {
+      by[b] = (by[b] || 0) + by[a];
+      delete by[a];
+    }
+    shares = shares.filter(([c]) => c.iso !== a);
+  }
+  if (mode !== 'official')
+    for (const iso in by)
+      if (by[iso] > sum * 0.001 && (by[iso] > 3 || mode === 'seen') && !shares.some(([c]) => c.iso === iso))
+        shares.push([wd.countries.find(c => c.iso === iso), 0.0001]);
+  // Seen all over the world: count every country with at least three reports, most reports first.
+  if (whole && mode === 'seen')
+    return Object.entries(by)
+      .filter(([, v]) => v >= 3)
+      .sort((a, b) => b[1] - a[1])
+      .map(([iso, v]) => [wd.countries.find(c => c.iso === iso), v / sum]);
+  return shares;
+}
+
+// ---- the globe that turns ----
+let ball = null,
+  busy = Promise.resolve();
+const HALF = coarse ? 1280 : 1600,
+  REACHED = 2 * Math.sin((REACH / 2) * RAD);
+
+// Paint the whole world as two round halves, count what is on them, and hand them to the globe.
+function farSide() {
+  const { range, color } = S,
+    fresh = S.halves?.range !== range;
+  if (!fresh && S.halves.color === color && S.halves.dots === S.dots) return;
+  const me = turn;
+  S.far = busy = busy
+    .then(async () => {
+      if (me !== turn || S.range !== range) return;
+      const lon = fresh ? S.view.lon0 : S.halves.lon,
+        side = 430 * REACHED * 2,
+        k = HALF / side,
+        out = [];
+      for (const [i, slot] of ['front', 'back'].entries()) {
+        const v = {
+            mode: 'laea',
+            lon0: lon + 180 * i > 180 ? lon - 180 : lon + 180 * i,
+            lat0: 0,
+            kmu: S.view.kmu,
+            tx: side / 2,
+            ty: side / 2,
+          },
+          b = await paintOn(makeView(v), v, side, side, k, { slot, load: fresh, half: true, gain: S.base.gain });
+        if (me !== turn || S.range !== range) return;
+        const c = canvas(b.img.width, b.img.height),
+          g = c.getContext('2d'),
+          view = makeView(v);
+        g.putImageData(b.img, 0, 0);
+        vectors(g, view, k, S.wd, COLORS[color], S.view.kmu * W);
+        if (S.dots) spots(g, view, k, S.seen, COLORS[color].ink);
+        out.push({ c, view, k, mask: b.mask, land: b.land, w: b.img.width, hist: b.hist, area: b.area, landArea: b.landArea });
+      }
+      S.halves = { range, color, dots: S.dots, lon, sides: out, facts: fresh ? tally(out) : S.halves.facts };
+      if (fresh) {
+        worldFacts();
+        compose();
+        controls();
+      }
+      ball ||= canSpin() ? makeBall($('#ball'), { ready: () => !!S.halves, change: spinButton, rest: settle }) : null;
+      S.ball = ball;
+      if (!ball) return;
+      ball.grip($('#grip'));
+      ball.dress(
+        out.map(h => h.c),
+        lon,
+        S.view,
+        COLORS[color],
+      );
+      for (const h of out) h.mask = h.land = null;
+      if (!ball.shown) ball.set(S.view.lon0, S.view.lat0);
+      spinButton();
+      if (fresh && !S.fixed && !matchMedia('(prefers-reduced-motion: reduce)').matches) ball.once();
+    })
+    .catch(e => console.error(e));
+}
+const spots = (g, view, k, L, ink) => {
+  g.fillStyle = ink;
+  g.globalAlpha = 0.5;
+  for (const [lo, la] of L) {
+    const q = view.forward(lo, la);
+    if (!q) continue;
+    g.beginPath();
+    g.arc(q[0] * k, q[1] * k, 1.5 * k, 0, 7);
+    g.fill();
+  }
+  g.globalAlpha = 1;
+};
+// Which countries hold the color, all the way around. The halves are equal-area, so counting dots is fair.
+function tally(sides) {
+  const n = {},
+    lands = {};
+  let all = 0;
+  for (const h of sides)
+    for (let y = 1; y < h.w; y += 3)
+      for (let x = 1; x < h.w; x += 3) {
+        const i = y * h.w + x;
+        if (h.mask[i] < 110 || h.land[i] < 110) continue;
+        const X = (x + 0.5) / h.k,
+          Y = (y + 0.5) / h.k;
+        if (((X - h.view.tx) ** 2 + (Y - h.view.ty) ** 2) / h.view.S ** 2 > 2) continue;
+        const q = h.view.inverse(X, Y),
+          c = q && S.wd.grid[cellOf(...q)];
+        if (c) {
+          const { iso, cont } = S.wd.countries[c - 1],
+            land = iso !== 'RU' ? cont : q[0] > 0 && q[0] < 60 ? 'Europe' : 'Asia';
+          n[c - 1] = (n[c - 1] || 0) + 1;
+          lands[land] = (lands[land] || 0) + 1;
+          all++;
+        }
+      }
+  const hist = sides[0].hist.map((v, i) => v + sides[1].hist[i]);
+  return {
+    lands: Object.entries(lands)
+      .filter(([k, v]) => v > all * 0.015 && !/seas/.test(k))
+      .sort((a, b) => b[1] - a[1])
+      .map(([k]) => k),
+    shares: Object.entries(n)
+      .map(([i, v]) => [S.wd.countries[i], v / all])
+      .sort((a, b) => b[1] - a[1])
+      .filter(([, v]) => v >= 0.0035),
+    whole: { hist, area: sides[0].area + sides[1].area, landArea: sides[0].landArea + sides[1].landArea },
+  };
+}
+function worldFacts() {
+  S.shares = withSightings(S.halves.facts.shares.slice(), true);
+  S.stats = statsOf(S.halves.facts.whole, true);
+}
+// Stopped on a new side: draw the page again, sharp and with all its names, then lift the turning globe away.
+function settle(lon, lat) {
+  const me = turn,
+    range = S.range,
+    still = () => me === turn && S.range === range && ball.shown && !ball.going && ball.lon === lon && ball.lat === lat && !$('#grip.held');
+  S.settled = busy = busy
+    .then(() => new Promise(r => setTimeout(r, 250)))
+    .then(async () => {
+      if (!still()) return;
+      if (Math.abs(lon - S.view.lon0) > 0.05 || Math.abs(lat - S.view.lat0) > 0.05) {
+        S.fixed = { ...S.fixedView, lon0: lon, lat0: lat };
+        hush = true;
+        try {
+          await render();
+        } finally {
+          hush = false;
+        }
+      }
+      if (still()) ball.hide();
+    })
+    .catch(e => console.error(e));
+  return S.settled;
+}
+function spinButton() {
+  const b = $('#spin'),
+    on = !!ball && S.view?.mode === 'globe' && !!S.halves;
+  b.hidden = $('#grip').hidden = !on;
+  if (!on) return;
+  const going = ball.going && ball.going.kind !== 'coast';
+  b.textContent = going ? 'Stop' : 'Spin';
+  b.setAttribute('aria-label', going ? 'Stop the globe' : 'Spin the globe');
+}
+// Anything that saves the page waits for the globe to come to rest, so you save the side you see.
+async function atRest() {
+  await busy;
+  if (!ball?.shown) return;
+  const g = ball.going;
+  if (g?.kind === 'once' && g.t < 1) return ball.hide(); // it had only just set off
+  ball.going = null;
+  await settle(ball.lon, ball.lat);
+}
+
+const paintAt = (k, terrain) => paintOn(S.view, S.fixedView, W, MH, k, { slot: 'page', load: terrain });
+async function paintOn(view, v0, pw, ph, k, { slot, load, half, gain }) {
+  const { w10, wd, range } = S,
+    w = Math.round(pw * k),
+    h = Math.round(ph * k),
     P = COLORS[S.color],
     km = view.kmu * W,
     small = km < 420;
-  if (terrain) await ask({ type: 'load', view: S.fixedView, w, h, k, small, maxTiles: k > 2 ? 150 : coarse ? 48 : 72 });
+  if (load) await ask({ type: 'load', slot, half, view: v0, w, h, k, small, maxTiles: k > 2 ? 150 : coarse ? 48 : 72 });
   const land = maskOf(w, h, g => {
       g.beginPath();
       const p = geoPath(projection(view, k), g);
@@ -391,6 +573,8 @@ async function paintAt(k, terrain) {
   const r = await ask(
     {
       type: 'paint',
+      slot,
+      gain,
       pal: { ...P, wet: range.where !== 'land' },
       land,
       range: rm,
@@ -404,7 +588,7 @@ async function paintAt(k, terrain) {
   return { ...r, img: new ImageData(r.img, w, h) };
 }
 
-function statsOf(b) {
+function statsOf(b, whole) {
   const T = b.hist.reduce((a, v) => a + v, 0);
   if ((S.blurred && S.mode === 'seen') || S.range.where === 'sea' || b.landArea < b.area * 0.45 || !T) {
     const M = S.sp.months || Array(12).fill(1),
@@ -456,7 +640,7 @@ function statsOf(b) {
     ticks,
     q1,
     q3,
-    text: `Half of the colored area on the map lies between ${r(q1)} and ${r(q3)} feet. That is the darker part here.`,
+    text: `Half of the colored area${whole ? ', all the way around the globe,' : ' on the map'} lies between ${r(q1)} and ${r(q3)} feet. That is the darker part here.`,
     mark: top > 1900 ? [1609, 'Denver, the Mile High City'] : null,
     note: 'Share of the colored area at each height',
   };
@@ -483,10 +667,15 @@ function wording() {
   ];
   const both = C.filter(c => sp.continents.includes(c));
   if (both.length) C = both;
-  if (range.where === 'sea') line = "At home in the world's oceans.";
+  const lands = S.view.mode === 'globe' && S.halves?.range === range ? S.halves.facts.lands : null,
+    most = lands?.length > 3 && ['four', 'five', 'six', 'seven'][lands.length - 4];
+  if (lands?.length) C = lands;
+  if (range.where === 'sea') line = 'At home in the world’s oceans.';
   else if (S.sift.home && S.sift.home.length < 4 && mode === 'model') line = `Native to ${list(S.sift.home)}.`;
   else if (n === 1) line = sp.endemic.length === 1 ? `Wild only in ${theC(cname(first[0]))}.` : `At home in ${theC(cname(first[0]))}.`;
   else if (n === 2) line = `At home in ${list(shares.map(([c]) => theC(cname(c))))}.`;
+  else if (S.view.mode === 'globe' && range.where === 'coast') line = 'At home in seas around the world.';
+  else if (most) line = `At home on ${most} continents.`;
   else line = `At home in ${n} countries across ${list(C.slice(0, 3))}.`;
   if (mode === 'seen' && n)
     line =
@@ -496,7 +685,11 @@ function wording() {
           ? `Seen in ${theC(cname(first[0]))}.`
           : n === 2
             ? `Seen in ${list(shares.map(([c]) => theC(cname(c))))}.`
-            : `Seen in ${n} countries across ${list(C.slice(0, 3))}.`;
+            : S.view.mode === 'globe' && range.where === 'coast'
+              ? 'Seen in seas around the world.'
+              : most
+                ? `Seen on ${most} continents.`
+                : `Seen in ${n} countries across ${list(C.slice(0, 3))}.`;
   const facts = [
     sp.status
       ? {
@@ -509,7 +702,9 @@ function wording() {
         }
       : { big: 'Not yet rated', small: 'by the IUCN Red List of Threatened Species.' },
   ];
-  if (range.where !== 'sea' && n) {
+  if (S.view.mode === 'globe' && range.where === 'coast')
+    facts.push({ big: 'Ocean life', small: 'It travels seas around the world, so countries are left out here.' });
+  else if (range.where !== 'sea' && n) {
     facts.push(
       n === 1 && first[0].iso === 'AQ'
         ? { big: 'Antarctica', small: 'is the only place it lives.' }
@@ -593,12 +788,14 @@ function compose() {
   $('#map').replaceWith(c);
   c.onclick = tap;
   $('#result').hidden = false;
+  spinButton();
   document.body.dataset.ready = S.sp.id;
 }
 
 async function recolor() {
   S.base = await paintAt(SCREEN, false);
   compose();
+  if (S.view.mode === 'globe') farSide();
 }
 async function tap(e) {
   if (!S.trim || !S.patches || S.mode === 'seen') return;
@@ -635,6 +832,7 @@ async function save(big) {
   $(b).disabled = true;
   $(b).textContent = 'Drawing it...';
   try {
+    if (S.view.mode === 'globe') await atRest();
     let c;
     if (big) {
       onTiles = m => say('Getting finer terrain', (80 * m.done) / m.total);
@@ -669,6 +867,7 @@ function controls() {
       : S.mode === 'model'
         ? `The colored area is a computer model of where it is likely to live, fading out about ${miles()} miles from real sightings. Some of it may fall outside the true range.${planted()}`
         : `The open range model did not pass the check for this one, so the map shows where people have reported it${S.since ? ' since ' + S.since : ''}.${S.blurred ? ' Exact spots are blurred on purpose to protect it.' : ''}`;
+  if (S.view.mode === 'globe' && canSpin()) $('#how').prepend('Drag the globe to turn it. ');
   $('#photos').replaceChildren(
     ...S.photoList.map((p, i) => {
       const b = document.createElement('button'),
@@ -707,6 +906,8 @@ function controls() {
   $('#t2').value = t.line;
   $('#t3').value = t.caption;
   $('#dots').checked = S.dots;
+  $('#globebox').hidden = S.view.mode === 'globe' ? !S.asGlobe : S.view.kmu * W < 1800;
+  $('#asglobe').checked = S.asGlobe;
   $('#trimbox').hidden = S.mode === 'seen' || (S.patches.filter(p => p.keep).length < 2 && !S.trim);
   const link = (t, u) => {
     const a = document.createElement('a');
@@ -836,6 +1037,15 @@ export function start() {
   $('#dots').onchange = e => {
     S.dots = e.target.checked;
     compose();
+    if (S.view.mode === 'globe') farSide();
+  };
+  $('#spin').onclick = () => (ball.going ? ball.stop() : ball.spin());
+  $('#asglobe').onchange = async e => {
+    S.asGlobe = e.target.checked;
+    S.fixed = null;
+    ball?.hide();
+    await render();
+    controls();
   };
   $('#trim').onchange = e => {
     S.trim = e.target.checked;
