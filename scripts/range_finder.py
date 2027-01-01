@@ -7,7 +7,8 @@ The app lives in bdgroves/natgeo-style-species-maps and works there on its own.
 This copies it here and dresses it for the site: the menu, the site's colors and
 typefaces in light and dark, the link preview and the footer. Change the app in
 that repo, then run this again, then scripts/site_nav.py for the menu.
-The preview picture, og-1.jpg, is that repo's build/og.jpg (give a new one a new number).
+The preview picture, og-2.jpg, is Brooks's snow leopard, made with ChatGPT (Dec 31,
+2026). og-1.jpg, the old one, was that repo's build/og.jpg. Give a new one a new number.
 """
 import hashlib
 import json
@@ -23,7 +24,7 @@ SRC, OUT = Path(sys.argv[1]), ROOT / "range-finder"
 TITLE = "Range Finder: type any species, get its map · Brooks Groves"
 DESC = ("Type any animal or plant and get a magazine-style map of where it lives, drawn on the spot from open data. "
         "Change the title, color and photo, then save it or print it.")
-IMG = "/range-finder/og-1.jpg"
+IMG = "/range-finder/og-2.jpg"
 CSS = """
   <link rel="stylesheet" href="app.css">
   <style>

@@ -76,7 +76,7 @@ SECTIONS = [  # (id, heading, note, [(url, image, name, blurb)])
     ("water", "💧 Water and fire", "", [
         ("https://brooksgroves.com/big-creek/", "/big-creek/og-2.jpg", "🏞️ Big Creek, in 3D",
          "Stand on the bank at my hometown gage: today’s water, the year 2026, or the 2023 flood. The trees and the big rocks are where a laser found them."),
-        ("/tuolumne/hetch-hetchy/", "/tuolumne/hetch-hetchy/og.jpg", "💧 The Valley Under the Water",
+        ("/tuolumne/hetch-hetchy/", "/tuolumne/hetch-hetchy/og-1.jpg", "💧 The Valley Under the Water",
          "Hetch Hetchy before the dam, during the fight and now. Drag the handle and the lake turns back into a meadow."),
         ("/blog/big-creek-post.html", "/blog/img/big-creek/slice.jpg", "🔦 The Laser Came on a Lucky Day",
          "Why the creek had to be nearly dry to be drawn, the night it came up almost four feet, and waves that stand still."),
@@ -176,9 +176,9 @@ PLAY = ("/tuolumne/table-mountain/", "/tuolumne/table-mountain/card.jpg", "🎛�
 LINES_ALT = ("Tuolumne County drawn as 64 east-west elevation profiles, one line at a time: nearly flat foothills in the west, rising past Pinecrest, "
              "Hetch Hetchy and Tuolumne Meadows to tall spikes on the Sierra crest.")
 
-STORY = ("/tuolumne/history/", "/tuolumne/history/og.jpg", "📜 The county’s story", "From the Rock Up",
-         "Slate and gold, a river of lava, the ice, the Me-Wuk, the Gold Rush and everything since. The picture is the menu: tap a layer or a number to begin.",
-         "An imagined slice through Tuolumne County: dark slate with gold veins, an old riverbed full of lava, and granite, under foothills, canyons and snowy peaks.")
+STORY = ("/tuolumne/history/", "/tuolumne/history/og-1.jpg", "📜 The county’s story", "From the Rock Up",
+         "Slate and gold, a river of lava, the ice, the Me-Wuk, the Gold Rush and everything since, one step at a time.",
+         "Stone steps climbing a golden hillside to an old oak at sunset, each one different: slate with a vein of gold, marble, granite, lava over river cobbles, ice-polished rock, a railroad timber and pavement.")
 TILES = [  # (id, label, link, first line while it loads)
     ("tu-wx", "⛅ Groveland weather", WX, "Checking the forecast"),
     ("tu-creek", "🏞️ Big Creek, Groveland", "https://brooksgroves.com/sierra-streamflow", "Checking the gage"),

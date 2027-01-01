@@ -412,7 +412,7 @@ ARCHIVE_EVENTS = [  # (url, img, name, blurb)
     ("/tdf-2026.html", "/images/features/tdf-2026.jpg", "🇫🇷 Tour de France 2026", "The stage tracker for the 113th Tour, Barcelona to Paris, July 4–26."),
     ("/vuelta-2026.html", "/images/features/vuelta-2026.jpg", "🇪🇸 Vuelta a España 2026", "The stage tracker for the 81st Vuelta, Monaco to Granada, August 22 to September 13."),
     ("/blog/30daymapchallenge-2026.html", "/blog/img/30daymapchallenge-2026/og.jpg", "🗺️ #30DayMapChallenge 2026", "All thirty November maps in one place."),
-    ("https://brooksgroves.com/30DayChartChallenge/2026/", "/images/features/30-day-chart-2026.jpg", "📊 #30DayChartChallenge 2026", "A full set of thirty charts for the 2026 prompts."),
+    ("https://brooksgroves.com/30DayChartChallenge/2026/", "/images/features/30daychartchallenge.jpg", "📊 #30DayChartChallenge 2026", "A full set of thirty charts for the 2026 prompts."),
     ("/blog/edgar-2026-season-post.html", "/images/features/edgar.jpg", "⚾ The 2026 Mariners season", "76–86, and what my dashboard missed."),
 ]
 ARCHIVE_PARKED = [

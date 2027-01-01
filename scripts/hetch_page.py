@@ -24,7 +24,9 @@ Pictures are in tuolumne/hetch-hetchy/. valley-1908.jpg and valley-2019.jpg were
 lined up on the same cliffs by hand-picked points. The 2019 photo (Vulpinus2) and
 dam-2011.jpg (King of Hearts) are CC BY-SA 4.0: keep the credits, and anything
 made from them, og.jpg included, carries the same license. The rest are public
-domain or have no known restrictions. dam-1926-left/right are the two halves of
+domain or have no known restrictions. og-1.jpg, the link preview since Dec 31,
+2026, is Brooks's ChatGPT picture; the history page's chapter 6 and the card on
+/tuolumne/ use it too. og.jpg (the old one) stays for links already shared. dam-1926-left/right are the two halves of
 one stereo card.
 """
 from __future__ import annotations
@@ -33,7 +35,7 @@ from home_topics import ROOT
 from topic_pages import write
 
 PATH = "/tuolumne/hetch-hetchy/"
-CARD = "/tuolumne/hetch-hetchy/og.jpg"
+CARD = "/tuolumne/hetch-hetchy/og-1.jpg"
 P = PATH
 
 CSS = """

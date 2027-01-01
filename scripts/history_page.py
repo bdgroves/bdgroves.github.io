@@ -26,10 +26,12 @@ themselves. If a Tribe asks for a change, make it.
 Chapter 6 is the short version of /tuolumne/hetch-hetchy/ (scripts/hetch_page.py),
 so the two have to agree.
 
-Pictures: slate.jpg, lava.jpg and granite.jpg are pieces of the slice; ice.jpg
-(chapter 2, Dec 30, 2026) is his ChatGPT picture and says so in its caption; og.jpg
-is the slice with this page's title in the sky, for link previews and cards.
-The rest already lived on the site.
+Pictures: slate.jpg, lava.jpg and granite.jpg are pieces of the slice. ice.jpg,
+gold-rush.jpg, steam.jpg, road.jpg and fire.jpg (chapters 2, 4, 5, 7 and 8) are his
+ChatGPT pictures, and so is chapter 6's, which is the Hetch Hetchy page's own
+(og-1.jpg there). Each says so in its caption. Chapter 3 has none on purpose.
+og-1.jpg, the stone stairs (Dec 31, 2026), is for link previews and the card on
+/tuolumne/. The rest already lived on the site.
 """
 from __future__ import annotations
 
@@ -37,7 +39,7 @@ from home_topics import ROOT
 from topic_pages import write
 
 PATH = "/tuolumne/history/"
-CARD = "/tuolumne/history/og.jpg"
+CARD = "/tuolumne/history/og-1.jpg"
 
 CSS = """
 <style>
@@ -198,6 +200,7 @@ BODY = """
 <a class="ru-up" href="#picture">↑ Back to the picture</a></section>
 
 <section class="ru-ch" id="ch-gold"><h2>⛏️ 4. The Gold Rush</h2>
+<figure><img src="/tuolumne/history/gold-rush.jpg" width="1672" height="941" loading="lazy" decoding="async" alt="Pale, water-worn marble boulders crowded together in golden foothills at sunset. A thin, level line of copper light runs above their tops to a grassy bank with an oak’s roots hanging out of it."><figcaption>The thin line is where the ground used to be, before the miners washed it away. An imagined picture, made with ChatGPT.</figcaption></figure>
 <div class="ru-sk"><div>
 <p>Gold was found here in 1848, on <span class="ru-nb">Me-Wuk</span> land. In 1851 the government signed treaties with Native leaders from these foothills that set land aside for them. In 1852 the Senate turned the treaties down behind closed doors, and it kept its copies secret until 1905.</p>
 <p>Sonora is named for the miners who came up from Sonora, Mexico. Many of them were soon pushed off their claims. Some struck it rich at Columbia in 1850, and were pushed off again. That summer a tax of $20 a month on foreign miners drove more of them away.</p>
@@ -208,6 +211,7 @@ BODY = """
 <a class="ru-up" href="#picture">↑ Back to the picture</a></section>
 
 <section class="ru-ch" id="ch-steam"><h2>🚂 5. Steam and timber</h2>
+<figure><img src="/tuolumne/history/steam.jpg" width="1672" height="941" loading="lazy" decoding="async" alt="A small steam engine pulling loads of logs across a tall wooden trestle in a misty canyon. Toward us, the trestle’s posts turn into living trees."><figcaption>A trestle that turns back into the trees it was cut from. An imagined picture, made with ChatGPT.</figcaption></figure>
 <div class="ru-sk"><div>
 <p>The Sierra Railway got going in 1897, and that changed what you could sell. Now you could cut a big tree up in the mountains and ship the boards out of the county.</p>
 <p>The West Side Lumber Company built its mill at what’s now the town of Tuolumne. The railroad kept a steam engine that wound up in the movies. Sierra No. 3 has at least 78 screen credits, and it still lives in Jamestown.</p>
@@ -215,6 +219,7 @@ BODY = """
 <a class="ru-up" href="#picture">↑ Back to the picture</a></section>
 
 <section class="ru-ch" id="ch-hetch"><h2>💧 6. The valley under the water</h2>
+<figure><img src="/tuolumne/hetch-hetchy/og-1.jpg" width="1672" height="941" loading="lazy" decoding="async" alt="A still mountain reservoir at dawn between granite cliffs and a waterfall. The mist on the water has taken the shape of big oak trees."><figcaption>Mist, in the shape of the oaks that used to grow there. An imagined picture, made with ChatGPT.</figcaption></figure>
 <div class="ru-sk"><div>
 <p>Hetch Hetchy was a valley a lot like Yosemite’s, with waterfalls and a meadow full of oaks. <span class="ru-nb">Me-Wuk</span> and Paiute people lived there, some for a season and maybe some all year. It had acorns, good hunting and mild winters. The name is usually traced to a <span class="ru-nb">Me-Wuk</span> word for a grass with seeds you can eat.</p>
 <p>San Francisco wanted the water. In December 1913 Congress said yes. The dam was finished in 1923, and the valley’s been underwater ever since.</p>
@@ -224,6 +229,7 @@ BODY = """
 <a class="ru-up" href="#picture">↑ Back to the picture</a></section>
 
 <section class="ru-ch" id="ch-road"><h2>🛣️ 7. The road to Yosemite</h2>
+<figure><img src="/tuolumne/history/road.jpg" width="1672" height="941" loading="lazy" decoding="async" alt="A wet mountain highway curving between plowed walls of snow taller than a truck, with granite domes ahead. Deep in the blue ice at the bottom of the wall is an old wagon wheel."><figcaption>A wagon wheel, under all that snow. An imagined picture, made with ChatGPT.</figcaption></figure>
 <div class="ru-sk"><div>
 <p>Tioga Road started in 1883 as a way to reach a silver mine that never paid off. About 160 men, Chinese and European, built it in 130 days. Now it’s the highest highway pass in California, at 9,945 feet, and the snow decides when it opens.</p>
 <p>Lower down, the old Big Oak Flat Road ran right past the front door of the Cliff House, above Rainbow Pool. A flood took the first one in 1934. Fire took the second in 1939 and the last in 1958.</p>
@@ -232,6 +238,7 @@ BODY = """
 <a class="ru-up" href="#picture">↑ Back to the picture</a></section>
 
 <section class="ru-ch" id="ch-today"><h2>🔥 8. Fire and today</h2>
+<figure><img src="/tuolumne/history/fire.jpg" width="1672" height="941" loading="lazy" decoding="async" alt="Silver, burned tree trunks on a ridge at sunrise. Young oaks, pines and lupine are growing in the long shadows they cast, and a woodpecker clings to the nearest trunk."><figcaption>Young oaks and pines, coming up in the shade of the old trees. An imagined picture, made with ChatGPT.</figcaption></figure>
 <div class="ru-sk"><div>
 <p>About 36 percent of the county has been inside a fire at least once since the early 1900s. More burned in the 2010s than in the first eight decades on record put together, and most of that was one fire, the Rim Fire of 2013.</p>
 <p>Three of every four acres are public land. And the story’s still going, so this chapter ends on the live page, with what the weather, the roads and the river are doing right now.</p>
