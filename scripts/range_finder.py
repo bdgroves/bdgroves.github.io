@@ -9,6 +9,7 @@ typefaces in light and dark, the link preview and the footer. Change the app in
 that repo, then run this again, then scripts/site_nav.py for the menu.
 The preview picture, og-2.jpg, is Brooks's snow leopard, made with ChatGPT (Dec 31,
 2026). og-1.jpg, the old one, was that repo's build/og.jpg. Give a new one a new number.
+It's also on the page (PIC below), with a caption that says it's imagined.
 """
 import hashlib
 import json
@@ -41,11 +42,21 @@ CSS = """
     .rf .try button:hover { border-color:var(--ink); }
     .rf .small { font-size:14.5px; }
     .rf canvas { border-radius:0; border:1px solid var(--mist); box-shadow:0 18px 40px -26px rgba(28,26,22,.55); }
+    .rf-pic { margin:0 0 20px; } .rf-pic img { display:block; width:100%; height:auto; border:1px solid var(--mist); }
+    .rf-pic figcaption { margin-top:8px; font-size:13.5px; line-height:1.5; color:var(--stone); }
+    @media (min-width:900px) {
+      .rf .find-band .inner { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.12fr); column-gap:40px; align-content:start; }
+      .rf .find-band .inner > * { grid-column:1; } .rf .find-band .tp-back { justify-self:start; }
+      .rf .find-band .rf-pic { grid-column:2; grid-row:1 / span 5; align-self:center; margin:0; }
+      .rf .find-band .inner::after { grid-column:1 / -1; }
+    }
     .rf-about { border-top:1px solid var(--mist); margin-top:36px; padding-top:4px; }
     .rf-about p { max-width:66ch; }
   </style>
 </head>"""
 BACK = '<a class="tp-back" href="/maps.html">← Maps &amp; films</a>\n    <h1>'
+PIC = """    <figure class="rf-pic"><img src="/range-finder/og-2.jpg" width="1672" height="941" fetchpriority="high" decoding="async" alt="A snow leopard looks back from a snowy ridge. Behind it, part of the mountains is washed in gold with a crisp edge, like the range on a map, and its tracks lead off across it."><figcaption>A snow leopard, and where it lives. An imagined picture, made with ChatGPT.</figcaption></figure>
+"""   # beside the search on a wide screen, above it on a phone
 ABOUT = """
     <section class="rf-about">
       <h2>What it knows, and what it doesn’t</h2>
@@ -77,6 +88,7 @@ def once(s, old, new):
 app = re.search(r"<!-- RANGE FINDER:START -->\n(.*?)<!-- RANGE FINDER:END -->", (SRC / "index.html").read_text(encoding="utf-8"), re.S).group(1)
 app = once(app, "<h1>", BACK)
 app = once(app, "\n  </main>", ABOUT)
+app = once(app, '    <form id="find" role="search">', PIC + '    <form id="find" role="search">')
 head = HEAD.format(title=TITLE, desc=DESC, path="/range-finder/", img=IMG, nav=nav_html("Maps &amp; films"))
 head = once(head, "</head>", CSS)
 head = once(head, 'class="tp-nav site-nav"', 'class="site-nav"')       # so site_nav.py keeps this menu up to date
