@@ -17,8 +17,11 @@ new the same way. Rules for this page:
   - Keep the footbridge warning at Wapama Falls.
   - The October 2026 lawsuit will move. Look it up before touching that part.
 
-The 3D valley, when it's ready, goes at the comment "3D VALLEY GOES HERE", right
-after the 1911 meadow.
+The film of the valley without the lake ("Let the water out", #film) sits right
+after the 1911 meadow. It is made in the private repo bdgroves/sierra-engine,
+projects/hetch-hetchy/film-1080p; the videos are in reel-2. Keep the two
+paragraphs under it that say what was measured and what is a guess, and keep the
+Copernicus line in the sources: the satellite data's license asks for it.
 
 Pictures are in tuolumne/hetch-hetchy/. valley-1908.jpg and valley-2019.jpg were
 lined up on the same cliffs by hand-picked points. The 2019 photo (Vulpinus2) and
@@ -57,6 +60,7 @@ CSS = """
   .hh-part h3 { margin:44px 0 12px; font-family:'Playfair Display',serif; font-weight:900; font-size:clamp(25px,3.5vw,33px); line-height:1.12; } .hh-part h3.hh-first { margin-top:0; }
   .hh-txt { max-width:41em; } .hh-two { display:grid; grid-template-columns:minmax(0,1.12fr) minmax(0,1fr); gap:20px 44px; align-items:start; } .hh-gap { margin-top:44px; }
   .hh-pan { overflow-x:auto; -webkit-overflow-scrolling:touch; background:#1c1a16; } .hh .hh-pan img { min-width:880px; }
+  .hh-film video { display:block; width:100%; height:auto; aspect-ratio:16/9; background:#1c1a16; } .hh-real { margin-top:22px; }
   .hh-vote { display:grid; gap:15px; padding:20px; background:var(--white); border:1px solid var(--mist); } .hh-vote h4 { margin:0; font:900 22px/1.2 'Playfair Display',serif; }
   .hh .hh-vote p { margin:0 0 5px; font-size:15px; line-height:1.45; } .hh-vote div div { display:flex; height:34px; font-size:15px; line-height:34px; color:#fff; } .hh-vote small { font-size:13.5px; line-height:1.5; color:var(--stone); } .hh-vote h4 + small { margin-top:-9px; }
   .hh-vote i { font-style:normal; padding:0 10px; white-space:nowrap; } .hh-y { background:#24506b; } .hh-n { background:#4a5c45; text-align:right; } .hh-o { background:#6b645a; }
@@ -87,7 +91,11 @@ BODY = """
 <p>People had known about it for thousands of years before he did. <span class="hh-nb">Me-Wuk</span> and Paiute people lived in the valley, some for a season and maybe some all year. The Mono Lake Kutzadika’a, who are Paiute, moved between Mono Lake and the Hetch Hetchy and Yosemite valleys with the seasons. They’re all still here. The name is usually traced to a <span class="hh-nb">Me-Wuk</span> word for a grass with seeds you can eat.</p>
 <p>The first outsiders we know of came through in 1850. In 1890 Congress drew the lines for Yosemite National Park, and Hetch Hetchy was inside them. That didn’t settle it.</p></div>
 <figure><div class="hh-pan" tabindex="0" role="group" aria-label="Wide photo, scrolls sideways"><img src="{P}meadow-1911.jpg" width="1928" height="630" loading="lazy" decoding="async" alt="A wide photo from 1911 of tall grass and wildflowers across the floor of Hetch Hetchy, with trees and granite cliffs behind and Kolana Rock rising on the right."></div><figcaption>The meadow in 1911, two years before the vote. That’s Kolana Rock on the right. Everything below the cliffs is under water now. The lines are in the old print. On a phone, swipe it sideways.</figcaption></figure>
-<!-- 3D VALLEY GOES HERE -->
+<h3 id="film">Let the water out</h3>
+<div class="hh-txt"><p>Here’s the valley without the lake. The film starts at the dam, with the water all the way up. Then the lake drains, the two waterfalls come into view, and you fly back down the valley over the river. It’s 72 seconds, and it has sound.</p></div>
+<figure class="hh-film"><video controls playsinline preload="none" width="1920" height="1080" poster="{P}film-poster.jpg" aria-label="A 72-second computer-made flight. It starts over O’Shaughnessy Dam with the reservoir full. The water drains away to show a green valley floor, Tueeulala and Wapama Falls pour down the cliffs with small rainbows in the mist, and the camera flies back down the valley above the winding Tuolumne River."><source src="/reel-2/hetch-hetchy-film.mp4" type="video/mp4" media="(max-width:760px)"><source src="/reel-2/hetch-hetchy-film-1080.mp4" type="video/mp4"></video><figcaption>Hetch Hetchy without the reservoir · 72 sec · sound on. Look for the rainbows in the falls, starting at 42 seconds.</figcaption></figure>
+<div class="hh-txt hh-real"><p><b>How much of it is real?</b> The cliffs and domes are. Airplanes measured them with lasers in 2019. The valley floor and the bends in the river come from a survey map made in 1902, before the dam, plus satellite pictures from times when the lake was low. About half of the ground that’s under the lake had to be filled in between those measurements.</p>
+<p>The rest is a best guess. Nobody mapped every tree, flower and boulder, the small streams below the falls, or the stains on the rock. The colors, the light and the sound were made on a computer.</p></div>
 </section>
 
 <section class="hh-part" id="during"><h2>During</h2><p class="hh-sub">The fight, and the building</p>
@@ -153,6 +161,7 @@ SOURCES = """
 <h2>Where this comes from</h2><ul>
 <li>National Park Service: <a target="_blank" rel="noopener" href="https://www.nps.gov/jomu/learn/historyculture/the-hetch-hetchy-timeline.htm">the Hetch Hetchy timeline</a> and <a target="_blank" rel="noopener" href="https://www.nps.gov/yose/planyourvisit/hh.htm">visiting today</a>. The footbridges: the <a target="_blank" rel="noopener" href="https://www.nps.gov/yose/learn/news/vfallsar11b.htm">Park Service, 2011</a></li>
 <li>First peoples: <a target="_blank" rel="noopener" href="https://hetchhetchy.org/history-of-the-valley/">history of the valley</a> from Restore Hetch Hetchy, which wants the valley drained, Linda Greene’s <a target="_blank" rel="noopener" href="https://www.yosemite.ca.us/library/yosemite_resources/early_history.html">Yosemite history for the Park Service</a>, <a target="_blank" rel="noopener" href="https://hetchhetchy.org/wp-content/uploads/2020/09/hetch_hetchy_restoration_study_report.1-41.pdf">the state’s 2006 report</a>, and a <a target="_blank" rel="noopener" href="https://oehha.ca.gov/sites/default/files/media/downloads/climate-change/document/eslistensessnsummary.pdf">listening session with eastern Sierra Tribes</a></li>
+<li>The film: made by Brooks Groves with ChatGPT and Claude. Ground from the 1902 reservoir survey, U.S. Geological Survey lidar (2019) and satellite pictures; rock colors from U.S. Department of Agriculture air photos. Contains modified Copernicus Sentinel data 2018&ndash;2026</li>
 <li>The votes: the Park Service timeline and the <a target="_blank" rel="noopener" href="https://www.archives.gov/legislative/features/hetch-hetchy/hr7207.html">National Archives</a></li>
 <li>The building: San Francisco’s own <a target="_blank" rel="noopener" href="https://www.sfpuc.gov/sites/default/files/about-us/HH_historybook-2005.pdf">history of the Hetch Hetchy system</a></li>
 <li>Groveland: the <a target="_blank" rel="noopener" href="https://www.gcsd.org/a-brief-history-of-groveland-and-the-formation-of-the-groveland-community-services-district">Groveland Community Services District</a></li>
