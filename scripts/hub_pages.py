@@ -149,6 +149,8 @@ MAP_PROJECTS = ["https://brooksgroves.com/tuolumne/", "https://brooksgroves.com/
                 "https://brooksgroves.com/30DayMapChallenge/2026/"]
 MAP_DASH_TOPICS = ["earth", "weather", "nature"]       # everything else in these topics counts as a dashboard
 FILMS = [  # flyovers, newest first
+    ("/tuolumne/hetch-hetchy/#film", "/tuolumne/hetch-hetchy/film-poster.jpg", "🏞️ Hetch Hetchy, Without the Water",
+     "Yosemite’s other valley. The reservoir drains, and you fly past two waterfalls and back down the river."),
     ("https://brooksgroves.com/salmon-river/", "/salmon-river/og-2.jpg", "🛶 Down the Lower Salmon",
      "Ride it live in your browser: five days and 62 miles on a raft through Idaho’s Lower Salmon canyons to the Snake, with a button for June high water."),
     ("https://brooksgroves.com/northern-lights/", "/blog/img/northern-lights/og-2.jpg", "🌌 The Night the Sky Moved",
@@ -236,6 +238,7 @@ WEATHER = [  # Washington weather films
 # /films/: a short silent preview (films/previews/<slug>.mp4, about 6 s at 480 px,
 # cut from the post's film with ffmpeg) and the running time, by post url.
 PREVIEWS = {
+    "/tuolumne/hetch-hetchy/#film": ("hetch-hetchy", "1:12"),
     "/blog/lough-currane-castle-post.html": ("lough-currane", "0:31"),
     "https://brooksgroves.com/salmon-river/": ("lower-salmon", "live"),
     "https://brooksgroves.com/northern-lights/": ("northern-lights", "live"),
@@ -361,7 +364,7 @@ def films_page():
     sec += ['    </div>', '  </section>',
             '  <section class="tp-sec">',
             '    <p class="tp-blurb">The maps behind them, and the dashboards, are on <a href="/maps.html">the Maps page</a>, and <a href="/blog/every-flight-so-far-post.html">the story of the whole set</a> is on the blog. '
-            'Every film is open source: <a href="https://github.com/bdgroves" target="_blank" rel="noopener">the code is on GitHub</a>.</p>',
+            'Nearly every film is open source: <a href="https://github.com/bdgroves" target="_blank" rel="noopener">the code is on GitHub</a>.</p>',
             '  </section>']
     n = len(FILMS) + len(MINIATURES) + len(WEATHER)
     html = page("/films/", "Films · Brooks Groves",
