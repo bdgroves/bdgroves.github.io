@@ -30,7 +30,7 @@ Everything asked for in the holiday-week chats is live. This section is the shor
 - **Say "a few times a day", not "hourly".** GitHub runs the timers about three times a day, whatever the schedule asks for.
 - **`/404.html` is built by `hub_pages.py`** (`lost_page()`), with the menu, a search box and six ways back.
 - **Posts:** the back link reads "← Back to Blog", the title carries the same emoji as its card, and the header has a read time.
-- **Tags:** it's "Lidar", not "LiDAR". A pill must match a tag in `tags.html` or it opens an empty list.
+- **Tags:** it's "Lidar", not "LiDAR". A pill must match a tag in `tags.html` or it opens an empty list. **Only public pieces go in `tags.html`** (Jan 1, 2027): titles and blurbs from the sites behind a login stay off it, and `home_topics.py` takes out any that slip in. Those sites have their own list, behind the same login; the line at the bottom of `/tags.html` links to it and carries the tag along.
 - **Dead outside links** point to the Wayback Machine copy of the page.
 - Unused WebP copies in `img-opt/` were removed (15 MB). Safe to do again: `web_images.py` makes what it needs.
 - **Homepage:** on phones The Work is a compact list (picture on the left), about 18 screens instead of 30. Its first row, **Fly It Live**, is built by `hub_pages.py` from `RIDES`: add a new 3D ride there.

@@ -12,7 +12,8 @@ Each post belongs to the first topic that shares one of its tags. Writes:
     definitions, so tags.html#topic=<id> lists exactly what the card counted
 
 The Home topics workflow runs this whenever tags.html or data/topics.json
-changes, so adding a post to tags.html is all it takes.
+changes, so adding a public post to tags.html is all it takes. Private pieces never
+go there: drop_private() takes them out.
 """
 from __future__ import annotations
 
@@ -29,6 +30,27 @@ def posts():
     a = s.index("const POSTS = [")
     b = s.index("];", a)
     return json.loads(s[a + len("const POSTS = "):b + 1])
+
+
+def drop_private(hosts):
+    """The public tag list never holds pieces from the sites behind a login: their titles and
+    blurbs are private too (Brooks, Jan 1, 2027). If one slips in, take it out and say so.
+    The private list is tags.html in brooks-memoir."""
+    p = ROOT / "tags.html"
+    s = p.read_text(encoding="utf-8")
+    i = s.index("[", s.index("const POSTS = ["))
+    _, n = json.JSONDecoder().raw_decode(s[i:])
+    body, out, pos, gone = s[i:i + n], [], 1, []
+    while True:
+        pos = re.compile(r"[\s,]*").match(body, pos).end()
+        if body[pos] == "]":
+            break
+        post, end = json.JSONDecoder().raw_decode(body[pos:])
+        (gone if any("://" + h in post["url"] for h in hosts) else out).append(body[pos:pos + end])
+        pos += end
+    if gone:
+        p.write_text(s[:i] + "[\n  " + ",\n  ".join(out) + "\n]" + s[i + n:], encoding="utf-8")
+        print(f"PRIVATE: took {len(gone)} private piece(s) off the public tags.html")
 
 
 def topic_of(post, topics, fallback):
@@ -55,6 +77,7 @@ def esc(s):
 def build():
     cfg = json.loads((ROOT / "data/topics.json").read_text(encoding="utf-8"))
     topics, fallback = cfg["topics"], cfg.get("fallback", cfg["topics"][-1]["id"])
+    drop_private(cfg.get("exclude_hosts", []))
     hidden = tuple("https://" + h for h in cfg.get("exclude_hosts", []))
     skip = set(cfg.get("exclude_urls", []))
     ps = [p for p in posts() if not p["url"].startswith(hidden) and p["url"] not in skip]   # gated sites stay off
