@@ -657,6 +657,7 @@
   })();
 </script>
   <link rel="stylesheet" href="/css/site-footer.css">
+<link rel="stylesheet" href="/css/key-west.css?v=1">
 </head>
 <body id="top">
 <div class="topline"></div>
@@ -935,13 +936,14 @@
             Garmin ↗
           </a>
         </div>
-        <!-- Two cards, a few big numbers. Filled by renderYTD and renderBeerBank. -->
-        <div class="ms-card" id="ytd-card"><p class="loading">Loading…</p></div>
+        <!-- Filled by renderBeerBank. -->
         <div class="ms-card ms-beer" id="beer-bank" hidden></div>
-        <div class="updated-note" id="updated-note"></div>
       </div>
 
     </div>
+    <!-- The long way to Key West: renderYTD, and js/key-west.js for the map and stops. -->
+    <div class="ms-card kw-card" id="ytd-card"><p class="loading">Loading…</p></div>
+    <div class="updated-note" id="updated-note"></div>
     <details class="more-row">
       <summary>More: recent workouts, badges and all-time totals</summary>
       <div class="zone-grid">
@@ -1198,6 +1200,7 @@
 
 <script src="/js/outside-season.js?v=6"></script>
 <script src="/js/outside-live.js"></script>
+<script src="/js/key-west.js?v=1"></script>
 <script>
 OS.start();
 
@@ -2083,7 +2086,7 @@ async function loadTraining() {
     if(!res.ok) throw new Error();
     const d=await res.json();
     renderBadges(d.badges);
-    renderYTD(d.ytd);
+    renderYTD(d.ytd, d.updated, d.last_year_miles);
     // Separate file, so a failure there never takes the training log down.
     fetch('/data/beer-log.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).then(l => l && renderBeerBank(d.beers, l.checkins)).catch(() => {});
     renderActivities(d.activities);
@@ -2161,20 +2164,22 @@ function renderBadges(badges) {
     '<div class="badge-row">' + chips + more + '\n      </div>';
 }
 
-// The year in one line: every mile on foot and by bike, laid end to end from
-// Seattle toward Key West (about 3,400 miles by road).
-const KEY_WEST = 3400;
-function renderYTD(ytd) {
+// The year on a map: every mile on foot and by bike, laid along a real road route
+// from Seattle to Key West, with a stop about every 65 miles (js/key-west.js).
+// The plain bar below only shows if that can't load.
+const KEY_WEST = 3649;
+function renderYTD(ytd, updated, last) {
   const el = document.getElementById('ytd-card'); if (!el) return;
-  const mi = ytd.run.miles + ytd.ride.miles, pct = Math.min(100, mi / KEY_WEST * 100), left = Math.round(KEY_WEST - mi);
+  const pretend = parseFloat(new URLSearchParams(location.search).get('miles'));
+  const mi = pretend >= 0 ? pretend : ytd.run.miles + ytd.ride.miles, pct = Math.min(100, mi / KEY_WEST * 100), left = Math.round(KEY_WEST - mi);
   const n = v => Math.round(v).toLocaleString();
   const stat = (i, v, u, s) => `<div><b>${v}</b><span>${i} ${u}</span><small>${s}</small></div>`;
   el.innerHTML = `
     <div class="ms-title">🌴 The long way to Key West</div>
     <div class="ms-big"><b>${n(mi)}</b> miles on foot and by bike this year</div>
-    <div class="ms-road" role="img" aria-label="${pct.toFixed(0)} percent of the way from Seattle to Key West"><i style="width:${pct}%"></i><em style="left:${pct}%">${ytd.ride.miles > ytd.run.miles ? '🚴' : '🏃'}</em></div>
+    <div id="key-west"><div class="ms-road" role="img" aria-label="${pct.toFixed(0)} percent of the way from Seattle to Key West"><i style="width:${pct}%"></i><em style="left:${pct}%">${ytd.ride.miles > ytd.run.miles ? '🚴' : '🏃'}</em></div>
     <div class="ms-ends"><span>Seattle</span><span>Key West</span></div>
-    <div class="ms-line">${left > 0 ? `<b>${n(left)} miles to go.</b> It’s about ${KEY_WEST.toLocaleString()} by road.` : `<b>Made it</b>, and ${n(-left)} miles back.`}</div>
+    <div class="ms-line">${left > 0 ? `<b>${n(left)} miles to go.</b> It’s ${KEY_WEST.toLocaleString()} by road.` : `<b>Made it</b>, and ${n(-left)} miles back.`}</div></div>
     <div class="ms-stats ms-rule">
       ${stat('🏃', n(ytd.run.miles), 'miles', ytd.run.count + ' runs')}
       ${stat('🚴', n(ytd.ride.miles), 'miles', ytd.ride.count + ' rides')}
@@ -2182,6 +2187,7 @@ function renderYTD(ytd) {
       ${ytd.strength && ytd.strength.count ? stat('🏋️', ytd.strength.count, 'lifts', ytd.strength.time.replace(/ .*/, '') + ' total') : ''}
       ${ytd.yoga && ytd.yoga.count ? stat('🧘', ytd.yoga.count, 'yoga', ytd.yoga.time.replace(/ .*/, '') + ' total') : ''}
     </div>`;
+  if (window.KeyWest) KeyWest.draw(document.getElementById('key-west'), { miles: mi, emoji: ytd.ride.miles > ytd.run.miles ? '🚴' : '🏃', updated, last }).catch(() => {});
 }
 
 function renderActivities(acts) {

@@ -384,6 +384,22 @@ ytd_block = {
     'strength': {'count': buckets['strength']['count'], 'time': sec_to_hm(buckets['strength']['secs']), 'calories': round(buckets['strength']['cal'])},
 }
 
+# Last year's miles on foot and by bike, for the flag on the Outside page's Key West map.
+# The last total of the year is kept when the year turns; anything from that year that
+# reaches Garmin later (an evening run on New Year's Eve) is added as it shows up.
+last_year_miles = cached.get('last_year_miles')
+_cached_year = (cached.get('beers') or {}).get('year') or 0  # the year in Pacific time; 'updated' is in UTC
+if _cached_year and _cached_year < YEAR and cached.get('ytd'):
+    last_year_miles = {'year': _cached_year, 'miles': round(cached['ytd']['run']['miles'] + cached['ytd']['ride']['miles'], 1),
+                       'through_id': cached.get('all_time_counted_through_id') or 0}
+if last_year_miles and last_year_miles['year'] == YEAR - 1:
+    late = [a for a in window_raw if (a.get('startTimeLocal') or '')[:4] == str(YEAR - 1)
+            and (a.get('activityId') or 0) > last_year_miles['through_id']
+            and categorize((a.get('activityType') or {}).get('typeKey')) in ('run', 'ride')]
+    if late:
+        last_year_miles['miles'] = round(last_year_miles['miles'] + sum(m_to_mi(a.get('distance') or 0) for a in late), 1)
+        last_year_miles['through_id'] = max(a['activityId'] for a in late)
+
 MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
 today_ = datetime.now(ZoneInfo('America/Los_Angeles')).date()
 months = []
@@ -1039,6 +1055,7 @@ output = {
     'source':                       'garmin',
     'updated':                      datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
     'ytd':                          ytd_block,
+    'last_year_miles':              last_year_miles,
     'beers':                        beer_block,
     'all_time':                     alltime_block,
     'all_time_counted_through_id':   counted_through_id,
