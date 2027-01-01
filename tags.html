@@ -966,6 +966,11 @@ function renderPosts() {
   ).join('');
 }
 
+// Came from the memoir site, so already signed in, on a tag only the private stories have: go straight to their list.
+if (activeTag && document.referrer.startsWith('https://memoir.brooksgroves.com/') && !POSTS.some(p => p.tags.includes(activeTag))) {
+  location.replace('https://memoir.brooksgroves.com/tags.html#' + encodeURIComponent(activeTag));
+}
+
 renderPosts();
 window.addEventListener('hashchange', () => {
   const h = decodeURIComponent(window.location.hash.slice(1));

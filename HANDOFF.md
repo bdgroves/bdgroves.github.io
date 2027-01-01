@@ -30,7 +30,7 @@ Everything asked for in the holiday-week chats is live. This section is the shor
 - **Say "a few times a day", not "hourly".** GitHub runs the timers about three times a day, whatever the schedule asks for.
 - **`/404.html` is built by `hub_pages.py`** (`lost_page()`), with the menu, a search box and six ways back.
 - **Posts:** the back link reads "← Back to Blog", the title carries the same emoji as its card, and the header has a read time.
-- **Tags:** it's "Lidar", not "LiDAR". A pill must match a tag in `tags.html` or it opens an empty list. **Only public pieces go in `tags.html`** (Jan 1, 2027): titles and blurbs from the sites behind a login stay off it, and `home_topics.py` takes out any that slip in. Those sites have their own list, behind the same login; the line at the bottom of `/tags.html` links to it and carries the tag along.
+- **Tags:** it's "Lidar", not "LiDAR". A pill must match a tag in `tags.html` or it opens an empty list. **Only public pieces go in `tags.html`** (Jan 1, 2027): titles and blurbs from the sites behind a login stay off it, and out of this repo's notes and picture prompts, and `home_topics.py` takes out any that slip in. Those sites have their own list, behind the same login; the line at the bottom of `/tags.html` links to it and carries the tag along.
 - **Dead outside links** point to the Wayback Machine copy of the page.
 - Unused WebP copies in `img-opt/` were removed (15 MB). Safe to do again: `web_images.py` makes what it needs.
 - **Homepage:** on phones The Work is a compact list (picture on the left), about 18 screens instead of 30. Its first row, **Fly It Live**, is built by `hub_pages.py` from `RIDES`: add a new 3D ride there.
@@ -195,9 +195,7 @@ The redesign (direction A, "Refined almanac") is **done and live**. Every card, 
 
 ## Open items (pick from here)
 
-1. **Keep writing stories.** Published so far: *Hurricane Gilbert* and *The Math Gods of Brenham* (both Blinn). 33 ideas are left.
-   - The list is the Google Doc "Story Ideas" in Brooks's Drive, with the same list in `brooks-memoir/STORY-IDEAS.md`.
-   - Tick off both when a story is published.
+1. **Keep writing stories.** The ideas list and what's been published are in the private repo (`STORY-IDEAS.md`).
 2. **Analytics (reviewed Dec 14, 2026).** Search Console, last 3 months: 345 clicks, 64.3K impressions; HopLove is ~63% of clicks, Rainier Snowpack the top single page. Acted on: homepage "Most visited" row (HopLove, Rainier Snowpack, #30DMC, Flag Atlas); the carousel leads with Rainier Snowpack Nov–Apr and HopLove the rest of the year; HopLove hop-page snippets name a confident swap; retired HopLove beers keep their pages. The Cloudflare beacon is now also on HopLove, rainier-snowpack, dipodomys, solstice, PELE, puget-tides, aftershock, mother-lode, secchi, lahar-watch and the 30DMC 2026 gallery, so the Cloudflare numbers cover them from Dec 14. Look again in March.
 3. **QGIS:** stay on 4.2.2. Releases 4.2.3 and 3.44.15 are blocked by Smart App Control (QGIS issues #67751 and #67814, no fix yet). A weekly check was offered but not set up.
 4. **Optional:**
