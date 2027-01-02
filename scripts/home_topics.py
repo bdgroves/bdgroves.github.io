@@ -205,7 +205,7 @@ def blog_filters(topics, fallback):
         for y in years:
             n = len(re.findall(f'data-year="{y}"', s2))
             m = re.search(f'\n(\\s*)<article class="post-item"[^>]*data-year="{y}"', s2)
-            s2 = (s2[:m.start()] + f'\n{m.group(1)}<h2 class="py-year" data-year="{y}">{y} <span>{n} posts</span></h2>' + s2[m.start():])
+            s2 = (s2[:m.start()] + f'\n{m.group(1)}<h2 class="py-year" data-year="{y}">{y} <span>{n} post{"" if n == 1 else "s"}</span></h2>' + s2[m.start():])
     counts = {t["id"]: len(re.findall(f'<article class="post-item" data-topic="{t["id"]}"', s2)) for t in topics}
     total = len(re.findall(r'<article class="post-item"', s2))
     btns = [f'<button type="button" class="bf-btn" data-topic="all" aria-pressed="true">All<span class="bf-n">{total}</span></button>']

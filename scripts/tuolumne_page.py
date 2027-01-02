@@ -62,6 +62,7 @@ HERO = "/images/features/tuolumne-county.jpg"
 WX = "https://brooksgroves.com/weather-station/#@37.8385,-120.2327,Groveland,CA"
 
 PINS = [  # (left %, top %, which side the label sits, label, url)
+    (44.86, 47.56, "t", "🌲 The trees", "/blog/tuolumne-trees-post.html"),
     (21.21, 51.98, "l", "⛏️ Mother Lode", "https://brooksgroves.com/mother-lode/"),
     (16.35, 66.38, "l", "🌋 Table Mountain", "/blog/river-to-stone-post.html"),
     (22.38, 58.34, "l", "🧭 Comes and goes", "/blog/tuolumne-migration-post.html"),
@@ -73,11 +74,13 @@ PINS = [  # (left %, top %, which side the label sits, label, url)
 ]
 
 SECTIONS = [  # (id, heading, note, [(url, image, name, blurb)])
-    ("water", "💧 Water and fire", "", [
+    ("water", "💧 Water, fire and trees", "", [
         ("https://brooksgroves.com/big-creek/", "/big-creek/og-2.jpg", "🏞️ Big Creek, in 3D",
          "Stand on the bank at my hometown gage: today’s water, the year 2026, or the 2023 flood. The trees and the big rocks are where a laser found them."),
         ("/tuolumne/hetch-hetchy/", "/tuolumne/hetch-hetchy/og-1.jpg", "💧 The Valley Under the Water",
          "Hetch Hetchy before the dam, during the fight and now. Drag the handle and the lake turns back into a meadow."),
+        ("/blog/tuolumne-trees-post.html", "/blog/img/tuolumne-trees/og-1.jpg", "🌲 Counting the Giants",
+         "318,791 big trees, 7,828 satellite flags, and a closer look at what happened to them."),
         ("/blog/big-creek-post.html", "/blog/img/big-creek/slice.jpg", "🔦 The Laser Came on a Lucky Day",
          "Why the creek had to be nearly dry to be drawn, the night it came up almost four feet, and waves that stand still."),
         ("/blog/the-creek-that-isnt-there.html", "/blog/img/the-creek-that-isnt-there/og-1.jpg", "🪨 The Creek That Isn’t There",
@@ -501,6 +504,11 @@ def build():
             '<p class="tu-by">From <a href="https://www.mymotherlode.com/" target="_blank" rel="noopener">myMotherLode.com</a>, the local news site.</p></div>',
             '    <p class="tu-note">These are for the curious, not for safety decisions. In an emergency, go by the '
             '<a href="https://tuolumnecounty.ca.gov/1380/Incidents" target="_blank" rel="noopener">Tuolumne County Office of Emergency Services</a>.</p>', '  </section>']
+    # WOODS:START (the tree story; written by its install.py)
+    out += ['  <section class="tp-sec" id="woods" aria-labelledby="woods-h">', '    <h2 class="tu-h" id="woods-h">🌲 What’s going on in the woods</h2>',
+            '    <p class="tu-sub">Satellites keep an eye on the big trees in the Tuolumne River country. By 2024 they had flagged 7,828 of them. Here’s where.</p>',
+            '    <a class="tu-play" href="/blog/tuolumne-trees-post.html#where"><img src="/blog/img/tuolumne-trees/where-wide.jpg" alt="Relief map of Tuolumne County with orange dots for 7,828 flagged trees and three numbered places: Upper Clavey, a slope in Yosemite, and Cold Springs." loading="lazy" decoding="async"><span><small>The map and the story</small><b>Counting the Giants</b>Some of those orange dots sit inside wildfires. Some mark trees that look gone in the photos. And some mark trees that still look green and standing. Here are three places up close, and why it matters.<i>See where they are →</i></span></a>', '  </section>']
+    # WOODS:END
     url, img, kick, name, d, alt = STORY
     out += ['  <section class="tp-sec" id="story" aria-label="The county’s story">',
             f'    <a class="tu-play" href="{url}"><img src="{img}" alt="{esc(alt)}" loading="lazy" decoding="async"><span><small>{esc(kick)}</small><b>{esc(name)}</b>{esc(d)}<i>Start at the bottom →</i></span></a>', '  </section>']
@@ -549,7 +557,7 @@ def build():
                 HERO, h1, blurb, out, LIVE_JS).replace("</head>", CSS + "</head>", 1)
     plain = f'    <h1 class="tp-h1">{h1}</h1>\n    <p class="tp-blurb">{blurb}</p>'
     assert plain in html, "hub_pages.page() changed its heading: fix the top of tuolumne_page.py"
-    jump = "".join(f'<a href="#{i}">{t}</a>' for i, t in (("now", "📡 Right now"), ("story", "📜 The story"), ("charts", "📊 Charts"), ("map", "🗺️ Map and projects"), ("november", "🗓️ November maps"), ("visit", "🧳 Visit")))
+    jump = "".join(f'<a href="#{i}">{t}</a>' for i, t in (("now", "📡 Right now"), ("woods", "🌲 In the woods"), ("story", "📜 The story"), ("charts", "📊 Charts"), ("map", "🗺️ Map and projects"), ("november", "🗓️ November maps"), ("visit", "🧳 Visit")))
     html = html.replace(plain, f'''    <figure class="tu-hero post-cover"><img src="{HERO}" alt="Dusk over Tuolumne County: a small Gold Rush town in golden oak foothills on the left, a river winding through dark canyons, and the snowy Sierra crest on the right. The front edge is cut away to show slate with thin gold veins, an old riverbed filled with dark lava, and granite." width="1672" height="941" fetchpriority="high">
       <figcaption>An imagined slice through home: gold in the slate under the foothills, an old river buried in lava, and granite under the high country. Picture made with ChatGPT.</figcaption></figure>
     <div class="tu-intro"><h1 class="tp-h1">{h1}</h1><p class="tp-blurb">{blurb}</p></div>
