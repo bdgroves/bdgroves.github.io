@@ -237,7 +237,7 @@ CSS = """
   .tu-news a { color:var(--ink); text-decoration:none; } .tu-news a:hover { color:var(--rust); text-decoration:underline; } .tu-news small { display:block; font-family:'DM Mono',monospace; font-size:11px; color:var(--stone); }
   .tu-charts { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:26px 18px; margin-top:16px; }
   .tu-chart { display:flex; flex-direction:column; color:var(--ink); text-decoration:none; } .tu-chart.half, .tu-chart.r2 { grid-column:span 6; } .tu-chart.r1 { grid-column:1/-1; } .tu-chart.r3 { grid-column:span 4; } .tu-chart.r4 { grid-column:span 3; }
-  .tu-chart .pic { display:block; background:#13171c; border:1px solid var(--mist); overflow:hidden; } .tu-chart img, .tu-chart video { display:block; width:100%; height:auto; aspect-ratio:1; object-fit:cover; } .tu-chart.tall img { aspect-ratio:4/5; } .tu-chart.map3 img { aspect-ratio:1600/1470; }
+  .tu-chart .pic { display:block; background:#13171c; border:1px solid var(--mist); overflow:hidden; } .tu-chart img { display:block; width:100%; height:auto; aspect-ratio:1; object-fit:cover; } .tu-chart.tall img { aspect-ratio:4/5; } .tu-chart.map3 img { aspect-ratio:1600/1470; }
   .tu-chart b { margin:11px 0 3px; font-family:'Playfair Display',serif; font-size:18px; line-height:1.25; } .tu-chart.half b, .tu-chart.r2 b { font-size:21px; } .tu-chart span.d { font-size:14px; line-height:1.55; color:var(--stone); } a.tu-chart:hover b { color:var(--rust); }
   .tu-play { grid-column:1/-1; display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); border:1px solid #2a2f37; background:#14171c; color:#fdfaf4; text-decoration:none; overflow:hidden; } .tu-play img { display:block; width:100%; height:100%; aspect-ratio:16/9; object-fit:cover; }
   .tu-play > span { display:flex; flex-direction:column; justify-content:center; gap:8px; padding:20px 26px; font-size:15px; line-height:1.6; color:#d6d0c4; } .tu-play small { font-family:'DM Mono',monospace; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:#e9b04c; }
@@ -436,19 +436,29 @@ LIVE_JS = r"""
   cam.addEventListener('click', function(e){ if (e.target === cam || e.target.closest('button')) cam.close(); });
 
   // Charts open large; the drawing plays only while it is on screen
-  var big = document.getElementById('tu-big'), charts = [].slice.call(document.querySelectorAll('a.tu-chart')), at = 0;
-  function showChart(n){ at = (n + charts.length) % charts.length; var a = charts[at], i = big.querySelector('img'), m = a.querySelector('img,video');
-    big.classList.remove('zoom'); i.src = a.href; i.alt = m.getAttribute('alt') || m.getAttribute('aria-label'); big.querySelector('.view').scrollTo(0, 0);
+  var big = document.getElementById('tu-big'), charts = [].slice.call(document.querySelectorAll('a.tu-chart')), at = 0, draw = big.querySelector('.draw');
+  function drawn(on){ draw.dataset.on = on ? '1' : ''; draw.textContent = on ? '■' : '▶\uFE0E'; draw.setAttribute('aria-label', on ? 'Stop the drawing' : 'Watch it draw'); }
+  function showChart(n){ at = (n + charts.length) % charts.length; var a = charts[at], i = big.querySelector('img'), m = a.querySelector('img');
+    big.classList.remove('zoom'); i.src = a.href; i.alt = m.alt; draw.hidden = !m.dataset.draw; drawn(false); big.querySelector('.view').scrollTo(0, 0);
     big.querySelector('.bar b').textContent = a.querySelector('b').textContent; big.querySelector('.say').textContent = a.querySelector('.d').textContent; }
   if (big && big.showModal) { charts.forEach(function(a, n){ a.addEventListener('click', function(e){ if (e.metaKey || e.ctrlKey) return; e.preventDefault(); showChart(n); big.showModal(); }); });
-    big.addEventListener('click', function(e){ var b = e.target.closest('button'); if (b && b.dataset.go) showChart(at + +b.dataset.go); else if (b || e.target === big) big.close();
+    big.addEventListener('click', function(e){ var b = e.target.closest('button'); if (b && b.dataset.go) showChart(at + +b.dataset.go);
+      else if (b === draw) { var go = !draw.dataset.on, c = charts[at]; big.classList.remove('zoom'); big.querySelector('img').src = go ? c.querySelector('img').dataset.draw : c.href; drawn(go); }
+      else if (b || e.target === big) big.close();
       else if (e.target.tagName === 'IMG') { var v = big.querySelector('.view'), q = e.target.getBoundingClientRect(), fx = (e.clientX - q.left) / q.width, fy = (e.clientY - q.top) / q.height, on = big.classList.toggle('zoom');
         if (on) v.scrollTo(fx * v.scrollWidth - v.clientWidth / 2, fy * v.scrollHeight - v.clientHeight / 2); } });
     big.addEventListener('keydown', function(e){ if (e.key === 'ArrowRight') showChart(at + 1); else if (e.key === 'ArrowLeft') showChart(at - 1); }); }
-  var v = document.querySelector('.tu-chart video');
-  if (v) { v.loop = false; v.currentTime = .9; v.addEventListener('ended', function(){ v.currentTime = .9; v.play().catch(function(){}); }); }   // skip the empty first second
-  if (v && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window)
-    new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function(){}); } else v.pause(); }); }, {threshold:.35}).observe(v);
+  // Line by line draws itself while it is on screen. It is a moving picture, not a video: an iPhone in Low Power
+  // Mode won't start a video, and that left a nearly empty square. The finished map is always there underneath.
+  var line = document.querySelector('.tu-chart img[data-draw]');
+  if (line && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    var still = [line.getAttribute('src'), line.getAttribute('srcset')], seen = false, moving = null;
+    new IntersectionObserver(function(es){ seen = es[es.length - 1].isIntersecting;
+      if (!seen) { if (still[1]) line.setAttribute('srcset', still[1]); line.src = still[0]; return; }
+      function start(){ if (seen) { line.removeAttribute('srcset'); line.src = moving.src; } }
+      if (moving && moving.complete && moving.naturalWidth) start();
+      else { moving = new Image(); moving.onload = start; moving.src = line.dataset.draw; }
+    }, {threshold:.35}).observe(line); }
 
   get('/data/sonora-football.json').then(function(d){
     var g = d.games || [], done = g.filter(function(x){ return x.result; }), next = g.filter(function(x){ return !x.result; })[0];
@@ -516,7 +526,7 @@ def build():
             f'    <a class="tu-play" href="{url}"><img src="{img}" alt="{esc(alt)}" loading="lazy" decoding="async"><span><small>{esc(kick)}</small><b>{esc(name)}</b>{esc(d)}<i>Start at the bottom →</i></span></a>', '  </section>']
     out += ['  <section class="tp-sec" id="charts" aria-labelledby="charts-h">', '    <h2 class="tu-h" id="charts-h">📊 Did you know?</h2>',
             f'    <p class="tu-sub">{NUM.get(len(CHARTS) + 1, len(CHARTS) + 1)} charts and three maps I made about the county, and one you can play with. Tap one to see it big, and tap again to zoom in.</p>', '    <div class="tu-charts">',
-            f'      <a class="tu-chart half" href="/images/tuolumne/line-by-line.jpg"><span class="pic"><video src="/images/tuolumne/line-by-line.mp4" poster="/images/tuolumne/line-by-line.jpg" muted loop playsinline preload="metadata" aria-label="{esc(LINES_ALT)}"></video></span>'
+            f'      <a class="tu-chart half" href="/images/tuolumne/line-by-line.jpg"><span class="pic"><img src="/images/tuolumne/line-by-line.jpg" alt="{esc(LINES_ALT)}" data-draw="/images/tuolumne/line-by-line-draw.webp" loading="lazy" decoding="async"></span>'
             '<b>Tuolumne, line by line</b><span class="d">From about 200 feet in the foothills to more than 13,000 on the Sierra crest, all in one county.</span></a>']
 
     def chart(c, cls):
@@ -532,7 +542,7 @@ def build():
         sizes = [z for z in rows(len(group)) for _ in range(z)]
         out += [chart(c, f"r{z}" + (" odd" if i == 0 and len(group) % 2 else "")) for i, (c, z) in enumerate(zip(group, sizes))]
     out += ['    </div>', '    <dialog class="tu-big" id="tu-big" aria-label="Chart or map, full size"><div class="view"><img alt=""></div><div class="bar"><span><b></b><span class="say"></span></span>'
-            '<button type="button" data-go="-1" aria-label="Previous chart">←</button><button type="button" data-go="1" aria-label="Next chart">→</button><button type="button" aria-label="Close">✕</button></div></dialog>', '  </section>']
+            '<button type="button" data-go="-1" aria-label="Previous chart">←</button><button type="button" data-go="1" aria-label="Next chart">→</button><button type="button" class="draw" aria-label="Watch it draw" hidden>▶&#xFE0E;</button><button type="button" aria-label="Close">✕</button></div></dialog>', '  </section>']
     out += mapped()
     n = 0
     for sid, h, note, items in SECTIONS:
