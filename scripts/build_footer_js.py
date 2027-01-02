@@ -91,6 +91,18 @@ HEADER_ON = {
     "project-ice-wave": "paleontology", "project-paleowave": "paleontology", "project-kiva": "archaeology", "solstice": "archaeology",
     "peavine-watch": "geospatial", "dipodomys": "ecology", "EDGAR": "outside"}
 
+# "Updated ..." at the right end of the second row, on the projects that refresh themselves. Each one names a file the project
+# already publishes and the word that stands right before the time in it; those times are all UTC. Ridgeline prints the date
+# in its page instead. A project with no robot of its own (Mother Lode, Kiva, ...) has no line here and shows nothing.
+UPDATED = {
+    "Alpine-watch": ["data/space.json", "updated_utc"], "EDGAR": ["assets/data/health.json", "generated"], "PELE": ["data/volcanoes.json", "generated"],
+    "aftershock": ["data/earthquakes.json", "generated"], "cascadia-wx": ["summary.csv", "run_utc"], "puget-tides": ["summary.csv", "run_utc"],
+    "fog-watch": ["data/fog_grid.json", "updated"], "lahar-watch": ["data/stations.json", "fetched_at"], "peavine-watch": ["https://raw.githubusercontent.com/bdgroves/peavine-watch/main/out/timeseries.json", "updated_utc"],
+    "project-ice-wave": ["site/live.json", "checked"], "project-paleowave": ["site/live.json", "checked"], "rainier-snowpack": ["data/processed/snotel_latest.json", "generated"],
+    "ridgeline": ["", "Updated"], "secchi": ["assets/latest.json", "generated_at"], "sentinel-stockpile": ["data/sites.json", "updated"], "sierra-flow-cobol": ["job-log.txt", "JOB SIERRAFL"],
+    "sierra-streamflow": ["data/processed/streamflow.json", "generated_at"], "solstice": ["data/sky.json", "generated"], "weather-report-bot": ["weather_data.json", "generated_at"],
+    "weather-station": ["data/weather.json", "generated_utc"], "wildfire-response-gaps": ["output/ytd_summary.json", "generated_at"]}
+
 # The full-page race guides on this site get the same header and footer when they're opened on their own (never inside
 # a race page's frame). Each one is named with the race page it belongs to.
 GUIDES = {
@@ -139,6 +151,8 @@ def header_css() -> str:
             ".bar.dark{" + "".join(f"{k}:{v};" for k, v in dark.items()) + "}\n.bar.dark .tp-header{border-bottom:1px solid var(--mist)}\n"
             ".row{border-bottom:1px solid var(--mist);background:var(--cream)}\n.row div{max-width:1200px;margin:0 auto;padding:0 clamp(16px,4vw,32px);display:flex;flex-wrap:wrap;gap:0 22px}\n"
             ".row a{font:400 11px/1.3 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;color:#645d53;padding:10px 0}\n.dark .row a{color:var(--stone)}\n.row a:hover{color:var(--rust)}\n.row a:focus-visible{outline:2px solid var(--rust);outline-offset:-2px}\n"
+            ".row .up{margin-left:auto;font:400 11px/1.3 'DM Mono',monospace;color:#645d53;padding:10px 0;white-space:nowrap}\n.dark .row .up{color:var(--stone)}\n"
+            "@media(max-width:430px){.row div{gap:0 14px}.row a{letter-spacing:.06em}}\n"
             ".bar *{box-sizing:border-box}\n.bar::before{content:'';display:block;height:4px;background:linear-gradient(90deg,#8b3a2a,#c8922a,#4a5c45)}\n")
     css = base + own + css
     css = re.sub(r"(\d*\.?\d+)rem", lambda m: f"{float(m.group(1)) * 16:g}px", css)   # a project's own text size can't stretch it
@@ -170,6 +184,7 @@ JS = """/* site-footer.js: the brooksgroves.com header and footer for the projec
   var HEAD_HTML = %s;
   var HEADER_ON = %s;
   var GUIDES = %s;
+  var UPDATED = %s;
   var COUNT = %s;
   var FONTS = 'https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Libre+Baskerville&family=DM+Mono:wght@400&display=swap';
   %s
@@ -182,6 +197,34 @@ JS = """/* site-footer.js: the brooksgroves.com header and footer for the projec
       if (top) { host.style.marginTop = ''; var y = host.getBoundingClientRect().top + scrollY; if (y > 0.5) host.style.marginTop = (-y) + 'px'; }
     }
     bleed(); addEventListener('resize', bleed);
+  }
+  // When the project last refreshed itself, in the reader's own time: 6:42 AM, yesterday, or Dec 28.
+  function updated(from, row) {
+    var el = document.createElement('span');
+    el.className = 'up'; el.textContent = 'Updated 12:00 AM'; el.style.visibility = 'hidden'; row.appendChild(el);      // keeps its place while the time loads
+    var page = document.location.pathname.split('/').slice(0, 2).join('/') + '/', STAMP = '[^0-9]{1,12}(20\\\\d\\\\d-\\\\d\\\\d-\\\\d\\\\d(?:[T ]\\\\d\\\\d:\\\\d\\\\d)?)', re = new RegExp(from[1] + STAMP);
+    function show(t) {
+      var day = t.length < 12, d = /^20/.test(t) ? new Date(day ? t + 'T12:00' : t.replace(' ', 'T') + 'Z') : new Date(t + ' 12:00'), now = new Date(), was = new Date(now - 864e5);
+      if (isNaN(d)) return;
+      if (/^[A-Z]/.test(t)) day = true;
+      var same = function (a, b) { return a.toDateString() === b.toDateString(); };
+      el.textContent = 'Updated ' + (same(d, now) ? (day ? 'today' : d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })) : same(d, was) ? 'yesterday' :
+        d.toLocaleDateString('en-US', now - d > 26e9 ? { month: 'short', year: 'numeric' } : { month: 'short', day: 'numeric' }));
+      el.title = d.toLocaleString('en-US', day ? { dateStyle: 'long' } : { dateStyle: 'long', timeStyle: 'short' });
+      el.style.visibility = '';
+    }
+    if (!from[0]) { var m = document.body.textContent.match(/Updated ([A-Z][a-z]+ \\d{1,2}, 20\\d\\d)/); if (m) show(m[1]); return; }
+    fetch(/^https/.test(from[0]) ? from[0] : page + from[0]).then(function (r) {
+      if (!r.ok) return;
+      var rd = r.body.getReader(), dec = new TextDecoder(), t = '';
+      return (function next() {                                  // stop reading at the first match: one of these files is big
+        return rd.read().then(function (x) {
+          if (x.value) t += dec.decode(x.value, { stream: true });
+          var m = t.match(re);
+          if (m) { rd.cancel(); show(m[1]); } else if (!x.done) return next();
+        });
+      })();
+    }).catch(function () {});
   }
   function header() {
     var site = location.pathname.split('/')[1], race = GUIDES[site];
@@ -230,6 +273,7 @@ JS = """/* site-footer.js: the brooksgroves.com header and footer for the projec
     var host = document.createElement('bg-site-header'), root = host.attachShadow({ mode: 'open' });
     root.innerHTML = '<style>' + HEAD_CSS + '</style><div class="bar">' + HEAD_HTML + (row.length ? '<nav class="row" aria-label="This project"><div></div></nav>' : '') + '</div>';
     row.forEach(function (t) { var a = document.createElement('a'); a.href = links[t].h; a.textContent = t; root.querySelector('.row div').appendChild(a); });
+    if (UPDATED.hasOwnProperty(site)) updated(UPDATED[site], root.querySelector('.row div'));
     var bar = root.querySelector('.bar');
     if (race) root.querySelectorAll('nav.site-nav a').forEach(function (a) {          // a race guide belongs to Outside, not Work
       if (a.pathname === '/outside.html' && a.textContent.trim() === 'Outside') a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -291,7 +335,7 @@ def main() -> None:
     out = ROOT / "js" / "site-footer.js"
     out.parent.mkdir(exist_ok=True)
     out.write_text(JS % (json.dumps(footer_css()), json.dumps(footer_markup(), ensure_ascii=False), json.dumps(header_css()),
-                         json.dumps(header_markup(), ensure_ascii=False), json.dumps(HEADER_ON), json.dumps(GUIDES), json.dumps(count_token()), menu_js().replace("\n", "\n  ")), encoding="utf-8")
+                         json.dumps(header_markup(), ensure_ascii=False), json.dumps(HEADER_ON), json.dumps(GUIDES), json.dumps(UPDATED), json.dumps(count_token()), menu_js().replace("\n", "\n  ")), encoding="utf-8")
     print(f"wrote {out.relative_to(ROOT)} ({out.stat().st_size:,} bytes)")
 
 
