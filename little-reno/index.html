@@ -63,6 +63,7 @@ dialog{padding:0;color:#143460;background:#f9fbff;border:0;border-radius:22px;bo
 @media(max-width:364px){#top h1{font-size:27px}#top small{font-size:7.5px}#salute{padding:0 8px;font-size:12px}#actions{gap:4px;padding:0 10px 11px}#tour{font-size:12px;padding:0 10px}#copy{padding:11px}#card{bottom:36px}#story{font-size:12.4px}#credits{padding:5px 8px}}
 @media(max-height:520px){#name{font-size:19px}#bonus{margin-top:4px}#salute,#mute{height:32px}#story{display:none}}
 </style></head><body>
+<script src="/js/site-stage.js"></script>
 <div id="world" aria-label="Interactive miniature of the University of Nevada, Reno and downtown Reno">
 <canvas id="city"></canvas><canvas id="atlas" hidden></canvas><div class="tint"></div><div id="pins"></div>
 </div>
@@ -823,7 +824,7 @@ mapEl.addEventListener('pointermove',e=>{
   let [m,n]=Array.from(ptr.entries()).find(([k])=>k!==e.pointerId)[1]
   let l=Math.hypot(x-m,y-n),L=Math.hypot(u-m,v-n)
   if(Math.min(l,L)>12){
-   zoom(l/L,(u+m)*.5,(v+n)*.5)
+   zoom(l/L,(u+m)*.5,(v+n)*.5-(window.bgHead||0))
    if(!flat)camera[3]+=deg((Math.atan2(y-n,x-m)-Math.atan2(v-n,u-m))/rad)
   }
   moveBy(camera,(u-x)*.5,(v-y)*.5)
@@ -833,8 +834,8 @@ mapEl.addEventListener('pointermove',e=>{
  dirty=true
 })
 for(let action of ['pointerup','lostpointercapture','pointercancel'])mapEl.addEventListener(action,e=>ptr.delete(e.pointerId))
-mapEl.addEventListener('wheel',e=>{e.preventDefault();pan();zoom(Math.exp(cap(e.deltaY*(e.deltaMode? .03:.0014),-.5,.5)),e.clientX,e.clientY)},{passive:false})
-mapEl.ondblclick=e=>{if(!e.target.closest('button')){pan();zoom(.66,e.clientX,e.clientY)}}
+mapEl.addEventListener('wheel',e=>{e.preventDefault();pan();zoom(Math.exp(cap(e.deltaY*(e.deltaMode? .03:.0014),-.5,.5)),e.clientX,e.clientY-(window.bgHead||0))},{passive:false})
+mapEl.ondblclick=e=>{if(!e.target.closest('button')){pan();zoom(.66,e.clientX,e.clientY-(window.bgHead||0))}}
 function listing(){
  const s=$('search').value.trim().toLowerCase();let n=0
  const root=$('options');root.replaceChildren();root.scrollTop=0
