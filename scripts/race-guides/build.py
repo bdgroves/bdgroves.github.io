@@ -1,6 +1,7 @@
 import re,json,subprocess,os,shutil
 R='/home/claude/bdgroves.github.io/'
 g=open(R+'Giro-2027-Stage-Guide.html',encoding='utf-8').read()
+g=re.sub(r'<!-- link-preview tags: scripts/guide_pages.py -->.*?<!-- /link-preview tags -->\n','',g,flags=re.S)   # scripts/guide_pages.py puts each guide's own back
 CFG=dict(
  tdu=dict(file='TDU-2027-Stage-Guide.html',title='Tour Down Under 2027 · Stage guide · Brooks Groves',desc='All six stages of the 2027 Tour Down Under, on animated relief maps drawn from the official route files, with climbing profiles and daily race notes by Brooks Groves.',
   h='Tour Down Under 2027',kind='Stage guide',sub='South Australia',dates='19 – 24 Jan 2027',accent='#ffb347',light='#ffd596',grad=['#d9782d','#fffaf3','#e9b44c'],

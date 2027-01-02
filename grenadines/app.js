@@ -2,6 +2,7 @@
    World units are km: x east, y up, z south. Origin: UTM 20N 690000 E, 1430000 N. */
 (function () {
 'use strict';
+var SHELF = '/reel-1/grenadines/';      // the big ground files live in bdgroves/reel-1
 var $ = function (i) { return document.getElementById(i); }, clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
 var ss = function (a, b, x) { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 var still = matchMedia('(prefers-reduced-motion: reduce)').matches, small = Math.min(innerWidth, innerHeight) < 620;
@@ -100,7 +101,7 @@ var SEA_F = COMMON + 'uniform sampler2D tC0,tC1,tC2,tC3,tC4,tX0,tX1,tX2,tX3,tX4,
 'gl_FragColor=vec4(film(haze(c,vP)),1.);}';
 
 /* ---------- textures ---------- */
-function img(u) { return fetch(u).then(function (r) { if (!r.ok) throw Error(u); return r.blob(); }).then(function (b) { return createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); }); }
+function img(u) { return fetch(SHELF + u).then(function (r) { if (!r.ok) throw Error(u); return r.blob(); }).then(function (b) { return createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); }); }
 function pix(b) { var c = document.createElement('canvas'); c.width = b.width; c.height = b.height; var g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(b, 0, 0); return { w: b.width, h: b.height, p: g.getImageData(0, 0, b.width, b.height).data }; }
 function tex(b, an) { var t = new THREE.Texture(b); t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = an ? Math.min(8, R.capabilities.getMaxAnisotropy()) : 1; t.needsUpdate = true; return t; }
 function noiseTex() { // tileable wave slopes in rg, soft clouds in a

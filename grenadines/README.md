@@ -13,6 +13,9 @@ Live at https://brooksgroves.com/grenadines/.
 
 ## Files
 
+The pictures, heights and other big files below live in `bdgroves/reel-1`, folder `grenadines/` (moved Jan 2, 2027, to keep the site under
+1 GB). `SHELF` in `app.js` points there. To run it on your own computer, serve that folder at `/reel-1/grenadines/`.
+
 | File | What it is |
 | --- | --- |
 | `index.html` | Page, styles, About box |

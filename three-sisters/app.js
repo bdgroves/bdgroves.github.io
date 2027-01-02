@@ -2,6 +2,7 @@
    World units are km: x east, y up, z south. Origin: UTM 10N 598000 E, 4889000 N. */
 (function () {
 'use strict';
+var SHELF = '/reel-1/three-sisters/';      // the big ground files live in bdgroves/reel-1
 var $ = function (i) { return document.getElementById(i); }, clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
 var ss = function (a, b, x) { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 var still = matchMedia('(prefers-reduced-motion: reduce)').matches, small = Math.min(innerWidth, innerHeight) < 620;
@@ -78,7 +79,7 @@ var TERR_F = COMMON + 'uniform sampler2D tC,tX;uniform vec4 uX[2];uniform float 
 'gl_FragColor=vec4(film(haze(c,vP)),1.);}';
 
 /* ---------- textures ---------- */
-function img(u) { return fetch(u).then(function (r) { if (!r.ok) throw Error(u); return r.blob(); }).then(function (b) { return createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); }); }
+function img(u) { return fetch(SHELF + u).then(function (r) { if (!r.ok) throw Error(u); return r.blob(); }).then(function (b) { return createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); }); }
 function pix(b) { var c = document.createElement('canvas'); c.width = b.width; c.height = b.height; var g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(b, 0, 0); return { w: b.width, h: b.height, p: g.getImageData(0, 0, b.width, b.height).data }; }
 function tex(b, an) { var t = new THREE.Texture(b); t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = an ? Math.min(8, R.capabilities.getMaxAnisotropy()) : 1; t.needsUpdate = true; return t; }
 function noiseTex() { // tileable wave slopes in rg, soft clouds in a

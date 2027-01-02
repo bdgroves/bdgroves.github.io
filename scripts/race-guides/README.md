@@ -25,6 +25,7 @@ Natural Earth `ne_10m_land`, `ne_10m_lakes`, `ne_10m_lakes_europe` GeoJSON (nvke
 3. `data.py` (tdu), `data2.py` (everything else) write the stages, notes, stats and dates.
 4. `build.py [ids]` makes the guides from `Giro-2027-Stage-Guide.html` and copies pictures to `races/maps/`.
    Bump `?v=` in build.py when a picture changes.
+   Then run `scripts/guide_pages.py` in the site repo: it puts the site header, footer and link preview on all eleven guides.
 5. `pages.py` writes the pages. It never overwrites a results file that already has standings.
 6. Card pictures `images/features/<page>.jpg` and `race-<id>.jpg` are the finished maps, saved from the player at
    1920x1080 with Playwright. Then the usual site build steps.

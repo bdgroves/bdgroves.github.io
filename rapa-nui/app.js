@@ -2,6 +2,7 @@
    World units are km: x east, y up, z south. Origin: UTM 12S 668000 E, 6998000 N. */
 (function () {
 'use strict';
+var SHELF = '/reel-1/rapa-nui/';      // the big ground files live in bdgroves/reel-1
 var $ = function (i) { return document.getElementById(i); }, clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
 var ss = function (a, b, x) { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 var still = matchMedia('(prefers-reduced-motion: reduce)').matches, small = Math.min(innerWidth, innerHeight) < 620;
@@ -104,7 +105,7 @@ var SEA_F = COMMON + 'uniform sampler2D tC0,tX0;uniform vec4 uBox[1];varying vec
 'gl_FragColor=vec4(film(haze(c,vP)),1.);}';
 
 /* ---------- textures ---------- */
-function img(u) { return fetch(u).then(function (r) { if (!r.ok) throw Error(u); return r.blob(); }).then(function (b) { return createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); }); }
+function img(u) { return fetch(SHELF + u).then(function (r) { if (!r.ok) throw Error(u); return r.blob(); }).then(function (b) { return createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); }); }
 function pix(b) { var c = document.createElement('canvas'); c.width = b.width; c.height = b.height; var g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(b, 0, 0); return { w: b.width, h: b.height, p: g.getImageData(0, 0, b.width, b.height).data }; }
 function tex(b, an) { var t = new THREE.Texture(b); t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = an ? Math.min(8, R.capabilities.getMaxAnisotropy()) : 1; t.needsUpdate = true; return t; }
 function noiseTex() { // tileable wave slopes in rg, soft clouds in a
@@ -279,7 +280,7 @@ function fail(e) { console.error(e); $('start').textContent = 'This browser coul
 function start(d) {
   D = d; R = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); if (!R.capabilities.isWebGL2) throw Error('webgl2'); R.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.5 : 1.6)); $('gl').appendChild(R.domElement); scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(46, 1, .02, 260);
   U = { uSun: { value: new THREE.Vector3(0, 1, 0) }, uEl: { value: 20 }, uT: { value: 0 }, uDusk: { value: 0 }, uLit: { value: 0 }, uDim: { value: 1 }, uPx: { value: 900 }, tN: { value: noiseTex() }, uEX: { value: EX }, uBox: { value: NAMES.map(function (n) { var a = D.areas[n]; return new THREE.Vector4(a.x0, a.z0, a.w, a.d); }) } };
-  var done = 0, say = function () { $('start').textContent = 'Loading the island… ' + (++done) + ' of 9'; }, bin = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw Error(u); return r.arrayBuffer(); }).then(function (b) { say(); return b; }); }, zip = function (u) { return bin(u).then(function (b) { return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }); }, pic = function (u) { return (small && /^quarry-\d/.test(u) ? fetch(u).then(function (r) { if (!r.ok) throw Error(u); return r.blob(); }).then(function (b) { return createImageBitmap(b, { resizeWidth: 2048, resizeHeight: 2048, resizeQuality: 'high' }).catch(function () { return createImageBitmap(b); }); }) : img(u)).then(function (b) { say(); return b; }); };
+  var done = 0, say = function () { $('start').textContent = 'Loading the island… ' + (++done) + ' of 9'; }, bin = function (u) { return fetch(SHELF + u).then(function (r) { if (!r.ok) throw Error(u); return r.arrayBuffer(); }).then(function (b) { say(); return b; }); }, zip = function (u) { return bin(u).then(function (b) { return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }); }, pic = function (u) { return (small && /^quarry-\d/.test(u) ? fetch(SHELF + u).then(function (r) { if (!r.ok) throw Error(u); return r.blob(); }).then(function (b) { return createImageBitmap(b, { resizeWidth: 2048, resizeHeight: 2048, resizeQuality: 'high' }).catch(function () { return createImageBitmap(b); }); }) : img(u)).then(function (b) { say(); return b; }); };
   return Promise.all([pic('island-color.jpg'), pic('island-h.png'), pic('island-aux.png'), bin('moai-near.bin'), zip('quarry.gz.bin'), pic('quarry-h.png'), pic('quarry-0.jpg'), pic('quarry-1.jpg'), pic('quarry-2.jpg')]).then(function (r) {
     var a = areas.island = Object.assign({}, D.areas.island), h = pix(r[1]), H = function (h) { var o = new Float32Array(h.w * h.h); for (var i = 0; i < o.length; i++) o[i] = (h.p[i * 4] * 256 + h.p[i * 4 + 1]) / 10 - 10; return o; }; a.h = H(h); a.st = 2; a.tc = tex(r[0], true); a.tx = tex(r[2]); a.ax = pix(r[2]); var qh = pix(r[5]); QT = Object.assign({ h: H(qh) }, D.quarry);
     CH[1][2] = CH[1][2].replace('@N', String(D.dots.length / 2)); prep(); setSun(12); terrain('island'); var e = { tC0: { value: a.tc }, tX0: { value: a.tx } };

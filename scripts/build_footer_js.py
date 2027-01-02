@@ -21,6 +21,9 @@ page's old "← brooksgroves.com" strip and hides the strip, and it is cream on 
 light page and dark on a dark one. The file kept its name because every project
 already loads it.
 
+The race guides (GUIDES below) load it too, right after <body>, because they are several megabytes long and the header
+should not wait for the last one. It also starts the visitor counter on a project page that doesn't carry it itself.
+
 The header and footer are drawn inside shadow roots, so a project's own CSS can't
 restyle them and their styles can't leak into the project. The deploy workflow
 runs this before every build, so a change to the footer reaches every
@@ -86,7 +89,21 @@ HEADER_ON = {
     "wildfire-response-gaps": "geospatial",
     "aftershock": "geology", "mother-lode": "geology", "lahar-watch": "volcanology", "PELE": "volcanology",
     "project-ice-wave": "paleontology", "project-paleowave": "paleontology", "project-kiva": "archaeology", "solstice": "archaeology",
-    "dipodomys": "ecology", "EDGAR": "outside"}
+    "peavine-watch": "geospatial", "dipodomys": "ecology", "EDGAR": "outside"}
+
+# The full-page race guides on this site get the same header and footer when they're opened on their own (never inside
+# a race page's frame). Each one is named with the race page it belongs to.
+GUIDES = {
+    "TDU-2027-Stage-Guide.html": "tdu-2027", "Classics-2027-Race-Guide.html": "classics-2027", "Dakar-2027-Stage-Guide.html": "dakar-2027",
+    "Paris-Nice-2027-Stage-Guide.html": "paris-nice-2027", "Tirreno-Adriatico-2027-Stage-Guide.html": "tirreno-2027",
+    "Volta-a-Catalunya-2027-Stage-Guide.html": "catalunya-2027", "Itzulia-2027-Stage-Guide.html": "itzulia-2027",
+    "Tour-de-Romandie-2027-Stage-Guide.html": "romandie-2027", "Giro-2027-Stage-Guide.html": "giro-2027",
+    "Tour-de-Suisse-2027-Stage-Guide.html": "suisse-2027", "Tour-2027-Stage-Guide.html": "tdf-2027"}
+
+
+def count_token() -> str:
+    """The visitor counter's public token, the same one scripts/analytics.py puts on this site's own pages."""
+    return json.loads((ROOT / "data/analytics.json").read_text(encoding="utf-8")).get("cloudflare_token", "").strip()
 
 
 def one(text: str, old: str, new: str) -> str:
@@ -152,6 +169,8 @@ JS = """/* site-footer.js: the brooksgroves.com header and footer for the projec
   var HEAD_CSS = %s;
   var HEAD_HTML = %s;
   var HEADER_ON = %s;
+  var GUIDES = %s;
+  var COUNT = %s;
   var FONTS = 'https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Libre+Baskerville&family=DM+Mono:wght@400&display=swap';
   %s
   // Full width even when the page pads or centres its <body>.
@@ -165,8 +184,8 @@ JS = """/* site-footer.js: the brooksgroves.com header and footer for the projec
     bleed(); addEventListener('resize', bleed);
   }
   function header() {
-    var site = location.pathname.split('/')[1];
-    if (!HEADER_ON.hasOwnProperty(site) || window.top !== window || document.querySelector('bg-site-header, nav.site-nav')) return;
+    var site = location.pathname.split('/')[1], race = GUIDES[site];
+    if (!(race || HEADER_ON.hasOwnProperty(site)) || window.top !== window || document.querySelector('bg-site-header, nav.site-nav')) return;
     // Each page had its own little strip: a way home, the story, the code. Lift its links into the header's second
     // row, worded the same everywhere, and put the strip away. A strip is anything up top that holds only links.
     var links = {}, n = 0, SEP = /^[\\s\\u00a0\\u00b7\\/|\\u2013\\u2014-]*$/;
@@ -199,15 +218,22 @@ JS = """/* site-footer.js: the brooksgroves.com header and footer for the projec
         else e.style.setProperty('display', 'none', 'important');
       });
     });
+    if (race) links = { 'The race page': { h: 'https://brooksgroves.com/' + race + '.html', o: 0 }, '2027 races': { h: 'https://brooksgroves.com/races-2027.html', o: 1 }, Outside: { h: 'https://brooksgroves.com/outside.html', o: 2 } };
+    else {
     var f = HEADER_ON[site], F = f[0].toUpperCase() + f.slice(1);
     if (!links[F]) links[F] = { h: 'https://brooksgroves.com/' + f + '.html', o: 1 };
-    if (!links['The story'] && site === 'lahar-watch') links['The story'] = { h: 'https://brooksgroves.com/blog/lahar-watch-revisited-post.html', o: 0 };   // its other tabs have no strip
+    var story = { 'lahar-watch': 'lahar-watch-revisited-post', 'peavine-watch': 'watching-a-mountain-burn' }[site];       // lahar-watch's other tabs and Peavine have no strip
+    if (!links['The story'] && story) links['The story'] = { h: 'https://brooksgroves.com/blog/' + story + '.html', o: 0 };
     if (!links.Code) links.Code = { h: 'https://github.com/bdgroves/' + site, o: 99 };
+    }
     var row = Object.keys(links).sort(function (x, y) { return links[x].o - links[y].o; });
     var host = document.createElement('bg-site-header'), root = host.attachShadow({ mode: 'open' });
     root.innerHTML = '<style>' + HEAD_CSS + '</style><div class="bar">' + HEAD_HTML + (row.length ? '<nav class="row" aria-label="This project"><div></div></nav>' : '') + '</div>';
     row.forEach(function (t) { var a = document.createElement('a'); a.href = links[t].h; a.textContent = t; root.querySelector('.row div').appendChild(a); });
     var bar = root.querySelector('.bar');
+    if (race) root.querySelectorAll('nav.site-nav a').forEach(function (a) {          // a race guide belongs to Outside, not Work
+      if (a.pathname === '/outside.html' && a.textContent.trim() === 'Outside') a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
     // Cream on a light page, dark on a dark one: read it off the colour of the page's own text.
     function tone() { var c = getComputedStyle(document.body).color.match(/[\\d.]+/g) || [0, 0, 0]; bar.classList.toggle('dark', 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2] > 127); }
     tone(); new MutationObserver(tone).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
@@ -220,12 +246,27 @@ JS = """/* site-footer.js: the brooksgroves.com header and footer for the projec
     else if (seen && host.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches)
       host.animate([{ height: 0, overflow: 'hidden' }, { height: h + 'px', overflow: 'hidden' }], { duration: 240, easing: 'ease-out' });
   }
+  // The visitor counter (Cloudflare Web Analytics, no cookies), on the live site only, for a page that doesn't carry it itself.
+  function count() {
+    if (!COUNT || location.hostname !== 'brooksgroves.com' || window.top !== window || document.querySelector('script[data-cf-beacon]') || /^\\/little-free-pantry\\//.test(location.pathname)) return;      // the pantry page is the Rotary club's
+    var c = document.createElement('script');
+    c.defer = true; c.src = 'https://static.cloudflareinsights.com/beacon.min.js'; c.setAttribute('data-cf-beacon', JSON.stringify({ token: COUNT }));
+    document.head.appendChild(c);
+  }
   function mount() {
+    var guide = GUIDES.hasOwnProperty(location.pathname.split('/')[1]);
+    if (guide && (window.top !== window || /[?&]embed/.test(location.search))) return;      // a guide inside its race page's frame
+    fonts();
     header();
-    if (!document.querySelector('link[href*="Playfair+Display"]')) {
-      var l = document.createElement('link');
-      l.rel = 'stylesheet'; l.href = FONTS; document.head.appendChild(l);
-    }
+    if (guide && document.readyState === 'loading') document.addEventListener('DOMContentLoaded', footer); else footer();
+    if (document.readyState === 'complete') count(); else addEventListener('load', count);
+  }
+  function fonts() {
+    if (document.querySelector('link[href*="Playfair+Display"]')) return;
+    var l = document.createElement('link');
+    l.rel = 'stylesheet'; l.href = FONTS; document.head.appendChild(l);
+  }
+  function footer() {
     // The small (c) on his maps joins each map's own credits. Not the pantry map: that one is the Rotary club's.
     if (!/^\\/little-free-pantry\\//.test(location.pathname)) {
       var cr = document.createElement('style');
@@ -250,7 +291,7 @@ def main() -> None:
     out = ROOT / "js" / "site-footer.js"
     out.parent.mkdir(exist_ok=True)
     out.write_text(JS % (json.dumps(footer_css()), json.dumps(footer_markup(), ensure_ascii=False), json.dumps(header_css()),
-                         json.dumps(header_markup(), ensure_ascii=False), json.dumps(HEADER_ON), menu_js().replace("\n", "\n  ")), encoding="utf-8")
+                         json.dumps(header_markup(), ensure_ascii=False), json.dumps(HEADER_ON), json.dumps(GUIDES), json.dumps(count_token()), menu_js().replace("\n", "\n  ")), encoding="utf-8")
     print(f"wrote {out.relative_to(ROOT)} ({out.stat().st_size:,} bytes)")
 
 
