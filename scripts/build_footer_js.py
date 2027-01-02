@@ -46,6 +46,10 @@ def footer_markup() -> str:
     html = re.sub(r'(<div class="pagelink-row">).*?(</div>)',
                   lambda x: f"{x.group(1)}\n        {MORE_HERE}\n      {x.group(2)}", html, count=1, flags=re.S)
     html = html.replace('href="#top"', 'href="#"')
+    # A <script> added through innerHTML never runs, so mount() fills in the year instead.
+    html, n = re.subn(r'<span>(\d{4})</span><script>.*?</script>', r'<span class="year">\1</span>', html, flags=re.S)
+    if n != 1:
+        raise SystemExit("the year in the tags.html footer has moved: fix footer_markup()")
     html = re.sub(r'href="/', f'href="{SITE}/', html)
     return html
 
@@ -85,6 +89,7 @@ JS = """/* site-footer.js: the brooksgroves.com footer for the project sites.
     var host = document.createElement('bg-site-footer');
     var root = host.attachShadow({ mode: 'open' });
     root.innerHTML = '<style>' + CSS + '</style>' + HTML;
+    root.querySelector('.year').textContent = new Date().getFullYear();
     var top = root.querySelector('a[href="#"]');
     if (top) top.addEventListener('click', function (e) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
     document.body.appendChild(host);
